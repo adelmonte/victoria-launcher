@@ -560,9 +560,14 @@ fun HomeRoute(
                 alphabetSidePaddingDp = settings.alphabetSidePaddingDp,
                 searchButtonEnabled = settings.searchButtonEnabled,
                 hapticsEnabled = settings.hapticsEnabled,
+                appInspectorEnabled = settings.appInspectorEnabled,
                 onOpenSearch = {
                     closeAppList()
                     onNavigate("search")
+                },
+                onOpenNetworkMonitor = {
+                    closeAppList()
+                    onNavigate("network_monitor")
                 },
             )
         }
@@ -799,4 +804,5 @@ data class HomeSettings(
     val dynamicButtonSwipeUpApp: String? = null,
     val dynamicButtonSwipeDownApp: String? = null,
     val searchButtonEnabled: Boolean = true,
+    val appInspectorEnabled: Boolean = false,
 )

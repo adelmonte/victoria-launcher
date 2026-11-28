@@ -199,6 +199,7 @@ fun ViagaraNavHost(
     val dimHomeAlpha by app.prefs.dimHomeAlpha.collectAsState(initial = 0f)
     val showFavoriteLabels by app.prefs.showFavoriteLabels.collectAsState(initial = true)
     val textColorMode by app.prefs.textColorMode.collectAsState(initial = TextColorMode.AUTO)
+    val appInspectorEnabled by app.prefs.appInspectorEnabled.collectAsState(initial = false)
     val doubleTapToLock by app.prefs.doubleTapToLock.collectAsState(initial = false)
     val widgetId by app.prefs.widgetId.collectAsState(initial = -1)
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
@@ -330,6 +331,7 @@ fun ViagaraNavHost(
         dynamicButtonSwipeUpApp = dynamicButtonSwipeUpApp,
         dynamicButtonSwipeDownApp = dynamicButtonSwipeDownApp,
         searchButtonEnabled = searchButtonEnabled,
+        appInspectorEnabled = appInspectorEnabled,
     )
 
     var pendingIconTarget by remember { mutableStateOf<String?>(null) }
