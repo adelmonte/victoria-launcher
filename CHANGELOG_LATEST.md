@@ -1,3 +1,3 @@
-### 🚀 Novidades da Versão v0.60.110
+### 🚀 Novidades da Versão v0.60.111
 
-- **Inspetor de Aplicativos (Root):** Clique, segure e arraste para baixo em qualquer app na lista para abrir o painel animado de uso em tempo real (CPU, RAM, Rede, Bateria, Permissões e Ações).
+- **Correção no Inspetor de Aplicativos:** Ao fechar a janela do inspetor, a lista de aplicativos permanece aberta exatamente na mesma posição de rolagem.

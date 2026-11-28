@@ -188,10 +188,14 @@ fun AppListScreen(
     appInspectorEnabled: Boolean = false,
     onOpenSearch: () -> Unit = {},
     onOpenNetworkMonitor: () -> Unit = {},
+    onInspectorVisibilityChange: (Boolean) -> Unit = {},
 ) {
     var activeDialogNotification by remember { mutableStateOf<Pair<dev.viagaralauncher.notification.AppNotificationItem, AppInfo>?>(null) }
     var appMenuFor by remember { mutableStateOf<AppInfo?>(null) }
     var inspectorTarget by remember { mutableStateOf<AppInspectionTarget?>(null) }
+    LaunchedEffect(inspectorTarget != null) {
+        onInspectorVisibilityChange(inspectorTarget != null)
+    }
     val context = LocalContext.current
     fun displayName(app: AppInfo) = nameOverrides[app.key] ?: app.label
 
@@ -545,12 +549,13 @@ fun AppListScreen(
             y < last.offset + last.size - info.viewportStartOffset
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(listConnection)
-            .pointerInput(doubleTapToLock, listState, scrub.active) {
-                if (scrub.active) return@pointerInput
+            .pointerInput(doubleTapToLock, listState, scrub.active, inspectorTarget != null) {
+                if (scrub.active || inspectorTarget != null) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val start = down.position
@@ -899,6 +904,7 @@ fun AppListScreen(
                 )
             }
         }
+    }
 
         AppRootInspectorOverlay(
             target = inspectorTarget,
@@ -1106,14 +1112,15 @@ private fun AppRow(
             },
         )
     } else {
-        Modifier.pointerInput(app.key, enabled, hapticsEnabled) {
-            if (!enabled) return@pointerInput
+        val currentEnabled by rememberUpdatedState(enabled)
+        Modifier.pointerInput(app.key, hapticsEnabled) {
             val holdTimeoutMs = 280L
             val triggerPx = with(density) { 46.dp.toPx() }
             val maxVisualPullPx = with(density) { 58.dp.toPx() }
             val slop = viewConfiguration.touchSlop
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
+                if (!currentEnabled) return@awaitEachGesture
                 touchPosition.value = down.position
                 holdDragPressed = true
                 var triggeredInspector = false

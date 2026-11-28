@@ -173,7 +173,7 @@ fun AppRootInspectorOverlay(
     val currentTarget = activeTarget ?: return
     val progress = openAnim.value.coerceIn(0f, 1f)
 
-    BackHandler(enabled = target != null) {
+    BackHandler(enabled = activeTarget != null) {
         onDismiss()
     }
 
