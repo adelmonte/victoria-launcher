@@ -27,6 +27,7 @@
   <a href="#personalizacao">Personalização</a> •
   <a href="#pesquisa">Pesquisa</a> •
   <a href="#papeis-de-parede">Wallpapers</a> •
+  <a href="monitor-de-apps">Monitor</a>
   <a href="#recursos">Recursos</a> •
   <a href="#download">Download</a> •
   <a href="#documentacao">Documentação</a>
@@ -73,6 +74,18 @@
 - **Live Wallpapers:** Suporte a vídeos e papéis de parede animados com baixo consumo de bateria.
 - **Wallpaper Diário Automático:** Rotação automática a cada 24 horas para renovar o visual do aparelho.
 - **Cores Dinâmicas:** As cores do sistema e dos ícones adaptam-se imediatamente ao papel de parede escolhido.
+
+---
+
+<a id="monitor-de-apps></a>
+
+<p align="center">
+  <img src="docs\screenshots\screenshot_inspection_center.png" width="75%" alt="Monitor de Aplicativos"/>
+</p>
+
+- **Inspecione o que seus apps fazem** Veja consumo de CPU, RAM, Bateria e muito mais.
+- **Consumo de Internet ao Vivo** Acompanhe o consumo de internet ao vivo via comandos de superusuário.
+- **Visualização de Permissões** Monitore o que seus apps podem fazer
 
 ---
 
