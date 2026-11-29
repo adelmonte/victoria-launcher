@@ -27,7 +27,7 @@
   <a href="#personalizacao">Personalização</a> •
   <a href="#pesquisa">Pesquisa</a> •
   <a href="#papeis-de-parede">Wallpapers</a> •
-  <a href="monitor-de-apps">Monitor</a>
+  <a href="monitor-de-apps">Monitor</a> •
   <a href="#recursos">Recursos</a> •
   <a href="#download">Download</a> •
   <a href="#documentacao">Documentação</a>
@@ -77,7 +77,7 @@
 
 ---
 
-<a id="monitor-de-apps></a>
+<a id="monitor-de-apps"></a>
 
 <p align="center">
   <img src="docs\screenshots\screenshot_inspection_center.png" width="75%" alt="Monitor de Aplicativos"/>
