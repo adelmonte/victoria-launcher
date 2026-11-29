@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Folder name</string>
     <string name="home_folder_use_previews">Use app previews</string>
     <string name="home_display_name_label">Display name</string>
+    <string name="search_nickname_label">Search nicknames</string>
+    <string name="search_nickname_hint">Other names search finds it by, never shown</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Side padding</string>

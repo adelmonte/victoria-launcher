@@ -31,6 +31,8 @@
     <string name="home_folder_name_label">Ordnername</string>
     <string name="home_folder_use_previews">App-Vorschauen verwenden</string>
     <string name="home_display_name_label">Anzeigename</string>
+    <string name="search_nickname_label">Suchnamen</string>
+    <string name="search_nickname_hint">Weitere Namen, unter denen die Suche es findet; werden nie angezeigt</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Seitenabstand</string>

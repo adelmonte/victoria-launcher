@@ -27,22 +27,37 @@ fun EditAppDialog(
     /** Receives whatever is typed, because picking an icon navigates away from this dialog. */
     onChangeIcon: (String) -> Unit,
     onDismiss: () -> Unit,
+    /** Other names search finds it by (#206); null leaves the field out. */
+    currentNickname: String? = null,
+    onConfirmNickname: (String?) -> Unit = {},
 ) {
     var text by remember { mutableStateOf(currentName) }
+    var nickname by remember { mutableStateOf(currentNickname.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.action_edit_icon_and_name)) },
         text = {
             Column {
                 OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.home_display_name_label)) })
+                if (currentNickname != null) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = nickname,
+                        onValueChange = { nickname = it },
+                        label = { Text(stringResource(R.string.search_nickname_label)) },
+                        supportingText = { Text(stringResource(R.string.search_nickname_hint)) },
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { onChangeIcon(text) }) { Text(stringResource(R.string.action_change_icon)) }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirmName(text) }) { Text(stringResource(R.string.action_save)) } },
+        confirmButton = {
+            TextButton(onClick = { onConfirmNickname(nickname); onConfirmName(text) }) { Text(stringResource(R.string.action_save)) }
+        },
         dismissButton = {
             Row {
-                TextButton(onClick = { onConfirmName(null) }) { Text(stringResource(R.string.action_reset)) }
+                TextButton(onClick = { onConfirmNickname(null); onConfirmName(null) }) { Text(stringResource(R.string.action_reset)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },

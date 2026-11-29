@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Название папки</string>
     <string name="home_folder_use_previews">Использовать миниатюры приложений</string>
     <string name="home_display_name_label">Отображаемое имя</string>
+    <string name="search_nickname_label">Псевдонимы для поиска</string>
+    <string name="search_nickname_hint">Другие имена, по которым его найдёт поиск; не показываются</string>
 
     <!-- Режим редактирования -->
     <string name="handle_side_padding">Боковой отступ</string>

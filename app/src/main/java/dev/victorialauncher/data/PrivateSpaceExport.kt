@@ -23,6 +23,7 @@ internal const val PREF_FOLDERS = "folders_json"
 internal const val PREF_HIDDEN_APPS = "hidden_apps"
 internal const val PREF_FREQUENT_EXCLUDED = "frequent_excluded"
 internal const val PREF_NAME_OVERRIDES = "name_overrides_json"
+internal const val PREF_SEARCH_NICKNAMES = "search_nicknames_json"
 internal const val PREF_ICON_OVERRIDES = "icon_overrides_json"
 internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
 internal const val PREF_QUICK_LAUNCH_LEFT = "quick_launch_left_key"
@@ -66,7 +67,7 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
         PREF_HIDDEN_APPS, PREF_FREQUENT_EXCLUDED ->
             (value as? Set<*>)?.let { stripStringSet(it, isPrivate) } ?: value
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
-        PREF_NAME_OVERRIDES, PREF_ICON_OVERRIDES, PREF_LAUNCH_COUNTS ->
+        PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_ICON_OVERRIDES, PREF_LAUNCH_COUNTS ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
         PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT -> {
             // Not `?.let { ... } ?: value`: that Elvis would mistake the deliberate null this

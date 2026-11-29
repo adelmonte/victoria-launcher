@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Enw ffolder</string>
     <string name="home_folder_use_previews">Defnyddio rhagolygon ap</string>
     <string name="home_display_name_label">Enw arddangos</string>
+    <string name="search_nickname_label">Llysenwau chwilio</string>
+    <string name="search_nickname_hint">Enwau eraill y mae chwilio\'n dod o hyd iddo wrthynt, byth yn cael eu dangos</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Padin ochr</string>

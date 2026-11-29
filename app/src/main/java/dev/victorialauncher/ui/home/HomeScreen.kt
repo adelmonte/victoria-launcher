@@ -291,6 +291,9 @@ fun HomeScreen(
     onExpandShade: () -> Unit,
     onManageFavorites: () -> Unit,
     onSetName: (AppInfo, String?) -> Unit,
+    /** Other names search finds an app by (#206). */
+    searchNicknames: Map<String, String> = emptyMap(),
+    onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onUnpinShortcut: (AppInfo) -> Unit,
@@ -1364,6 +1367,8 @@ fun HomeScreen(
                 renameDialogFor = null
             },
             onDismiss = { renameDialogFor = null },
+            currentNickname = searchNicknames[app.key].orEmpty(),
+            onConfirmNickname = { onSetNickname(app, it) },
         )
     }
     }

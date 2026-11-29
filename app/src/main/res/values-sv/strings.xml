@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Mappnamn</string>
     <string name="home_folder_use_previews">Använd appförhandsvisningar</string>
     <string name="home_display_name_label">Visningsnamn</string>
+    <string name="search_nickname_label">Söknamn</string>
+    <string name="search_nickname_hint">Andra namn som sökningen hittar den på, visas aldrig</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Sidoutfyllnad</string>

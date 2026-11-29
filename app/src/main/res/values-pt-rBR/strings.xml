@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Nome da pasta</string>
     <string name="home_folder_use_previews">Usar prévias dos apps</string>
     <string name="home_display_name_label">Nome de exibição</string>
+    <string name="search_nickname_label">Apelidos de busca</string>
+    <string name="search_nickname_hint">Outros nomes pelos quais a busca o encontra; nunca são mostrados</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Margem lateral</string>

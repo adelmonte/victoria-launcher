@@ -310,6 +310,7 @@ fun HomeRoute(
     var homeEditMode by remember { mutableStateOf(false) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     var folderMoveFor by remember { mutableStateOf<Folder?>(null) }
+    val searchNicknames by app.prefs.searchNicknames.collectAsState(initial = emptyMap())
     // Asked first: it sits at the bottom of the menu where the other menus keep settings, and
     // a folder's arrangement and widgets cannot be had back.
     var folderToDelete by remember { mutableStateOf<Folder?>(null) }
@@ -889,6 +890,8 @@ fun HomeRoute(
                 },
                 onManageFavorites = { onNavigate("favorites") },
                 onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
+                searchNicknames = searchNicknames,
+                onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
                 onChangeIcon = { appInfo -> onNavigate(iconPickerRoute(appInfo.key)) },
                 onAppInfo = { app.appRepository.openAppInfo(it) },
                 onUnpinShortcut = { app.appRepository.unpin(it) },
@@ -952,6 +955,8 @@ fun HomeRoute(
                     }
                 },
                 onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
+                searchNicknames = searchNicknames,
+                onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
                 onChangeIcon = { appInfo ->
                     closeAppList()
                     onNavigate(iconPickerRoute(appInfo.key))

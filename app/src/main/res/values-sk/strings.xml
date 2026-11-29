@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Názov priečinka</string>
     <string name="home_folder_use_previews">Používajte náhľady aplikácií</string>
     <string name="home_display_name_label">Zobrazovaný názov</string>
+    <string name="search_nickname_label">Prezývky na hľadanie</string>
+    <string name="search_nickname_hint">Ďalšie názvy, podľa ktorých ju nájde hľadanie; nikdy sa nezobrazia</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Bočné odsadenie</string>

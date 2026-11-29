@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Dosieruja nomo</string>
     <string name="home_folder_use_previews">Uzi antaŭrigardojn de aplikaĵoj</string>
     <string name="home_display_name_label">Montrata nomo</string>
+    <string name="search_nickname_label">Serĉaj kromnomoj</string>
+    <string name="search_nickname_hint">Aliaj nomoj, per kiuj serĉo trovas ĝin; neniam montrataj</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Flanka marĝeno</string>

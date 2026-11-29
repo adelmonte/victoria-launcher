@@ -32,6 +32,8 @@
     <string name="home_folder_name_label">Nombre de la carpeta</string>
     <string name="home_folder_use_previews">Usar vistas previas de las aplicaciones</string>
     <string name="home_display_name_label">Nombre mostrado</string>
+    <string name="search_nickname_label">Apodos de búsqueda</string>
+    <string name="search_nickname_hint">Otros nombres con los que la búsqueda la encuentra; nunca se muestran</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Margen lateral</string>

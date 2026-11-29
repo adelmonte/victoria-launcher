@@ -161,6 +161,7 @@ class Prefs(private val context: Context) {
         val FAVORITES = stringPreferencesKey(PREF_FAVORITES)
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
+        val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
         val ICON_OVERRIDES = stringPreferencesKey(PREF_ICON_OVERRIDES)
         val ICON_SIZE_DP = intPreferencesKey("icon_size_dp")
         val LABEL_SIZE_SP = intPreferencesKey("label_size_sp")
@@ -414,6 +415,10 @@ class Prefs(private val context: Context) {
 
     val nameOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.NAME_OVERRIDES]) }.distinctUntilChanged()
+
+    /** Other names search finds an app by, never shown (#206). */
+    val searchNicknames: Flow<Map<String, String>> =
+        data.map { pref -> jsonToMap(pref[Keys.SEARCH_NICKNAMES]) }.distinctUntilChanged()
 
     val iconOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
@@ -1017,6 +1022,9 @@ class Prefs(private val context: Context) {
             val names = jsonToMap(pref[Keys.NAME_OVERRIDES])
             if (componentKey in names) pref[Keys.NAME_OVERRIDES] = mapToJson(names - componentKey)
 
+            val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
+            if (componentKey in nicknames) pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames - componentKey)
+
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             if (componentKey in icons) pref[Keys.ICON_OVERRIDES] = mapToJson(icons - componentKey)
 
@@ -1045,11 +1053,12 @@ class Prefs(private val context: Context) {
             val favorites = readFavorites(pref)
             val folders = foldersFromJson(pref[Keys.FOLDERS])
             val names = jsonToMap(pref[Keys.NAME_OVERRIDES])
+            val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT)
-            val stored = favorites + folders.flatMap { it.apps } + names.keys + icons.keys + hidden +
+            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + icons.keys + hidden +
                 counts.keys + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
@@ -1061,6 +1070,7 @@ class Prefs(private val context: Context) {
                 remove(old)?.let { if (new !in this) this[new] = it }
             }
             pref[Keys.NAME_OVERRIDES] = mapToJson(names.toMutableMap().apply { follow() })
+            pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames.toMutableMap().apply { follow() })
             pref[Keys.ICON_OVERRIDES] = mapToJson(icons.toMutableMap().apply { follow() })
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
@@ -1198,6 +1208,14 @@ class Prefs(private val context: Context) {
             val map = jsonToMap(pref[Keys.NAME_OVERRIDES]).toMutableMap()
             if (name.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = name
             pref[Keys.NAME_OVERRIDES] = mapToJson(map)
+        }
+    }
+
+    suspend fun setSearchNickname(componentKey: String, nickname: String?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_NICKNAMES]).toMutableMap()
+            if (nickname.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = nickname.trim()
+            pref[Keys.SEARCH_NICKNAMES] = mapToJson(map)
         }
     }
 
