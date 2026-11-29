@@ -97,8 +97,6 @@
 - **Backup & Restauração:** Salve e recupere suas configurações facilmente em arquivo JSON.
 - **Atualizador Embutido:** Notificação de novidades e atualização direta pelo app via GitHub Releases.
 
->  **Monitoramento Avançado:** Para monitorar processos, RAM e terminal de logs, utilize o app irmão [**MAY Task Manager**](https://github.com/S-Marcos-S/MAY---Task-Manager).
-
 ---
 
 <a id="download"></a>
