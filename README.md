@@ -114,5 +114,5 @@ Baixe o APK da versão mais recente na aba **[Releases](https://github.com/S-Mar
 ##  Documentação & Créditos
 
 - **Documentação:** [Arquitetura](docs/ARCHITECTURE.md) • [Funcionalidades](docs/FEATURES_GUIDE.md) • [Theming](docs/THEMING_AND_UI.md) • [Contribuição](docs/CONTRIBUTING.md)
-- **Créditos:** Inspirado nos conceitos de lista do [Niagara Launcher](https://niagaralauncher.app), [LogFox](https://github.com/F0x1d/LogFox), [BatStats](https://github.com/mlm-games/BatStats) e [Grace Launcher](https://github.com/Galaxy-rio/GraceLauncher).
+- **Créditos:** Tela de edição do relógio inspirado no app [Grace Launcher](https://github.com/Galaxy-rio/GraceLauncher).
 - **Licença:** Distribuído sob a licença [GPL-3.0-or-later](LICENSE).
