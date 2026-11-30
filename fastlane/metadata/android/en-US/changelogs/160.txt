@@ -1,0 +1,3 @@
+• Now Playing can be dragged anywhere on the home screen in Edit layout
+• A widget can get its own spot (long-press it), to sit apart from the others, e.g. below your favorites
+• The A-Z letters stay clear of widgets above and below your favorites
