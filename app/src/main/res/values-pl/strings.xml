@@ -131,6 +131,8 @@
     <string name="settings_double_tap_lock_detail">Stuknij dwukrotnie w pasek A–Z</string>
     <string name="settings_lock_needs_accessibility">Wymaga włączenia Victoria Launcher w Ułatwieniach dostępu. Jeśli przełącznik jest nieaktywny (szary), otwórz Informacje o aplikacji i zezwól najpierw na ustawienia ograniczone z menu ⋮.</string>
     <string name="settings_az_visibility">Pokaż A–Z na ekranie startowym</string>
+    <string name="settings_az_clear_widgets">Litery z dala od widżetów</string>
+    <string name="settings_az_clear_widgets_detail">Automatyczny zakres paska A-Z mieści się między widżetami nad i pod ulubionymi</string>
     <string name="az_visibility_never">Nigdy</string>
     <string name="az_visibility_landscape">W poziomie</string>
     <string name="az_visibility_always">Zawsze</string>
@@ -378,6 +380,8 @@
     <string name="widget_remove_this">Usuń ten widżet</string>
     <string name="widget_unavailable">Ten widżet nie jest już dostępny</string>
     <string name="widget_change_settings">Zmień ustawienia widżetu</string>
+    <string name="widget_place_alone">Daj mu własne miejsce</string>
+    <string name="widget_place_with_others">Wróć do pozostałych widżetów</string>
     <string name="widget_none_found">Nie znaleziono widżetów na tym urządzeniu.</string>
 
     <!-- Pinned shortcuts -->

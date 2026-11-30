@@ -150,6 +150,8 @@
     <string name="settings_double_tap_lock_detail">Toque duas vezes na barra A-Z</string>
     <string name="settings_lock_needs_accessibility">Requer o Victoria Launcher ativado em Acessibilidade. Se essa chave estiver esmaecida, abra Informações do app e permita as configurações restritas no menu ⋮ primeiro.</string>
     <string name="settings_az_visibility">Mostrar A-Z na tela inicial</string>
+    <string name="settings_az_clear_widgets">Manter as letras longe dos widgets</string>
+    <string name="settings_az_clear_widgets_detail">O alcance automático da barra A-Z fica entre os widgets acima e abaixo dos seus favoritos</string>
     <string name="az_visibility_never">Nunca</string>
     <string name="az_visibility_landscape">Paisagem</string>
     <string name="az_visibility_always">Sempre</string>
@@ -409,6 +411,8 @@
     <string name="widget_remove_this">Remover este widget</string>
     <string name="widget_unavailable">Este widget não está mais disponível</string>
     <string name="widget_change_settings">Alterar configurações do widget</string>
+    <string name="widget_place_alone">Dar um lugar próprio</string>
+    <string name="widget_place_with_others">Voltar para junto dos outros widgets</string>
     <string name="widget_none_found">Nenhum widget encontrado neste dispositivo.</string>
 
     <!-- Pinned shortcuts -->

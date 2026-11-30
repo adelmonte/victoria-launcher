@@ -30,12 +30,18 @@ object ScrubberGeometry {
      * has a row's height to divide between its letters, which is a strip with nothing in it
      * anyone could hit or read. Below a minimum it grows around its own middle instead, so it
      * stays where the favorites are without being their size.
+     *
+     * Growing stays between [ceilingPx] and [floorPx] where there is room, which is where the
+     * widgets above and below the favorites end and begin (#209). Without room it starts at
+     * the ceiling, so it is the widget below that the letters run into, if anything.
      */
     fun bandForFavorites(
         topPx: Float,
         bottomPx: Float,
         viewportPx: Float,
         minHeightPx: Float,
+        ceilingPx: Float = 0f,
+        floorPx: Float = viewportPx,
     ): ScrubBand {
         val height = (bottomPx - topPx).coerceAtLeast(0f)
         if (viewportPx <= 0f) return ScrubBand(topPx, height)
@@ -47,7 +53,9 @@ object ScrubberGeometry {
         }
         val wanted = minHeightPx.coerceAtMost(viewportPx)
         val center = (topPx + bottomPx) / 2f
-        val top = (center - wanted / 2f).coerceIn(0f, viewportPx - wanted)
+        val low = ceilingPx.coerceIn(0f, viewportPx - wanted)
+        val high = (floorPx - wanted).coerceAtMost(viewportPx - wanted)
+        val top = if (high >= low) (center - wanted / 2f).coerceIn(low, high) else low
         return ScrubBand(top, wanted)
     }
 

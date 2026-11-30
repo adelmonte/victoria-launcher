@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import dev.victorialauncher.ui.home.HomeLayout
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
 import kotlinx.coroutines.flow.Flow
@@ -208,6 +209,9 @@ class Prefs(private val context: Context) {
         val NOW_PLAYING_ENABLED = booleanPreferencesKey("now_playing_enabled")
         val WIDGET_ID = intPreferencesKey("widget_id")
         val WIDGET_POSITION = intPreferencesKey("widget_position")
+        val HOME_LAYOUT = stringPreferencesKey("home_layout")
+        val LONE_WIDGET_HEIGHTS = stringPreferencesKey("lone_widget_heights")
+        val AZ_CLEAR_OF_WIDGETS = booleanPreferencesKey("az_clear_of_widgets")
         val WIDGET_HEIGHT_DP = intPreferencesKey("widget_height_dp")
         val WIDGET_IDS = stringPreferencesKey("widget_ids")
         val WIDGETS_STACKED = booleanPreferencesKey("widgets_stacked")
@@ -590,6 +594,21 @@ class Prefs(private val context: Context) {
     val widgetId: Flow<Int> = data.map { it[Keys.WIDGET_ID] ?: -1 }.distinctUntilChanged()
     /** Index into the merged (favorites + widget) home list where the widget sits. 0 = top. */
     val widgetPosition: Flow<Int> = data.map { it[Keys.WIDGET_POSITION] ?: 0 }.distinctUntilChanged()
+
+    /** Where the widget slot, Now Playing and lone widgets sit; see HomeLayout (#208). */
+    val homeLayout: Flow<String?> = data.map { it[Keys.HOME_LAYOUT] }.distinctUntilChanged()
+
+    /** Heights of the widgets given a place of their own, by widget id. */
+    val loneWidgetHeights: Flow<Map<Int, Int>> = data.map { pref ->
+        jsonToMap(pref[Keys.LONE_WIDGET_HEIGHTS]).mapNotNull { (k, v) ->
+            val id = k.toIntOrNull() ?: return@mapNotNull null
+            val h = v.toIntOrNull() ?: return@mapNotNull null
+            id to h
+        }.toMap()
+    }.distinctUntilChanged()
+
+    /** The automatic A-Z range stays clear of the widgets around the favorites (#209). */
+    val azClearOfWidgets: Flow<Boolean> = data.map { it[Keys.AZ_CLEAR_OF_WIDGETS] ?: true }.distinctUntilChanged()
     val widgetHeightDp: Flow<Int> = data.map { it[Keys.WIDGET_HEIGHT_DP] ?: 180 }.distinctUntilChanged()
 
     /** Home widgets one under another instead of swiped between (#128). */
@@ -1407,7 +1426,42 @@ class Prefs(private val context: Context) {
     }
 
     suspend fun removeWidgetId(id: Int) {
-        context.dataStore.edit { pref -> pref.writeWidgetIds(readWidgetIds(pref) - id) }
+        context.dataStore.edit { pref ->
+            pref.writeWidgetIds(readWidgetIds(pref) - id)
+            pref[Keys.HOME_LAYOUT]?.let { raw ->
+                val layout = HomeLayout.parse(raw, pref[Keys.WIDGET_POSITION] ?: 0, hasWidget = true)
+                pref[Keys.HOME_LAYOUT] = HomeLayout.encode(HomeLayout.attach(layout, id))
+            }
+        }
+    }
+
+    suspend fun setHomeLayout(raw: String, widgetPosition: Int) {
+        context.dataStore.edit {
+            it[Keys.HOME_LAYOUT] = raw
+            it[Keys.WIDGET_POSITION] = widgetPosition
+        }
+    }
+
+    /** Gives a widget its own place on the home screen, or with [lone] false puts it back. */
+    suspend fun setWidgetLone(id: Int, lone: Boolean) {
+        context.dataStore.edit { pref ->
+            val layout = HomeLayout.parse(pref[Keys.HOME_LAYOUT], pref[Keys.WIDGET_POSITION] ?: 0, hasWidget = true)
+            pref[Keys.HOME_LAYOUT] = HomeLayout.encode(
+                if (lone) HomeLayout.detach(layout, id) else HomeLayout.attach(layout, id),
+            )
+        }
+    }
+
+    suspend fun setLoneWidgetHeight(id: Int, heightDp: Int) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.LONE_WIDGET_HEIGHTS]).toMutableMap()
+            map[id.toString()] = heightDp.toString()
+            pref[Keys.LONE_WIDGET_HEIGHTS] = mapToJson(map)
+        }
+    }
+
+    suspend fun setAzClearOfWidgets(v: Boolean) {
+        context.dataStore.edit { it[Keys.AZ_CLEAR_OF_WIDGETS] = v }
     }
 
     suspend fun setWidgetSidePaddingDp(v: Int) {

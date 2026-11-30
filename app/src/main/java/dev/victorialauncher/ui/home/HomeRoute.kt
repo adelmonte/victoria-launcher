@@ -300,6 +300,10 @@ fun HomeRoute(
     val scrub = remember { ScrubState() }
     var viewportHeightPx by remember { mutableIntStateOf(0) }
     var favBounds by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
+    val homeLayoutRaw by app.prefs.homeLayout.collectAsState(initial = null)
+    val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
+    val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
     // Enough height for every letter to be worth aiming at. Counted per letter rather than set
     // as one number, since an alphabet with accents in it has more letters to find room for.
     val minBandHeightPx = with(LocalDensity.current) {
@@ -364,11 +368,19 @@ fun HomeRoute(
     // out before the app list has loaded, there are no letters yet to need room, and the strip
     // stayed the height of the favorites until they next moved (#171).
     val favBand = favBounds?.let { (top, bottom) ->
+        // The widgets and Now Playing nearest the favorites above and below, if any (#209).
+        val clear = azClearOfWidgets
+        val ceiling = if (!clear) 0f else widgetBlocks
+            .filter { (t, b) -> (t + b) / 2f < top }.maxOfOrNull { it.second } ?: 0f
+        val floor = if (!clear) viewportHeightPx.toFloat() else widgetBlocks
+            .filter { (t, b) -> (t + b) / 2f > bottom }.minOfOrNull { it.first } ?: viewportHeightPx.toFloat()
         ScrubberGeometry.bandForFavorites(
             topPx = top,
             bottomPx = bottom,
             viewportPx = viewportHeightPx.toFloat(),
             minHeightPx = minBandHeightPx,
+            ceilingPx = ceiling,
+            floorPx = floor,
         )
     }
     val band = liveBand ?: storedBand ?: favBand ?: ScrubBand.fallbackFor(viewportHeightPx)
@@ -774,7 +786,7 @@ fun HomeRoute(
                 onMoveFolder = { folderMoveFor = it },
                 onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
                 onMoveToFolder = { folderPickerFor = it },
-                onReorderHome = { newFavKeys, newWidgetPos ->
+                onReorderHome = { newFavKeys, newLayout, newWidgetPos ->
                     scope.launch {
                         // The home screen draws only the favorites that resolve to a row, and
                         // this hands back the order of what it drew. Written as it stands, that
@@ -783,8 +795,17 @@ fun HomeRoute(
                         // do. Whatever drew no row goes back where it was.
                         val drawn = newFavKeys.toSet()
                         app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
-                        app.prefs.setWidgetPosition(newWidgetPos)
+                        app.prefs.setHomeLayout(newLayout, newWidgetPos)
                     }
+                },
+                homeLayoutRaw = homeLayoutRaw,
+                loneWidgetHeights = loneWidgetHeights,
+                onSetLoneWidgetHeight = { id, h -> scope.launch { app.prefs.setLoneWidgetHeight(id, h) } },
+                onSetWidgetLone = { id, lone -> scope.launch { app.prefs.setWidgetLone(id, lone) } },
+                onBlocksChanged = { blocks ->
+                    // Held while the list is up or the layout is being edited, as the
+                    // favorites' own bounds are below.
+                    if (!appListVisible && !homeEditMode) widgetBlocks = blocks
                 },
                 onCommitPadding = { slot: PaddingSlot, value: Int ->
                     scope.launch { app.prefs.setHomePadding(slot, value) }

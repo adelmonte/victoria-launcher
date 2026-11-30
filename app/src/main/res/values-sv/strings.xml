@@ -151,6 +151,8 @@
     <string name="settings_double_tap_lock_detail">Tryck två gånger på A-Z-remsan</string>
     <string name="settings_lock_needs_accessibility">Victoria Launcher måste vara aktiverad under Tillgänglighet. Om den brytaren är gråmarkerad, öppna Appinfo och tillåt blockerade inställningar från ⋮-menyn först.</string>
     <string name="settings_az_visibility">Visa A-Z på startskärmen</string>
+    <string name="settings_az_clear_widgets">Håll bokstäverna borta från widgetar</string>
+    <string name="settings_az_clear_widgets_detail">A-Ö-listens automatiska område håller sig mellan widgetarna ovanför och under favoriterna</string>
     <string name="az_visibility_never">Aldrig</string>
     <string name="az_visibility_landscape">Liggande</string>
     <string name="az_visibility_always">Alltid</string>
@@ -410,6 +412,8 @@
     <string name="widget_remove_this">Ta bort den här widgeten</string>
     <string name="widget_unavailable">Den här widgeten är inte längre tillgänglig</string>
     <string name="widget_change_settings">Ändra widgetinställningar</string>
+    <string name="widget_place_alone">Ge den en egen plats</string>
+    <string name="widget_place_with_others">Lägg tillbaka bland de andra widgetarna</string>
     <string name="widget_none_found">Inga widgetar hittades på den här enheten.</string>
 
     <!-- Pinned shortcuts -->

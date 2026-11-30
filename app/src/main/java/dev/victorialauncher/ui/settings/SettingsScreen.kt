@@ -222,9 +222,11 @@ fun SettingsScreen(
     sectionTopPercent: Int,
     onSetSectionTopPercent: (Int) -> Unit,
     closeFolderOnLaunch: Boolean,
+    azClearOfWidgets: Boolean,
     oneFolderOpen: Boolean,
     hideNavBar: Boolean,
     onSetCloseFolderOnLaunch: (Boolean) -> Unit,
+    onSetAzClearOfWidgets: (Boolean) -> Unit,
     onSetOneFolderOpen: (Boolean) -> Unit,
     onSetHideNavBar: (Boolean) -> Unit,
     favoritesSource: FavoritesSource,
@@ -579,6 +581,13 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_sort_by_color),
                 detail = stringResource(R.string.settings_sort_by_color_detail),
                 checked = sortByIconColor, onCheckedChange = onSetSortByIconColor,
+            )
+        },
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_az_clear_widgets), "alphabet strip a-z widget overlap range") {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_az_clear_widgets),
+                detail = stringResource(R.string.settings_az_clear_widgets_detail),
+                checked = azClearOfWidgets, onCheckedChange = onSetAzClearOfWidgets,
             )
         },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_az_visibility), "alphabet strip a-z") {

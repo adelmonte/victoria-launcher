@@ -208,6 +208,8 @@
     <string name="widget_remove_this">Dieses Widget entfernen</string>
     <string name="widget_unavailable">Dieses Widget ist nicht mehr verfügbar</string>
     <string name="widget_change_settings">Widget-Einstellungen ändern</string>
+    <string name="widget_place_alone">Eigenen Platz geben</string>
+    <string name="widget_place_with_others">Zurück zu den anderen Widgets</string>
     <string name="widget_none_found">Auf diesem Gerät wurden keine Widgets gefunden.</string>
 
     <!-- Now Playing -->
@@ -277,6 +279,8 @@
     <string name="settings_ripple_stiffness">Folgestärke</string>
     <string name="settings_ripple_reset">Welle auf Standard zurücksetzen</string>
     <string name="settings_az_visibility">A-Z auf dem Startbildschirm zeigen</string>
+    <string name="settings_az_clear_widgets">Buchstaben von Widgets fernhalten</string>
+    <string name="settings_az_clear_widgets_detail">Der automatische Bereich der A-Z-Leiste bleibt zwischen den Widgets über und unter den Favoriten</string>
     <string name="az_visibility_never">Nie</string>
     <string name="az_visibility_landscape">Im Querformat</string>
     <string name="az_visibility_always">Immer</string>

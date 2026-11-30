@@ -73,4 +73,24 @@ class ScrubberGeometryTest {
         assertEquals(1000f, bandOnlyHeightPx(band, limitPx = 2400f), 0.01f)
         assertEquals(0f, bandOnlyHeightPx(band, limitPx = 1000f), 0.01f)
     }
+
+    @Test
+    fun `a short band grows below a widget above it, not into it`() {
+        // Favorites 900..1000, a widget ending at 850: grown around the middle it would start
+        // at 700, inside the widget.
+        val band = ScrubberGeometry.bandForFavorites(
+            topPx = 900f, bottomPx = 1000f, viewportPx = 2000f, minHeightPx = 500f, ceilingPx = 850f,
+        )
+        assertEquals(850f, band.topPx, 0.01f)
+        assertEquals(500f, band.heightPx, 0.01f)
+    }
+
+    @Test
+    fun `with no room between widgets it starts at the one above`() {
+        val band = ScrubberGeometry.bandForFavorites(
+            topPx = 900f, bottomPx = 1000f, viewportPx = 2000f, minHeightPx = 500f,
+            ceilingPx = 850f, floorPx = 1100f,
+        )
+        assertEquals(850f, band.topPx, 0.01f)
+    }
 }

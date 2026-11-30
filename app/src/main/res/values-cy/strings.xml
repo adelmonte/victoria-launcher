@@ -152,6 +152,8 @@
     <string name="settings_double_tap_lock_detail">Tapiwch y stribed A-Z ddwywaith</string>
     <string name="settings_lock_needs_accessibility">Angen galluogi Victoria Launcher o dan Hygyrchedd. Os yw\'r switsh hwnnw\'n llwyd, agorwch Wybodaeth ap a chaniatewch osodiadau cyfyngedig o\'r ddewislen ⋮ yn gyntaf.</string>
     <string name="settings_az_visibility">Dangos A-Z ar y sgrin gartref</string>
+    <string name="settings_az_clear_widgets">Cadw\'r llythrennau oddi ar declynnau</string>
+    <string name="settings_az_clear_widgets_detail">Mae ystod awtomatig y stribed A-Z yn aros rhwng y teclynnau uwchben ac o dan eich ffefrynnau</string>
     <string name="az_visibility_never">Byth</string>
     <string name="az_visibility_landscape">Tirwedd</string>
     <string name="az_visibility_always">Bob amser</string>
@@ -411,6 +413,8 @@
     <string name="widget_remove_this">Tynnu\'r teclyn hwn</string>
     <string name="widget_unavailable">Nid yw\'r teclyn hwn ar gael bellach</string>
     <string name="widget_change_settings">Newid gosodiadau teclyn</string>
+    <string name="widget_place_alone">Rhoi ei le ei hun iddo</string>
+    <string name="widget_place_with_others">Rhoi\'n ôl gyda\'r teclynnau eraill</string>
     <string name="widget_none_found">Ni chanfuwyd teclynnau ar y ddyfais hon.</string>
 
     <!-- Pinned shortcuts -->

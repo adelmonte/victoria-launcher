@@ -151,6 +151,8 @@
     <string name="settings_double_tap_lock_detail">Frapeti la A-Z strion dufoje</string>
     <string name="settings_lock_needs_accessibility">Bezonas ke Victoria Launcher estu ebligita sub Alirebleco. Se tiu ŝaltilo estas griza, unue malfermu Aplikaĵajn informojn kaj permesu limigitajn agordojn el la ⋮ menuo.</string>
     <string name="settings_az_visibility">Montri A-Z sur la hejma ekrano</string>
+    <string name="settings_az_clear_widgets">Teni la literojn for de fenestraĵoj</string>
+    <string name="settings_az_clear_widgets_detail">La aŭtomata amplekso de la A-Z-strio restas inter la fenestraĵoj super kaj sub viaj ŝatataj</string>
     <string name="az_visibility_never">Neniam</string>
     <string name="az_visibility_landscape">Pejzaĝa</string>
     <string name="az_visibility_always">Ĉiam</string>
@@ -410,6 +412,8 @@
     <string name="widget_remove_this">Forigi ĉi tiun fenestraĵon</string>
     <string name="widget_unavailable">Ĉi tiu fenestraĵo ne plu estas disponebla</string>
     <string name="widget_change_settings">Ŝanĝi agordojn de la fenestraĵo</string>
+    <string name="widget_place_alone">Doni al ĝi propran lokon</string>
+    <string name="widget_place_with_others">Remeti kun la aliaj fenestraĵoj</string>
     <string name="widget_none_found">Neniuj fenestraĵoj trovitaj en ĉi tiu aparato.</string>
 
     <!-- Pinned shortcuts -->

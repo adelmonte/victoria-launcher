@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -116,6 +117,10 @@ fun WidgetSlot(
     /** Bumped when HOME is pressed on a home screen already showing, so the stack goes back. */
     homeIntentTick: Int,
     modifier: Modifier = Modifier,
+    /** Set to offer taking a widget out to a place of its own on the home screen (#208). */
+    onPlaceAlone: ((Int) -> Unit)? = null,
+    /** Set on a widget in a place of its own, to put it back with the others. */
+    onPlaceWithOthers: ((Int) -> Unit)? = null,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
@@ -259,6 +264,20 @@ fun WidgetSlot(
                     leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
                     onClick = { menuExpanded = false; actions.onWidgetSettings(id) },
                 )
+                onPlaceAlone?.let { place ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.widget_place_alone)) },
+                        leadingIcon = { Icon(Icons.Filled.OpenWith, contentDescription = null) },
+                        onClick = { menuExpanded = false; place(id) },
+                    )
+                }
+                onPlaceWithOthers?.let { place ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.widget_place_with_others)) },
+                        leadingIcon = { Icon(Icons.Filled.OpenWith, contentDescription = null) },
+                        onClick = { menuExpanded = false; place(id) },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.widget_add_another)) },
                     leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },

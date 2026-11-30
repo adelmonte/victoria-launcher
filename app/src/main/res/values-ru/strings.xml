@@ -101,6 +101,8 @@
     <string name="settings_double_tap_lock_detail">Коснитесь дважды по алфавитной волне</string>
     <string name="settings_lock_needs_accessibility">Требует включённой настройки в специальных возможностях. Если эта опция недоступна, разрешите доступ к настройкам в меню информации о приложении ( ⋮ ).</string>
     <string name="settings_az_visibility">Отображать алфавитную волну на главном экране</string>
+    <string name="settings_az_clear_widgets">Не заходить буквами на виджеты</string>
+    <string name="settings_az_clear_widgets_detail">Автоматический диапазон полосы A-Z держится между виджетами над и под избранным</string>
     <string name="az_visibility_never">Никогда</string>
     <string name="az_visibility_landscape">Только в ландшафтном</string>
     <string name="az_visibility_always">Всегда</string>
@@ -230,6 +232,8 @@
     <string name="widget_remove_this">Убрать виджет</string>
     <string name="widget_unavailable">Виджет не доступен</string>
     <string name="widget_change_settings">Настройки виджета</string>
+    <string name="widget_place_alone">Отдельное место</string>
+    <string name="widget_place_with_others">Вернуть к остальным виджетам</string>
     <string name="widget_none_found">Виджеты не найдены.</string>
 
     <!-- Сейчас играет -->

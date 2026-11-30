@@ -362,6 +362,7 @@ fun VictoriaNavHost(
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)
     val closeFolderOnLaunch by app.prefs.closeFolderOnLaunch.collectAsState(initial = false)
     val oneFolderOpen by app.prefs.oneFolderOpen.collectAsState(initial = false)
+    val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
     val hideNavBar by app.prefs.hideNavBar.collectAsState(initial = false)
     val showListHeaders by app.prefs.showListHeaders.collectAsState(initial = true)
     val showSettingsRow by app.prefs.showSettingsRow.collectAsState(initial = true)
@@ -851,6 +852,8 @@ fun VictoriaNavHost(
                 onSetSectionTopPercent = { scope.launch { app.prefs.setSectionTopPercent(it) } },
                 closeFolderOnLaunch = closeFolderOnLaunch,
                 onSetCloseFolderOnLaunch = { scope.launch { app.prefs.setCloseFolderOnLaunch(it) } },
+                azClearOfWidgets = azClearOfWidgets,
+                onSetAzClearOfWidgets = { scope.launch { app.prefs.setAzClearOfWidgets(it) } },
                 oneFolderOpen = oneFolderOpen,
                 onSetOneFolderOpen = { scope.launch { app.prefs.setOneFolderOpen(it) } },
                 hideNavBar = hideNavBar,

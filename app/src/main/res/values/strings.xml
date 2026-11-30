@@ -152,6 +152,8 @@
     <string name="settings_double_tap_lock_detail">Tap the A-Z strip twice</string>
     <string name="settings_lock_needs_accessibility">Needs Victoria Launcher enabled under Accessibility. If that switch is greyed out, open App info and allow restricted settings from the ⋮ menu first.</string>
     <string name="settings_az_visibility">Show A-Z on the home screen</string>
+    <string name="settings_az_clear_widgets">Keep the letters clear of widgets</string>
+    <string name="settings_az_clear_widgets_detail">The A-Z strip\'s automatic range stays between the widgets above and below your favorites</string>
     <string name="az_visibility_never">Never</string>
     <string name="az_visibility_landscape">Landscape</string>
     <string name="az_visibility_always">Always</string>
@@ -411,6 +413,8 @@
     <string name="widget_remove_this">Remove this widget</string>
     <string name="widget_unavailable">This widget is no longer available</string>
     <string name="widget_change_settings">Change widget settings</string>
+    <string name="widget_place_alone">Give it its own spot</string>
+    <string name="widget_place_with_others">Put back with the other widgets</string>
     <string name="widget_none_found">No widgets found on this device.</string>
 
     <!-- Pinned shortcuts -->

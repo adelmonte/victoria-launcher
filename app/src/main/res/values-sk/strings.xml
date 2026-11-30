@@ -152,6 +152,8 @@
     <string name="settings_double_tap_lock_detail">Dvakrát ťuknite na pásik A-Z</string>
     <string name="settings_lock_needs_accessibility">Je potrebné povoliť Victoria Launcher v sekcii Prístupnosť. Ak je tento prepínač sivý, najskôr otvorte informácie o aplikácii a povoliť obmedzené nastavenia z ⋮ menu.</string>
     <string name="settings_az_visibility">Zobraziť A-Z na domovskej obrazovke</string>
+    <string name="settings_az_clear_widgets">Písmená mimo miniaplikácií</string>
+    <string name="settings_az_clear_widgets_detail">Automatický rozsah pásu A-Z zostane medzi miniaplikáciami nad a pod obľúbenými</string>
     <string name="az_visibility_never">Nikdy</string>
     <string name="az_visibility_landscape">Na šírku</string>
     <string name="az_visibility_always">Vždy</string>
@@ -411,6 +413,8 @@
     <string name="widget_remove_this">Odstrániť tento widget</string>
     <string name="widget_unavailable">Tento widget už nie je dostupný</string>
     <string name="widget_change_settings">Zmeňte nastavenia widgetu</string>
+    <string name="widget_place_alone">Dať mu vlastné miesto</string>
+    <string name="widget_place_with_others">Vrátiť k ostatným miniaplikáciám</string>
     <string name="widget_none_found">Na tomto zariadení sa nenašli žiadne widgety.</string>
 
     <!-- Pinned shortcuts -->
