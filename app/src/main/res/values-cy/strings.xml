@@ -34,7 +34,7 @@
     <string name="home_display_name_label">Enw arddangos</string>
     <string name="search_nickname_label">Llysenwau chwilio</string>
     <string name="search_nickname_hint">Enwau eraill i ddod o hyd iddo wrth chwilio; ni chânt eu dangos byth</string>
-    
+
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Padin ochr</string>
     <string name="handle_widget_top">Brig y teclyn</string>
