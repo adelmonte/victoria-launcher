@@ -33,7 +33,7 @@
     <string name="home_folder_use_previews">Defnyddio rhagolygon ap</string>
     <string name="home_display_name_label">Enw arddangos</string>
     <string name="search_nickname_label">Llysenwau chwilio</string>
-    <string name="search_nickname_hint">Enwau eraill y mae chwilio\'n dod o hyd iddo wrthynt, byth yn cael eu dangos</string>
+    <string name="search_nickname_hint">Enwau eraill i ddod o hyd iddo wrth chwilio; ni chânt eu dangos byth</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Padin ochr</string>
@@ -152,7 +152,7 @@
     <string name="settings_double_tap_lock_detail">Tapiwch y stribed A-Z ddwywaith</string>
     <string name="settings_lock_needs_accessibility">Angen galluogi Victoria Launcher o dan Hygyrchedd. Os yw\'r switsh hwnnw\'n llwyd, agorwch Wybodaeth ap a chaniatewch osodiadau cyfyngedig o\'r ddewislen ⋮ yn gyntaf.</string>
     <string name="settings_az_visibility">Dangos A-Z ar y sgrin gartref</string>
-    <string name="settings_az_clear_widgets">Cadw\'r llythrennau oddi ar declynnau</string>
+    <string name="settings_az_clear_widgets">Cadw\'r llythrennau yn glir o\'r teclynnau</string>
     <string name="settings_az_clear_widgets_detail">Mae ystod awtomatig y stribed A-Z yn aros rhwng y teclynnau uwchben ac o dan eich ffefrynnau</string>
     <string name="az_visibility_never">Byth</string>
     <string name="az_visibility_landscape">Tirwedd</string>
