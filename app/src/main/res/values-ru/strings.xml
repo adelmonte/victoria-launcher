@@ -74,6 +74,8 @@
     <string name="settings_section_about">О приложении</string>
     <string name="settings_preview">Предпросмотр</string>
     <string name="settings_preview_sample">Пример приложения</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_detail">Использовать Victoria на другом языке, чем телефон. Виджеты тоже следуют ему</string>
     <string name="settings_icon_pack">Набор иконок</string>
     <string name="settings_icon_pack_default">По умолчанию</string>
     <string name="settings_icon_pack_no_icons">Отсутствует</string>
@@ -234,6 +236,10 @@
     <string name="widget_change_settings">Настройки виджета</string>
     <string name="widget_place_alone">Отдельное место</string>
     <string name="widget_place_with_others">Вернуть к остальным виджетам</string>
+    <string name="widget_move_left">Переместить влево</string>
+    <string name="widget_move_right">Переместить вправо</string>
+    <string name="widget_move_up">Переместить вверх</string>
+    <string name="widget_move_down">Переместить вниз</string>
     <string name="widget_none_found">Виджеты не найдены.</string>
 
     <!-- Сейчас играет -->
@@ -330,6 +336,8 @@
     <string name="settings_folders_at_top_detail">Вместе над буквой A, а не под своими буквами</string>
     <string name="settings_hide_folder_apps">Приложения папок только в папке</string>
     <string name="settings_hide_folder_apps_detail">Приложения из папки больше не показываются под своей буквой. Поиск по-прежнему их находит</string>
+    <string name="settings_close_list_folders">Закрывать папки при закрытии списка</string>
+    <string name="settings_close_list_folders_detail">Папки, открытые в списке приложений, будут закрыты при следующем открытии</string>
     <string name="folder_add_to_home">Добавить на главный экран</string>
     <string name="folder_remove_from_home">Убрать с главного экрана</string>
     <string name="settings_private_space_section_detail">Собирает приложения личного пространства под алфавитом, а не вперемешку, чтобы различать две копии приложения</string>

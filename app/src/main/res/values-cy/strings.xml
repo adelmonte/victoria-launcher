@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Apiau</string>
     <string name="settings_section_about">Ynghylch</string>
     <string name="settings_preview_sample">Ap sampl</string>
+    <string name="settings_language">Iaith</string>
+    <string name="settings_language_detail">Defnyddio Victoria mewn iaith wahanol i iaith y ffôn. Mae teclynnau\'n ei dilyn hefyd</string>
     <string name="settings_icon_pack">Pecyn eicon</string>
     <string name="settings_icon_pack_default">Rhagosodedig</string>
     <string name="settings_icons_favorites">Eiconau ar ffefrynnau</string>
@@ -217,6 +219,8 @@
     <string name="settings_folders_at_top_detail">Wedi\'u rhestru gyda\'i gilydd uwchben A, nid o dan eu llythrennau</string>
     <string name="settings_hide_folder_apps">Apiau ffolder yn eu ffolder yn unig</string>
     <string name="settings_hide_folder_apps_detail">Nid yw apiau mewn ffolder yn ymddangos o dan eu llythrennau eu hunain mwyach. Mae chwilio\'n dal i\'w canfod</string>
+    <string name="settings_close_list_folders">Cau ffolderi pan fydd y rhestr yn cau</string>
+    <string name="settings_close_list_folders_detail">Mae ffolderi a agoroch yn y rhestr apiau ar gau eto y tro nesaf y byddwch yn ei hagor</string>
     <string name="folder_add_to_home">Ychwanegu at y sgrin gartref</string>
     <string name="folder_remove_from_home">Tynnu o\'r sgrin gartref</string>
     <string name="settings_private_space_section_detail">Grwpio\'r apiau gofod preifat o dan yr wyddor yn lle eu cymysgu, fel bod modd dweud y ddau gopi o ap ar wahân</string>
@@ -415,6 +419,10 @@
     <string name="widget_change_settings">Newid gosodiadau teclyn</string>
     <string name="widget_place_alone">Rhoi ei le ei hun iddo</string>
     <string name="widget_place_with_others">Rhoi\'n ôl gyda\'r teclynnau eraill</string>
+    <string name="widget_move_left">Symud i\'r chwith</string>
+    <string name="widget_move_right">Symud i\'r dde</string>
+    <string name="widget_move_up">Symud i fyny</string>
+    <string name="widget_move_down">Symud i lawr</string>
     <string name="widget_none_found">Ni chanfuwyd teclynnau ar y ddyfais hon.</string>
 
     <!-- Pinned shortcuts -->

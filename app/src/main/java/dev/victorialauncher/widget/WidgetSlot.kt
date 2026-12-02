@@ -26,6 +26,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Delete
@@ -84,6 +88,8 @@ data class WidgetSlotActions(
     val onResizeFolderWidget: (folderId: String, widgetId: Int, heightDp: Int) -> Unit = { _, _, _ -> },
     val onSetFolderNowPlaying: (folderId: String, on: Boolean) -> Unit = { _, _ -> },
     val onSetAutoHeight: (on: Boolean) -> Unit = {},
+    /** Trades two widgets' places in the order they were added in (#216). */
+    val onSwapWidgets: (a: Int, b: Int) -> Unit = { _, _ -> },
 )
 
 /** Whether [widgetId] is Victoria's own clock, the one widget that can size itself to fit. */
@@ -121,6 +127,8 @@ fun WidgetSlot(
     onPlaceAlone: ((Int) -> Unit)? = null,
     /** Set on a widget in a place of its own, to put it back with the others. */
     onPlaceWithOthers: ((Int) -> Unit)? = null,
+    /** Offers moving a widget past its neighbors (#216). */
+    reorderable: Boolean = false,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
@@ -276,6 +284,31 @@ fun WidgetSlot(
                         text = { Text(stringResource(R.string.widget_place_with_others)) },
                         leadingIcon = { Icon(Icons.Filled.OpenWith, contentDescription = null) },
                         onClick = { menuExpanded = false; place(id) },
+                    )
+                }
+                val index = widgetIds.indexOf(id)
+                if (reorderable && index > 0) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (stacked) R.string.widget_move_up else R.string.widget_move_left)) },
+                        leadingIcon = {
+                            Icon(
+                                if (stacked) Icons.Filled.ArrowUpward else Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = { menuExpanded = false; actions.onSwapWidgets(id, widgetIds[index - 1]) },
+                    )
+                }
+                if (reorderable && index >= 0 && index < widgetIds.lastIndex) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (stacked) R.string.widget_move_down else R.string.widget_move_right)) },
+                        leadingIcon = {
+                            Icon(
+                                if (stacked) Icons.Filled.ArrowDownward else Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = { menuExpanded = false; actions.onSwapWidgets(id, widgetIds[index + 1]) },
                     )
                 }
                 DropdownMenuItem(

@@ -74,6 +74,8 @@
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_preview">Vista previa</string>
     <string name="settings_preview_sample">Aplicación de ejemplo</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_detail">Usar Victoria en un idioma distinto al del teléfono. Los widgets también lo siguen</string>
     <string name="settings_icon_pack">Paquete de iconos</string>
     <string name="settings_icon_pack_default">Predeterminado</string>
     <string name="settings_icon_pack_no_icons">Ninguno</string>
@@ -236,6 +238,10 @@
     <string name="widget_change_settings">Cambiar los ajustes del widget</string>
     <string name="widget_place_alone">Darle su propio sitio</string>
     <string name="widget_place_with_others">Volver a juntar con los otros widgets</string>
+    <string name="widget_move_left">Mover a la izquierda</string>
+    <string name="widget_move_right">Mover a la derecha</string>
+    <string name="widget_move_up">Mover arriba</string>
+    <string name="widget_move_down">Mover abajo</string>
     <string name="widget_none_found">No se han encontrado widgets en este dispositivo.</string>
 
     <!-- Pinned shortcuts -->
@@ -340,6 +346,8 @@
     <string name="settings_folders_at_top_detail">Juntas encima de la A, no bajo sus letras</string>
     <string name="settings_hide_folder_apps">Aplicaciones de carpetas solo en su carpeta</string>
     <string name="settings_hide_folder_apps_detail">Las aplicaciones de una carpeta ya no aparecen bajo su propia letra. La búsqueda las sigue encontrando</string>
+    <string name="settings_close_list_folders">Cerrar carpetas al cerrar la lista</string>
+    <string name="settings_close_list_folders_detail">Las carpetas que abriste en la lista de apps estarán cerradas la próxima vez que la abras</string>
     <string name="folder_add_to_home">Añadir a la pantalla de inicio</string>
     <string name="folder_remove_from_home">Quitar de la pantalla de inicio</string>
     <string name="settings_private_space_section_detail">Agrupa las aplicaciones del espacio privado bajo el alfabeto en vez de mezclarlas, para distinguir las dos copias de una aplicación</string>

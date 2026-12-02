@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Aplikácie</string>
     <string name="settings_section_about">O aplikácii</string>
     <string name="settings_preview_sample">Ukážková aplikácia</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_detail">Používať Victoriu v inom jazyku ako telefón. Widgety ho tiež nasledujú</string>
     <string name="settings_icon_pack">Balík ikon</string>
     <string name="settings_icon_pack_default">Predvolené</string>
     <string name="settings_icons_favorites">Ikony na obľúbených položkách</string>
@@ -217,6 +219,8 @@
     <string name="settings_folders_at_top_detail">Spolu nad písmenom A, nie pod svojimi písmenami</string>
     <string name="settings_hide_folder_apps">Aplikácie z priečinkov len v priečinku</string>
     <string name="settings_hide_folder_apps_detail">Aplikácie v priečinku sa už nezobrazujú pod vlastným písmenom. Vyhľadávanie ich stále nájde</string>
+    <string name="settings_close_list_folders">Zatvárať priečinky pri zatvorení zoznamu</string>
+    <string name="settings_close_list_folders_detail">Priečinky otvorené v zozname aplikácií budú pri ďalšom otvorení opäť zatvorené</string>
     <string name="folder_add_to_home">Pridať na domovskú obrazovku</string>
     <string name="folder_remove_from_home">Odstrániť z domovskej obrazovky</string>
     <string name="settings_private_space_section_detail">Zoskupuje aplikácie súkromného priestoru pod abecedu namiesto ich miešania, takže sa dajú odlíšiť dve kópie aplikácie</string>
@@ -415,6 +419,10 @@
     <string name="widget_change_settings">Zmeňte nastavenia widgetu</string>
     <string name="widget_place_alone">Dať mu vlastné miesto</string>
     <string name="widget_place_with_others">Vrátiť k ostatným miniaplikáciám</string>
+    <string name="widget_move_left">Posunúť doľava</string>
+    <string name="widget_move_right">Posunúť doprava</string>
+    <string name="widget_move_up">Posunúť hore</string>
+    <string name="widget_move_down">Posunúť dole</string>
     <string name="widget_none_found">Na tomto zariadení sa nenašli žiadne widgety.</string>
 
     <!-- Pinned shortcuts -->

@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Apps</string>
     <string name="settings_section_about">Sobre</string>
     <string name="settings_preview_sample">App de exemplo</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_detail">Usar o Victoria em um idioma diferente do celular. Os widgets também seguem</string>
     <string name="settings_icon_pack">Pacote de ícones</string>
     <string name="settings_icon_pack_default">Padrão</string>
     <string name="settings_icons_favorites">Ícones nos favoritos</string>
@@ -215,6 +217,8 @@
     <string name="settings_folders_at_top_detail">Listadas juntas acima do A, não sob suas letras</string>
     <string name="settings_hide_folder_apps">Apps de pastas só na pasta</string>
     <string name="settings_hide_folder_apps_detail">Apps em uma pasta não aparecem mais sob a própria letra. A busca ainda os encontra</string>
+    <string name="settings_close_list_folders">Fechar pastas ao fechar a lista</string>
+    <string name="settings_close_list_folders_detail">As pastas abertas na lista de apps estarão fechadas da próxima vez que você abri-la</string>
     <string name="folder_add_to_home">Adicionar à tela inicial</string>
     <string name="folder_remove_from_home">Remover da tela inicial</string>
     <string name="settings_private_space_section_detail">Agrupa os apps do Espaço privado abaixo do alfabeto em vez de misturá-los, para diferenciar as duas cópias de um app</string>
@@ -413,6 +417,10 @@
     <string name="widget_change_settings">Alterar configurações do widget</string>
     <string name="widget_place_alone">Dar um lugar próprio</string>
     <string name="widget_place_with_others">Voltar para junto dos outros widgets</string>
+    <string name="widget_move_left">Mover para a esquerda</string>
+    <string name="widget_move_right">Mover para a direita</string>
+    <string name="widget_move_up">Mover para cima</string>
+    <string name="widget_move_down">Mover para baixo</string>
     <string name="widget_none_found">Nenhum widget encontrado neste dispositivo.</string>
 
     <!-- Pinned shortcuts -->

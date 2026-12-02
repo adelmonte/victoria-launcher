@@ -56,6 +56,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import android.net.Uri
+import android.provider.Settings
+import android.os.Build
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
@@ -197,6 +200,8 @@ fun SettingsScreen(
     onSetFoldersAtTop: (Boolean) -> Unit,
     hideFolderApps: Boolean,
     onSetHideFolderApps: (Boolean) -> Unit,
+    closeListFolders: Boolean,
+    onSetCloseListFolders: (Boolean) -> Unit,
     recentSection: Boolean,
     onSetRecentSection: (Boolean) -> Unit,
     recentSectionCount: Int,
@@ -452,6 +457,24 @@ fun SettingsScreen(
             visible = dimHomeAlpha > 0f || dimWallpaperAlpha > 0f,
         ) { DimColorRow(dimColor, onSetDimColor) },
 
+        // Android keeps the per-app language itself from 13 on (#215); there is nothing to
+        // offer before that.
+        SettingsEntry(
+            SettingsSection.APPEARANCE, stringResource(R.string.settings_language), "language locale translation",
+            visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+        ) {
+            BackupRow(
+                label = stringResource(R.string.settings_language),
+                detail = stringResource(R.string.settings_language_detail),
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:" + context.packageName)),
+                        )
+                    }
+                },
+            )
+        },
         // ---- Home screen ----
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_favorites_source), "frequent most used manual") {
             FavoritesSourceRow(favoritesSource, frequentCount, onSetFavoritesSource, onSetFrequentCount)
@@ -722,6 +745,16 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_hide_folder_apps),
                 detail = stringResource(R.string.settings_hide_folder_apps_detail),
                 checked = hideFolderApps, onCheckedChange = onSetHideFolderApps,
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_close_list_folders),
+            "folders close collapse automatically", visible = foldersInAppList,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_close_list_folders),
+                detail = stringResource(R.string.settings_close_list_folders_detail),
+                checked = closeListFolders, onCheckedChange = onSetCloseListFolders,
             )
         },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_recent_section), "recently installed new apps") {

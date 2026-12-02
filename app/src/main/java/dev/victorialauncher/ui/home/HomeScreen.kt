@@ -1082,6 +1082,7 @@ fun HomeScreen(
                                     .padding(horizontal = widgetSidePaddingDp.dp),
                                 // Only out of a slot that would still have one left.
                                 onPlaceAlone = if (slotIds.size > 1) ({ id -> onSetWidgetLone(id, true) }) else null,
+                                reorderable = true,
                             )
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.
@@ -1096,7 +1097,7 @@ fun HomeScreen(
                             }
                         }
 
-                        HomeItem.NowPlaying -> Box {
+                        HomeItem.NowPlaying -> Column {
                             NowPlayingBlock(
                                 editMode = editMode,
                                 showPlaceholder = editMode,
@@ -1116,16 +1117,8 @@ fun HomeScreen(
                                 onOpenSettings = { nowPlayingMenu = false; onOpenSettings() },
                                 onResize = onResizeNowPlaying,
                                 onSetPadding = { slot, v -> setPadding(slot, v) },
+                                dragHandle = dragHandle,
                             )
-                            if (dragHandle != null) {
-                                DragHandle(
-                                    contentColor = contentColor,
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(end = EDIT_CONTROL_END_INSET)
-                                        .then(dragHandle),
-                                )
-                            }
                         }
 
                         is HomeItem.LoneWidget -> Box {
@@ -2035,6 +2028,7 @@ private fun NowPlayingBlock(
     onOpenSettings: () -> Unit,
     onResize: (Int) -> Unit,
     onSetPadding: (PaddingSlot, Int) -> Unit,
+    dragHandle: Modifier? = null,
 ) {
     val density = LocalDensity.current
     val context = LocalContext.current
@@ -2078,6 +2072,15 @@ private fun NowPlayingBlock(
                     },
                 ),
         )
+        if (dragHandle != null) {
+            DragHandle(
+                contentColor = contentColor,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = EDIT_CONTROL_END_INSET)
+                    .then(dragHandle),
+            )
+        }
         TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_edit_layout)) },

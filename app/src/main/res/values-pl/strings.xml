@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Aplikacje</string>
     <string name="settings_section_about">O aplikacji</string>
     <string name="settings_preview_sample">Przykładowa aplikacja</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_language_detail">Używaj Victorii w innym języku niż telefon. Widżety też go używają</string>
     <string name="settings_icon_pack">Zestaw ikon</string>
     <string name="settings_icon_pack_default">Domyślny</string>
     <string name="settings_icons_favorites">Ikony w ulubionych</string>
@@ -382,6 +384,10 @@
     <string name="widget_change_settings">Zmień ustawienia widżetu</string>
     <string name="widget_place_alone">Daj mu własne miejsce</string>
     <string name="widget_place_with_others">Wróć do pozostałych widżetów</string>
+    <string name="widget_move_left">Przesuń w lewo</string>
+    <string name="widget_move_right">Przesuń w prawo</string>
+    <string name="widget_move_up">Przesuń w górę</string>
+    <string name="widget_move_down">Przesuń w dół</string>
     <string name="widget_none_found">Nie znaleziono widżetów na tym urządzeniu.</string>
 
     <!-- Pinned shortcuts -->
@@ -463,6 +469,8 @@
     <string name="settings_folders_at_top_detail">Razem nad literą A, a nie pod swoimi literami</string>
     <string name="settings_hide_folder_apps">Aplikacje z folderów tylko w folderze</string>
     <string name="settings_hide_folder_apps_detail">Aplikacje w folderze nie są już pokazywane pod swoją literą. Wyszukiwanie nadal je znajduje</string>
+    <string name="settings_close_list_folders">Zamykaj foldery po zamknięciu listy</string>
+    <string name="settings_close_list_folders_detail">Foldery otwarte na liście aplikacji będą znów zamknięte przy następnym jej otwarciu</string>
     <string name="folder_add_to_home">Dodaj do ekranu głównego</string>
     <string name="folder_remove_from_home">Usuń z ekranu głównego</string>
     <string name="private_space_install_apps">Zainstaluj aplikacje</string>

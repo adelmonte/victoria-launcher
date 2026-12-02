@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Apps</string>
     <string name="settings_section_about">About</string>
     <string name="settings_preview_sample">Sample app</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_detail">Use Victoria in a language other than the phone\'s. Widgets follow it too</string>
     <string name="settings_icon_pack">Icon pack</string>
     <string name="settings_icon_pack_default">Default</string>
     <string name="settings_icons_favorites">Icons on favorites</string>
@@ -217,6 +219,8 @@
     <string name="settings_folders_at_top_detail">Listed together above A, not under their letters</string>
     <string name="settings_hide_folder_apps">Folder apps only in their folder</string>
     <string name="settings_hide_folder_apps_detail">Apps in a folder no longer show under their own letters. Search still finds them</string>
+    <string name="settings_close_list_folders">Close folders when the list closes</string>
+    <string name="settings_close_list_folders_detail">Folders you opened in the app list are closed again the next time you open it</string>
     <string name="folder_add_to_home">Add to home screen</string>
     <string name="folder_remove_from_home">Remove from home screen</string>
     <string name="settings_private_space_section_detail">Groups the private space apps below the alphabet instead of mixing them in, so the two copies of an app can be told apart</string>
@@ -415,6 +419,10 @@
     <string name="widget_change_settings">Change widget settings</string>
     <string name="widget_place_alone">Give it its own spot</string>
     <string name="widget_place_with_others">Put back with the other widgets</string>
+    <string name="widget_move_left">Move left</string>
+    <string name="widget_move_right">Move right</string>
+    <string name="widget_move_up">Move up</string>
+    <string name="widget_move_down">Move down</string>
     <string name="widget_none_found">No widgets found on this device.</string>
 
     <!-- Pinned shortcuts -->

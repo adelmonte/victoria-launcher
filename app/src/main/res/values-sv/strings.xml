@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Appar</string>
     <string name="settings_section_about">Om</string>
     <string name="settings_preview_sample">Exempelapp</string>
+    <string name="settings_language">Språk</string>
+    <string name="settings_language_detail">Använd Victoria på ett annat språk än telefonens. Widgetar följer det också</string>
     <string name="settings_icon_pack">Ikonpaket</string>
     <string name="settings_icon_pack_default">Standard</string>
     <string name="settings_icons_favorites">Ikoner för favoriter</string>
@@ -216,6 +218,8 @@
     <string name="settings_folders_at_top_detail">Listade tillsammans ovanför A, inte under sina bokstäver</string>
     <string name="settings_hide_folder_apps">Mappappar bara i mappen</string>
     <string name="settings_hide_folder_apps_detail">Appar i en mapp visas inte längre under sin egen bokstav. Sökningen hittar dem fortfarande</string>
+    <string name="settings_close_list_folders">Stäng mappar när listan stängs</string>
+    <string name="settings_close_list_folders_detail">Mappar du öppnat i applistan är stängda igen nästa gång du öppnar den</string>
     <string name="folder_add_to_home">Lägg till på startskärmen</string>
     <string name="folder_remove_from_home">Ta bort från startskärmen</string>
     <string name="settings_private_space_section_detail">Grupperar apparna i det privata utrymmet under alfabetet i stället för att blanda in dem, så att de två kopiorna av en app kan särskiljas</string>
@@ -414,6 +418,10 @@
     <string name="widget_change_settings">Ändra widgetinställningar</string>
     <string name="widget_place_alone">Ge den en egen plats</string>
     <string name="widget_place_with_others">Lägg tillbaka bland de andra widgetarna</string>
+    <string name="widget_move_left">Flytta åt vänster</string>
+    <string name="widget_move_right">Flytta åt höger</string>
+    <string name="widget_move_up">Flytta upp</string>
+    <string name="widget_move_down">Flytta ned</string>
     <string name="widget_none_found">Inga widgetar hittades på den här enheten.</string>
 
     <!-- Pinned shortcuts -->

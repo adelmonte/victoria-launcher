@@ -296,6 +296,7 @@ fun VictoriaNavHost(
     val hiddenApps by app.prefs.hiddenApps.collectAsState(initial = emptySet())
     val favoriteKeys by app.prefs.favorites.collectAsState(initial = emptyList())
     val frequentExcluded by app.prefs.frequentExcluded.collectAsState(initial = emptySet())
+    val frequentPinned by app.prefs.frequentPinned.collectAsState(initial = emptySet())
     val favoritesEverSet by app.prefs.favoritesEverSet.collectAsState(initial = true)
     val edgeZoneBandOnly by app.prefs.edgeZoneBandOnly.collectAsState(initial = false)
     val holdScroll by app.prefs.holdScroll.collectAsState(initial = false)
@@ -311,6 +312,7 @@ fun VictoriaNavHost(
     val foldersInAppList by app.prefs.foldersInAppList.collectAsState(initial = false)
     val foldersAtTop by app.prefs.foldersAtTop.collectAsState(initial = false)
     val hideFolderApps by app.prefs.hideFolderApps.collectAsState(initial = false)
+    val closeListFolders by app.prefs.closeListFolders.collectAsState(initial = false)
     val recentSection by app.prefs.recentSection.collectAsState(initial = false)
     val recentSectionCount by app.prefs.recentSectionCount.collectAsState(initial = 5)
     val edgeZoneInsetDp by app.prefs.edgeZoneInsetDp.collectAsState(initial = 0)
@@ -449,13 +451,18 @@ fun VictoriaNavHost(
         if (favoritesSource == FavoritesSource.FREQUENT) launchCounts else emptyMap(),
         frequentCount,
         frequentExcluded,
+        frequentPinned,
     ) {
         if (favoritesSource == FavoritesSource.FREQUENT) {
-            launchCounts.asSequence()
+            // Kept apps first, then the count's worth of most used on top of them.
+            val pinned = frequentPinned.mapNotNull { appsByKey[it] }
+                .sortedBy { it.label.lowercase() }
+                .map { FavoriteEntry.App(it) }
+            pinned + launchCounts.asSequence()
                 .filter { it.value > 0 }
                 // Before take, so the next most-used app moves up into the slot rather than
                 // the row simply going missing.
-                .filter { it.key !in frequentExcluded }
+                .filter { it.key !in frequentExcluded && it.key !in frequentPinned }
                 .mapNotNull { (key, count) -> appsByKey[key]?.let { it to count } }
                 .sortedWith(
                     compareByDescending<Pair<AppInfo, Int>> { it.second }
@@ -598,6 +605,7 @@ fun VictoriaNavHost(
         foldersInAppList = foldersInAppList,
         foldersAtTop = foldersAtTop,
         hideFolderApps = hideFolderApps,
+        closeListFolders = closeListFolders,
         recentSection = recentSection,
         recentSectionCount = recentSectionCount,
         edgeZoneInsetDp = edgeZoneInsetDp,
@@ -691,6 +699,7 @@ fun VictoriaNavHost(
             },
             onResize = { newHeight -> scope.launch { app.prefs.setWidgetHeightDp(newHeight) } },
             onSetAutoHeight = { on -> scope.launch { app.prefs.setWidgetHeightAuto(on) } },
+            onSwapWidgets = { a, b -> scope.launch { app.prefs.swapWidgetIds(a, b) } },
             onOpenSettings = { navController.navigate("settings") },
             onAddWidgetToFolder = { folderId ->
                 folderWidgetTarget = folderId
@@ -739,6 +748,7 @@ fun VictoriaNavHost(
                 appsByKey = appsByKey,
                 folders = folders,
                 favoriteKeys = favoriteKeys,
+                frequentPinned = frequentPinned,
                 hiddenApps = hiddenApps,
                 nameOverrides = nameOverrides,
                 widgetIds = widgetIds,
@@ -817,6 +827,8 @@ fun VictoriaNavHost(
                 onSetFoldersAtTop = { scope.launch { app.prefs.setFoldersAtTop(it) } },
                 hideFolderApps = hideFolderApps,
                 onSetHideFolderApps = { scope.launch { app.prefs.setHideFolderApps(it) } },
+                closeListFolders = closeListFolders,
+                onSetCloseListFolders = { scope.launch { app.prefs.setCloseListFolders(it) } },
                 recentSection = recentSection,
                 onSetRecentSection = { scope.launch { app.prefs.setRecentSection(it) } },
                 recentSectionCount = recentSectionCount,

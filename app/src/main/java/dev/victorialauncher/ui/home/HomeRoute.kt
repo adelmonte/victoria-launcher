@@ -160,6 +160,7 @@ fun HomeRoute(
     appsByKey: Map<String, AppInfo>,
     folders: List<Folder>,
     favoriteKeys: List<String>,
+    frequentPinned: Set<String> = emptySet(),
     hiddenApps: Set<String>,
     nameOverrides: Map<String, String>,
     widgetIds: List<Int>,
@@ -496,6 +497,9 @@ fun HomeRoute(
     BackHandler(enabled = true) {}
 
     LaunchedEffect(appListVisible) { onAppListVisibleChange(appListVisible) }
+    LaunchedEffect(appListVisible) {
+        if (!appListVisible && settings.closeListFolders) listOpenFolders = emptySet()
+    }
     // Leaving the home destination entirely takes the overlay with it.
     DisposableEffect(Unit) { onDispose { onAppListVisibleChange(false) } }
 
@@ -761,7 +765,11 @@ fun HomeRoute(
                 onRemoveFavorite = {
                     scope.launch {
                         if (settings.favoritesSource == FavoritesSource.FREQUENT) {
-                            app.prefs.setFrequentExcluded(it.key, excluded = true)
+                            if (it.key in frequentPinned) {
+                                app.prefs.setFrequentPinned(it.key, pinned = false)
+                            } else {
+                                app.prefs.setFrequentExcluded(it.key, excluded = true)
+                            }
                         } else {
                             app.prefs.removeFavorite(it.key)
                         }
@@ -944,7 +952,10 @@ fun HomeRoute(
                 band = band,
                 viewportHeightPx = viewportHeightPx,
                 visible = appListVisible,
-                favoriteKeys = remember(favoriteKeys) { favoriteKeys.toSet() },
+                // Against the computed favorites, Add to favorites is what keeps an app there.
+                favoriteKeys = remember(favoriteKeys, frequentPinned, settings.favoritesSource) {
+                    if (settings.favoritesSource == FavoritesSource.FREQUENT) frequentPinned else favoriteKeys.toSet()
+                },
                 onLaunch = { appInfo ->
                     // A launch that never got off the ground leaves nothing to wait for, and
                     // the private-space row has nothing coming to the foreground either — it
@@ -972,7 +983,12 @@ fun HomeRoute(
                 },
                 onSetFavorite = { appInfo, add ->
                     scope.launch {
-                        if (add) app.prefs.addFavorite(appInfo.key) else app.prefs.removeFavorite(appInfo.key)
+                        when {
+                            settings.favoritesSource == FavoritesSource.FREQUENT ->
+                                app.prefs.setFrequentPinned(appInfo.key, add)
+                            add -> app.prefs.addFavorite(appInfo.key)
+                            else -> app.prefs.removeFavorite(appInfo.key)
+                        }
                     }
                 },
                 onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
@@ -1013,7 +1029,8 @@ fun HomeRoute(
                 statusBarHidden = settings.hideStatusBarAppList,
                 searchModel = searchModel,
                 shortcutSwipe = settings.shortcutSwipe,
-                favoritesEditable = settings.favoritesSource == FavoritesSource.MANUAL,
+                // Under Most used, this is what keeps an app on the home screen (#214).
+                favoritesEditable = true,
                 showSettingsRow = settings.showSettingsRow,
                 autoKeyboard = autoKeyboard,
                 searchFocusTick = searchFocusTick,
@@ -1276,6 +1293,7 @@ data class HomeSettings(
     val foldersInAppList: Boolean,
     val foldersAtTop: Boolean,
     val hideFolderApps: Boolean,
+    val closeListFolders: Boolean = false,
     val recentSection: Boolean,
     val recentSectionCount: Int,
     val edgeZoneInsetDp: Int,

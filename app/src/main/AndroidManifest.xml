@@ -32,6 +32,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.VictoriaLauncher"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true">
 
         <activity

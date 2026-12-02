@@ -88,6 +88,8 @@
     <string name="settings_section_apps">Aplikaĵoj</string>
     <string name="settings_section_about">Pri</string>
     <string name="settings_preview_sample">Ekzempla aplikaĵo</string>
+    <string name="settings_language">Lingvo</string>
+    <string name="settings_language_detail">Uzi Victoria en alia lingvo ol tiu de la telefono. Fenestraĵoj ankaŭ sekvas ĝin</string>
     <string name="settings_icon_pack">Ikonpakaĵo</string>
     <string name="settings_icon_pack_default">Defaŭlta</string>
     <string name="settings_icons_favorites">Ikonoj en ŝatatoj</string>
@@ -216,6 +218,8 @@
     <string name="settings_folders_at_top_detail">Listigitaj kune super A, ne sub siaj literoj</string>
     <string name="settings_hide_folder_apps">Dosierujaj aplikaĵoj nur en sia dosierujo</string>
     <string name="settings_hide_folder_apps_detail">Aplikaĵoj en dosierujo ne plu aperas sub sia propra litero. Serĉo ankoraŭ trovas ilin</string>
+    <string name="settings_close_list_folders">Fermi dosierujojn kiam la listo fermiĝas</string>
+    <string name="settings_close_list_folders_detail">Dosierujoj malfermitaj en la aplika listo estas denove fermitaj kiam vi venontfoje malfermas ĝin</string>
     <string name="folder_add_to_home">Aldoni al la hejma ekrano</string>
     <string name="folder_remove_from_home">Forigi de la hejma ekrano</string>
     <string name="settings_private_space_section_detail">Grupigas la privatajn spacajn aplikaĵojn sub la alfabeto anstataŭ miksi ilin, por ke la du kopioj de aplikaĵo povu esti distingitaj</string>
@@ -414,6 +418,10 @@
     <string name="widget_change_settings">Ŝanĝi agordojn de la fenestraĵo</string>
     <string name="widget_place_alone">Doni al ĝi propran lokon</string>
     <string name="widget_place_with_others">Remeti kun la aliaj fenestraĵoj</string>
+    <string name="widget_move_left">Movi maldekstren</string>
+    <string name="widget_move_right">Movi dekstren</string>
+    <string name="widget_move_up">Movi supren</string>
+    <string name="widget_move_down">Movi suben</string>
     <string name="widget_none_found">Neniuj fenestraĵoj trovitaj en ĉi tiu aparato.</string>
 
     <!-- Pinned shortcuts -->

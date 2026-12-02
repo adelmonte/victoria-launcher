@@ -72,6 +72,8 @@
     <string name="settings_section_about">Über</string>
     <string name="settings_preview">Vorschau</string>
     <string name="settings_preview_sample">Beispiel-App</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_detail">Victoria in einer anderen Sprache als das Telefon verwenden. Widgets folgen ihr auch</string>
     <string name="settings_icon_pack">Icon-Pack</string>
     <string name="settings_icon_pack_default">Standard</string>
     <string name="settings_icon_pack_no_icons">Keine</string>
@@ -210,6 +212,10 @@
     <string name="widget_change_settings">Widget-Einstellungen ändern</string>
     <string name="widget_place_alone">Eigenen Platz geben</string>
     <string name="widget_place_with_others">Zurück zu den anderen Widgets</string>
+    <string name="widget_move_left">Nach links</string>
+    <string name="widget_move_right">Nach rechts</string>
+    <string name="widget_move_up">Nach oben</string>
+    <string name="widget_move_down">Nach unten</string>
     <string name="widget_none_found">Auf diesem Gerät wurden keine Widgets gefunden.</string>
 
     <!-- Now Playing -->
@@ -314,6 +320,8 @@
     <string name="settings_folders_at_top_detail">Gemeinsam über A aufgeführt statt unter ihren Buchstaben</string>
     <string name="settings_hide_folder_apps">Ordner-Apps nur im Ordner</string>
     <string name="settings_hide_folder_apps_detail">Apps in einem Ordner erscheinen nicht mehr unter ihrem eigenen Buchstaben. Die Suche findet sie weiterhin</string>
+    <string name="settings_close_list_folders">Ordner beim Schließen der Liste schließen</string>
+    <string name="settings_close_list_folders_detail">In der App-Liste geöffnete Ordner sind beim nächsten Öffnen wieder geschlossen</string>
     <string name="folder_add_to_home">Zum Startbildschirm hinzufügen</string>
     <string name="folder_remove_from_home">Vom Startbildschirm entfernen</string>
     <string name="settings_private_space_section_detail">Fasst die Apps des privaten Bereichs unter dem Alphabet zusammen, statt sie einzumischen, damit zwei Kopien einer App unterscheidbar sind</string>

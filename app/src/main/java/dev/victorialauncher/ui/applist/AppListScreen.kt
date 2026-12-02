@@ -1205,6 +1205,14 @@ fun AppListScreen(
                 )
                 .imePadding()
         ) {
+        val onSearchGo: () -> Unit = {
+            val first = displayModel.rows.filterIsInstance<AppListRow.Entry>().firstOrNull()
+            when {
+                first != null -> onLaunch(first.app)
+                webSearchFallback && displayModel.rows.isEmpty() && query.isNotBlank() ->
+                    onWebSearch(query.trim())
+            }
+        }
         if (searchEnabled && !searchAtBottom) {
             // Pinned above the list rather than scrolling with it as a first item: every row
             // index the scrub placement works from would shift by one, and the field would
@@ -1216,12 +1224,7 @@ fun AppListScreen(
                 edgeSide = edgeSide,
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
-                onGo = {
-                    displayModel.rows
-                        .filterIsInstance<AppListRow.Entry>()
-                        .firstOrNull()
-                        ?.let { onLaunch(it.app) }
-                },
+                onGo = onSearchGo,
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
@@ -1461,12 +1464,7 @@ fun AppListScreen(
                 edgeSide = edgeSide,
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
-                onGo = {
-                    displayModel.rows
-                        .filterIsInstance<AppListRow.Entry>()
-                        .firstOrNull()
-                        ?.let { onLaunch(it.app) }
-                },
+                onGo = onSearchGo,
                 atBottom = true,
                 modifier = Modifier.focusRequester(searchFocus),
             )

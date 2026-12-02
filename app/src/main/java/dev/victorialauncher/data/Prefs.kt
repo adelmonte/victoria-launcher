@@ -159,6 +159,7 @@ class Prefs(private val context: Context) {
     private object Keys {
         val HIDDEN_APPS = stringSetPreferencesKey(PREF_HIDDEN_APPS)
         val FREQUENT_EXCLUDED = stringSetPreferencesKey(PREF_FREQUENT_EXCLUDED)
+        val FREQUENT_PINNED = stringSetPreferencesKey(PREF_FREQUENT_PINNED)
         val FAVORITES = stringPreferencesKey(PREF_FAVORITES)
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
@@ -242,6 +243,7 @@ class Prefs(private val context: Context) {
         val FOLDERS_IN_APP_LIST = booleanPreferencesKey("folders_in_app_list")
         val FOLDERS_AT_TOP = booleanPreferencesKey("folders_at_top")
         val HIDE_FOLDER_APPS = booleanPreferencesKey("hide_folder_apps")
+        val CLOSE_LIST_FOLDERS = booleanPreferencesKey("close_list_folders")
         val RECENT_SECTION = booleanPreferencesKey("recent_section")
         val RECENT_SECTION_COUNT = intPreferencesKey("recent_section_count")
         val SHOW_APP_ICONS = booleanPreferencesKey("show_app_icons")
@@ -729,6 +731,14 @@ class Prefs(private val context: Context) {
     val frequentExcluded: Flow<Set<String>> =
         data.map { it[Keys.FREQUENT_EXCLUDED] ?: emptySet() }.distinctUntilChanged()
 
+    /**
+     * Apps kept on the home screen while the favorites are the computed ones, however little
+     * they are opened (#214). A set of its own rather than the manual list, which still holds
+     * whatever was there before Most used was chosen.
+     */
+    val frequentPinned: Flow<Set<String>> =
+        data.map { it[Keys.FREQUENT_PINNED] ?: emptySet() }.distinctUntilChanged()
+
     val favoritesSource: Flow<FavoritesSource> =
         data.map { prefs ->
             prefs[Keys.FAVORITES_SOURCE]
@@ -840,6 +850,10 @@ class Prefs(private val context: Context) {
     /** Whether an app in a listed folder is left out from under its own letter (#176). */
     val hideFolderApps: Flow<Boolean> =
         data.map { it[Keys.HIDE_FOLDER_APPS] ?: false }.distinctUntilChanged()
+
+    /** Whether the list's folders are all closed again each time the list closes (#210). */
+    val closeListFolders: Flow<Boolean> =
+        data.map { it[Keys.CLOSE_LIST_FOLDERS] ?: false }.distinctUntilChanged()
 
     /** Whether the list ends with what was installed most recently. */
     val recentSection: Flow<Boolean> =
@@ -1425,6 +1439,18 @@ class Prefs(private val context: Context) {
         }
     }
 
+    suspend fun swapWidgetIds(a: Int, b: Int) {
+        context.dataStore.edit { pref ->
+            val ids = readWidgetIds(pref).toMutableList()
+            val i = ids.indexOf(a)
+            val j = ids.indexOf(b)
+            if (i < 0 || j < 0) return@edit
+            ids[i] = b
+            ids[j] = a
+            pref.writeWidgetIds(ids)
+        }
+    }
+
     suspend fun removeWidgetId(id: Int) {
         context.dataStore.edit { pref ->
             pref.writeWidgetIds(readWidgetIds(pref) - id)
@@ -1618,6 +1644,14 @@ class Prefs(private val context: Context) {
         }
     }
 
+    suspend fun setFrequentPinned(key: String, pinned: Boolean) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.FREQUENT_PINNED] ?: emptySet()
+            prefs[Keys.FREQUENT_PINNED] = if (pinned) current + key else current - key
+            if (pinned) prefs[Keys.FREQUENT_EXCLUDED] = (prefs[Keys.FREQUENT_EXCLUDED] ?: emptySet()) - key
+        }
+    }
+
     suspend fun setPrivateSpaceSection(v: Boolean) {
         context.dataStore.edit { it[Keys.PRIVATE_SPACE_SECTION] = v }
     }
@@ -1632,6 +1666,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setHideFolderApps(v: Boolean) {
         context.dataStore.edit { it[Keys.HIDE_FOLDER_APPS] = v }
+    }
+
+    suspend fun setCloseListFolders(v: Boolean) {
+        context.dataStore.edit { it[Keys.CLOSE_LIST_FOLDERS] = v }
     }
 
     suspend fun setRecentSection(v: Boolean) {
