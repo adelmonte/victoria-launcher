@@ -1,0 +1,6 @@
+• Under Most used, Add to favorites keeps an app on the home screen however rarely you open it
+• Widgets can be moved left and right (or up and down) from their long-press menu
+• New setting: close the app list's folders whenever the list closes
+• Victoria can use its own language, apart from the phone's (Settings → Appearance → Language, Android 13+)
+• Enter in search runs the web search when no app matches
+• Fixed Now Playing's controls piling on top of each other in Edit layout
