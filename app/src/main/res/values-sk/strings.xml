@@ -9,6 +9,7 @@
     <string name="action_reset">Resetovať</string>
     <string name="action_create">Vytvoriť</string>
     <string name="action_done">Hotovo</string>
+    <string name="action_keep_on_home">Ponechať na domovskej obrazovke</string>
     <string name="action_remove">Odstrániť</string>
     <string name="action_app_info">Informácie o aplikácii</string>
     <string name="action_edit_layout">Upraviť rozloženie</string>

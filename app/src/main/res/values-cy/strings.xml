@@ -9,6 +9,7 @@
     <string name="action_reset">Ailosod</string>
     <string name="action_create">Creu</string>
     <string name="action_done">Wedi\'i wneud</string>
+    <string name="action_keep_on_home">Cadw ar y sgrin gartref</string>
     <string name="action_remove">Tynnu</string>
     <string name="action_app_info">Gwybodaeth ap</string>
     <string name="action_edit_layout">Golygu cynllun</string>

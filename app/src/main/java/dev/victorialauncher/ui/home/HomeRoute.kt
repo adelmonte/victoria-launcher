@@ -314,6 +314,9 @@ fun HomeRoute(
     }
     var homeEditMode by remember { mutableStateOf(false) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
+    // The folder an app is being moved out of, when it is in one (#218).
+    var folderPickerFrom by remember { mutableStateOf<String?>(null) }
+    var folderEditFor by remember { mutableStateOf<Folder?>(null) }
     var folderMoveFor by remember { mutableStateOf<Folder?>(null) }
     val searchNicknames by app.prefs.searchNicknames.collectAsState(initial = emptyMap())
     // Asked first: it sits at the bottom of the menu where the other menus keep settings, and
@@ -793,7 +796,14 @@ fun HomeRoute(
                 foldersById = folders.associateBy { it.id },
                 onMoveFolder = { folderMoveFor = it },
                 onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
-                onMoveToFolder = { folderPickerFor = it },
+                onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
+                onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id; folderPickerFor = appInfo },
+                keptFavorites = frequentPinned,
+                onKeepFavorite = if (settings.favoritesSource == FavoritesSource.FREQUENT) {
+                    { appInfo -> scope.launch { app.prefs.setFrequentPinned(appInfo.key, true) } }
+                } else {
+                    null
+                },
                 onReorderHome = { newFavKeys, newLayout, newWidgetPos ->
                     scope.launch {
                         // The home screen draws only the favorites that resolve to a row, and
@@ -1002,7 +1012,11 @@ fun HomeRoute(
                 onUnpinShortcut = { appInfo -> closeAppList(); app.appRepository.unpin(appInfo) },
                 onHideApp = { appInfo, hide -> scope.launch { app.prefs.setHidden(appInfo.key, hide) } },
                 hiddenApps = hiddenApps,
-                onMoveToFolder = { appInfo -> closeAppList(); folderPickerFor = appInfo },
+                onMoveToFolder = { appInfo -> closeAppList(); folderPickerFrom = null; folderPickerFor = appInfo },
+                onMoveFolderApp = { folder, appInfo ->
+                    closeAppList(); folderPickerFrom = folder.id; folderPickerFor = appInfo
+                },
+                onEditFolder = { folder -> closeAppList(); folderEditFor = folder },
                 onToggleFolder = { folder ->
                     listOpenFolders = if (folder.id in listOpenFolders) listOpenFolders - folder.id else listOpenFolders + folder.id
                 },
@@ -1117,16 +1131,21 @@ fun HomeRoute(
         folderPickerFor?.let { target ->
             FolderPickerDialog(
                 appLabel = nameOverrides[target.key] ?: target.label,
-                folders = folders,
+                folders = folders.filter { it.id != folderPickerFrom },
                 // The rows this launcher can actually draw, which is what the home screen's
                 // own badge counts. A folder's stored keys include whatever a locked private
                 // space is hiding.
                 memberCount = { folder -> folder.apps.count { it in appsByKey } },
                 onPickFolder = { folder ->
-                    scope.launch { app.prefs.addAppToFolder(folder.id, target.key) }
+                    val from = folderPickerFrom
+                    scope.launch {
+                        app.prefs.addAppToFolder(folder.id, target.key)
+                        if (from != null) app.prefs.removeAppFromFolder(from, target.key)
+                    }
                     folderPickerFor = null
                 },
                 onCreateFolder = { name ->
+                    val from = folderPickerFrom
                     scope.launch {
                         val folder = Folder(
                             id = System.currentTimeMillis().toString(36),
@@ -1137,10 +1156,34 @@ fun HomeRoute(
                         // Drop the app's own row and give the folder one in its place.
                         app.prefs.removeFavorite(target.key)
                         app.prefs.addFavorite(folderToken(folder.id))
+                        from?.let { app.prefs.removeAppFromFolder(it, target.key) }
                     }
                     folderPickerFor = null
                 },
                 onDismiss = { folderPickerFor = null },
+            )
+        }
+
+        folderEditFor?.let { folder ->
+            FolderEditDialog(
+                currentName = folder.name,
+                hasCustomIcon = folder.icon != null,
+                onConfirm = { name ->
+                    scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
+                    folderEditFor = null
+                },
+                onChangeIcon = { name ->
+                    if (name.isNotBlank() && name.trim() != folder.name) {
+                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name.trim())) }
+                    }
+                    folderEditFor = null
+                    onNavigate(iconPickerRoute(folderToken(folder.id)))
+                },
+                onResetIcon = {
+                    scope.launch { app.prefs.setFolderIcon(folder.id, null) }
+                    folderEditFor = null
+                },
+                onDismiss = { folderEditFor = null },
             )
         }
 

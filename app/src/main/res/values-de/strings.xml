@@ -9,6 +9,7 @@
     <string name="action_reset">Zurücksetzen</string>
     <string name="action_create">Erstellen</string>
     <string name="action_done">Fertig</string>
+    <string name="action_keep_on_home">Auf dem Startbildschirm behalten</string>
     <string name="action_remove">Entfernen</string>
     <string name="action_app_info">App-Info</string>
     <string name="action_edit_layout">Layout bearbeiten</string>

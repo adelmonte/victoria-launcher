@@ -9,6 +9,7 @@
     <string name="action_reset">Redefinir</string>
     <string name="action_create">Criar</string>
     <string name="action_done">Concluído</string>
+    <string name="action_keep_on_home">Manter na tela inicial</string>
     <string name="action_remove">Remover</string>
     <string name="action_app_info">Informações do app</string>
     <string name="action_edit_layout">Editar layout</string>

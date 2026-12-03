@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.Column
@@ -253,6 +254,9 @@ fun AppListScreen(
     onDeleteFolder: (Folder) -> Unit = {},
     onSetFolderOnHome: (Folder, Boolean) -> Unit = { _, _ -> },
     onRemoveFromFolder: (Folder, AppInfo) -> Unit = { _, _ -> },
+    /** Moves an app out of the folder it is listed in, into another (#218). */
+    onMoveFolderApp: (Folder, AppInfo) -> Unit = { _, _ -> },
+    onEditFolder: (Folder) -> Unit = {},
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
     contentColor: Color,
@@ -1370,6 +1374,7 @@ fun AppListScreen(
                         onLongPress = { offset -> menuOffset = offset; menuForKey = rowKey(row) },
                         onDismissMenu = { menuForKey = null },
                         onManage = { menuForKey = null; onManageFolder(row.folder) },
+                        onEdit = { menuForKey = null; onEditFolder(row.folder) },
                         onSetOnHome = { menuForKey = null; onSetFolderOnHome(row.folder, it) },
                         onDelete = { menuForKey = null; onDeleteFolder(row.folder) },
                     )
@@ -1403,7 +1408,12 @@ fun AppListScreen(
                         onUnpin = { onUnpinShortcut(row.app) },
                         onHide = { onHideApp(row.app, row.app.key !in hiddenApps) },
                         isHidden = row.app.key in hiddenApps,
-                        onMoveToFolder = { onMoveToFolder(row.app) },
+                        onMoveToFolder = {
+                            val from = row.section?.removePrefix("folder:")
+                                ?.takeIf { row.inFolder }
+                                ?.let { id -> folderById[id] }
+                            if (from != null) onMoveFolderApp(from, row.app) else onMoveToFolder(row.app)
+                        },
                         onRemoveFromFolder = row.section?.removePrefix("folder:")
                             ?.takeIf { row.inFolder }
                             ?.let { id -> folderById[id] }
@@ -1833,6 +1843,7 @@ private fun FolderListRow(
     onManage: () -> Unit,
     onSetOnHome: (Boolean) -> Unit,
     onDelete: () -> Unit,
+    onEdit: () -> Unit = {},
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1892,6 +1903,11 @@ private fun FolderListRow(
         }
 
         DropdownMenu(expanded = menuExpanded, onDismissRequest = onDismissMenu, offset = menuOffset) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                onClick = onEdit,
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.home_folder_choose_apps)) },
                 leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },

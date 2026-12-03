@@ -9,6 +9,7 @@
     <string name="action_reset">Återställ</string>
     <string name="action_create">Skapa</string>
     <string name="action_done">Klart</string>
+    <string name="action_keep_on_home">Behåll på hemskärmen</string>
     <string name="action_remove">Ta bort</string>
     <string name="action_app_info">Appinfo</string>
     <string name="action_edit_layout">Redigera layout</string>

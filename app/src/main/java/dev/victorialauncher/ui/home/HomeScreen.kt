@@ -10,6 +10,7 @@ import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Widgets
 import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
@@ -271,6 +272,11 @@ fun HomeScreen(
     widgetActions: WidgetSlotActions,
     onLaunch: (AppInfo) -> Unit,
     onRemoveFavorite: (AppInfo) -> Unit,
+    /** Under Most used, keeps a favorite there however rarely it is opened (#214); null when not offered. */
+    onKeepFavorite: ((AppInfo) -> Unit)? = null,
+    keptFavorites: Set<String> = emptySet(),
+    /** Moves an app from the folder it is in to another (#218). */
+    onMoveFolderApp: (Folder, AppInfo) -> Unit = { _, _ -> },
     onOpenFolderApp: (AppInfo) -> Unit,
     onRemoveFromFolder: (Folder, AppInfo) -> Unit,
     onRenameFolder: (Folder, String) -> Unit,
@@ -897,7 +903,9 @@ fun HomeScreen(
                         contentColor = contentColor,
                     )
                 }
-                if (showWidgetSlot) {
+                // Only with a widget to apply them to (#219): an edit screen full of controls
+                // for something not on the home screen is a poor picture of it.
+                if (widgetIds.isNotEmpty()) {
                     if (firstRowIndex < 0) Spacer(Modifier.height(6.dp))
                     StepperRow(
                         label = stringResource(R.string.handle_widget_side_padding),
@@ -1013,13 +1021,15 @@ fun HomeScreen(
                 // Spacing handles live outside the draggable wrapper: inside it they would
                 // travel with a dragged row and skew the height the swap threshold uses.
                 if (item is HomeItem.Widget) {
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_widget_top,
-                        value = padOf(PaddingSlot.WIDGET_TOP),
-                        onChange = { setPadding(PaddingSlot.WIDGET_TOP, it) },
-                        contentColor = contentColor,
-                    )
+                    if (hasWidget) {
+                        PaddingHandle(
+                            editMode = editMode,
+                            label = R.string.handle_widget_top,
+                            value = padOf(PaddingSlot.WIDGET_TOP),
+                            onChange = { setPadding(PaddingSlot.WIDGET_TOP, it) },
+                            contentColor = contentColor,
+                        )
+                    }
                 } else if (index == firstRowIndex) {
                     PaddingHandle(
                         editMode = editMode,
@@ -1070,7 +1080,8 @@ fun HomeScreen(
                             // slot and putting it against a side moves what it draws with it.
                             WidgetSlot(
                                 widgetIds = slotIds,
-                                heightDp = widgetHeightDp,
+                                // Empty, it is only there in edit layout to add one with.
+                                heightDp = if (hasWidget) widgetHeightDp else EMPTY_SLOT_HEIGHT_DP,
                                 stacked = widgetsStacked,
                                 autoHeight = widgetHeightAuto,
                                 onEditLayout = { onEditModeChange(true) },
@@ -1213,6 +1224,7 @@ fun HomeScreen(
                                     onOpenFolderApp(member)
                                 },
                                 onRemoveApp = { member -> onRemoveFromFolder(folder, member) },
+                                onMoveMember = { member -> onMoveFolderApp(folder, member) },
                                 onMemberAppInfo = onAppInfo,
                                 onMemberUnpin = onUnpinShortcut,
                                 onMemberEditIconName = { member -> renameDialogFor = member },
@@ -1260,13 +1272,17 @@ fun HomeScreen(
                             onAppInfo = { menuForKey = null; onAppInfo(item.app) },
                             onUnpin = { menuForKey = null; onUnpinShortcut(item.app) },
                             onRemove = { menuForKey = null; onRemoveFavorite(item.app) },
+                            onKeep = onKeepFavorite?.takeIf { item.app.key !in keptFavorites }
+                                ?.let { keep -> { menuForKey = null; keep(item.app) } },
                             onEditIconName = { menuForKey = null; renameDialogFor = item.app },
                             onOpenSettings = { menuForKey = null; onOpenSettings() },
                         )
                     }
                 }
 
-                if (item is HomeItem.Widget) {
+                if (item is HomeItem.Widget && !hasWidget) {
+                    Spacer(Modifier.height(6.dp))
+                } else if (item is HomeItem.Widget) {
                     if (editMode) {
                         Spacer(Modifier.height(6.dp))
                         StepperRow(
@@ -1465,6 +1481,7 @@ private fun FavoriteRow(
     onRemove: () -> Unit,
     onEditIconName: () -> Unit,
     onOpenSettings: () -> Unit,
+    onKeep: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1574,6 +1591,13 @@ private fun FavoriteRow(
                     text = { Text(stringResource(R.string.action_remove_shortcut)) },
                     leadingIcon = { Icon(Icons.Filled.LinkOff, contentDescription = null) },
                     onClick = onUnpin,
+                )
+            }
+            onKeep?.let { keep ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_keep_on_home)) },
+                    leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
+                    onClick = keep,
                 )
             }
             DropdownMenuItem(
@@ -1712,6 +1736,7 @@ private fun FolderRow(
     /** Every app in it and in the folders inside it, for what it shows while closed (#181). */
     notifyMembers: List<AppInfo> = members,
     onMoveToFolder: (() -> Unit)? = null,
+    onMoveMember: ((AppInfo) -> Unit)? = null,
     /** Set for a folder inside another, to take it back out onto the home screen. */
     onMoveToHome: (() -> Unit)? = null,
 ) {
@@ -1978,6 +2003,13 @@ private fun FolderRow(
                             leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                             onClick = { memberMenuFor = null; onManage() },
                         )
+                        onMoveMember?.let { move ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_move_to_folder)) },
+                                leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                                onClick = { memberMenuFor = null; move(member) },
+                            )
+                        }
                         HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.home_folder_remove_app)) },
@@ -2379,9 +2411,12 @@ private fun HomeAlignment.arrangement() = when (this) {
 /** How much of the bottom of the home screen always answers the quick-launch swipes. */
 private const val QUICK_LAUNCH_BOTTOM_FRACTION = 0.2f
 
+/** The empty widget slot edit layout shows: room for its Add widget button and no more. */
+private const val EMPTY_SLOT_HEIGHT_DP = 72
+
 /** Folders get the same treatment as apps: their own name and their own icon. */
 @Composable
-private fun FolderEditDialog(
+internal fun FolderEditDialog(
     currentName: String,
     hasCustomIcon: Boolean,
     onConfirm: (String) -> Unit,

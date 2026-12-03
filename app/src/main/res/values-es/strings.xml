@@ -9,6 +9,7 @@
     <string name="action_reset">Restablecer</string>
     <string name="action_create">Crear</string>
     <string name="action_done">Listo</string>
+    <string name="action_keep_on_home">Mantener en la pantalla de inicio</string>
     <string name="action_remove">Quitar</string>
     <string name="action_app_info">Información de la aplicación</string>
     <string name="action_edit_layout">Editar diseño</string>
