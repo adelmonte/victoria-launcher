@@ -4,7 +4,13 @@ package dev.victorialauncher.ui.common
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import com.caverock.androidsvg.RenderOptions
+import com.caverock.androidsvg.SVG
+import java.io.ByteArrayInputStream
 import android.net.Uri
 import android.util.LruCache
 import androidx.compose.foundation.background
@@ -370,11 +376,35 @@ internal fun decodeIconOverride(
 
     else -> runCatching {
         val uri = Uri.parse(override)
-        context.contentResolver.openInputStream(uri)?.use { stream ->
-            Drawable.createFromStream(stream, uri.toString())
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+        if (context.contentResolver.getType(uri) == "image/svg+xml" || looksLikeSvg(bytes)) {
+            renderSvg(context, bytes)
+        } else {
+            Drawable.createFromStream(ByteArrayInputStream(bytes), uri.toString())
         }
     }.getOrNull()
 }
+
+/** Android draws no SVG of its own, and an icon downloaded from the web is usually one (#211). */
+private fun looksLikeSvg(bytes: ByteArray): Boolean =
+    String(bytes, 0, minOf(bytes.size, 1024), Charsets.UTF_8).contains("<svg", ignoreCase = true)
+
+private fun renderSvg(context: Context, bytes: ByteArray): Drawable? {
+    val svg = SVG.getFromInputStream(ByteArrayInputStream(bytes))
+    // Without a viewBox it would be drawn at its own stated size, not scaled to the bitmap.
+    if (svg.documentViewBox == null && svg.documentWidth > 0 && svg.documentHeight > 0) {
+        svg.setDocumentViewBox(0f, 0f, svg.documentWidth, svg.documentHeight)
+    }
+    val bitmap = Bitmap.createBitmap(SVG_ICON_PX, SVG_ICON_PX, Bitmap.Config.ARGB_8888)
+    svg.renderToCanvas(
+        Canvas(bitmap),
+        RenderOptions().viewPort(0f, 0f, SVG_ICON_PX.toFloat(), SVG_ICON_PX.toFloat()),
+    )
+    return BitmapDrawable(context.resources, bitmap)
+}
+
+/** Big enough for the largest icon size on a dense screen. */
+private const val SVG_ICON_PX = 288
 
 internal fun resolveDrawable(
     context: Context,
