@@ -1,0 +1,4 @@
+• Apps in a folder can be moved straight to another folder (long-press, Move to folder…)
+• Folders in the app list can be renamed and given an icon (long-press, Edit icon & name)
+• Under Most used, long-press a favorite on the home screen and Keep on home screen
+• With no widget, Edit layout shows a small Add widget button instead of a full-size empty widget and its controls
