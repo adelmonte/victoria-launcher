@@ -181,8 +181,10 @@
     <string name="settings_edge_band_only">Okraj len vedľa písmen</string>
     <string name="settings_edge_band_only_detail">Bočná časť obrazovky otvára zoznam aplikácií len tam, kde je pás A-Z, nie po celej výške. Neprekáža tak widgetu</string>
     <string name="settings_edge_zone_width">Šírka potiahnutia okraja</string>
-    <string name="settings_swipe_up_list">Potiahnite nahor pre zoznam aplikácií</string>
-    <string name="settings_swipe_up_list_detail">Posuňte nahor za koniec domovskej obrazovky</string>
+    <string name="settings_swipe_up">Potiahnutie nahor</string>
+    <string name="swipe_up_app_list">Otvoriť zoznam aplikácií</string>
+    <string name="swipe_up_recents">Nedávne aplikácie</string>
+    <string name="swipe_up_recents_needs_accessibility">Nedávne aplikácie vyžadujú zapnúť Victoria Launcher v Dostupnosti</string>
     <string name="settings_quick_launch_left">Potiahnite doľava dole</string>
     <string name="settings_quick_launch_right">Potiahnite doprava dole</string>
     <string name="settings_quick_launch_none">Žiadne</string>

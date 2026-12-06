@@ -359,6 +359,7 @@ fun VictoriaNavHost(
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
     val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = false)
+    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(initial = null)
     val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = false)
     val appListSearchBottom by app.prefs.appListSearchBottom.collectAsState(initial = false)
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)
@@ -582,6 +583,7 @@ fun VictoriaNavHost(
         widgetOffsetXDp = widgetOffsetXDp,
         edgeZoneWidthDp = edgeZoneWidthDp,
         swipeUpOpensAppList = swipeUpOpensList,
+        swipeUpAction = swipeUpAction,
         appListSearch = appListSearchEnabled,
         appListSearchBottom = appListSearchBottom,
         sectionTopPercent = sectionTopPercent,
@@ -997,6 +999,14 @@ fun VictoriaNavHost(
                 onSetAppListSearchBottom = { scope.launch { app.prefs.setAppListSearchBottom(it) } },
                 onSetAppListSearchHidden = { scope.launch { app.prefs.setAppListSearchHidden(it) } },
                 onSetSwipeUpOpensList = { scope.launch { app.prefs.setSwipeUpOpensList(it) } },
+                swipeUpLabel = when (swipeUpAction) {
+                    null -> null
+                    EntryKeys.APP_LIST -> stringResource(R.string.swipe_up_app_list)
+                    EntryKeys.RECENTS -> stringResource(R.string.swipe_up_recents)
+                    EntryKeys.ASSISTANT -> stringResource(R.string.settings_corner_assistant)
+                    else -> appsByKey[swipeUpAction]?.let { nameOverrides[it.key] ?: it.label }
+                },
+                onOpenSwipeUpPicker = { navController.navigate("swipeuppicker") },
                 quickLaunchLeftLabel = quickLaunchLeftKey?.let { key ->
                     appsByKey[key]?.let { nameOverrides[it.key] ?: it.label }
                 },
@@ -1134,6 +1144,30 @@ fun VictoriaNavHost(
                 iconSizeDp = iconSizeDp,
                 onPick = { picked ->
                     scope.launch { app.prefs.setQuickLaunch(slot, picked?.key) }
+                    navController.popBackStack()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable("swipeuppicker") {
+            AppPickerScreen(
+                title = stringResource(R.string.settings_swipe_up),
+                allApps = allApps,
+                selectedKey = swipeUpAction,
+                extraChoices = listOf(
+                    EntryKeys.APP_LIST to stringResource(R.string.swipe_up_app_list),
+                    EntryKeys.RECENTS to stringResource(R.string.swipe_up_recents),
+                    EntryKeys.ASSISTANT to stringResource(R.string.settings_corner_assistant),
+                ),
+                onPickExtra = { key ->
+                    scope.launch { app.prefs.setSwipeUpAction(key) }
+                    navController.popBackStack()
+                },
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onPick = { picked ->
+                    scope.launch { app.prefs.setSwipeUpAction(picked?.key) }
                     navController.popBackStack()
                 },
                 onBack = { navController.popBackStack() },

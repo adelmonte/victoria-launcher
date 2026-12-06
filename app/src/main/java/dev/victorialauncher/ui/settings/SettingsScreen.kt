@@ -160,6 +160,8 @@ fun SettingsScreen(
     appListSearchBottom: Boolean,
     appListSearchHidden: Boolean,
     swipeUpOpensList: Boolean,
+    swipeUpLabel: String? = null,
+    onOpenSwipeUpPicker: () -> Unit = {},
     alignment: HomeAlignment,
     appListAlignment: HomeAlignment,
     iconSide: IconSide,
@@ -912,11 +914,11 @@ fun SettingsScreen(
                 checked = hapticsIgnoreSystem, onCheckedChange = onSetHapticsIgnoreSystem,
             )
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_up_list), "swipe up") {
-            SwitchRowWithDetail(
-                label = stringResource(R.string.settings_swipe_up_list),
-                detail = stringResource(R.string.settings_swipe_up_list_detail),
-                checked = swipeUpOpensList, onCheckedChange = onSetSwipeUpOpensList,
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_up), "swipe up app list recents recent apps") {
+            QuickLaunchRow(
+                label = stringResource(R.string.settings_swipe_up),
+                value = swipeUpLabel,
+                onClick = onOpenSwipeUpPicker,
             )
         },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {

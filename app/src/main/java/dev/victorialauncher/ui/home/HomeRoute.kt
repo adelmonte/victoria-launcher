@@ -82,7 +82,9 @@ import dev.victorialauncher.media.NowPlayingBus
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.conversationKey
 import dev.victorialauncher.media.isListenerEnabled
+import dev.victorialauncher.data.EntryKeys
 import dev.victorialauncher.service.SystemUi
+import dev.victorialauncher.service.VictoriaAccessibilityService
 import dev.victorialauncher.ui.applist.AppListModel
 import dev.victorialauncher.ui.applist.withSettingsMark
 import dev.victorialauncher.ui.applist.AppListScreen
@@ -857,6 +859,24 @@ fun HomeRoute(
                 onEditScrubBand = { liveBand = band; bandEditMode = true },
                 centerFavorites = settings.centerFavorites,
                 swipeUpOpensAppList = settings.swipeUpOpensAppList,
+                onSwipeUpAction = when (val action = settings.swipeUpAction) {
+                    null, EntryKeys.APP_LIST -> null
+                    EntryKeys.RECENTS -> {
+                        {
+                            if (!VictoriaAccessibilityService.openRecents()) {
+                                Toast.makeText(context, R.string.swipe_up_recents_needs_accessibility, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                    EntryKeys.ASSISTANT -> {
+                        {
+                            if (!SystemUi.startVoiceAssistant(context)) {
+                                Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                    else -> appsByKey[action]?.let { target -> { launchEntry(target) } }
+                },
                 onSwipeUpDrag = { total, delta ->
                     appListVisible = true
                     scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
@@ -1319,6 +1339,7 @@ data class HomeSettings(
     val widgetOffsetXDp: Int,
     val edgeZoneWidthDp: Int,
     val swipeUpOpensAppList: Boolean,
+    val swipeUpAction: String? = null,
     val appListSearch: Boolean,
     val appListSearchBottom: Boolean,
     val sectionTopPercent: Int,

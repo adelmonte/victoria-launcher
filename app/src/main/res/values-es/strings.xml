@@ -112,8 +112,10 @@
     <string name="settings_always_show_az">Mostrar siempre A-Z</string>
     <string name="settings_show_alphabet">Mostrar A-Z en la lista de aplicaciones</string>
     <string name="settings_edge_zone_width">Ancho del deslizamiento en el borde</string>
-    <string name="settings_swipe_up_list">Deslizar hacia arriba para la lista de aplicaciones</string>
-    <string name="settings_swipe_up_list_detail">Empuja hacia arriba más allá del final de la pantalla de inicio</string>
+    <string name="settings_swipe_up">Deslizar hacia arriba</string>
+    <string name="swipe_up_app_list">Abrir la lista de apps</string>
+    <string name="swipe_up_recents">Apps recientes</string>
+    <string name="swipe_up_recents_needs_accessibility">Las apps recientes necesitan Victoria Launcher activado en Accesibilidad</string>
     <string name="settings_quick_launch_left">Deslizar a la izquierda en la parte inferior</string>
     <string name="settings_quick_launch_right">Deslizar a la derecha en la parte inferior</string>
     <string name="settings_quick_launch_none">Ninguna</string>

@@ -160,8 +160,10 @@
     <string name="settings_edge_band_only">Krawędź tylko obok liter</string>
     <string name="settings_edge_band_only_detail">Krawędź ekranu otwiera listę aplikacji tylko tam, gdzie znajduje się pasek A–Z, a nie na całej wysokości. Zapobiega to kolizjom z widżetami</string>
     <string name="settings_edge_zone_width">Szerokość strefy gestu od krawędzi</string>
-    <string name="settings_swipe_up_list">Przesuń w górę, aby otworzyć listę aplikacji</string>
-    <string name="settings_swipe_up_list_detail">Pociągnij w górę poza dolną krawędź ekranu startowego</string>
+    <string name="settings_swipe_up">Przesunięcie w górę</string>
+    <string name="swipe_up_app_list">Otwórz listę aplikacji</string>
+    <string name="swipe_up_recents">Ostatnie aplikacje</string>
+    <string name="swipe_up_recents_needs_accessibility">Ostatnie aplikacje wymagają włączenia Victoria Launcher w Ułatwieniach dostępu</string>
     <string name="settings_quick_launch_left">Przesunięcie w lewo na dole ekranu</string>
     <string name="settings_quick_launch_right">Przesunięcie w prawo na dole ekranu</string>
     <string name="settings_quick_launch_none">Brak</string>

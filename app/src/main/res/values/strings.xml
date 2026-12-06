@@ -181,8 +181,10 @@
     <string name="settings_edge_band_only">Edge only beside the letters</string>
     <string name="settings_edge_band_only_detail">The side of the screen opens the app list only where the A-Z strip is, instead of all the way down. Keeps it out of the way of a widget</string>
     <string name="settings_edge_zone_width">Edge swipe width</string>
-    <string name="settings_swipe_up_list">Swipe up for the app list</string>
-    <string name="settings_swipe_up_list_detail">Push up past the end of the home screen</string>
+    <string name="settings_swipe_up">Swipe up</string>
+    <string name="swipe_up_app_list">Open the app list</string>
+    <string name="swipe_up_recents">Recent apps</string>
+    <string name="swipe_up_recents_needs_accessibility">Recent apps needs Victoria Launcher turned on under Accessibility</string>
     <string name="settings_quick_launch_left">Swipe left at the bottom</string>
     <string name="settings_quick_launch_right">Swipe right at the bottom</string>
     <string name="settings_quick_launch_none">None</string>

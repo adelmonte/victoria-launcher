@@ -181,8 +181,10 @@
     <string name="settings_edge_band_only">Ymyl yn unig wrth ymyl y llythrennau</string>
     <string name="settings_edge_band_only_detail">Mae ochr y sgrin yn agor y rhestr apiau dim ond lle mae\'r stribed A-Z, yn hytrach na\'r holl ffordd i lawr. Yn ei gadw allan o ffordd teclyn</string>
     <string name="settings_edge_zone_width">Lled ardal llusgo\'r ymyl</string>
-    <string name="settings_swipe_up_list">Llusgo i fyny am y rhestr apiau</string>
-    <string name="settings_swipe_up_list_detail">Gwthiwch i fyny heibio diwedd y sgrin gartref</string>
+    <string name="settings_swipe_up">Llithro i fyny</string>
+    <string name="swipe_up_app_list">Agor y rhestr apiau</string>
+    <string name="swipe_up_recents">Apiau diweddar</string>
+    <string name="swipe_up_recents_needs_accessibility">Mae angen troi Victoria Launcher ymlaen o dan Hygyrchedd ar gyfer apiau diweddar</string>
     <string name="settings_quick_launch_left">Llusgo i\'r chwith ar y gwaelod</string>
     <string name="settings_quick_launch_right">Llusgo i\'r dde ar y gwaelod</string>
     <string name="settings_quick_launch_none">Dim</string>

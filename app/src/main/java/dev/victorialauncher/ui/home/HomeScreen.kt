@@ -315,6 +315,8 @@ fun HomeScreen(
     /** Total distance dragged up past the end, and this frame's share of it. */
     onSwipeUpDrag: (total: Float, delta: Float) -> Unit,
     onSwipeUpEnd: (velocity: Float) -> Unit,
+    /** What a push up past the end does when it is not the app list (#194); null for nothing. */
+    onSwipeUpAction: (() -> Unit)? = null,
     quickLaunchEnabled: Boolean,
     onQuickLaunch: (QuickLaunchSlot) -> Unit,
     onPeekStatusBar: () -> Unit,
@@ -556,6 +558,7 @@ fun HomeScreen(
 
     val peekPullPx = with(density) { 30.dp.toPx() }
     val deepPullPx = with(density) { 200.dp.toPx() }
+    val swipeUpActionPx = with(density) { 120.dp.toPx() }
     val quickLaunchPx = with(density) { 80.dp.toPx() }
     var rawPullDown by remember { mutableFloatStateOf(0f) }
     var rawPullUp by remember { mutableFloatStateOf(0f) }
@@ -732,6 +735,8 @@ fun HomeScreen(
                     if (swipeUpOpensAppList && delta < 0f && offsetY.value <= minOffset + 2f) {
                         rawPullUp -= delta
                         onSwipeUpDrag(rawPullUp, -delta)
+                    } else if (onSwipeUpAction != null && delta < 0f && offsetY.value <= minOffset + 2f) {
+                        rawPullUp -= delta
                     }
                     scope.launch {
                         val next = offsetY.value + delta
@@ -745,6 +750,13 @@ fun HomeScreen(
                         onExpandShade()
                     }
                     if (swipeUpOpensAppList && rawPullUp > 0f) onSwipeUpEnd(velocity)
+                    // Fired on release, once: an app or the recents screen has nothing to show
+                    // part of the way in, the way the list does.
+                    if (!swipeUpOpensAppList && onSwipeUpAction != null &&
+                        (rawPullUp > swipeUpActionPx || (rawPullUp > peekPullPx && velocity < -1200f))
+                    ) {
+                        onSwipeUpAction()
+                    }
                     rawPullDown = 0f
                     rawPullUp = 0f
                     pullActionFired = false

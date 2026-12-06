@@ -21,6 +21,10 @@ object EntryKeys {
     /** The corner button's choice to start the voice assistant listening. Never a row. */
     const val ASSISTANT = "assistant:voice"
 
+    /** Swipe up's choices besides an app (#194). Never rows. */
+    const val APP_LIST = "applist:open"
+    const val RECENTS = "recents:system"
+
     /** The one row that locks and unlocks the private space. */
     const val PRIVATE_SPACE = "private:space"
 

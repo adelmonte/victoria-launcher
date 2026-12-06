@@ -180,8 +180,10 @@
     <string name="settings_edge_band_only">Rando nur apud la literoj</string>
     <string name="settings_edge_band_only_detail">La flanko de la ekrano malfermas la aplikaĵliston nur kie estas la A-Z-strio, anstataŭ tute malsupren. Tenas ĝin for de la vojo de fenestraĵo</string>
     <string name="settings_edge_zone_width">Larĝo de rando de ŝovo</string>
-    <string name="settings_swipe_up_list">Ŝovi supren por la aplikaĵlisto</string>
-    <string name="settings_swipe_up_list_detail">Puŝu supren preter la fino de la hejma ekrano</string>
+    <string name="settings_swipe_up">Ŝovi supren</string>
+    <string name="swipe_up_app_list">Malfermi la aplikan liston</string>
+    <string name="swipe_up_recents">Lastatempaj aplikaĵoj</string>
+    <string name="swipe_up_recents_needs_accessibility">Lastatempaj aplikaĵoj bezonas Victoria Launcher ŝaltita sub Alirebleco</string>
     <string name="settings_quick_launch_left">Ŝovi maldekstren sube</string>
     <string name="settings_quick_launch_right">Ŝovi dekstren sube</string>
     <string name="settings_quick_launch_none">Neniu</string>

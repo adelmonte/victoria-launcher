@@ -231,6 +231,7 @@ class Prefs(private val context: Context) {
         val EDGE_ZONE_INSET_AUTO = booleanPreferencesKey("edge_zone_inset_auto")
         val QUICK_LAUNCH_LEFT = stringPreferencesKey(PREF_QUICK_LAUNCH_LEFT)
         val QUICK_LAUNCH_RIGHT = stringPreferencesKey(PREF_QUICK_LAUNCH_RIGHT)
+        val SWIPE_UP_ACTION = stringPreferencesKey(PREF_SWIPE_UP_ACTION)
         val LAYOUT_DEFAULTS_VERSION = intPreferencesKey("layout_defaults_version")
         val WELCOME_SEEN = booleanPreferencesKey("welcome_seen")
         val DIM_OTHERS_SCRUBBING = booleanPreferencesKey("dim_others_scrubbing")
@@ -1072,6 +1073,7 @@ class Prefs(private val context: Context) {
             if (pref[Keys.CORNER_BUTTON_KEY] == componentKey) pref.remove(Keys.CORNER_BUTTON_KEY)
             if (pref[Keys.QUICK_LAUNCH_LEFT] == componentKey) pref.remove(Keys.QUICK_LAUNCH_LEFT)
             if (pref[Keys.QUICK_LAUNCH_RIGHT] == componentKey) pref.remove(Keys.QUICK_LAUNCH_RIGHT)
+            if (pref[Keys.SWIPE_UP_ACTION] == componentKey) pref.remove(Keys.SWIPE_UP_ACTION)
         }
     }
 
@@ -1090,7 +1092,7 @@ class Prefs(private val context: Context) {
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
-            val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT)
+            val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION)
             val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + icons.keys + hidden +
                 counts.keys + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
@@ -1500,6 +1502,22 @@ class Prefs(private val context: Context) {
 
     suspend fun setSwipeUpOpensList(v: Boolean) {
         context.dataStore.edit { it[Keys.SWIPE_UP_OPENS_LIST] = v }
+    }
+
+    /**
+     * What pushing up past the end of the home screen does (#194): the app list, recent apps,
+     * the assistant, or an app by its key. Null for nothing. The app list is kept in the switch
+     * it always was, so a stored choice from before this means the same thing it did.
+     */
+    val swipeUpAction: Flow<String?> = data.map { pref ->
+        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] == true }
+    }.distinctUntilChanged()
+
+    suspend fun setSwipeUpAction(key: String?) {
+        context.dataStore.edit { pref ->
+            pref[Keys.SWIPE_UP_OPENS_LIST] = key == EntryKeys.APP_LIST
+            if (key == null || key == EntryKeys.APP_LIST) pref.remove(Keys.SWIPE_UP_ACTION) else pref[Keys.SWIPE_UP_ACTION] = key
+        }
     }
 
     suspend fun setAppListSearchEnabled(v: Boolean) {

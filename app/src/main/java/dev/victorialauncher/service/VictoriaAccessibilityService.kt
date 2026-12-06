@@ -36,6 +36,9 @@ class VictoriaAccessibilityService : AccessibilityService() {
         fun openNotificationShade(): Boolean =
             instance?.performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS) ?: false
 
+        /** The system's recent apps, which no launcher can open any other way (#194). */
+        fun openRecents(): Boolean = instance?.performGlobalAction(GLOBAL_ACTION_RECENTS) ?: false
+
         /** Locking the screen has no public API either; this is the sanctioned route. */
         fun lockScreen(): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false

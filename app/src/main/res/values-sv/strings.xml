@@ -180,8 +180,10 @@
     <string name="settings_edge_band_only">Kant endast bredvid bokstäverna</string>
     <string name="settings_edge_band_only_detail">Skärmens sida öppnar applistan endast där A-Z-remsan finns, i stället för hela vägen ner. Gör att den inte hamnar i vägen för en widget.</string>
     <string name="settings_edge_zone_width">Kantsvepningsbredd</string>
-    <string name="settings_swipe_up_list">Svep uppåt för applistan</string>
-    <string name="settings_swipe_up_list_detail">Bläddra uppåt förbi slutet av startskärmen</string>
+    <string name="settings_swipe_up">Svep uppåt</string>
+    <string name="swipe_up_app_list">Öppna applistan</string>
+    <string name="swipe_up_recents">Senaste appar</string>
+    <string name="swipe_up_recents_needs_accessibility">Senaste appar kräver att Victoria Launcher är på under Tillgänglighet</string>
     <string name="settings_quick_launch_left">Svep åt vänster längst ner</string>
     <string name="settings_quick_launch_right">Svep åt höger längst ner</string>
     <string name="settings_quick_launch_none">Ingen</string>
