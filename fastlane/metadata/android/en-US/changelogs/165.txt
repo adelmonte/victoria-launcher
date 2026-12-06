@@ -1,0 +1,1 @@
+• Swipe up can open the app list, Android's recent apps, the voice assistant, or any app (Settings → Gestures → Swipe up)
