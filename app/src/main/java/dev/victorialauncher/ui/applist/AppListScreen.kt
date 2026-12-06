@@ -423,6 +423,8 @@ fun AppListScreen(
         // nothing does (#169). With neither, the list just stays at the last letter.
         if (scrubPlacement.atEnd) {
             return@remember when {
+                // Past the settings mark there is nowhere further to go than the row itself.
+                displayModel.letters.lastOrNull() == SETTINGS_LETTER -> displayModel.rows.size
                 displayModel.tailStart < displayModel.rows.size -> displayModel.tailStart
                 showSettingsRow -> displayModel.rows.size
                 else -> -1

@@ -20,6 +20,9 @@ internal const val RECENT_SECTION = "recent"
 /** The strip's mark for the folders when they have a section of their own, above the letters. */
 internal const val FOLDERS_LETTER = '•'
 
+/** The strip's mark for the settings row after the list, when other sections come between (#221). */
+internal const val SETTINGS_LETTER = '⚙'
+
 /** The section an open folder's apps are listed in, one per folder. */
 internal fun folderSection(id: String) = "folder:$id"
 
@@ -383,6 +386,18 @@ fun buildAppListModel(
 
     return AppListModel(rows, letterIndex, tailStart)
 }
+
+/**
+ * Gives the settings row, which follows the last row, a mark at the end of the strip. Only
+ * when something already follows the alphabet: otherwise pushing past the last letter
+ * reaches the row as it is.
+ */
+fun AppListModel.withSettingsMark(): AppListModel =
+    if (tailStart >= rows.size || letterIndex.isEmpty()) {
+        this
+    } else {
+        copy(letterIndex = letterIndex + (SETTINGS_LETTER to rows.size))
+    }
 
 /**
  * The same list with only the entries [match] accepts, and only the headers still holding

@@ -84,6 +84,7 @@ import dev.victorialauncher.media.conversationKey
 import dev.victorialauncher.media.isListenerEnabled
 import dev.victorialauncher.service.SystemUi
 import dev.victorialauncher.ui.applist.AppListModel
+import dev.victorialauncher.ui.applist.withSettingsMark
 import dev.victorialauncher.ui.applist.AppListScreen
 import dev.victorialauncher.ui.applist.BandEditOverlay
 import dev.victorialauncher.ui.applist.EdgeScrubber
@@ -220,7 +221,7 @@ fun HomeRoute(
 
     // Grouping, sorting and flattening every installed app is too much to do in composition,
     // and it re-runs whenever a name override changes.
-    val listModel by produceState(
+    val builtListModel by produceState(
         initialValue = AppListModel(emptyList(), emptyList()),
         appsByKey,
         hiddenApps,
@@ -293,6 +294,11 @@ fun HomeRoute(
                 )
             }
         }
+    }
+    // A long private space section otherwise stands between the strip and the settings row,
+    // which pushing past the last letter can then no longer reach (#221).
+    val listModel = remember(builtListModel, settings.showSettingsRow) {
+        if (settings.showSettingsRow) builtListModel.withSettingsMark() else builtListModel
     }
     val searchModel = hiddenSearchModel ?: listModel
 
