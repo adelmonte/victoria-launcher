@@ -355,6 +355,8 @@
     <string name="widget_clock_hour_system">Sistemo</string>
     <string name="widget_clock_hour_12">12-hora</string>
     <string name="widget_clock_hour_24">24-hora</string>
+    <string name="widget_clock_seconds_show">Kun sekundoj</string>
+    <string name="widget_clock_seconds_hide">Sen sekundoj</string>
     <string name="widget_clock_date_format">Dato</string>
     <string name="widget_clock_date_none">Neniu dato</string>
     <string name="widget_clock_size">Grandeco de la horo</string>
@@ -362,6 +364,7 @@
     <string name="widget_clock_color">Koloro</string>
     <string name="widget_clock_color_pick">Elekti</string>
     <string name="widget_clock_size_preview">12:34</string>
+    <string name="widget_clock_size_preview_seconds">12:34:56</string>
     <string name="widget_clock_weather">Vetero</string>
     <string name="widget_clock_notifications">Sciigoj</string>
     <string name="widget_clock_weather_show">Vetero</string>
