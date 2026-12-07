@@ -15,6 +15,8 @@ import android.content.Context
  */
 data class ClockWidgetConfig(
     val hourFormat: HourFormat,
+    /** ":ss" after the minutes (#222). Off by default, so widgets drawn before it keep their look. */
+    val showSeconds: Boolean = false,
     val datePattern: String?,
     val timeSizeSp: Int,
     val dateSizeSp: Int,
@@ -128,6 +130,7 @@ data class ClockWidgetConfig(
             val stored = prefs.getString(key("date", widgetId), null) ?: DEFAULT_DATE
             return ClockWidgetConfig(
                 hourFormat = hour,
+                showSeconds = prefs.getBoolean(key("seconds", widgetId), false),
                 datePattern = stored.takeIf { it.isNotEmpty() },
                 timeSizeSp = prefs.getInt(key("size", widgetId), DEFAULT_SIZE_SP),
                 dateSizeSp = prefs.getInt(key("dateSize", widgetId), DEFAULT_DATE_SIZE_SP),
@@ -176,6 +179,7 @@ data class ClockWidgetConfig(
         fun write(context: Context, widgetId: Int, config: ClockWidgetConfig) {
             context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
                 .putString(key("hour", widgetId), config.hourFormat.name)
+                .putBoolean(key("seconds", widgetId), config.showSeconds)
                 .putString(key("date", widgetId), config.datePattern.orEmpty())
                 .putInt(key("size", widgetId), config.timeSizeSp)
                 .putInt(key("dateSize", widgetId), config.dateSizeSp)
@@ -214,6 +218,7 @@ data class ClockWidgetConfig(
         fun forget(context: Context, widgetId: Int) {
             context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
                 .remove(key("hour", widgetId))
+                .remove(key("seconds", widgetId))
                 .remove(key("date", widgetId))
                 .remove(key("size", widgetId))
                 .remove(key("dateSize", widgetId))
