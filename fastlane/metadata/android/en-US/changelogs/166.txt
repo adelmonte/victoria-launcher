@@ -1,0 +1,5 @@
+• Clock widget can show seconds (thanks Caiden!)
+• Swipe down can open notifications, recent apps, the voice assistant, an app, or nothing (Settings → Gestures → Swipe down)
+• Notification text on the home screen shows even with app names turned off
+• Typing on a hardware keyboard from the home screen no longer puts the cursor in front of the first letter
+• The A-Z strip's ⚙ shows the settings row while you're on it, and letting go over it opens settings
