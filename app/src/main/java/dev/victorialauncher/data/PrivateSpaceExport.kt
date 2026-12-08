@@ -30,6 +30,7 @@ internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
 internal const val PREF_QUICK_LAUNCH_LEFT = "quick_launch_left_key"
 internal const val PREF_QUICK_LAUNCH_RIGHT = "quick_launch_right_key"
 internal const val PREF_SWIPE_UP_ACTION = "swipe_up_action"
+internal const val PREF_SWIPE_DOWN_ACTION = "swipe_down_action"
 
 /**
  * Strips every second profile's keys out of one stored preference's value, given the DataStore
@@ -71,7 +72,7 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
         PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_ICON_OVERRIDES, PREF_LAUNCH_COUNTS ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
-        PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION -> {
+        PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION, PREF_SWIPE_DOWN_ACTION -> {
             // Not `?.let { ... } ?: value`: that Elvis would mistake the deliberate null this
             // branch can return (drop the slot) for the cast having failed, and hand the
             // private key straight back out.

@@ -198,8 +198,8 @@
     <string name="settings_alignment_favorites">Favorites alignment</string>
     <string name="settings_alignment_applist">App list alignment</string>
     <string name="settings_icon_side">Icon side</string>
-    <string name="settings_shade_gesture">Swipe down for notifications</string>
-    <string name="settings_shade_ready">Ready — pull down on the home screen</string>
+    <string name="settings_swipe_down">Swipe down</string>
+    <string name="swipe_down_notifications">Open notifications</string>
     <string name="settings_shade_not_ready">Pull down on the home screen. If nothing happens, enable Victoria Launcher under Accessibility — and if that switch is greyed out, allow restricted settings from App info first.</string>
     <string name="settings_enable">Enable</string>
     <string name="settings_app_info">App info</string>

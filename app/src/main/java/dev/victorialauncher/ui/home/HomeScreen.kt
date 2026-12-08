@@ -1540,16 +1540,18 @@ private fun FavoriteRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = alignment.arrangement(),
         ) {
+            val preview = notificationPreview(app)
             AlignedIconLabel(
                 alignment = alignment,
-                showLabel = showLabels,
+                // Names off still leaves room for what a notification says, when it says
+                // something (#226).
+                showLabel = showLabels || preview.isNotEmpty(),
                 iconSide = iconSide,
                 iconWidth = iconSizeDp.dp,
                 icon = { AppIcon(app = app, sizeDp = iconSizeDp) },
             ) { labelModifier ->
-                val preview = notificationPreview(app)
                 Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                    Text(
+                    if (showLabels) Text(
                         label,
                         // Same dimming a hidden app gets in the A-Z list: a shortcut its
                         // publisher has switched off is still listed, but tapping it only
@@ -1795,9 +1797,10 @@ private fun FolderRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = alignment.arrangement(),
             ) {
+                val folderPreview = if (expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                 AlignedIconLabel(
                     alignment = alignment,
-                    showLabel = showLabels,
+                    showLabel = showLabels || folderPreview.isNotEmpty(),
                     iconSide = iconSide,
                     iconWidth = iconSizeDp.dp,
                     icon = {
@@ -1807,16 +1810,15 @@ private fun FolderRow(
                         )
                     },
                 ) { labelModifier ->
-                    val preview = if (expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                     Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                        Text(
+                        if (showLabels) Text(
                             folder.name,
                             color = contentColor,
                             fontSize = labelSizeSp.sp,
                             textAlign = alignment.textAlign(),
                         )
                         NotificationLines(
-                            preview, alignment, contentColor,
+                            folderPreview, alignment, contentColor,
                             interactive = !editMode, onFallback = onToggleExpanded,
                         )
                     }
@@ -1956,22 +1958,23 @@ private fun FolderRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = alignment.arrangement(),
                     ) {
+                        val memberPreview = notificationPreview(member)
                         AlignedIconLabel(
                             alignment = alignment,
                             iconSide = iconSide,
-                            showLabel = showLabels,
+                            showLabel = showLabels || memberPreview.isNotEmpty(),
                             iconWidth = (iconSizeDp * 0.8f).dp,
                             icon = { AppIcon(app = member, sizeDp = (iconSizeDp * 0.8f).toInt()) },
                         ) { labelModifier ->
                             Column(labelModifier, horizontalAlignment = alignment.columnAlignment()) {
-                                Text(
+                                if (showLabels) Text(
                                     displayName(member),
                                     color = if (member.disabled || member.unavailable) contentColor.copy(alpha = 0.5f) else contentColor,
                                     fontSize = labelSizeSp.sp,
                                     textAlign = alignment.textAlign(),
                                 )
                                 NotificationLines(
-                                    notificationPreview(member), alignment, contentColor,
+                                    memberPreview, alignment, contentColor,
                                     interactive = true, onFallback = { onOpenApp(member) },
                                 )
                             }

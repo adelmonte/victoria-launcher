@@ -121,8 +121,8 @@
     <string name="settings_alignment_favorites">Ausrichtung der Favoriten</string>
     <string name="settings_alignment_applist">Ausrichtung der App-Liste</string>
     <string name="settings_icon_side">Symbolseite</string>
-    <string name="settings_shade_gesture">Nach unten wischen für Benachrichtigungen</string>
-    <string name="settings_shade_ready">Bereit — ziehe auf dem Startbildschirm nach unten</string>
+    <string name="settings_swipe_down">Nach unten wischen</string>
+    <string name="swipe_down_notifications">Benachrichtigungen öffnen</string>
     <string name="settings_shade_not_ready">Ziehe auf dem Startbildschirm nach unten. Wenn nichts passiert, aktiviere Victoria Launcher unter „Bedienungshilfen“ — und falls der Schalter ausgegraut ist, erlaube zuerst eingeschränkte Einstellungen über die App-Info.</string>
     <string name="settings_enable">Aktivieren</string>
     <string name="settings_app_info">App-Info</string>

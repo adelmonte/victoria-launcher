@@ -129,8 +129,8 @@
     <string name="settings_alignment_favorites">Выравнивание избранного</string>
     <string name="settings_alignment_applist">Выравнивание меню приложений</string>
     <string name="settings_icon_side">Расположение иконок</string>
-    <string name="settings_shade_gesture">Отображение уведомлений при свайпе вниз</string>
-    <string name="settings_shade_ready">Готово — потяните вниз на главном экране.</string>
+    <string name="settings_swipe_down">Свайп вниз</string>
+    <string name="swipe_down_notifications">Открыть уведомления</string>
     <string name="settings_shade_not_ready">Потяните вниз на главном экране. Если ничего не происходит, Включите Victoria Launcher в специальных возможностях. Если и эта опция недоступна, то для начала разрешите доступ к настройкам в меню информации о приложении.</string>
     <string name="settings_enable">Включить</string>
     <string name="settings_app_info">Информация о приложении</string>

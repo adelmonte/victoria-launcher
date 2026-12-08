@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -119,6 +120,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -501,21 +504,28 @@ fun AppListScreen(
     val currentModel by rememberUpdatedState(displayModel)
     val currentOnLaunch by rememberUpdatedState(onLaunch)
     var listTopPx by remember { mutableFloatStateOf(0f) }
+    val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     DisposableEffect(scrub, listState) {
-        scrub.appAt = appAt@{ screenY ->
+        fun itemAt(screenY: Float): LazyListItemInfo? {
             // Item offsets are measured from where the content starts, below the top content
             // padding; viewportStartOffset is that padding, negated. The stretch moves the rows
             // in the draw phase only, so the measured top does not include it.
             val local = screenY - listTopPx - stretchProvider() + listState.layoutInfo.viewportStartOffset
-            val item = listState.layoutInfo.visibleItemsInfo
+            return listState.layoutInfo.visibleItemsInfo
                 .firstOrNull { local >= it.offset && local < it.offset + it.size }
-                ?: return@appAt null
+        }
+        scrub.appAt = appAt@{ screenY ->
+            val item = itemAt(screenY) ?: return@appAt null
             (currentModel.rows.getOrNull(item.index) as? AppListRow.Entry)?.app
         }
+        scrub.settingsAt = { screenY -> itemAt(screenY)?.key == "settings" }
         scrub.launchApp = { app -> currentOnLaunch(app) }
+        scrub.openSettings = { currentOnOpenSettings() }
         onDispose {
             scrub.appAt = null
+            scrub.settingsAt = null
             scrub.launchApp = null
+            scrub.openSettings = null
         }
     }
 
@@ -824,7 +834,7 @@ fun AppListScreen(
             // Squared, so the edge of the zone creeps and only its far end hurries.
             // dispatchRawDelta for the same reason the hold walk uses it.
             listState.dispatchRawDelta(depth * kotlin.math.abs(depth) * maxSpeedPx * seconds)
-            scrub.setHover(scrub.appAt?.invoke(scrub.appsFingerY)?.key)
+            scrub.setHover(scrub.hoverAt(scrub.appsFingerY))
         }
     }
 
@@ -1434,7 +1444,15 @@ fun AppListScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .graphicsLayer { alpha = othersAlpha }
+                        // Shown in full while the strip is on its mark or a finger is over it,
+                        // the way a letter's apps are (#221).
+                        .graphicsLayer {
+                            alpha = if (scrubRowIndex == displayModel.rows.size || scrub.hoverKey == SETTINGS_HOVER_KEY) {
+                                1f
+                            } else {
+                                othersAlpha
+                            }
+                        }
                         .clickable(onClick = onOpenSettings)
                         .heightIn(min = MIN_ROW_HEIGHT)
                         .padding(horizontal = 28.dp, vertical = 14.dp),
@@ -1945,9 +1963,16 @@ private fun SearchField(
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    // Held with its cursor so that text arriving from outside, such as a key typed on the home
+    // screen, leaves the cursor after it rather than in front (#224).
+    var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
+    val value = if (field.text == query) field else TextFieldValue(query, TextRange(query.length))
     OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        value = value,
+        onValueChange = {
+            field = it
+            if (it.text != query) onQueryChange(it.text)
+        },
         singleLine = true,
         // The key is already there and already means this; asking is the long way round to the
         // one app you have just finished spelling. Nothing happens when nothing matched.

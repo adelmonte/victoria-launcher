@@ -177,8 +177,8 @@
     <string name="settings_alignment_favorites">Wyrównanie ulubionych</string>
     <string name="settings_alignment_applist">Wyrównanie listy aplikacji</string>
     <string name="settings_icon_side">Strona ikony</string>
-    <string name="settings_shade_gesture">Przesuń w dół, aby pokazać powiadomienia</string>
-    <string name="settings_shade_ready">Gotowe — pociągnij w dół na ekranie startowym</string>
+    <string name="settings_swipe_down">Przesunięcie w dół</string>
+    <string name="swipe_down_notifications">Otwórz powiadomienia</string>
     <string name="settings_shade_not_ready">Pociągnij w dół na ekranie startowym. Jeśli nic się nie dzieje, włącz Victoria Launcher w Ułatwieniach dostępu — a jeśli przełącznik jest nieaktywny, zezwól najpierw na ustawienia ograniczone w Informacjach o aplikacji.</string>
     <string name="settings_enable">Włącz</string>
     <string name="settings_app_info">Informacje o aplikacji</string>

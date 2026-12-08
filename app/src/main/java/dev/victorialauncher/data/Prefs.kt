@@ -232,6 +232,7 @@ class Prefs(private val context: Context) {
         val QUICK_LAUNCH_LEFT = stringPreferencesKey(PREF_QUICK_LAUNCH_LEFT)
         val QUICK_LAUNCH_RIGHT = stringPreferencesKey(PREF_QUICK_LAUNCH_RIGHT)
         val SWIPE_UP_ACTION = stringPreferencesKey(PREF_SWIPE_UP_ACTION)
+        val SWIPE_DOWN_ACTION = stringPreferencesKey(PREF_SWIPE_DOWN_ACTION)
         val LAYOUT_DEFAULTS_VERSION = intPreferencesKey("layout_defaults_version")
         val WELCOME_SEEN = booleanPreferencesKey("welcome_seen")
         val DIM_OTHERS_SCRUBBING = booleanPreferencesKey("dim_others_scrubbing")
@@ -1074,6 +1075,7 @@ class Prefs(private val context: Context) {
             if (pref[Keys.QUICK_LAUNCH_LEFT] == componentKey) pref.remove(Keys.QUICK_LAUNCH_LEFT)
             if (pref[Keys.QUICK_LAUNCH_RIGHT] == componentKey) pref.remove(Keys.QUICK_LAUNCH_RIGHT)
             if (pref[Keys.SWIPE_UP_ACTION] == componentKey) pref.remove(Keys.SWIPE_UP_ACTION)
+            if (pref[Keys.SWIPE_DOWN_ACTION] == componentKey) pref.remove(Keys.SWIPE_DOWN_ACTION)
         }
     }
 
@@ -1092,7 +1094,7 @@ class Prefs(private val context: Context) {
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
-            val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION)
+            val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
             val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + icons.keys + hidden +
                 counts.keys + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
@@ -1512,6 +1514,25 @@ class Prefs(private val context: Context) {
     val swipeUpAction: Flow<String?> = data.map { pref ->
         pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] == true }
     }.distinctUntilChanged()
+
+    /** What pulling down on the home screen does (#225): the notifications unless told otherwise, or null for nothing. */
+    val swipeDownAction: Flow<String?> = data.map { pref ->
+        when (val stored = pref[Keys.SWIPE_DOWN_ACTION]) {
+            null -> EntryKeys.NOTIFICATIONS
+            EntryKeys.NOTHING -> null
+            else -> stored
+        }
+    }.distinctUntilChanged()
+
+    suspend fun setSwipeDownAction(key: String?) {
+        context.dataStore.edit { pref ->
+            when (key) {
+                EntryKeys.NOTIFICATIONS -> pref.remove(Keys.SWIPE_DOWN_ACTION)
+                null -> pref[Keys.SWIPE_DOWN_ACTION] = EntryKeys.NOTHING
+                else -> pref[Keys.SWIPE_DOWN_ACTION] = key
+            }
+        }
+    }
 
     suspend fun setSwipeUpAction(key: String?) {
         context.dataStore.edit { pref ->

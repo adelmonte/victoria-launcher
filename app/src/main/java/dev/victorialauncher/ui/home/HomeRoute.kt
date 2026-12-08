@@ -490,6 +490,19 @@ fun HomeRoute(
         else -> app.appRepository.launch(entry)
     }
 
+    /** Swipe up's and swipe down's choices besides their usual jobs (#194, #225). */
+    fun runGestureAction(action: String) {
+        when (action) {
+            EntryKeys.RECENTS -> if (!VictoriaAccessibilityService.openRecents()) {
+                Toast.makeText(context, R.string.swipe_up_recents_needs_accessibility, Toast.LENGTH_LONG).show()
+            }
+            EntryKeys.ASSISTANT -> if (!SystemUi.startVoiceAssistant(context)) {
+                Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
+            }
+            else -> appsByKey[action]?.let { launchEntry(it) }
+        }
+    }
+
     LaunchedEffect(settings.edgeSide) { scrub.syncRestingSide(settings.edgeSide) }
 
     // BACK on the home screen must do nothing whatsoever.
@@ -861,21 +874,7 @@ fun HomeRoute(
                 swipeUpOpensAppList = settings.swipeUpOpensAppList,
                 onSwipeUpAction = when (val action = settings.swipeUpAction) {
                     null, EntryKeys.APP_LIST -> null
-                    EntryKeys.RECENTS -> {
-                        {
-                            if (!VictoriaAccessibilityService.openRecents()) {
-                                Toast.makeText(context, R.string.swipe_up_recents_needs_accessibility, Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                    EntryKeys.ASSISTANT -> {
-                        {
-                            if (!SystemUi.startVoiceAssistant(context)) {
-                                Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                    else -> appsByKey[action]?.let { target -> { launchEntry(target) } }
+                    else -> { { runGestureAction(action) } }
                 },
                 onSwipeUpDrag = { total, delta ->
                     appListVisible = true
@@ -943,14 +942,20 @@ fun HomeRoute(
                 },
                 onPeekStatusBar = onPeekStatusBar,
                 onExpandShade = {
-                    // Say so rather than failing silently — that way a pull that does nothing
-                    // tells you whether the gesture or the permission is at fault.
-                    if (!SystemUi.expandNotificationShade(context)) {
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.toast_enable_accessibility_shade),
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                    when (val action = settings.swipeDownAction) {
+                        null -> Unit
+                        EntryKeys.NOTIFICATIONS -> {
+                            // Say so rather than failing silently — that way a pull that does
+                            // nothing tells you whether the gesture or the permission is at fault.
+                            if (!SystemUi.expandNotificationShade(context)) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_enable_accessibility_shade),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                        else -> runGestureAction(action)
                     }
                 },
                 onManageFavorites = { onNavigate("favorites") },
@@ -1340,6 +1345,7 @@ data class HomeSettings(
     val edgeZoneWidthDp: Int,
     val swipeUpOpensAppList: Boolean,
     val swipeUpAction: String? = null,
+    val swipeDownAction: String? = EntryKeys.NOTIFICATIONS,
     val appListSearch: Boolean,
     val appListSearchBottom: Boolean,
     val sectionTopPercent: Int,

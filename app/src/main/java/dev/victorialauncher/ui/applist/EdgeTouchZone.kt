@@ -253,9 +253,9 @@ fun EdgeTouchZone(
                             state.appsFingerY = y
                             // Against the state's own key, not a copy: the list's auto-scroll
                             // moves rows under a still finger and updates it too.
-                            val hit = state.appAt?.invoke(y)
-                            if (hit?.key != state.hoverKey) {
-                                state.setHover(hit?.key)
+                            val hit = state.hoverAt(y)
+                            if (hit != state.hoverKey) {
+                                state.setHover(hit)
                                 if (hit != null) HapticUtil.tick(view, hapticsEnabled)
                             }
                             // The strip stays where the last letter left it, drawn out toward
@@ -405,7 +405,12 @@ fun EdgeTouchZone(
                     if (onApps) {
                         val app = state.appAt?.invoke(fingerY)
                         val launch = state.launchApp
-                        if (app != null && launch != null) launch(app) else currentDismiss()
+                        val settings = state.openSettings
+                        when {
+                            app != null && launch != null -> launch(app)
+                            settings != null && state.settingsAt?.invoke(fingerY) == true -> settings()
+                            else -> currentDismiss()
+                        }
                         return@awaitEachGesture
                     }
 

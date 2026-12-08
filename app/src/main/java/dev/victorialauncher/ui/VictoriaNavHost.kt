@@ -360,6 +360,7 @@ fun VictoriaNavHost(
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
     val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = false)
     val swipeUpAction by app.prefs.swipeUpAction.collectAsState(initial = null)
+    val swipeDownAction by app.prefs.swipeDownAction.collectAsState(initial = EntryKeys.NOTIFICATIONS)
     val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = false)
     val appListSearchBottom by app.prefs.appListSearchBottom.collectAsState(initial = false)
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)
@@ -584,6 +585,7 @@ fun VictoriaNavHost(
         edgeZoneWidthDp = edgeZoneWidthDp,
         swipeUpOpensAppList = swipeUpOpensList,
         swipeUpAction = swipeUpAction,
+        swipeDownAction = swipeDownAction,
         appListSearch = appListSearchEnabled,
         appListSearchBottom = appListSearchBottom,
         sectionTopPercent = sectionTopPercent,
@@ -1007,6 +1009,15 @@ fun VictoriaNavHost(
                     else -> appsByKey[swipeUpAction]?.let { nameOverrides[it.key] ?: it.label }
                 },
                 onOpenSwipeUpPicker = { navController.navigate("swipeuppicker") },
+                swipeDownLabel = when (swipeDownAction) {
+                    null -> null
+                    EntryKeys.NOTIFICATIONS -> stringResource(R.string.swipe_down_notifications)
+                    EntryKeys.RECENTS -> stringResource(R.string.swipe_up_recents)
+                    EntryKeys.ASSISTANT -> stringResource(R.string.settings_corner_assistant)
+                    else -> appsByKey[swipeDownAction]?.let { nameOverrides[it.key] ?: it.label }
+                },
+                swipeDownIsShade = swipeDownAction == EntryKeys.NOTIFICATIONS,
+                onOpenSwipeDownPicker = { navController.navigate("swipedownpicker") },
                 quickLaunchLeftLabel = quickLaunchLeftKey?.let { key ->
                     appsByKey[key]?.let { nameOverrides[it.key] ?: it.label }
                 },
@@ -1168,6 +1179,30 @@ fun VictoriaNavHost(
                 iconSizeDp = iconSizeDp,
                 onPick = { picked ->
                     scope.launch { app.prefs.setSwipeUpAction(picked?.key) }
+                    navController.popBackStack()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable("swipedownpicker") {
+            AppPickerScreen(
+                title = stringResource(R.string.settings_swipe_down),
+                allApps = allApps,
+                selectedKey = swipeDownAction,
+                extraChoices = listOf(
+                    EntryKeys.NOTIFICATIONS to stringResource(R.string.swipe_down_notifications),
+                    EntryKeys.RECENTS to stringResource(R.string.swipe_up_recents),
+                    EntryKeys.ASSISTANT to stringResource(R.string.settings_corner_assistant),
+                ),
+                onPickExtra = { key ->
+                    scope.launch { app.prefs.setSwipeDownAction(key) }
+                    navController.popBackStack()
+                },
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onPick = { picked ->
+                    scope.launch { app.prefs.setSwipeDownAction(picked?.key) }
                     navController.popBackStack()
                 },
                 onBack = { navController.popBackStack() },

@@ -197,8 +197,8 @@
     <string name="settings_alignment_favorites">Ĝisrandigo de ŝatatoj</string>
     <string name="settings_alignment_applist">Ĝisrandigo de aplikaĵlisto</string>
     <string name="settings_icon_side">Flanko de ikono</string>
-    <string name="settings_shade_gesture">Ŝovi malsupren por sciigoj</string>
-    <string name="settings_shade_ready">Preta — tiru malsupren sur la hejma ekrano</string>
+    <string name="settings_swipe_down">Ŝovi suben</string>
+    <string name="swipe_down_notifications">Malfermi sciigojn</string>
     <string name="settings_shade_not_ready">Tiru malsupren sur la hejma ekrano. Se nenio okazas, ebligu Victoria Launcher sub Alirebleco — kaj se tiu ŝaltilo estas griza, unue permesu limigitajn agordojn el Aplikaĵaj informoj.</string>
     <string name="settings_enable">Ebligi</string>
     <string name="settings_app_info">Aplikaĵaj informoj</string>

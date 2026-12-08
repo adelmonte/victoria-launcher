@@ -25,6 +25,10 @@ object EntryKeys {
     const val APP_LIST = "applist:open"
     const val RECENTS = "recents:system"
 
+    /** Swipe down's usual job, and the stored word for it doing nothing at all (#225). */
+    const val NOTIFICATIONS = "notifications:shade"
+    const val NOTHING = "nothing:off"
+
     /** The one row that locks and unlocks the private space. */
     const val PRIVATE_SPACE = "private:space"
 

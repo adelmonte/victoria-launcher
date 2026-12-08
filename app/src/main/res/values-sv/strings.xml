@@ -197,8 +197,8 @@
     <string name="settings_alignment_favorites">Justering av favoriter</string>
     <string name="settings_alignment_applist">Justering av applistan</string>
     <string name="settings_icon_side">Ikonsida</string>
-    <string name="settings_shade_gesture">Svep nedåt för aviseringar</string>
-    <string name="settings_shade_ready">Redo — dra nedåt på startskärmen</string>
+    <string name="settings_swipe_down">Svep nedåt</string>
+    <string name="swipe_down_notifications">Öppna aviseringar</string>
     <string name="settings_shade_not_ready">Dra nedåt på startskärmen. Om ingenting händer, aktivera Victoria Launcher under Tillgänglighet — och om den brytaren är gråmarkerad, tillåt blockerade inställningar från Appinfo först.</string>
     <string name="settings_enable">Aktivera</string>
     <string name="settings_app_info">Appinfo</string>

@@ -162,6 +162,9 @@ fun SettingsScreen(
     swipeUpOpensList: Boolean,
     swipeUpLabel: String? = null,
     onOpenSwipeUpPicker: () -> Unit = {},
+    swipeDownLabel: String? = null,
+    swipeDownIsShade: Boolean = true,
+    onOpenSwipeDownPicker: () -> Unit = {},
     alignment: HomeAlignment,
     appListAlignment: HomeAlignment,
     iconSide: IconSide,
@@ -970,20 +973,28 @@ fun SettingsScreen(
                 AccessibilityActions(onOpenAccessibilitySettings, onOpenAppInfo)
             }
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_shade_gesture), "notification shade pull") {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(stringResource(R.string.settings_shade_gesture), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    stringResource(
-                        if (shadeGestureReady) R.string.settings_shade_ready
-                        else R.string.settings_shade_not_ready
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        SettingsEntry(
+            SettingsSection.GESTURES, stringResource(R.string.settings_swipe_down),
+            "swipe down notification shade pull recents recent apps",
+        ) {
+            Column {
+                QuickLaunchRow(
+                    label = stringResource(R.string.settings_swipe_down),
+                    value = swipeDownLabel,
+                    onClick = onOpenSwipeDownPicker,
                 )
-                if (!shadeGestureReady) {
-                    Spacer(Modifier.height(8.dp))
-                    AccessibilityActions(onOpenAccessibilitySettings, onOpenAppInfo)
+                // The notifications need the accessibility service to open; nothing else here
+                // has anything to say about it.
+                if (swipeDownIsShade && !shadeGestureReady) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+                        Text(
+                            stringResource(R.string.settings_shade_not_ready),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        AccessibilityActions(onOpenAccessibilitySettings, onOpenAppInfo)
+                    }
                 }
             }
         },

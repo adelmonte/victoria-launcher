@@ -196,8 +196,8 @@
     <string name="settings_alignment_favorites">Alinhamento dos favoritos</string>
     <string name="settings_alignment_applist">Alinhamento da lista de apps</string>
     <string name="settings_icon_side">Lado do ícone</string>
-    <string name="settings_shade_gesture">Deslizar para baixo para abrir as notificações</string>
-    <string name="settings_shade_ready">Pronto — puxe para baixo na tela inicial</string>
+    <string name="settings_swipe_down">Deslizar para baixo</string>
+    <string name="swipe_down_notifications">Abrir notificações</string>
     <string name="settings_shade_not_ready">Puxe para baixo na tela inicial. Se nada acontecer, ative o Victoria Launcher em Acessibilidade — e, se essa chave estiver esmaecida, permita primeiro as configurações restritas em Informações do app.</string>
     <string name="settings_enable">Ativar</string>
     <string name="settings_app_info">Informações do app</string>

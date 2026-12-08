@@ -198,8 +198,8 @@
     <string name="settings_alignment_favorites">Zarovnanie obľúbených</string>
     <string name="settings_alignment_applist">Zarovnanie zoznamu aplikácií</string>
     <string name="settings_icon_side">Strana ikon</string>
-    <string name="settings_shade_gesture">Potiahnite nadol pre upozornenia</string>
-    <string name="settings_shade_ready">Pripravené — potiahnite nadol na domovskej obrazovke</string>
+    <string name="settings_swipe_down">Potiahnutie nadol</string>
+    <string name="swipe_down_notifications">Otvoriť upozornenia</string>
     <string name="settings_shade_not_ready">Na domovskej obrazovke potiahnite nadol. Ak sa nič nestane, zapnite Victoria Launcher v sekcii Prístupnosť — a ak je tento prepínač sivý, najskôr povolte obmedzené nastavenia z App Info.</string>
     <string name="settings_enable">Povoliť</string>
     <string name="settings_app_info">Informácie o aplikácii</string>

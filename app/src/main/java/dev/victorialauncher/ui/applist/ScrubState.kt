@@ -14,6 +14,9 @@ import dev.victorialauncher.data.EdgeSide
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+/** [ScrubState.hoverKey] while the finger is over the settings row rather than an app. */
+internal const val SETTINGS_HOVER_KEY = "settings:row"
+
 /**
  * Everything that changes while a finger is on the A-Z strip, in one stable holder.
  *
@@ -93,6 +96,14 @@ class ScrubState {
 
     /** Registered by the list: launches [AppInfo] exactly as tapping its row would. */
     var launchApp: ((AppInfo) -> Unit)? = null
+
+    /** Registered by the list: whether the settings row is at a screen y, so it opens on release too (#221). */
+    var settingsAt: ((Float) -> Boolean)? = null
+    var openSettings: (() -> Unit)? = null
+
+    /** What is under the finger while [onApps]: an app's key, the settings row's, or null. */
+    fun hoverAt(y: Float): String? =
+        appAt?.invoke(y)?.key ?: SETTINGS_HOVER_KEY.takeIf { settingsAt?.invoke(y) == true }
 
     fun updateOnApps(value: Boolean) {
         if (onApps != value) onApps = value

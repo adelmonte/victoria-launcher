@@ -198,8 +198,8 @@
     <string name="settings_alignment_favorites">Aliniad ffefrynnau</string>
     <string name="settings_alignment_applist">Aliniad rhestr apiau</string>
     <string name="settings_icon_side">Ochr eicon</string>
-    <string name="settings_shade_gesture">Llusgo i lawr am hysbysiadau</string>
-    <string name="settings_shade_ready">Yn barod — tynnwch i lawr ar y sgrin gartref</string>
+    <string name="settings_swipe_down">Llithro i lawr</string>
+    <string name="swipe_down_notifications">Agor hysbysiadau</string>
     <string name="settings_shade_not_ready">Tynnwch i lawr ar y sgrin gartref. Os na fydd unrhyw beth yn digwydd, galluogwch Victoria Launcher o dan Hygyrchedd - ac os yw\'r switsh hwnnw wedi\'i llwydo, caniatewch osodiadau cyfyngedig o Wybodaeth ap yn gyntaf.</string>
     <string name="settings_enable">Galluogi</string>
     <string name="settings_app_info">Gwybodaeth ap</string>
