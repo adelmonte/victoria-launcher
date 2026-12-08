@@ -114,7 +114,7 @@
     <string name="settings_edge_zone_width">Ancho del deslizamiento en el borde</string>
     <string name="settings_swipe_up">Deslizar hacia arriba</string>
     <string name="swipe_up_app_list">Abrir la lista de aplicaciones</string>
-    <string name="swipe_up_recents">Aplicacions recientes</string>
+    <string name="swipe_up_recents">Aplicaciones recientes</string>
     <string name="swipe_up_recents_needs_accessibility">Las aplicaciones recientes necesitan Victoria Launcher activado en Accesibilidad</string>
     <string name="settings_quick_launch_left">Deslizar a la izquierda en la parte inferior</string>
     <string name="settings_quick_launch_right">Deslizar a la derecha en la parte inferior</string>
