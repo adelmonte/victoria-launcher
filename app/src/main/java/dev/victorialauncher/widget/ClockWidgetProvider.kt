@@ -73,6 +73,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
          *
          * Forcing 12 or 24 hours means giving TextClock the same pattern for both, since it
          * picks between them by the system setting and would otherwise ignore the choice.
+         * Seconds are the same suffix on whichever of those the hour format chose, so one
+         * toggle goes with all three.
          *
          * The request codes carry the widget id, or two clocks would share one PendingIntent
          * and the second would silently take the first's target. Three per widget, one for each
@@ -80,8 +82,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
          */
         fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val config = ClockWidgetConfig.read(context, widgetId)
-            val twelve = "h:mm"
-            val twentyFour = "HH:mm"
+            val twelve = if (config.showSeconds) "h:mm:ss" else "h:mm"
+            val twentyFour = if (config.showSeconds) "HH:mm:ss" else "HH:mm"
             val density = context.resources.displayMetrics.density
             fun gap(dp: Int) = (dp * density).toInt()
             val views = RemoteViews(context.packageName, R.layout.widget_clock).apply {

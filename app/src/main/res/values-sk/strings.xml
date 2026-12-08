@@ -356,6 +356,8 @@
     <string name="widget_clock_hour_system">Systém</string>
     <string name="widget_clock_hour_12">12-hodinový</string>
     <string name="widget_clock_hour_24">24-hodinový</string>
+    <string name="widget_clock_seconds_show">So sekundami</string>
+    <string name="widget_clock_seconds_hide">Bez sekúnd</string>
     <string name="widget_clock_date_format">Dátum</string>
     <string name="widget_clock_date_none">Bez dátumu</string>
     <string name="widget_clock_size">Veľkosť času</string>
@@ -363,6 +365,7 @@
     <string name="widget_clock_color">Farba</string>
     <string name="widget_clock_color_pick">Vyberte si</string>
     <string name="widget_clock_size_preview">12:34</string>
+    <string name="widget_clock_size_preview_seconds">12:34:56</string>
     <string name="widget_clock_weather">Počasie</string>
     <string name="widget_clock_notifications">Oznámenia</string>
     <string name="widget_clock_weather_show">Počasie</string>

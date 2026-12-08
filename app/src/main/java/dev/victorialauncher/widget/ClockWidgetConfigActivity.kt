@@ -129,7 +129,11 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 .padding(horizontal = 20.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(20.dp),
                         ) {
-                            HourSection(config) { config = config.copy(hourFormat = it) }
+                            HourSection(
+                                config,
+                                onSelect = { config = config.copy(hourFormat = it) },
+                                onSeconds = { config = config.copy(showSeconds = it) },
+                            )
                             DateSection(
                                 config,
                                 onSelect = { config = config.copy(datePattern = it) },
@@ -175,7 +179,13 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                             TextSection(
                                 sizeLabel = stringResource(R.string.widget_clock_size),
                                 opacityLabel = stringResource(R.string.widget_clock_time_opacity),
-                                preview = stringResource(R.string.widget_clock_size_preview),
+                                preview = stringResource(
+                                    if (config.showSeconds) {
+                                        R.string.widget_clock_size_preview_seconds
+                                    } else {
+                                        R.string.widget_clock_size_preview
+                                    },
+                                ),
                                 size = config.timeSizeSp,
                                 sizeRange = ClockWidgetConfig.SIZE_RANGE,
                                 opacity = config.timeOpacity,
@@ -364,7 +374,11 @@ private fun Chips(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun HourSection(config: ClockWidgetConfig, onSelect: (ClockWidgetConfig.HourFormat) -> Unit) {
+private fun HourSection(
+    config: ClockWidgetConfig,
+    onSelect: (ClockWidgetConfig.HourFormat) -> Unit,
+    onSeconds: (Boolean) -> Unit,
+) {
     Column {
         Text(stringResource(R.string.widget_clock_hour), style = MaterialTheme.typography.bodyMedium)
         Chips {
@@ -376,6 +390,14 @@ private fun HourSection(config: ClockWidgetConfig, onSelect: (ClockWidgetConfig.
             }
             FilledChip(stringResource(R.string.widget_clock_hour_24), config.hourFormat == ClockWidgetConfig.HourFormat.TWENTY_FOUR) {
                 onSelect(ClockWidgetConfig.HourFormat.TWENTY_FOUR)
+            }
+        }
+        Chips {
+            FilledChip(stringResource(R.string.widget_clock_seconds_show), config.showSeconds) {
+                onSeconds(true)
+            }
+            FilledChip(stringResource(R.string.widget_clock_seconds_hide), !config.showSeconds) {
+                onSeconds(false)
             }
         }
     }

@@ -321,6 +321,8 @@
     <string name="widget_clock_hour_system">Systemowy</string>
     <string name="widget_clock_hour_12">12-godzinny</string>
     <string name="widget_clock_hour_24">24-godzinny</string>
+    <string name="widget_clock_seconds_show">Z sekundami</string>
+    <string name="widget_clock_seconds_hide">Bez sekund</string>
     <string name="widget_clock_date_format">Data</string>
     <string name="widget_clock_date_none">Brak daty</string>
     <string name="widget_clock_size">Rozmiar godziny</string>
@@ -328,6 +330,7 @@
     <string name="widget_clock_color">Kolor</string>
     <string name="widget_clock_color_pick">Wybierz</string>
     <string name="widget_clock_size_preview">12:34</string>
+    <string name="widget_clock_size_preview_seconds">12:34:56</string>
     <string name="widget_clock_weather">Pogoda</string>
     <string name="widget_clock_notifications">Powiadomienia</string>
     <string name="widget_clock_weather_show">Pogoda</string>
