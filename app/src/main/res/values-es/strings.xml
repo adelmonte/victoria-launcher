@@ -113,9 +113,9 @@
     <string name="settings_show_alphabet">Mostrar A-Z en la lista de aplicaciones</string>
     <string name="settings_edge_zone_width">Ancho del deslizamiento en el borde</string>
     <string name="settings_swipe_up">Deslizar hacia arriba</string>
-    <string name="swipe_up_app_list">Abrir la lista de apps</string>
-    <string name="swipe_up_recents">Apps recientes</string>
-    <string name="swipe_up_recents_needs_accessibility">Las apps recientes necesitan Victoria Launcher activado en Accesibilidad</string>
+    <string name="swipe_up_app_list">Abrir la lista de aplicaciones</string>
+    <string name="swipe_up_recents">Aplicaciones recientes</string>
+    <string name="swipe_up_recents_needs_accessibility">Las aplicaciones recientes necesitan Victoria Launcher activado en Accesibilidad</string>
     <string name="settings_quick_launch_left">Deslizar a la izquierda en la parte inferior</string>
     <string name="settings_quick_launch_right">Deslizar a la derecha en la parte inferior</string>
     <string name="settings_quick_launch_none">Ninguna</string>
@@ -350,7 +350,7 @@
     <string name="settings_hide_folder_apps">Aplicaciones de carpetas solo en su carpeta</string>
     <string name="settings_hide_folder_apps_detail">Las aplicaciones de una carpeta ya no aparecen bajo su propia letra. La búsqueda las sigue encontrando</string>
     <string name="settings_close_list_folders">Cerrar carpetas al cerrar la lista</string>
-    <string name="settings_close_list_folders_detail">Las carpetas que abriste en la lista de apps estarán cerradas la próxima vez que la abras</string>
+    <string name="settings_close_list_folders_detail">Las carpetas que abriste en la lista de aplicaciones estarán cerradas la próxima vez que la abras</string>
     <string name="folder_add_to_home">Añadir a la pantalla de inicio</string>
     <string name="folder_remove_from_home">Quitar de la pantalla de inicio</string>
     <string name="settings_private_space_section_detail">Agrupa las aplicaciones del espacio privado bajo el alfabeto en vez de mezclarlas, para distinguir las dos copias de una aplicación</string>
