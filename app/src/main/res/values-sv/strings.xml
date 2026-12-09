@@ -9,7 +9,7 @@
     <string name="action_reset">Återställ</string>
     <string name="action_create">Skapa</string>
     <string name="action_done">Klart</string>
-    <string name="action_keep_on_home">Behåll på hemskärmen</string>
+    <string name="action_keep_on_home">Behåll på startskärmen</string>
     <string name="action_remove">Ta bort</string>
     <string name="action_app_info">Appinfo</string>
     <string name="action_edit_layout">Redigera layout</string>
@@ -27,14 +27,14 @@
     <string name="home_folder_choose_apps">Hantera mapp</string>
     <string name="home_folder_delete">Radera mapp</string>
     <string name="home_folder_move_to_folder">Flytta till mapp</string>
-    <string name="home_folder_move_to_home">Flytta till hemskärmen</string>
+    <string name="home_folder_move_to_home">Flytta till startskärmen</string>
     <string name="home_folder_remove_app">Ta bort från mapp</string>
     <string name="home_folder_empty">Tom — långtryck på mappen för att välja appar</string>
     <string name="home_folder_name_label">Mappnamn</string>
     <string name="home_folder_use_previews">Använd appförhandsvisningar</string>
     <string name="home_display_name_label">Visningsnamn</string>
     <string name="search_nickname_label">Söknamn</string>
-    <string name="search_nickname_hint">Andra namn som sökningen hittar den på, visas aldrig</string>
+    <string name="search_nickname_hint">Andra namn som sökningen hittar den under, visas aldrig</string>
 
     <!-- Edit-mode drag handles -->
     <string name="handle_side_padding">Sidoutfyllnad</string>
@@ -90,7 +90,7 @@
     <string name="settings_section_about">Om</string>
     <string name="settings_preview_sample">Exempelapp</string>
     <string name="settings_language">Språk</string>
-    <string name="settings_language_detail">Använd Victoria på ett annat språk än telefonens. Widgetar följer det också</string>
+    <string name="settings_language_detail">Använd Victoria på ett annat språk än telefonens. Widgetar följer det också.</string>
     <string name="settings_icon_pack">Ikonpaket</string>
     <string name="settings_icon_pack_default">Standard</string>
     <string name="settings_icons_favorites">Ikoner för favoriter</string>
@@ -106,8 +106,8 @@
     <string name="settings_section_top">Vart en bokstav hamnar</string>
     <string name="settings_close_folder">Stäng en mapp efter att en app har öppnats</string>
     <string name="settings_close_folder_detail">Av lämnar den öppen tills du stänger den själv</string>
-    <string name="settings_one_folder_open">Bara en mapp öppen åt gången</string>
-    <string name="settings_one_folder_open_detail">Att öppna en mapp på hemskärmen stänger de andra</string>
+    <string name="settings_one_folder_open">Endast en mapp öppen i taget</string>
+    <string name="settings_one_folder_open_detail">Att öppna en mapp på startskärmen stänger de andra</string>
     <string name="settings_favorites_source">Favoriter</string>
     <string name="settings_frequent_count">Hur många</string>
     <string name="favorites_source_manual">Listan som du gör</string>
@@ -127,20 +127,21 @@
     <string name="settings_widgets_stacked_detail">Startskärmswidgetar placeras under varandra i stället för att bytas genom svepning. Var och en upptar widgetområdets höjd.</string>
     <string name="settings_hide_status_bar">Dölj statusfältet på startskärmen</string>
     <string name="settings_hide_nav_bar">Dölj navigeringsfältet</string>
-    <string name="settings_hide_nav_bar_detail">Svep uppåt från nederkanten för att visa det en stund</string>
+    <string name="settings_hide_nav_bar_detail">Svep uppåt från nederkanten för att få tillbaka det en kort stund</string>
     <string name="settings_hide_status_bar_applist">Dölj statusfältet i applistan</string>
     <string name="settings_status_bar_timeout">Statusfältet visas i</string>
     <string name="settings_dim_home">Dämpa bakgrundsbilden på startskärmen</string>
     <string name="settings_dim_applist">Dämpa bakgrundsbilden bakom applistan</string>
     <string name="settings_haptics">Haptisk återkoppling</string>
     <string name="settings_haptics_detail">Följer ditt systems inställning för beröringsåterkoppling</string>
-    <string name="settings_haptics_ignore_system">Vibrera med beröringsfeedback av</string>
-    <string name="settings_haptics_ignore_system_detail">Vibrerar här även när beröringsfeedback är av i Androids inställningar</string>
+    <string name="settings_haptics_ignore_system">Vibrera med beröringsåterkoppling av</string>
+    <string name="settings_haptics_ignore_system_detail">Vibrerar här även när beröringsåterkopplingen är av i Androids inställningar</string>
     <string name="settings_edge_side">Vilken kant öppnar applistan</string>
     <string name="settings_scrub_style">A-Z-remsans animation</string>
     <string name="scrub_style_bell">Klocka</string>
     <string name="scrub_style_ripple">Våg</string>
     <string name="settings_scrub_bubble">Bokstavsbubbla</string>
+    <string name="settings_scrub_reach">Vågens räckvidd</string>
     <string name="scrub_bubble_rounded">Rundad</string>
     <string name="scrub_bubble_circle">Cirkel</string>
     <string name="scrub_bubble_square">Kvadrat</string>
@@ -155,7 +156,7 @@
     <string name="settings_lock_needs_accessibility">Victoria Launcher måste vara aktiverad under Tillgänglighet. Om den brytaren är gråmarkerad, öppna Appinfo och tillåt blockerade inställningar från ⋮-menyn först.</string>
     <string name="settings_az_visibility">Visa A-Z på startskärmen</string>
     <string name="settings_az_clear_widgets">Håll bokstäverna borta från widgetar</string>
-    <string name="settings_az_clear_widgets_detail">A-Ö-listens automatiska område håller sig mellan widgetarna ovanför och under favoriterna</string>
+    <string name="settings_az_clear_widgets_detail">A-Z-remsans automatiska utsträckning håller sig mellan widgetarna ovanför och under dina favoriter</string>
     <string name="az_visibility_never">Aldrig</string>
     <string name="az_visibility_landscape">Liggande</string>
     <string name="az_visibility_always">Alltid</string>
@@ -182,8 +183,8 @@
     <string name="settings_edge_zone_width">Kantsvepningsbredd</string>
     <string name="settings_swipe_up">Svep uppåt</string>
     <string name="swipe_up_app_list">Öppna applistan</string>
-    <string name="swipe_up_recents">Senaste appar</string>
-    <string name="swipe_up_recents_needs_accessibility">Senaste appar kräver att Victoria Launcher är på under Tillgänglighet</string>
+    <string name="swipe_up_recents">Senaste apparna</string>
+    <string name="swipe_up_recents_needs_accessibility">Senaste apparna kräver att Victoria Launcher är aktiverad under Tillgänglighet</string>
     <string name="settings_quick_launch_left">Svep åt vänster längst ner</string>
     <string name="settings_quick_launch_right">Svep åt höger längst ner</string>
     <string name="settings_quick_launch_none">Ingen</string>
@@ -219,10 +220,10 @@
     <string name="settings_folders_in_list_detail">Varje mapp visas även under sin egen bokstav. Dess appar hamnar också under sina.</string>
     <string name="settings_folders_at_top">Mappar överst</string>
     <string name="settings_folders_at_top_detail">Listade tillsammans ovanför A, inte under sina bokstäver</string>
-    <string name="settings_hide_folder_apps">Mappappar bara i mappen</string>
-    <string name="settings_hide_folder_apps_detail">Appar i en mapp visas inte längre under sin egen bokstav. Sökningen hittar dem fortfarande</string>
+    <string name="settings_hide_folder_apps">Mappappar bara i sin mapp</string>
+    <string name="settings_hide_folder_apps_detail">Appar i en mapp visas inte längre under sina egna bokstäver. Sök hittar dem fortfarande.</string>
     <string name="settings_close_list_folders">Stäng mappar när listan stängs</string>
-    <string name="settings_close_list_folders_detail">Mappar du öppnat i applistan är stängda igen nästa gång du öppnar den</string>
+    <string name="settings_close_list_folders_detail">Mappar som du har öppnat i applistan är stängda igen nästa gång du öppnar den</string>
     <string name="folder_add_to_home">Lägg till på startskärmen</string>
     <string name="folder_remove_from_home">Ta bort från startskärmen</string>
     <string name="settings_private_space_section_detail">Grupperar apparna i det privata utrymmet under alfabetet i stället för att blanda in dem, så att de två kopiorna av en app kan särskiljas</string>
@@ -427,7 +428,7 @@
     <string name="widget_move_left">Flytta åt vänster</string>
     <string name="widget_move_right">Flytta åt höger</string>
     <string name="widget_move_up">Flytta upp</string>
-    <string name="widget_move_down">Flytta ned</string>
+    <string name="widget_move_down">Flytta ner</string>
     <string name="widget_none_found">Inga widgetar hittades på den här enheten.</string>
 
     <!-- Pinned shortcuts -->
@@ -462,18 +463,19 @@
         <item quantity="one">%1$d app exkluderad</item>
         <item quantity="other">%1$d appar exkluderade</item>
     </plurals>
-    <string name="home_folder_delete_confirm">Radera ”%1$s”?</string>
+    <string name="home_folder_delete_confirm">Radera “%1$s”?</string>
     <string name="home_folder_delete_confirm_body">Apparna i den förblir installerade. Dess layout och widgetar tas bort.</string>
     <string name="widget_clock_date_gap">Utrymme ovanför datumet</string>
     <string name="widget_clock_weather_gap">Utrymme ovanför vädret</string>
     <string name="widget_clock_agenda_gap">Utrymme ovanför agendan</string>
     <string name="widget_clock_notifications_gap">Utrymme ovanför räknaren</string>
     <string name="widget_clock_battery_gap">Utrymme ovanför batteriet</string>
-    <string name="settings_scrub_reach">Vågens räckvidd</string>
     <string name="settings_corner_assistant">Starta röstassistenten</string>
-    <string name="corner_assistant_missing">Ingen röstassistent hittades</string>
+    <string name="corner_assistant_missing">Ingen röstassistent att starta</string>
     <string name="settings_strip_follows">Remsan följer med förbi ändarna</string>
-    <string name="settings_strip_follows_detail">Drar du förbi A eller Z skjuts bokstäverna med fingret och listan förblir öppen. Förbi Z går till slutet av listan</string>
+    <string name="settings_strip_follows_detail">Att dra förbi A eller Z gör att bokstäverna följer med ditt finger och håller listan öppen. Förbi Z går till slutet av listan.</string>
     <string name="settings_release_to_launch">Släpp för att öppna</string>
     <string name="settings_release_to_launch_detail">Dra från bokstäverna till apparna och släpp på en för att öppna den</string>
+    <string name="settings_sort_by_color">Sortera efter ikonfärg</string>
+    <string name="settings_sort_by_color_detail">Listar apparna efter färgen på deras ikoner, med en färgremsa i stället för A–Z: regnbågen, sedan vit till svart</string>
 </resources>
