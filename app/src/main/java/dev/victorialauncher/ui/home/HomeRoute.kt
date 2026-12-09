@@ -1130,6 +1130,7 @@ fun HomeRoute(
                 side = scrub.side,
                 style = settings.scrubStyle,
                 ripple = settings.rippleParams,
+                color = settings.contentColor,
                 modifier = Modifier.align(
                     if (scrub.side == EdgeSide.LEFT) Alignment.CenterStart else Alignment.CenterEnd
                 ),

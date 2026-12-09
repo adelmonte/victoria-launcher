@@ -1512,6 +1512,7 @@ fun AppListScreen(
                 ripple = rippleParams,
                 reach = scrubReach,
                 shiftPx = shiftPx,
+                color = contentColor,
                 modifier = Modifier
                     .align(
                         if (activeSide == EdgeSide.LEFT) Alignment.CenterStart else Alignment.CenterEnd

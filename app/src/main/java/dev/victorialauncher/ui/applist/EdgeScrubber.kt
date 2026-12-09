@@ -135,6 +135,8 @@ fun EdgeScrubber(
     reach: Float = 1f,
     /** How far a finger run off an end has pushed the column, read in the draw phase (#169). */
     shiftPx: () -> Float = { 0f },
+    /** The letters' color: the same as the text around them, so a light wallpaper doesn't swallow them (#229). */
+    color: Color = Color.White,
 ) {
     if (letters.isEmpty()) return
     val density = LocalDensity.current.density
@@ -258,7 +260,7 @@ fun EdgeScrubber(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = c.toString(), fontSize = 13.sp, color = Color.White)
+                Text(text = c.toString(), fontSize = 13.sp, color = color)
             }
         }
     }
