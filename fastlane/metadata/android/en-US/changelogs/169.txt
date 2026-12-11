@@ -1,0 +1,3 @@
+• French translation (thanks Paul75!) and Italian translation (thanks Federico!)
+• Status bar and navigation bar icons turn dark over a light wallpaper
+• Small Spanish, Esperanto and Welsh fixes (thanks chiajlingvoj!)
