@@ -5,6 +5,8 @@
     <locale android:name="de" />
     <locale android:name="eo" />
     <locale android:name="es" />
+    <locale android:name="fr" />
+    <locale android:name="it" />
     <locale android:name="pl" />
     <locale android:name="pt-BR" />
     <locale android:name="ru" />

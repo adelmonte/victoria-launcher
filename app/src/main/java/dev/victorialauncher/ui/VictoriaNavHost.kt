@@ -41,6 +41,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.isSystemInDarkTheme
+import android.content.ContextWrapper
+import android.app.Activity
 import dev.victorialauncher.TypedKey
 import dev.victorialauncher.VictoriaApp
 import android.widget.Toast
@@ -429,6 +436,23 @@ fun VictoriaNavHost(
     val hasCustomFavoritesTop by app.prefs.hasCustomFavoritesTop.collectAsState(initial = true)
     var settingsTick by remember { mutableIntStateOf(0) }
     val contentColor = rememberContentColor(textColorMode, textColorCustom)
+
+    // The status and navigation bar icons were always light, which a light wallpaper swallows
+    // (#229). Over the home screen they take the text's lead; over the settings screens, the theme's.
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val onHome = backStackEntry?.destination?.route == "home"
+    val systemDark = isSystemInDarkTheme()
+    val barView = LocalView.current
+    SideEffect {
+        var ctx: Context? = barView.context
+        while (ctx is ContextWrapper && ctx !is Activity) ctx = ctx.baseContext
+        val window = (ctx as? Activity)?.window ?: return@SideEffect
+        val darkIcons = if (onHome) contentColor.luminance() < 0.5f else !systemDark
+        WindowCompat.getInsetsController(window, barView).apply {
+            isAppearanceLightStatusBars = darkIcons
+            isAppearanceLightNavigationBars = darkIcons
+        }
+    }
 
     val appsByKey = remember(allApps) { allApps.associateBy { it.key } }
     // The number the hidden-apps screen itself arrives at, rather than the size of the stored
