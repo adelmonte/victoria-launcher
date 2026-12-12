@@ -437,8 +437,10 @@ fun VictoriaNavHost(
     var settingsTick by remember { mutableIntStateOf(0) }
     val contentColor = rememberContentColor(textColorMode, textColorCustom)
 
-    // The status and navigation bar icons were always light, which a light wallpaper swallows
-    // (#229). Over the home screen they take the text's lead; over the settings screens, the theme's.
+    // The status bar icons were always light, which a light wallpaper swallows (#229). Over the
+    // home screen they take the text's lead; over the settings screens, the theme's. The
+    // navigation bar is left alone: asking it for dark icons has some phones paint an opaque
+    // light strip behind it (#232), and its gesture handle already adapts on its own.
     val backStackEntry by navController.currentBackStackEntryAsState()
     val onHome = backStackEntry?.destination?.route == "home"
     val systemDark = isSystemInDarkTheme()
@@ -448,10 +450,7 @@ fun VictoriaNavHost(
         while (ctx is ContextWrapper && ctx !is Activity) ctx = ctx.baseContext
         val window = (ctx as? Activity)?.window ?: return@SideEffect
         val darkIcons = if (onHome) contentColor.luminance() < 0.5f else !systemDark
-        WindowCompat.getInsetsController(window, barView).apply {
-            isAppearanceLightStatusBars = darkIcons
-            isAppearanceLightNavigationBars = darkIcons
-        }
+        WindowCompat.getInsetsController(window, barView).isAppearanceLightStatusBars = darkIcons
     }
 
     val appsByKey = remember(allApps) { allApps.associateBy { it.key } }
