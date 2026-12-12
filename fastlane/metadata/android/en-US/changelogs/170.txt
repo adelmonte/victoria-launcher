@@ -1,0 +1,1 @@
+• Fixed a light strip appearing behind the navigation bar on some phones since 0.98.9
