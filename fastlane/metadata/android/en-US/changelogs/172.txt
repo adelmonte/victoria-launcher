@@ -1,0 +1,2 @@
+• Show only when… can combine conditions: the favorite shows while any ticked one is true, like home Wi-Fi or a VPN
+• Pick several Bluetooth devices, or any device, and several Wi-Fi networks
