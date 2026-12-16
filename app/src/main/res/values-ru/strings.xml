@@ -482,5 +482,16 @@
     <string name="settings_release_to_launch_detail">Уведите палец с букв на приложения и отпустите его на нужном, чтобы открыть</string>
     <string name="settings_sort_by_color">Сортировать по цвету иконок</string>
     <string name="settings_sort_by_color_detail">Приложения идут по цвету иконок, а вместо букв A–Z — цветная полоса: радуга, затем от белого к чёрному</string>
+    <string name="action_show_only_when">Показывать, только когда…</string>
+    <string name="context_rule_hint">В остальное время скрыто с главного экрана. В режиме «Изменить раскладку» видно всегда.</string>
+    <string name="context_rule_always">Всегда</string>
+    <string name="context_rule_vpn">Включён VPN</string>
+    <string name="context_rule_bluetooth">Подключено Bluetooth-устройство</string>
+    <string name="context_rule_wifi">В сети Wi-Fi</string>
+    <string name="context_rule_allow_bluetooth">Разрешить доступ к Bluetooth</string>
+    <string name="context_rule_no_devices">Нет сопряжённых устройств</string>
+    <string name="context_rule_wifi_why">Android сообщает приложениям имя сети Wi-Fi, только если у них есть доступ к местоположению и оно включено. Victoria не использует его ни для чего другого.</string>
+    <string name="context_rule_allow_location">Разрешить доступ к местоположению</string>
+    <string name="context_rule_wifi_name">Имя сети</string>
 </resources>
 

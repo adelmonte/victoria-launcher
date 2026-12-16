@@ -472,4 +472,15 @@
     <string name="widget_clock_battery_gap">Abstand über dem Akku</string>
     <string name="settings_release_to_launch">Loslassen zum Öffnen</string>
     <string name="settings_release_to_launch_detail">Ziehe von den Buchstaben auf die Apps und lass über einer App los, um sie zu öffnen</string>
+    <string name="action_show_only_when">Nur anzeigen, wenn …</string>
+    <string name="context_rule_hint">Sonst auf dem Startbildschirm ausgeblendet. „Layout bearbeiten“ zeigt es immer.</string>
+    <string name="context_rule_always">Immer</string>
+    <string name="context_rule_vpn">Ein VPN ist aktiv</string>
+    <string name="context_rule_bluetooth">Ein Bluetooth-Gerät ist verbunden</string>
+    <string name="context_rule_wifi">In einem WLAN</string>
+    <string name="context_rule_allow_bluetooth">Bluetooth-Zugriff erlauben</string>
+    <string name="context_rule_no_devices">Keine gekoppelten Geräte</string>
+    <string name="context_rule_wifi_why">Android verrät Apps den Namen eines WLANs nur mit Standortzugriff und eingeschaltetem Standort. Victoria nutzt ihn für nichts anderes.</string>
+    <string name="context_rule_allow_location">Standortzugriff erlauben</string>
+    <string name="context_rule_wifi_name">Netzwerkname</string>
 </resources>

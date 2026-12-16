@@ -484,4 +484,15 @@
     <string name="settings_strip_follows_detail">Potiahnutím za A alebo Z sa písmená posúvajú s prstom a zoznam zostane otvorený. Za Z sa prejde na koniec zoznamu</string>
     <string name="settings_release_to_launch">Pustiť a otvoriť</string>
     <string name="settings_release_to_launch_detail">Posuňte prst z písmen na aplikácie a pustite ho na jednej, aby sa otvorila</string>
+    <string name="action_show_only_when">Zobraziť, len keď…</string>
+    <string name="context_rule_hint">Inak je skryté z plochy. Úprava rozloženia ho zobrazuje vždy.</string>
+    <string name="context_rule_always">Vždy</string>
+    <string name="context_rule_vpn">Je zapnutá VPN</string>
+    <string name="context_rule_bluetooth">Je pripojené zariadenie Bluetooth</string>
+    <string name="context_rule_wifi">V sieti Wi-Fi</string>
+    <string name="context_rule_allow_bluetooth">Povoliť prístup k Bluetooth</string>
+    <string name="context_rule_no_devices">Žiadne spárované zariadenia</string>
+    <string name="context_rule_wifi_why">Android prezradí aplikáciám názov siete Wi-Fi, len ak majú prístup k polohe a poloha je zapnutá. Victoria ho nepoužíva na nič iné.</string>
+    <string name="context_rule_allow_location">Povoliť prístup k polohe</string>
+    <string name="context_rule_wifi_name">Názov siete</string>
 </resources>

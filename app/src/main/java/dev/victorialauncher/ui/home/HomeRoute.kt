@@ -59,6 +59,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.victorialauncher.TypedKey
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.data.ContextMonitor
+import dev.victorialauncher.data.ContextState
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.restoreConcealed
@@ -313,6 +315,19 @@ fun HomeRoute(
     val homeLayoutRaw by app.prefs.homeLayout.collectAsState(initial = null)
     val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
     val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
+    val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
+    var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
+    // Asked again on every return, since a permission can be taken away in system settings.
+    var contextPermissionTick by remember { mutableIntStateOf(0) }
+    val contextWatchKey = remember(contextRules, contextPermissionTick) {
+        Triple(
+            contextRules.values.map { it::class }.toSet(),
+            ContextMonitor.hasBluetoothPermission(context),
+            ContextMonitor.hasWifiNamePermission(context),
+        )
+    }
+    val contextState by remember(contextWatchKey) { ContextMonitor.watch(context, contextRules.values) }
+        .collectAsState(initial = ContextState())
     // Enough height for every letter to be worth aiming at. Counted per letter rather than set
     // as one number, since an alphabet with accents in it has more letters to find room for.
     val minBandHeightPx = with(LocalDensity.current) {
@@ -563,7 +578,10 @@ fun HomeRoute(
                 // later departure.
                 Lifecycle.Event.ON_PAUSE ->
                     if (keepListThroughPause) keepListThroughPause = false else closeAppList(snap = true)
-                Lifecycle.Event.ON_RESUME -> keepListThroughPause = false
+                Lifecycle.Event.ON_RESUME -> {
+                    keepListThroughPause = false
+                    contextPermissionTick++
+                }
                 else -> Unit
             }
         }
@@ -759,7 +777,13 @@ fun HomeRoute(
                 onCornerButtonBounds = { cornerButtonBounds = it },
                 favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                 shortcutSwipe = settings.shortcutSwipe,
-                favorites = favorites,
+                // Edit layout shows every favorite, so one waiting on its network can still be moved.
+                favorites = if (homeEditMode || contextRules.isEmpty()) {
+                    favorites
+                } else {
+                    favorites.filter { contextRules[it.token]?.holds(contextState) ?: true }
+                },
+                onShowOnlyWhen = { contextRuleFor = it },
                 nameOverrides = nameOverrides,
                 iconSizeDp = settings.iconSizeDp,
                 labelSizeSp = settings.labelSizeSp,
@@ -1134,6 +1158,21 @@ fun HomeRoute(
                 modifier = Modifier.align(
                     if (scrub.side == EdgeSide.LEFT) Alignment.CenterStart else Alignment.CenterEnd
                 ),
+            )
+        }
+
+        contextRuleFor?.let { entry ->
+            ContextRuleDialog(
+                label = when (entry) {
+                    is FavoriteEntry.App -> nameOverrides[entry.app.key] ?: entry.app.label
+                    is FavoriteEntry.FolderRef -> entry.folder.name
+                },
+                current = contextRules[entry.token],
+                onConfirm = { rule ->
+                    contextRuleFor = null
+                    scope.launch { app.prefs.setContextRule(entry.token, rule) }
+                },
+                onDismiss = { contextRuleFor = null },
             )
         }
 

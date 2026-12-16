@@ -164,6 +164,7 @@ class Prefs(private val context: Context) {
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
+        val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val ICON_OVERRIDES = stringPreferencesKey(PREF_ICON_OVERRIDES)
         val ICON_SIZE_DP = intPreferencesKey("icon_size_dp")
         val LABEL_SIZE_SP = intPreferencesKey("label_size_sp")
@@ -423,6 +424,20 @@ class Prefs(private val context: Context) {
 
     val nameOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.NAME_OVERRIDES]) }.distinctUntilChanged()
+
+    /** Favorites that show on the home screen only while something is connected (#233), by token. */
+    val contextRules: Flow<Map<String, ContextRule>> =
+        data.map { pref ->
+            jsonToMap(pref[Keys.CONTEXT_RULES]).mapNotNull { (k, v) -> ContextRule.parse(v)?.let { k to it } }.toMap()
+        }.distinctUntilChanged()
+
+    suspend fun setContextRule(token: String, rule: ContextRule?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.CONTEXT_RULES]).toMutableMap()
+            if (rule == null) map.remove(token) else map[token] = rule.encode()
+            pref[Keys.CONTEXT_RULES] = mapToJson(map)
+        }
+    }
 
     /** Other names search finds an app by, never shown (#206). */
     val searchNicknames: Flow<Map<String, String>> =
@@ -1060,6 +1075,9 @@ class Prefs(private val context: Context) {
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
             if (componentKey in nicknames) pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames - componentKey)
 
+            val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
+            if (componentKey in rules) pref[Keys.CONTEXT_RULES] = mapToJson(rules - componentKey)
+
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             if (componentKey in icons) pref[Keys.ICON_OVERRIDES] = mapToJson(icons - componentKey)
 
@@ -1091,11 +1109,12 @@ class Prefs(private val context: Context) {
             val folders = foldersFromJson(pref[Keys.FOLDERS])
             val names = jsonToMap(pref[Keys.NAME_OVERRIDES])
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
+            val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
-            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + icons.keys + hidden +
+            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + rules.keys + icons.keys + hidden +
                 counts.keys + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
@@ -1108,6 +1127,7 @@ class Prefs(private val context: Context) {
             }
             pref[Keys.NAME_OVERRIDES] = mapToJson(names.toMutableMap().apply { follow() })
             pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames.toMutableMap().apply { follow() })
+            pref[Keys.CONTEXT_RULES] = mapToJson(rules.toMutableMap().apply { follow() })
             pref[Keys.ICON_OVERRIDES] = mapToJson(icons.toMutableMap().apply { follow() })
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })

@@ -478,4 +478,15 @@
     <string name="settings_release_to_launch_detail">Scorri dalla barra A-Z verso le app e solleva il dito sull’app che vuoi aprire.</string>
     <string name="settings_sort_by_color">Ordina per colore dell’icona</string>
     <string name="settings_sort_by_color_detail">Ordina le app per colore dell’icona e sostituisce la barra A-Z con una barra di colori: prima quelli dell’arcobaleno, poi dal bianco al nero.</string>
+    <string name="action_show_only_when">Mostra solo quando…</string>
+    <string name="context_rule_hint">Nascosto dalla schermata Home per il resto del tempo. Modifica layout lo mostra sempre.</string>
+    <string name="context_rule_always">Sempre</string>
+    <string name="context_rule_vpn">È attiva una VPN</string>
+    <string name="context_rule_bluetooth">È connesso un dispositivo Bluetooth</string>
+    <string name="context_rule_wifi">Su una rete Wi-Fi</string>
+    <string name="context_rule_allow_bluetooth">Consenti accesso Bluetooth</string>
+    <string name="context_rule_no_devices">Nessun dispositivo associato</string>
+    <string name="context_rule_wifi_why">Android comunica il nome di una rete Wi-Fi solo alle app con accesso alla posizione, e con la posizione attiva. Victoria non lo usa per nient\'altro.</string>
+    <string name="context_rule_allow_location">Consenti accesso alla posizione</string>
+    <string name="context_rule_wifi_name">Nome della rete</string>
 </resources>

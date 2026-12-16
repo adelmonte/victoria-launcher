@@ -482,4 +482,15 @@
     <string name="settings_release_to_launch_detail">Glissez des lettres vers les applis et relâchez sur l\'une d\'elles pour l\'ouvrir</string>
     <string name="settings_sort_by_color">Trier par couleur d\'icône</string>
     <string name="settings_sort_by_color_detail">Classe les applis selon la couleur de leurs icônes, avec une bande de couleurs à la place de A–Z : l\'arc-en-ciel, puis du blanc au noir</string>
+    <string name="action_show_only_when">Afficher seulement si…</string>
+    <string name="context_rule_hint">Masqué de l\'écran d\'accueil le reste du temps. Modifier la disposition l\'affiche toujours.</string>
+    <string name="context_rule_always">Toujours</string>
+    <string name="context_rule_vpn">Un VPN est actif</string>
+    <string name="context_rule_bluetooth">Un appareil Bluetooth est connecté</string>
+    <string name="context_rule_wifi">Sur un réseau Wi-Fi</string>
+    <string name="context_rule_allow_bluetooth">Autoriser l\'accès Bluetooth</string>
+    <string name="context_rule_no_devices">Aucun appareil associé</string>
+    <string name="context_rule_wifi_why">Android ne donne le nom d\'un réseau Wi-Fi qu\'aux applis ayant accès à la position, avec la localisation activée. Victoria ne s\'en sert pour rien d\'autre.</string>
+    <string name="context_rule_allow_location">Autoriser l\'accès à la position</string>
+    <string name="context_rule_wifi_name">Nom du réseau</string>
 </resources>

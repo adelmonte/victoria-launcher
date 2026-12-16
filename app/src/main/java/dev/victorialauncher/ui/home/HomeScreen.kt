@@ -12,6 +12,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Wifi
 import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
 import dev.victorialauncher.data.FolderWidget
@@ -277,6 +278,8 @@ fun HomeScreen(
     keptFavorites: Set<String> = emptySet(),
     /** Moves an app from the folder it is in to another (#218). */
     onMoveFolderApp: (Folder, AppInfo) -> Unit = { _, _ -> },
+    /** Sets when a favorite shows: only on a VPN, a Bluetooth device, or a Wi-Fi network (#233). */
+    onShowOnlyWhen: ((FavoriteEntry) -> Unit)? = null,
     onOpenFolderApp: (AppInfo) -> Unit,
     onRemoveFromFolder: (Folder, AppInfo) -> Unit,
     onRenameFolder: (Folder, String) -> Unit,
@@ -1225,6 +1228,9 @@ fun HomeScreen(
                                 onRemoveFromHome = if (depth > 0) null else onRemoveFolderFromHome?.let { remove ->
                                     { folderMenuFor = null; remove(folder) }
                                 },
+                                onShowOnlyWhen = if (depth > 0) null else onShowOnlyWhen?.let { show ->
+                                    { folderMenuFor = null; show(FavoriteEntry.FolderRef(folder)) }
+                                },
                                 widgetActions = widgetActions,
                                 onOpenApp = { member ->
                                     // Closed as the app starts rather than on the way back: there
@@ -1288,6 +1294,9 @@ fun HomeScreen(
                                 ?.let { keep -> { menuForKey = null; keep(item.app) } },
                             onEditIconName = { menuForKey = null; renameDialogFor = item.app },
                             onOpenSettings = { menuForKey = null; onOpenSettings() },
+                            onShowOnlyWhen = onShowOnlyWhen?.let { show ->
+                                { menuForKey = null; show(FavoriteEntry.App(item.app)) }
+                            },
                         )
                     }
                 }
@@ -1494,6 +1503,7 @@ private fun FavoriteRow(
     onEditIconName: () -> Unit,
     onOpenSettings: () -> Unit,
     onKeep: (() -> Unit)? = null,
+    onShowOnlyWhen: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1612,6 +1622,13 @@ private fun FavoriteRow(
                     text = { Text(stringResource(R.string.action_keep_on_home)) },
                     leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
                     onClick = keep,
+                )
+            }
+            onShowOnlyWhen?.let { show ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_show_only_when)) },
+                    leadingIcon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
+                    onClick = show,
                 )
             }
             DropdownMenuItem(
@@ -1753,6 +1770,7 @@ private fun FolderRow(
     onMoveMember: ((AppInfo) -> Unit)? = null,
     /** Set for a folder inside another, to take it back out onto the home screen. */
     onMoveToHome: (() -> Unit)? = null,
+    onShowOnlyWhen: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1874,6 +1892,13 @@ private fun FolderRow(
                         text = { Text(stringResource(R.string.home_folder_move_to_home)) },
                         leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null) },
                         onClick = { onDismissMenu(); move() },
+                    )
+                }
+                onShowOnlyWhen?.let { show ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_show_only_when)) },
+                        leadingIcon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
+                        onClick = show,
                     )
                 }
                 HorizontalDivider()

@@ -478,4 +478,15 @@
     <string name="settings_release_to_launch_detail">Slide off the letters onto the apps and let go on one to open it</string>
     <string name="settings_sort_by_color">Sort by icon color</string>
     <string name="settings_sort_by_color_detail">Lists the apps by the color of their icons, with a color strip in place of A–Z: the rainbow, then white to black</string>
+    <string name="action_show_only_when">Show only when…</string>
+    <string name="context_rule_hint">Hidden from the home screen the rest of the time. Edit layout always shows it.</string>
+    <string name="context_rule_always">Always</string>
+    <string name="context_rule_vpn">A VPN is on</string>
+    <string name="context_rule_bluetooth">A Bluetooth device is connected</string>
+    <string name="context_rule_wifi">On a Wi-Fi network</string>
+    <string name="context_rule_allow_bluetooth">Allow Bluetooth access</string>
+    <string name="context_rule_no_devices">No paired devices</string>
+    <string name="context_rule_wifi_why">Android only tells apps a Wi-Fi network\'s name if they have location access and location is turned on. Victoria uses it for nothing else.</string>
+    <string name="context_rule_allow_location">Allow location access</string>
+    <string name="context_rule_wifi_name">Network name</string>
 </resources>
