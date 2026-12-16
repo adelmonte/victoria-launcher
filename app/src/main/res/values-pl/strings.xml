@@ -496,4 +496,13 @@
     <string name="context_rule_wifi_why">Android podaje aplikacjom nazwę sieci Wi-Fi tylko wtedy, gdy mają dostęp do lokalizacji, a lokalizacja jest włączona. Victoria nie używa jej do niczego innego.</string>
     <string name="context_rule_allow_location">Zezwól na dostęp do lokalizacji</string>
     <string name="context_rule_wifi_name">Nazwy sieci, po jednej w wierszu</string>
+    <string name="settings_external_switches">Przełączniki dla innych aplikacji</string>
+    <string name="settings_external_switches_detail">Pozwala aplikacjom takim jak Tasker pokazywać i ukrywać ulubione ustawione na Pokazuj tylko, gdy… → Włączone przez inną aplikację. Może to zrobić tylko aplikacja z kluczem poniżej.</string>
+    <string name="settings_external_switches_key">Klucz: %1$s</string>
+    <string name="settings_external_switches_copy">Kopiuj klucz</string>
+    <string name="settings_external_switches_new_key">Nowy klucz</string>
+    <string name="settings_external_switches_how">W Taskerze użyj Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Włączone przez inną aplikację</string>
+    <string name="context_rule_switch_why">Aplikacja taka jak Tasker włącza to i wyłącza. Skonfiguruj w Ustawienia → Ekran Główny → Przełączniki dla innych aplikacji.</string>
+    <string name="context_rule_switch_name">Nazwa przełącznika</string>
 </resources>

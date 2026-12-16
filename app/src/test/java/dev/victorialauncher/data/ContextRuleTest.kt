@@ -29,6 +29,14 @@ class ContextRuleTest {
     }
 
     @Test
+    fun `a switch holds only while another app has it on`() {
+        val rule = ContextRule.Switch("work")
+        assertEquals(rule, ContextRule.parse(rule.encode()))
+        assertTrue(rule.holds(ContextState(switches = setOf("work"))))
+        assertFalse(rule.holds(ContextState(switches = setOf("home"))))
+    }
+
+    @Test
     fun `a rule from a newer version reads as none`() {
         assertNull(ContextRule.parse("geofence:52.1,4.3"))
         assertNull(ContextRule.parse("wifi:"))

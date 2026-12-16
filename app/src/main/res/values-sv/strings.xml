@@ -489,4 +489,13 @@
     <string name="context_rule_wifi_why">Android berättar bara ett Wi-Fi-nätverks namn för appar med platsåtkomst och med platstjänster på. Victoria använder det inte till något annat.</string>
     <string name="context_rule_allow_location">Tillåt platsåtkomst</string>
     <string name="context_rule_wifi_name">Nätverksnamn, ett per rad</string>
+    <string name="settings_external_switches">Brytare för andra appar</string>
+    <string name="settings_external_switches_detail">Låter appar som Tasker visa och dölja favoriter inställda på Visa bara när… → Påslagen av en annan app. Bara en app med nyckeln nedan kan det.</string>
+    <string name="settings_external_switches_key">Nyckel: %1$s</string>
+    <string name="settings_external_switches_copy">Kopiera nyckel</string>
+    <string name="settings_external_switches_new_key">Ny nyckel</string>
+    <string name="settings_external_switches_how">I Tasker, använd Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Påslagen av en annan app</string>
+    <string name="context_rule_switch_why">En app som Tasker slår på och av detta. Ställ in under Inställningar → Startskärm → Brytare för andra appar.</string>
+    <string name="context_rule_switch_name">Brytarens namn</string>
 </resources>

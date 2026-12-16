@@ -124,6 +124,17 @@
 
         <!-- The launcher's own clock widget. Exported because every widget provider is: the
              system reads it on behalf of whichever host is showing it. -->
+        <!-- Tasker and the like switch favorites on and off here (#233). Ignored unless the
+             user turned switches on and the broadcast carries their key. -->
+        <receiver
+            android:name=".SwitchReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="dev.victorialauncher.SET_SWITCH" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".widget.ClockWidgetProvider"
             android:exported="true"

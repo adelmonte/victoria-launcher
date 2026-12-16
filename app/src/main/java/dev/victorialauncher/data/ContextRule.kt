@@ -12,12 +12,15 @@ sealed interface ContextRule {
     data object AnyBluetooth : ContextRule
     data class Bluetooth(val address: String, val name: String) : ContextRule
     data class Wifi(val ssid: String) : ContextRule
+    /** Turned on and off by another app, such as Tasker, through [dev.victorialauncher.SwitchReceiver]. */
+    data class Switch(val name: String) : ContextRule
 
     fun encode(): String = when (this) {
         Vpn -> "vpn"
         AnyBluetooth -> "bt:*"
         is Bluetooth -> "bt:$address\t$name"
         is Wifi -> "wifi:$ssid"
+        is Switch -> "switch:$name"
     }
 
     fun holds(state: ContextState): Boolean = when (this) {
@@ -25,6 +28,7 @@ sealed interface ContextRule {
         AnyBluetooth -> state.bluetooth.isNotEmpty()
         is Bluetooth -> state.bluetooth.any { it.equals(address, ignoreCase = true) }
         is Wifi -> state.ssid != null && state.ssid == ssid
+        is Switch -> name in state.switches
     }
 
     companion object {
@@ -36,6 +40,7 @@ sealed interface ContextRule {
                 parts[0].takeIf { it.isNotBlank() }?.let { Bluetooth(it, parts.getOrNull(1) ?: it) }
             }
             raw.startsWith("wifi:") -> raw.removePrefix("wifi:").takeIf { it.isNotEmpty() }?.let(::Wifi)
+            raw.startsWith("switch:") -> raw.removePrefix("switch:").takeIf { it.isNotBlank() }?.let(::Switch)
             else -> null
         }
 
@@ -54,6 +59,8 @@ data class ContextState(
     val bluetooth: Set<String> = emptySet(),
     /** The Wi-Fi network's name, or null when not on Wi-Fi or Android won't say. */
     val ssid: String? = null,
+    /** Names of the switches other apps have turned on. */
+    val switches: Set<String> = emptySet(),
 )
 
 /** Turns Android's quoted, sometimes placeholder SSID into a plain name, or null. */

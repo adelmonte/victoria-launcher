@@ -493,5 +493,14 @@
     <string name="context_rule_wifi_why">Android сообщает приложениям имя сети Wi-Fi, только если у них есть доступ к местоположению и оно включено. Victoria не использует его ни для чего другого.</string>
     <string name="context_rule_allow_location">Разрешить доступ к местоположению</string>
     <string name="context_rule_wifi_name">Имена сетей, по одному в строке</string>
+    <string name="settings_external_switches">Переключатели для других приложений</string>
+    <string name="settings_external_switches_detail">Позволяет приложениям вроде Tasker показывать и скрывать избранное с настройкой «Показывать, только когда…» → «Включено другим приложением». Это может только приложение с ключом ниже.</string>
+    <string name="settings_external_switches_key">Ключ: %1$s</string>
+    <string name="settings_external_switches_copy">Копировать ключ</string>
+    <string name="settings_external_switches_new_key">Новый ключ</string>
+    <string name="settings_external_switches_how">В Tasker используйте Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Включено другим приложением</string>
+    <string name="context_rule_switch_why">Приложение вроде Tasker включает и выключает это. Настройка: Настройки → Главный экран → Переключатели для других приложений.</string>
+    <string name="context_rule_switch_name">Имя переключателя</string>
 </resources>
 

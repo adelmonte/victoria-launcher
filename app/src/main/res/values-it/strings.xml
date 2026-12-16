@@ -489,4 +489,13 @@
     <string name="context_rule_wifi_why">Android comunica il nome di una rete Wi-Fi solo alle app con accesso alla posizione, e con la posizione attiva. Victoria non lo usa per nient\'altro.</string>
     <string name="context_rule_allow_location">Consenti accesso alla posizione</string>
     <string name="context_rule_wifi_name">Nomi delle reti, uno per riga</string>
+    <string name="settings_external_switches">Interruttori per altre app</string>
+    <string name="settings_external_switches_detail">Permette ad app come Tasker di mostrare e nascondere i preferiti impostati su Mostra solo quando… → Attivato da un\'altra app. Può farlo solo un\'app che ha la chiave qui sotto.</string>
+    <string name="settings_external_switches_key">Chiave: %1$s</string>
+    <string name="settings_external_switches_copy">Copia chiave</string>
+    <string name="settings_external_switches_new_key">Nuova chiave</string>
+    <string name="settings_external_switches_how">In Tasker, usa Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Attivato da un\'altra app</string>
+    <string name="context_rule_switch_why">Un\'app come Tasker lo attiva e disattiva. Configuralo in Impostazioni → Schermata Home → Interruttori per altre app.</string>
+    <string name="context_rule_switch_name">Nome dell\'interruttore</string>
 </resources>

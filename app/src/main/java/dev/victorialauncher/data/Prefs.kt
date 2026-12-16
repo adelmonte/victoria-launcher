@@ -165,6 +165,9 @@ class Prefs(private val context: Context) {
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
+        val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
+        val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
+        val EXTERNAL_SWITCHES_ON = stringSetPreferencesKey("external_switches_on")
         val ICON_OVERRIDES = stringPreferencesKey(PREF_ICON_OVERRIDES)
         val ICON_SIZE_DP = intPreferencesKey("icon_size_dp")
         val LABEL_SIZE_SP = intPreferencesKey("label_size_sp")
@@ -437,6 +440,55 @@ class Prefs(private val context: Context) {
             if (rules.isEmpty()) map.remove(token) else map[token] = ContextRule.encodeAll(rules)
             pref[Keys.CONTEXT_RULES] = mapToJson(map)
         }
+    }
+
+    /** Whether other apps may flip the switches favorites can wait on (#233); off unless turned on. */
+    val externalSwitchesEnabled: Flow<Boolean> =
+        data.map { it[Keys.EXTERNAL_SWITCHES_ENABLED] ?: false }.distinctUntilChanged()
+
+    /** What a broadcast has to carry before it is listened to. */
+    val externalSwitchKey: Flow<String?> = data.map { it[Keys.EXTERNAL_SWITCH_KEY] }.distinctUntilChanged()
+
+    val externalSwitchesOn: Flow<Set<String>> =
+        data.map { it[Keys.EXTERNAL_SWITCHES_ON] ?: emptySet() }.distinctUntilChanged()
+
+    suspend fun setExternalSwitchesEnabled(enabled: Boolean) {
+        context.dataStore.edit { pref ->
+            pref[Keys.EXTERNAL_SWITCHES_ENABLED] = enabled
+            if (enabled && pref[Keys.EXTERNAL_SWITCH_KEY].isNullOrBlank()) pref[Keys.EXTERNAL_SWITCH_KEY] = newSwitchKey()
+        }
+    }
+
+    /** A new key, so anything that had the old one stops working. */
+    suspend fun renewExternalSwitchKey() {
+        context.dataStore.edit { pref -> pref[Keys.EXTERNAL_SWITCH_KEY] = newSwitchKey() }
+    }
+
+    /**
+     * Applies a switch from another app: "on", "off", or anything else to toggle. Ignored, and
+     * false returned, unless switches are turned on and [key] matches.
+     */
+    suspend fun applyExternalSwitch(name: String, state: String?, key: String?): Boolean {
+        var applied = false
+        context.dataStore.edit { pref ->
+            val stored = pref[Keys.EXTERNAL_SWITCH_KEY]
+            if (pref[Keys.EXTERNAL_SWITCHES_ENABLED] != true || stored.isNullOrBlank() || key != stored) return@edit
+            val on = pref[Keys.EXTERNAL_SWITCHES_ON] ?: emptySet()
+            val turnOn = when (state?.lowercase()) {
+                "on", "true", "1" -> true
+                "off", "false", "0" -> false
+                else -> name !in on
+            }
+            pref[Keys.EXTERNAL_SWITCHES_ON] = if (turnOn) on + name else on - name
+            applied = true
+        }
+        return applied
+    }
+
+    private fun newSwitchKey(): String {
+        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
+        val random = java.security.SecureRandom()
+        return (1..20).map { chars[random.nextInt(chars.length)] }.joinToString("")
     }
 
     /** Other names search finds an app by, never shown (#206). */

@@ -316,6 +316,8 @@ fun HomeRoute(
     val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
     val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
+    val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
+    val switchesEnabled by app.prefs.externalSwitchesEnabled.collectAsState(initial = false)
     var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
     // Asked again on every return, since a permission can be taken away in system settings.
     var contextPermissionTick by remember { mutableIntStateOf(0) }
@@ -782,7 +784,9 @@ fun HomeRoute(
                 favorites = if (homeEditMode || contextRules.isEmpty()) {
                     favorites
                 } else {
-                    favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(contextState) } ?: true }
+                    // Switches left on stop counting the moment other apps are no longer allowed to flip them.
+                    val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
+                    favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
                 },
                 onShowOnlyWhen = { contextRuleFor = it },
                 nameOverrides = nameOverrides,

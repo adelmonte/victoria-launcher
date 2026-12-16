@@ -505,4 +505,13 @@
     <string name="context_rule_wifi_why">Dim ond os oes ganddynt fynediad at leoliad a bod lleoliad ymlaen y mae Android yn dweud enw rhwydwaith Wi-Fi wrth apiau. Nid yw Victoria yn ei ddefnyddio i ddim arall.</string>
     <string name="context_rule_allow_location">Caniatáu mynediad at leoliad</string>
     <string name="context_rule_wifi_name">Enwau rhwydweithiau, un i bob llinell</string>
+    <string name="settings_external_switches">Switshys i apiau eraill</string>
+    <string name="settings_external_switches_detail">Yn gadael i apiau fel Tasker ddangos a chuddio ffefrynnau sydd wedi\'u gosod i Dangos dim ond pan… → Wedi\'i droi ymlaen gan ap arall. Dim ond ap sydd â\'r allwedd isod all wneud hynny.</string>
+    <string name="settings_external_switches_key">Allwedd: %1$s</string>
+    <string name="settings_external_switches_copy">Copïo\'r allwedd</string>
+    <string name="settings_external_switches_new_key">Allwedd newydd</string>
+    <string name="settings_external_switches_how">Yn Tasker, defnyddiwch Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Wedi\'i droi ymlaen gan ap arall</string>
+    <string name="context_rule_switch_why">Mae ap fel Tasker yn troi hwn ymlaen ac i ffwrdd. Gosodwch ef yn Gosodiadau → Sgrin gartref → Switshys i apiau eraill.</string>
+    <string name="context_rule_switch_name">Enw\'r switsh</string>
 </resources>

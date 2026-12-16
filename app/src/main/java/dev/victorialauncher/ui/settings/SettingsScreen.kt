@@ -76,6 +76,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.items
 import android.content.ClipData
 import android.content.ClipboardManager
+import dev.victorialauncher.VictoriaApp
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -1077,6 +1081,11 @@ fun SettingsScreen(
                 checked = compactTapArea, onCheckedChange = onSetCompactTapArea,
             )
         },
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_external_switches), "tasker automation intent broadcast show only when") {
+            ExternalSwitchesRow(onCopy = { key ->
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("key", key))
+            })
+        },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_shadow), "contrast readability wallpaper") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_text_shadow),
@@ -1394,6 +1403,44 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
             onCheckedChange = null,
             colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
         )
+    }
+}
+
+/** Lets apps like Tasker flip favorites' switches (#233), with the key they need to do it. */
+@Composable
+private fun ExternalSwitchesRow(onCopy: (String) -> Unit) {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val enabled by prefs.externalSwitchesEnabled.collectAsState(initial = false)
+    val key by prefs.externalSwitchKey.collectAsState(initial = null)
+    Column {
+        SwitchRowWithDetail(
+            label = stringResource(R.string.settings_external_switches),
+            detail = stringResource(R.string.settings_external_switches_detail),
+            checked = enabled,
+            onCheckedChange = { on -> scope.launch { prefs.setExternalSwitchesEnabled(on) } },
+        )
+        val current = key
+        if (enabled && current != null) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Text(
+                    stringResource(R.string.settings_external_switches_key, current),
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Row {
+                    TextButton(onClick = { onCopy(current) }) { Text(stringResource(R.string.settings_external_switches_copy)) }
+                    TextButton(onClick = { scope.launch { prefs.renewExternalSwitchKey() } }) {
+                        Text(stringResource(R.string.settings_external_switches_new_key))
+                    }
+                }
+                Text(
+                    stringResource(R.string.settings_external_switches_how),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            }
+        }
     }
 }
 

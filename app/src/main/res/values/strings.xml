@@ -489,4 +489,13 @@
     <string name="context_rule_wifi_why">Android only tells apps a Wi-Fi network\'s name if they have location access and location is turned on. Victoria uses it for nothing else.</string>
     <string name="context_rule_allow_location">Allow location access</string>
     <string name="context_rule_wifi_name">Network names, one per line</string>
+    <string name="settings_external_switches">Switches for other apps</string>
+    <string name="settings_external_switches_detail">Lets apps like Tasker show and hide favorites set to Show only when… → Switched on by another app. Only an app given the key below can.</string>
+    <string name="settings_external_switches_key">Key: %1$s</string>
+    <string name="settings_external_switches_copy">Copy key</string>
+    <string name="settings_external_switches_new_key">New key</string>
+    <string name="settings_external_switches_how">In Tasker, use Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Switched on by another app</string>
+    <string name="context_rule_switch_why">An app like Tasker turns this on and off. Set it up in Settings → Home screen → Switches for other apps.</string>
+    <string name="context_rule_switch_name">Switch name</string>
 </resources>

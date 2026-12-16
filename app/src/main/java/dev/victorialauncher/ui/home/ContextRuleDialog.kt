@@ -58,6 +58,10 @@ internal fun ContextRuleDialog(
     var ssids by remember {
         mutableStateOf(current.filterIsInstance<ContextRule.Wifi>().joinToString("\n") { it.ssid })
     }
+    var switchOn by remember { mutableStateOf(current.any { it is ContextRule.Switch }) }
+    var switchName by remember {
+        mutableStateOf(current.filterIsInstance<ContextRule.Switch>().firstOrNull()?.name.orEmpty())
+    }
     // Bumped when a prompt comes back, so the permission checks below are asked again.
     var permissionTick by remember { mutableIntStateOf(0) }
     val hasBluetooth = remember(permissionTick) { ContextMonitor.hasBluetoothPermission(context) }
@@ -95,9 +99,11 @@ internal fun ContextRuleDialog(
     } else {
         emptyList()
     }
-    val result = listOfNotNull(ContextRule.Vpn.takeIf { vpn }) + bluetoothRules + wifiRules
+    val switchRule = switchName.trim().takeIf { switchOn && it.isNotEmpty() }?.let(ContextRule::Switch)
+    val result = listOfNotNull(ContextRule.Vpn.takeIf { vpn }) + bluetoothRules + wifiRules + listOfNotNull(switchRule)
     // A ticked condition with nothing chosen under it would quietly save as "always".
-    val ready = (!bluetoothOn || bluetoothRules.isNotEmpty()) && (!wifiOn || wifiRules.isNotEmpty())
+    val ready = (!bluetoothOn || bluetoothRules.isNotEmpty()) && (!wifiOn || wifiRules.isNotEmpty()) &&
+        (!switchOn || switchRule != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -154,6 +160,20 @@ internal fun ContextRuleDialog(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
+                    }
+                }
+                RuleCheckRow(stringResource(R.string.context_rule_switch), switchOn) { switchOn = it }
+                if (switchOn) {
+                    Column(Modifier.padding(start = 24.dp)) {
+                        Text(stringResource(R.string.context_rule_switch_why), style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = switchName,
+                            onValueChange = { switchName = it },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.context_rule_switch_name)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }

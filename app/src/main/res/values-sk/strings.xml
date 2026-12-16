@@ -495,4 +495,13 @@
     <string name="context_rule_wifi_why">Android prezradí aplikáciám názov siete Wi-Fi, len ak majú prístup k polohe a poloha je zapnutá. Victoria ho nepoužíva na nič iné.</string>
     <string name="context_rule_allow_location">Povoliť prístup k polohe</string>
     <string name="context_rule_wifi_name">Názvy sietí, jeden na riadok</string>
+    <string name="settings_external_switches">Prepínače pre iné aplikácie</string>
+    <string name="settings_external_switches_detail">Umožní aplikáciám ako Tasker zobrazovať a skrývať obľúbené nastavené na Zobraziť, len keď… → Zapnuté inou aplikáciou. Dokáže to len aplikácia s kľúčom nižšie.</string>
+    <string name="settings_external_switches_key">Kľúč: %1$s</string>
+    <string name="settings_external_switches_copy">Kopírovať kľúč</string>
+    <string name="settings_external_switches_new_key">Nový kľúč</string>
+    <string name="settings_external_switches_how">V Taskeri použite Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Zapnuté inou aplikáciou</string>
+    <string name="context_rule_switch_why">Aplikácia ako Tasker to zapína a vypína. Nastavte v Nastavenia → Domovská obrazovka → Prepínače pre iné aplikácie.</string>
+    <string name="context_rule_switch_name">Názov prepínača</string>
 </resources>

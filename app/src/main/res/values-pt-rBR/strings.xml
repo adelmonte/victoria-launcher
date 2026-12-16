@@ -487,4 +487,13 @@
     <string name="context_rule_wifi_why">O Android só informa o nome de uma rede Wi-Fi a apps com acesso à localização e com a localização ativada. O Victoria não usa isso para mais nada.</string>
     <string name="context_rule_allow_location">Permitir acesso à localização</string>
     <string name="context_rule_wifi_name">Nomes de rede, um por linha</string>
+    <string name="settings_external_switches">Interruptores para outros apps</string>
+    <string name="settings_external_switches_detail">Permite que apps como o Tasker mostrem e ocultem favoritos configurados em Mostrar só quando… → Ativado por outro app. Só um app com a chave abaixo pode fazer isso.</string>
+    <string name="settings_external_switches_key">Chave: %1$s</string>
+    <string name="settings_external_switches_copy">Copiar chave</string>
+    <string name="settings_external_switches_new_key">Nova chave</string>
+    <string name="settings_external_switches_how">No Tasker, use Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
+    <string name="context_rule_switch">Ativado por outro app</string>
+    <string name="context_rule_switch_why">Um app como o Tasker liga e desliga isto. Configure em Configurações → Tela inicial → Interruptores para outros apps.</string>
+    <string name="context_rule_switch_name">Nome do interruptor</string>
 </resources>
