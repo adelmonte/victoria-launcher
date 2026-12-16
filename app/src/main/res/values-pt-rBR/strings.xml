@@ -477,14 +477,14 @@
     <string name="settings_release_to_launch">Soltar para abrir</string>
     <string name="settings_release_to_launch_detail">Deslize das letras até os apps e solte sobre um para abri-lo</string>
     <string name="action_show_only_when">Mostrar só quando…</string>
-    <string name="context_rule_hint">Oculto da tela inicial no resto do tempo. Editar layout sempre mostra.</string>
-    <string name="context_rule_always">Sempre</string>
+    <string name="context_rule_hint">Aparece enquanto qualquer uma das marcadas for verdadeira e fica oculto da tela inicial no resto do tempo. Editar layout sempre mostra.</string>
     <string name="context_rule_vpn">Uma VPN está ativa</string>
     <string name="context_rule_bluetooth">Um dispositivo Bluetooth está conectado</string>
     <string name="context_rule_wifi">Em uma rede Wi-Fi</string>
     <string name="context_rule_allow_bluetooth">Permitir acesso ao Bluetooth</string>
+    <string name="context_rule_any_device">Qualquer dispositivo</string>
     <string name="context_rule_no_devices">Nenhum dispositivo pareado</string>
     <string name="context_rule_wifi_why">O Android só informa o nome de uma rede Wi-Fi a apps com acesso à localização e com a localização ativada. O Victoria não usa isso para mais nada.</string>
     <string name="context_rule_allow_location">Permitir acesso à localização</string>
-    <string name="context_rule_wifi_name">Nome da rede</string>
+    <string name="context_rule_wifi_name">Nomes de rede, um por linha</string>
 </resources>

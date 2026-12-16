@@ -479,14 +479,14 @@
     <string name="settings_sort_by_color">Ordigi laŭ ikonkoloro</string>
     <string name="settings_sort_by_color_detail">Listigas la aplikaĵojn laŭ la koloro de iliaj ikonoj, kun kolorstrio anstataŭ A–Z: la ĉielarko, poste de blanka ĝis nigra</string>
     <string name="action_show_only_when">Montri nur kiam…</string>
-    <string name="context_rule_hint">Kaŝita de la hejmekrano la ceteran tempon. Redakti aranĝon ĉiam montras ĝin.</string>
-    <string name="context_rule_always">Ĉiam</string>
+    <string name="context_rule_hint">Montriĝas dum iu ajn markita kondiĉo veras, kaj estas kaŝita de la hejmekrano la ceteran tempon. Redakti aranĝon ĉiam montras ĝin.</string>
     <string name="context_rule_vpn">VPN estas ŝaltita</string>
     <string name="context_rule_bluetooth">Bluetooth-aparato estas konektita</string>
     <string name="context_rule_wifi">En Wi-Fi-reto</string>
     <string name="context_rule_allow_bluetooth">Permesi Bluetooth-aliron</string>
+    <string name="context_rule_any_device">Ajna aparato</string>
     <string name="context_rule_no_devices">Neniuj parigitaj aparatoj</string>
     <string name="context_rule_wifi_why">Android diras al apoj la nomon de Wi-Fi-reto nur se ili havas lok-aliron kaj loko estas ŝaltita. Victoria uzas ĝin por nenio alia.</string>
     <string name="context_rule_allow_location">Permesi lok-aliron</string>
-    <string name="context_rule_wifi_name">Nomo de la reto</string>
+    <string name="context_rule_wifi_name">Nomoj de retoj, po unu en linio</string>
 </resources>

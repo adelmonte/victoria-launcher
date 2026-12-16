@@ -47,7 +47,11 @@ object ContextMonitor {
     fun watch(context: Context, rules: Collection<ContextRule>): Flow<ContextState> {
         val app = context.applicationContext
         val vpn = if (rules.any { it is ContextRule.Vpn }) vpnFlow(app) else flowOf(false)
-        val bluetooth = if (rules.any { it is ContextRule.Bluetooth }) bluetoothFlow(app) else flowOf(emptySet())
+        val bluetooth = if (rules.any { it is ContextRule.Bluetooth || it == ContextRule.AnyBluetooth }) {
+            bluetoothFlow(app)
+        } else {
+            flowOf(emptySet())
+        }
         val wifi = if (rules.any { it is ContextRule.Wifi }) wifiFlow(app) else flowOf(null)
         return combine(vpn, bluetooth, wifi) { v, b, w -> ContextState(v, b, w) }.distinctUntilChanged()
     }

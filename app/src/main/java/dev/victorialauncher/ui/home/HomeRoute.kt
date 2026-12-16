@@ -319,14 +319,15 @@ fun HomeRoute(
     var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
     // Asked again on every return, since a permission can be taken away in system settings.
     var contextPermissionTick by remember { mutableIntStateOf(0) }
-    val contextWatchKey = remember(contextRules, contextPermissionTick) {
+    val contextRulesInUse = remember(contextRules) { contextRules.values.flatten() }
+    val contextWatchKey = remember(contextRulesInUse, contextPermissionTick) {
         Triple(
-            contextRules.values.map { it::class }.toSet(),
+            contextRulesInUse.map { it::class }.toSet(),
             ContextMonitor.hasBluetoothPermission(context),
             ContextMonitor.hasWifiNamePermission(context),
         )
     }
-    val contextState by remember(contextWatchKey) { ContextMonitor.watch(context, contextRules.values) }
+    val contextState by remember(contextWatchKey) { ContextMonitor.watch(context, contextRulesInUse) }
         .collectAsState(initial = ContextState())
     // Enough height for every letter to be worth aiming at. Counted per letter rather than set
     // as one number, since an alphabet with accents in it has more letters to find room for.
@@ -781,7 +782,7 @@ fun HomeRoute(
                 favorites = if (homeEditMode || contextRules.isEmpty()) {
                     favorites
                 } else {
-                    favorites.filter { contextRules[it.token]?.holds(contextState) ?: true }
+                    favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(contextState) } ?: true }
                 },
                 onShowOnlyWhen = { contextRuleFor = it },
                 nameOverrides = nameOverrides,
@@ -1167,10 +1168,10 @@ fun HomeRoute(
                     is FavoriteEntry.App -> nameOverrides[entry.app.key] ?: entry.app.label
                     is FavoriteEntry.FolderRef -> entry.folder.name
                 },
-                current = contextRules[entry.token],
-                onConfirm = { rule ->
+                current = contextRules[entry.token].orEmpty(),
+                onConfirm = { rules ->
                     contextRuleFor = null
-                    scope.launch { app.prefs.setContextRule(entry.token, rule) }
+                    scope.launch { app.prefs.setContextRules(entry.token, rules) }
                 },
                 onDismiss = { contextRuleFor = null },
             )

@@ -16,6 +16,19 @@ class ContextRuleTest {
     }
 
     @Test
+    fun `several rules read back together, and an old single rule reads as one`() {
+        val rules = listOf(ContextRule.Wifi("Home net"), ContextRule.Vpn, ContextRule.AnyBluetooth)
+        assertEquals(rules, ContextRule.parseAll(ContextRule.encodeAll(rules)))
+        assertEquals(listOf(ContextRule.Vpn), ContextRule.parseAll("vpn"))
+    }
+
+    @Test
+    fun `any bluetooth device holds while something is connected`() {
+        assertTrue(ContextRule.AnyBluetooth.holds(ContextState(bluetooth = setOf("aa:bb"))))
+        assertFalse(ContextRule.AnyBluetooth.holds(ContextState()))
+    }
+
+    @Test
     fun `a rule from a newer version reads as none`() {
         assertNull(ContextRule.parse("geofence:52.1,4.3"))
         assertNull(ContextRule.parse("wifi:"))

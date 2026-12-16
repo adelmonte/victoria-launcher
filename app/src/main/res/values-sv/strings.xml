@@ -479,14 +479,14 @@
     <string name="settings_sort_by_color">Sortera efter ikonfärg</string>
     <string name="settings_sort_by_color_detail">Listar apparna efter färgen på deras ikoner, med en färgremsa i stället för A–Z: regnbågen, sedan vit till svart</string>
     <string name="action_show_only_when">Visa bara när…</string>
-    <string name="context_rule_hint">Dold från startskärmen resten av tiden. Redigera layout visar den alltid.</string>
-    <string name="context_rule_always">Alltid</string>
+    <string name="context_rule_hint">Visas medan något av de ikryssade stämmer och är dold från startskärmen resten av tiden. Redigera layout visar den alltid.</string>
     <string name="context_rule_vpn">En VPN är på</string>
     <string name="context_rule_bluetooth">En Bluetooth-enhet är ansluten</string>
     <string name="context_rule_wifi">På ett Wi-Fi-nätverk</string>
     <string name="context_rule_allow_bluetooth">Tillåt Bluetooth-åtkomst</string>
+    <string name="context_rule_any_device">Vilken enhet som helst</string>
     <string name="context_rule_no_devices">Inga parkopplade enheter</string>
     <string name="context_rule_wifi_why">Android berättar bara ett Wi-Fi-nätverks namn för appar med platsåtkomst och med platstjänster på. Victoria använder det inte till något annat.</string>
     <string name="context_rule_allow_location">Tillåt platsåtkomst</string>
-    <string name="context_rule_wifi_name">Nätverksnamn</string>
+    <string name="context_rule_wifi_name">Nätverksnamn, ett per rad</string>
 </resources>

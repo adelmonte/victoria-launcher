@@ -495,14 +495,14 @@
     <string name="settings_sort_by_color">Trefnu yn ôl lliw eicon</string>
     <string name="settings_sort_by_color_detail">Yn rhestru\'r apiau yn ôl lliw eu heiconau, gyda stribed lliw yn lle A–Z: yr enfys, yna o wyn i ddu</string>
     <string name="action_show_only_when">Dangos dim ond pan…</string>
-    <string name="context_rule_hint">Wedi\'i guddio o\'r sgrin gartref weddill yr amser. Mae Golygu\'r cynllun bob amser yn ei ddangos.</string>
-    <string name="context_rule_always">Bob amser</string>
+    <string name="context_rule_hint">Yn dangos tra bo unrhyw un wedi\'i dicio yn wir, ac wedi\'i guddio o\'r sgrin gartref weddill yr amser. Mae Golygu\'r cynllun bob amser yn ei ddangos.</string>
     <string name="context_rule_vpn">Mae VPN ymlaen</string>
     <string name="context_rule_bluetooth">Mae dyfais Bluetooth wedi\'i chysylltu</string>
     <string name="context_rule_wifi">Ar rwydwaith Wi-Fi</string>
     <string name="context_rule_allow_bluetooth">Caniatáu mynediad Bluetooth</string>
+    <string name="context_rule_any_device">Unrhyw ddyfais</string>
     <string name="context_rule_no_devices">Dim dyfeisiau wedi\'u paru</string>
     <string name="context_rule_wifi_why">Dim ond os oes ganddynt fynediad at leoliad a bod lleoliad ymlaen y mae Android yn dweud enw rhwydwaith Wi-Fi wrth apiau. Nid yw Victoria yn ei ddefnyddio i ddim arall.</string>
     <string name="context_rule_allow_location">Caniatáu mynediad at leoliad</string>
-    <string name="context_rule_wifi_name">Enw\'r rhwydwaith</string>
+    <string name="context_rule_wifi_name">Enwau rhwydweithiau, un i bob llinell</string>
 </resources>

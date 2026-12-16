@@ -426,15 +426,15 @@ class Prefs(private val context: Context) {
         data.map { pref -> jsonToMap(pref[Keys.NAME_OVERRIDES]) }.distinctUntilChanged()
 
     /** Favorites that show on the home screen only while something is connected (#233), by token. */
-    val contextRules: Flow<Map<String, ContextRule>> =
+    val contextRules: Flow<Map<String, List<ContextRule>>> =
         data.map { pref ->
-            jsonToMap(pref[Keys.CONTEXT_RULES]).mapNotNull { (k, v) -> ContextRule.parse(v)?.let { k to it } }.toMap()
+            jsonToMap(pref[Keys.CONTEXT_RULES]).mapValues { (_, v) -> ContextRule.parseAll(v) }.filterValues { it.isNotEmpty() }
         }.distinctUntilChanged()
 
-    suspend fun setContextRule(token: String, rule: ContextRule?) {
+    suspend fun setContextRules(token: String, rules: List<ContextRule>) {
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.CONTEXT_RULES]).toMutableMap()
-            if (rule == null) map.remove(token) else map[token] = rule.encode()
+            if (rules.isEmpty()) map.remove(token) else map[token] = ContextRule.encodeAll(rules)
             pref[Keys.CONTEXT_RULES] = mapToJson(map)
         }
     }

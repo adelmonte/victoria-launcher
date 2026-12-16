@@ -486,14 +486,14 @@
     <string name="settings_release_to_launch">Puść, aby otworzyć</string>
     <string name="settings_release_to_launch_detail">Przesuń palec z liter na aplikacje i puść go na jednej, aby ją otworzyć</string>
     <string name="action_show_only_when">Pokazuj tylko, gdy…</string>
-    <string name="context_rule_hint">Przez resztę czasu ukryte na ekranie głównym. Edycja układu zawsze je pokazuje.</string>
-    <string name="context_rule_always">Zawsze</string>
+    <string name="context_rule_hint">Widoczne, gdy spełniony jest którykolwiek zaznaczony warunek; przez resztę czasu ukryte na ekranie głównym. Edycja układu zawsze je pokazuje.</string>
     <string name="context_rule_vpn">VPN jest włączony</string>
     <string name="context_rule_bluetooth">Urządzenie Bluetooth jest połączone</string>
     <string name="context_rule_wifi">W sieci Wi-Fi</string>
     <string name="context_rule_allow_bluetooth">Zezwól na dostęp do Bluetooth</string>
+    <string name="context_rule_any_device">Dowolne urządzenie</string>
     <string name="context_rule_no_devices">Brak sparowanych urządzeń</string>
     <string name="context_rule_wifi_why">Android podaje aplikacjom nazwę sieci Wi-Fi tylko wtedy, gdy mają dostęp do lokalizacji, a lokalizacja jest włączona. Victoria nie używa jej do niczego innego.</string>
     <string name="context_rule_allow_location">Zezwól na dostęp do lokalizacji</string>
-    <string name="context_rule_wifi_name">Nazwa sieci</string>
+    <string name="context_rule_wifi_name">Nazwy sieci, po jednej w wierszu</string>
 </resources>

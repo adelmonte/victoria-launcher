@@ -479,14 +479,14 @@
     <string name="settings_sort_by_color">Ordenar por el color de los iconos</string>
     <string name="settings_sort_by_color_detail">Enumera las aplicaciones por el color de sus iconos, con una barra de color en lugar de la A a la Z: el arco iris, luego del blanco al negro</string>
     <string name="action_show_only_when">Mostrar solo cuando…</string>
-    <string name="context_rule_hint">Oculto en la pantalla de inicio el resto del tiempo. Editar diseño siempre lo muestra.</string>
-    <string name="context_rule_always">Siempre</string>
+    <string name="context_rule_hint">Se muestra mientras se cumpla cualquiera de las marcadas, y se oculta en la pantalla de inicio el resto del tiempo. Editar diseño siempre lo muestra.</string>
     <string name="context_rule_vpn">Hay una VPN activa</string>
     <string name="context_rule_bluetooth">Hay un dispositivo Bluetooth conectado</string>
     <string name="context_rule_wifi">En una red Wi-Fi</string>
     <string name="context_rule_allow_bluetooth">Permitir acceso a Bluetooth</string>
+    <string name="context_rule_any_device">Cualquier dispositivo</string>
     <string name="context_rule_no_devices">No hay dispositivos vinculados</string>
     <string name="context_rule_wifi_why">Android solo da a las aplicaciones el nombre de una red Wi-Fi si tienen acceso a la ubicación y la ubicación está activada. Victoria no lo usa para nada más.</string>
     <string name="context_rule_allow_location">Permitir acceso a la ubicación</string>
-    <string name="context_rule_wifi_name">Nombre de la red</string>
+    <string name="context_rule_wifi_name">Nombres de red, uno por línea</string>
 </resources>
