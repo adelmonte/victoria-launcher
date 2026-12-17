@@ -1,0 +1,2 @@
+• A widget placed on its own gets its own side padding and sideways shift in Edit layout
+• Custom icons can be set for the home screen only, keeping the normal icon in the app list: tap "Home screen only" in the icon picker
