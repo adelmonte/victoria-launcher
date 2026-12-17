@@ -1,0 +1,1 @@
+• Weather on the clock works again with Breezy Weather 6.2.3, whose longer forecasts were being turned away
