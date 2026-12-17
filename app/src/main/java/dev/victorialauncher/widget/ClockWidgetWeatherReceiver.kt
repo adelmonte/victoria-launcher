@@ -52,7 +52,11 @@ class ClockWidgetWeatherReceiver : BroadcastReceiver() {
             "nodomain.freeyourgadget.gadgetbridge.ACTION_GENERIC_WEATHER"
         const val EXTRA_WEATHER_JSON = "WeatherJson"
 
-        /** One location's forecast is a few hundred bytes; this is room to spare and no more. */
-        const val MAX_JSON_CHARS = 64 * 1024
+        /**
+         * Breezy sends every hour of its forecast, two weeks and more of them, and each hour
+         * grows when Gadgetbridge's format does: 6.2.3 took a long forecast past 64K and
+         * weather stopped arriving (#237). A broadcast can't carry much more than this anyway.
+         */
+        const val MAX_JSON_CHARS = 512 * 1024
     }
 }
