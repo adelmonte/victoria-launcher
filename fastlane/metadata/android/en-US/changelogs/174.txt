@@ -1,0 +1,2 @@
+• Favorites set to show for a Bluetooth device now appear as soon as it connects
+• Smoother scrolling in Edit layout
