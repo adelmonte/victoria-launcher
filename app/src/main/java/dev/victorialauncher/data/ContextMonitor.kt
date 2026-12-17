@@ -3,8 +3,10 @@ package dev.victorialauncher.data
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
@@ -22,6 +24,8 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
@@ -148,34 +152,56 @@ object ContextMonitor {
             awaitClose()
             return@callbackFlow
         }
-        val connected = mutableSetOf<String>()
-        fun update(change: MutableSet<String>.() -> Unit) {
-            trySend(synchronized(connected) { connected.change(); connected.toSet() })
+        // What the connect and disconnect broadcasts said, and what the profiles say is up.
+        // The connect broadcast alone proved unreliable (#233): a device that connects can
+        // show up there late or under another address, while the profiles always know.
+        val acl = mutableSetOf<String>()
+        var closed = false
+        val proxies = mutableListOf<Pair<Int, BluetoothProfile>>()
+        fun refresh(change: MutableSet<String>.() -> Unit = {}) {
+            val open = synchronized(proxies) { proxies.toList() }
+            val fromProfiles = open.flatMap { (_, proxy) -> runCatching { proxy.connectedDevices }.getOrNull().orEmpty() }
+                .map { it.address } +
+                runCatching { manager.getConnectedDevices(BluetoothProfile.GATT) }.getOrNull().orEmpty().map { it.address }
+            trySend(synchronized(acl) { acl.change(); acl + fromProfiles })
+        }
+        // Profiles finish connecting a moment after the link does, so look again shortly after.
+        fun refreshSoon() {
+            launch {
+                delay(1_500)
+                refresh()
+                delay(4_000)
+                refresh()
+            }
         }
 
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, intent: Intent) {
                 val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
                 when (intent.action) {
-                    BluetoothDevice.ACTION_ACL_CONNECTED -> device?.let { d -> update { add(d.address) } }
-                    BluetoothDevice.ACTION_ACL_DISCONNECTED -> device?.let { d -> update { remove(d.address) } }
+                    BluetoothDevice.ACTION_ACL_CONNECTED -> refresh { device?.let { add(it.address) } }
+                    BluetoothDevice.ACTION_ACL_DISCONNECTED -> refresh { device?.let { remove(it.address) } }
                     BluetoothAdapter.ACTION_STATE_CHANGED ->
-                        if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1) != BluetoothAdapter.STATE_ON) update { clear() }
+                        if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1) != BluetoothAdapter.STATE_ON) {
+                            refresh { clear() }
+                        } else {
+                            refresh()
+                        }
+                    else -> refresh()
                 }
+                refreshSoon()
             }
         }
         val filter = IntentFilter().apply {
             addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
             addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
         }
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
-        // The broadcasts only tell of changes; what is already connected comes from the
-        // audio profiles, which is where headphones and cars live, and from GATT for the rest.
-        update { runCatching { manager.getConnectedDevices(BluetoothProfile.GATT) }.getOrNull()?.forEach { add(it.address) } }
-        var closed = false
-        val proxies = mutableListOf<Pair<Int, BluetoothProfile>>()
+        refresh()
         val profiles = buildList {
             add(BluetoothProfile.A2DP)
             add(BluetoothProfile.HEADSET)
@@ -188,10 +214,12 @@ object ContextMonitor {
                     runCatching { adapter.closeProfileProxy(profile, proxy) }
                     return
                 }
-                update { runCatching { proxy.connectedDevices }.getOrNull()?.forEach { add(it.address) } }
+                refresh()
             }
 
-            override fun onServiceDisconnected(profile: Int) = Unit
+            override fun onServiceDisconnected(profile: Int) {
+                synchronized(proxies) { proxies.removeAll { it.first == profile } }
+            }
         }
         profiles.forEach { runCatching { adapter.getProfileProxy(context, listener, it) } }
 

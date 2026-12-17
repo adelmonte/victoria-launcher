@@ -1076,7 +1076,10 @@ fun HomeScreen(
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
-                            refreshFavBounds()
+                            // Edit layout scrolls, so every row moves every frame; working the
+                            // spans out then redrew the whole screen per frame (#236). Nothing
+                            // reads them until edit layout closes, and that moves the rows anyway.
+                            if (!editMode) refreshFavBounds()
                         }
                         .zIndex(if (draggingIndex == index) 1f else 0f)
                         .graphicsLayer {
