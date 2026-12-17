@@ -492,4 +492,5 @@
     <string name="context_rule_switch">Von einer anderen App eingeschaltet</string>
     <string name="context_rule_switch_why">Eine App wie Tasker schaltet das ein und aus. Einrichten unter Einstellungen → Startbildschirm → Schalter für andere Apps.</string>
     <string name="context_rule_switch_name">Name des Schalters</string>
+    <string name="icon_picker_home_only">Nur Startbildschirm</string>
 </resources>

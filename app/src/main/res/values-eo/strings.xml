@@ -498,4 +498,5 @@
     <string name="context_rule_switch">Ŝaltita de alia apo</string>
     <string name="context_rule_switch_why">Apo kiel Tasker ŝaltas kaj malŝaltas ĉi tion. Agordu ĝin en Agordoj → Hejma ekrano → Ŝaltiloj por aliaj apoj.</string>
     <string name="context_rule_switch_name">Nomo de la ŝaltilo</string>
+    <string name="icon_picker_home_only">Nur hejmekrano</string>
 </resources>

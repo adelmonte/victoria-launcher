@@ -300,6 +300,9 @@ fun HomeScreen(
     homeLayoutRaw: String? = null,
     loneWidgetHeights: Map<Int, Int> = emptyMap(),
     onSetLoneWidgetHeight: (Int, Int) -> Unit = { _, _ -> },
+    /** Side padding and shift of a widget on its own, by id (#235); absent ones use the shared values. */
+    loneWidgetSides: Map<Int, Pair<Int, Int>> = emptyMap(),
+    onSetLoneWidgetSides: (id: Int, paddingDp: Int, offsetXDp: Int) -> Unit = { _, _, _ -> },
     onSetWidgetLone: (Int, Boolean) -> Unit = { _, _ -> },
     /** Where the widgets and Now Playing are on screen, for the strip to keep clear of (#209). */
     onBlocksChanged: (List<Pair<Float, Float>>) -> Unit = {},
@@ -1160,9 +1163,9 @@ fun HomeScreen(
                                 actions = widgetActions,
                                 homeIntentTick = homeIntentTick,
                                 modifier = Modifier
-                                    .offset(x = widgetOffsetXDp.dp)
+                                    .offset(x = (loneWidgetSides[item.id]?.second ?: widgetOffsetXDp).dp)
                                     .fillMaxWidth()
-                                    .padding(horizontal = widgetSidePaddingDp.dp),
+                                    .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp),
                                 onPlaceWithOthers = { id -> onSetWidgetLone(id, false) },
                             )
                             if (dragHandle != null) {
@@ -1347,6 +1350,25 @@ fun HomeScreen(
                             range = 80..900,
                             step = HEIGHT_STEP_DP,
                             onChange = { onSetLoneWidgetHeight(item.id, it) },
+                            contentColor = contentColor,
+                        )
+                        val sides = loneWidgetSides[item.id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
+                        Spacer(Modifier.height(6.dp))
+                        StepperRow(
+                            label = stringResource(R.string.handle_widget_side_padding),
+                            value = sides.first,
+                            range = 0..96,
+                            step = PADDING_STEP_DP,
+                            onChange = { onSetLoneWidgetSides(item.id, it, sides.second) },
+                            contentColor = contentColor,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        StepperRow(
+                            label = stringResource(R.string.handle_widget_offset_x),
+                            value = sides.second,
+                            range = -200..200,
+                            step = PADDING_STEP_DP,
+                            onChange = { onSetLoneWidgetSides(item.id, sides.first, it) },
                             contentColor = contentColor,
                         )
                     }

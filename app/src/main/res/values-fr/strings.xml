@@ -502,4 +502,5 @@
     <string name="context_rule_switch">Activé par une autre appli</string>
     <string name="context_rule_switch_why">Une appli comme Tasker l\'active et le désactive. À configurer dans Paramètres → Écran d\'accueil → Interrupteurs pour d\'autres applis.</string>
     <string name="context_rule_switch_name">Nom de l\'interrupteur</string>
+    <string name="icon_picker_home_only">Écran d\'accueil seulement</string>
 </resources>

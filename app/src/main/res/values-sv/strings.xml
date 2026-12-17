@@ -498,4 +498,5 @@
     <string name="context_rule_switch">Påslagen av en annan app</string>
     <string name="context_rule_switch_why">En app som Tasker slår på och av detta. Ställ in under Inställningar → Startskärm → Brytare för andra appar.</string>
     <string name="context_rule_switch_name">Brytarens namn</string>
+    <string name="icon_picker_home_only">Bara startskärmen</string>
 </resources>

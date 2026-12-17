@@ -169,6 +169,7 @@ class Prefs(private val context: Context) {
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
         val EXTERNAL_SWITCHES_ON = stringSetPreferencesKey("external_switches_on")
         val ICON_OVERRIDES = stringPreferencesKey(PREF_ICON_OVERRIDES)
+        val HOME_ICON_OVERRIDES = stringPreferencesKey(PREF_HOME_ICON_OVERRIDES)
         val ICON_SIZE_DP = intPreferencesKey("icon_size_dp")
         val LABEL_SIZE_SP = intPreferencesKey("label_size_sp")
         val ITEM_SPACING_DP = intPreferencesKey("item_spacing_dp")
@@ -216,6 +217,7 @@ class Prefs(private val context: Context) {
         val WIDGET_POSITION = intPreferencesKey("widget_position")
         val HOME_LAYOUT = stringPreferencesKey("home_layout")
         val LONE_WIDGET_HEIGHTS = stringPreferencesKey("lone_widget_heights")
+        val LONE_WIDGET_SIDES = stringPreferencesKey("lone_widget_sides")
         val AZ_CLEAR_OF_WIDGETS = booleanPreferencesKey("az_clear_of_widgets")
         val WIDGET_HEIGHT_DP = intPreferencesKey("widget_height_dp")
         val WIDGET_IDS = stringPreferencesKey("widget_ids")
@@ -498,6 +500,18 @@ class Prefs(private val context: Context) {
     val iconOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
 
+    /** Icons that apply on the home screen only, over [iconOverrides] there (#234). */
+    val homeIconOverrides: Flow<Map<String, String>> =
+        data.map { pref -> jsonToMap(pref[Keys.HOME_ICON_OVERRIDES]) }.distinctUntilChanged()
+
+    suspend fun setHomeIconOverride(componentKey: String, uri: String?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.HOME_ICON_OVERRIDES]).toMutableMap()
+            if (uri.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = uri
+            pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(map)
+        }
+    }
+
     val iconSizeDp: Flow<Int> = data.map { it[Keys.ICON_SIZE_DP] ?: 56 }.distinctUntilChanged()
 
     val labelSizeSp: Flow<Int> = data.map { it[Keys.LABEL_SIZE_SP] ?: 16 }.distinctUntilChanged()
@@ -677,6 +691,28 @@ class Prefs(private val context: Context) {
             id to h
         }.toMap()
     }.distinctUntilChanged()
+
+    /**
+     * Side padding and sideways shift of the widgets given a place of their own, by widget id
+     * (#235). A widget with none here follows the shared widget padding and shift.
+     */
+    val loneWidgetSides: Flow<Map<Int, Pair<Int, Int>>> = data.map { pref ->
+        jsonToMap(pref[Keys.LONE_WIDGET_SIDES]).mapNotNull { (k, v) ->
+            val id = k.toIntOrNull() ?: return@mapNotNull null
+            val parts = v.split(',')
+            val pad = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+            val offset = parts.getOrNull(1)?.toIntOrNull() ?: 0
+            id to (pad.coerceIn(0, 96) to offset.coerceIn(-200, 200))
+        }.toMap()
+    }.distinctUntilChanged()
+
+    suspend fun setLoneWidgetSides(id: Int, paddingDp: Int, offsetXDp: Int) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.LONE_WIDGET_SIDES]).toMutableMap()
+            map[id.toString()] = "${paddingDp.coerceIn(0, 96)},${offsetXDp.coerceIn(-200, 200)}"
+            pref[Keys.LONE_WIDGET_SIDES] = mapToJson(map)
+        }
+    }
 
     /** The automatic A-Z range stays clear of the widgets around the favorites (#209). */
     val azClearOfWidgets: Flow<Boolean> = data.map { it[Keys.AZ_CLEAR_OF_WIDGETS] ?: true }.distinctUntilChanged()
@@ -1133,6 +1169,9 @@ class Prefs(private val context: Context) {
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             if (componentKey in icons) pref[Keys.ICON_OVERRIDES] = mapToJson(icons - componentKey)
 
+            val homeIcons = jsonToMap(pref[Keys.HOME_ICON_OVERRIDES])
+            if (componentKey in homeIcons) pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(homeIcons - componentKey)
+
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             if (componentKey in hidden) pref[Keys.HIDDEN_APPS] = hidden - componentKey
 
@@ -1163,10 +1202,11 @@ class Prefs(private val context: Context) {
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
             val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
+            val homeIcons = jsonToMap(pref[Keys.HOME_ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
-            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + rules.keys + icons.keys + hidden +
+            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
                 counts.keys + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
@@ -1181,6 +1221,7 @@ class Prefs(private val context: Context) {
             pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames.toMutableMap().apply { follow() })
             pref[Keys.CONTEXT_RULES] = mapToJson(rules.toMutableMap().apply { follow() })
             pref[Keys.ICON_OVERRIDES] = mapToJson(icons.toMutableMap().apply { follow() })
+            pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(homeIcons.toMutableMap().apply { follow() })
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }

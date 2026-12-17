@@ -59,6 +59,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.victorialauncher.TypedKey
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.ui.common.LocalIconConfig
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.data.ContextMonitor
 import dev.victorialauncher.data.ContextState
 import dev.victorialauncher.data.AppInfo
@@ -314,6 +316,8 @@ fun HomeRoute(
     var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
     val homeLayoutRaw by app.prefs.homeLayout.collectAsState(initial = null)
     val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
+    val loneWidgetSides by app.prefs.loneWidgetSides.collectAsState(initial = emptyMap())
+    val homeIconOverrides by app.prefs.homeIconOverrides.collectAsState(initial = emptyMap())
     val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
@@ -744,258 +748,267 @@ fun HomeRoute(
                 // will sit on, not against the chrome it happens to overlap.
                 .graphicsLayer { alpha = homeContentAlpha },
         ) {
-            HomeScreen(
-                stripInsetSide = if (!stripAlwaysVisible) null else settings.edgeSide,
-                edgeZoneSide = settings.edgeSide,
-                edgeZoneExtentDp = settings.edgeZoneWidthDp + insetLiveDp,
-                homeIntentTick = homeIntentTick,
-                closeFolderOnLaunch = settings.closeFolderOnLaunch,
-                oneFolderOpen = settings.oneFolderOpen,
-                showFavoriteIcons = settings.showFavoriteIcons,
-                // Only while it would still be telling someone something they do not know.
-                showEmptyHint = !settings.favoritesEverSet &&
-                    settings.favoritesSource == FavoritesSource.MANUAL,
-                markWorkApps = settings.markWorkApps,
-                textShadow = settings.textShadow,
-                textShadowStrength = settings.textShadowStrength,
-                compactTapArea = settings.compactTapArea,
-                cornerButtonApp = cornerButtonApp,
-                onOpenCornerApp = { launchEntry(it) },
-                cornerButtonIsSearch = cornerButtonIsSearch,
-                cornerButtonIsAssistant = cornerButtonIsAssistant,
-                onOpenCornerAssistant = {
-                    if (!SystemUi.startVoiceAssistant(context)) {
-                        Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
-                    }
-                },
-                onOpenCornerSearch = {
-                    appListVisible = true
-                    appListQuery = ""
-                    // Opened the whole way, as tapping the edge does. Marking it visible is
-                    // not opening it: the list is drawn against this, so without it the
-                    // button produced the half-faded list of a swipe abandoned part way.
-                    scope.launch { openAnim.snapTo(openDistancePx) }
-                    searchFocusTick++
-                },
-                onCornerButtonBounds = { cornerButtonBounds = it },
-                favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
-                shortcutSwipe = settings.shortcutSwipe,
-                // Edit layout shows every favorite, so one waiting on its network can still be moved.
-                favorites = if (homeEditMode || contextRules.isEmpty()) {
-                    favorites
-                } else {
-                    // Switches left on stop counting the moment other apps are no longer allowed to flip them.
-                    val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
-                    favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
-                },
-                onShowOnlyWhen = { contextRuleFor = it },
-                nameOverrides = nameOverrides,
-                iconSizeDp = settings.iconSizeDp,
-                labelSizeSp = settings.labelSizeSp,
-                itemSpacingDp = settings.itemSpacingDp,
-                sidePaddingDp = settings.sidePaddingDp,
-                widgetSidePaddingDp = settings.widgetSidePaddingDp,
-                widgetOffsetXDp = settings.widgetOffsetXDp,
-                onSetSidePadding = { scope.launch { app.prefs.setSidePaddingDp(it) } },
-                onSetWidgetSidePadding = { scope.launch { app.prefs.setWidgetSidePaddingDp(it) } },
-                onSetWidgetOffsetX = { scope.launch { app.prefs.setWidgetOffsetXDp(it) } },
-                paddings = homePaddings,
-                widgetIds = widgetIds,
-                widgetPosition = widgetPosition,
-                widgetHeightDp = widgetHeightDp,
-                widgetsStacked = widgetsStacked,
-                widgetHeightAuto = widgetHeightAuto,
-                hapticsEnabled = settings.hapticsEnabled,
-                nowPlayingEnabled = settings.nowPlayingEnabled,
-                nowPlayingHeightDp = settings.nowPlayingHeightDp,
-                onResizeNowPlaying = { scope.launch { app.prefs.setNowPlayingHeightDp(it) } },
-                widgetActions = widgetActions,
-                onLaunch = { launchEntry(it) },
-                // Remove means the same thing to whoever taps it either way: take this off my
-                // home screen. Which list it writes to depends on which list is being shown —
-                // against the computed favorites it used to edit the manual list nobody could
-                // see, so the row stayed put and the menu item did nothing at all.
-                onRemoveFavorite = {
-                    scope.launch {
-                        if (settings.favoritesSource == FavoritesSource.FREQUENT) {
-                            if (it.key in frequentPinned) {
-                                app.prefs.setFrequentPinned(it.key, pinned = false)
-                            } else {
-                                app.prefs.setFrequentExcluded(it.key, excluded = true)
-                            }
-                        } else {
-                            app.prefs.removeFavorite(it.key)
+            // A home-screen-only icon wins over the everywhere one, but only in here (#234).
+            val iconConfig = LocalIconConfig.current
+            val homeIconConfig = remember(iconConfig, homeIconOverrides) {
+                if (homeIconOverrides.isEmpty()) iconConfig else iconConfig.copy(overrides = iconConfig.overrides + homeIconOverrides)
+            }
+            CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
+                HomeScreen(
+                    stripInsetSide = if (!stripAlwaysVisible) null else settings.edgeSide,
+                    edgeZoneSide = settings.edgeSide,
+                    edgeZoneExtentDp = settings.edgeZoneWidthDp + insetLiveDp,
+                    homeIntentTick = homeIntentTick,
+                    closeFolderOnLaunch = settings.closeFolderOnLaunch,
+                    oneFolderOpen = settings.oneFolderOpen,
+                    showFavoriteIcons = settings.showFavoriteIcons,
+                    // Only while it would still be telling someone something they do not know.
+                    showEmptyHint = !settings.favoritesEverSet &&
+                        settings.favoritesSource == FavoritesSource.MANUAL,
+                    markWorkApps = settings.markWorkApps,
+                    textShadow = settings.textShadow,
+                    textShadowStrength = settings.textShadowStrength,
+                    compactTapArea = settings.compactTapArea,
+                    cornerButtonApp = cornerButtonApp,
+                    onOpenCornerApp = { launchEntry(it) },
+                    cornerButtonIsSearch = cornerButtonIsSearch,
+                    cornerButtonIsAssistant = cornerButtonIsAssistant,
+                    onOpenCornerAssistant = {
+                        if (!SystemUi.startVoiceAssistant(context)) {
+                            Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
                         }
-                    }
-                },
-                onOpenFolderApp = { launchEntry(it) },
-                onRenameFolder = { folder, name ->
-                    scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
-                },
-                onDeleteFolder = { folderToDelete = it },
-                onChangeFolderIcon = { folder -> onNavigate(iconPickerRoute(folderToken(folder.id))) },
-                onResetFolderIcon = { folder -> scope.launch { app.prefs.setFolderIcon(folder.id, null) } },
-                onManageFolder = { folder -> onNavigate("folder/" + folder.id) },
-                onRemoveFolderFromHome = if (!settings.foldersInAppList) null else { folder ->
-                    scope.launch { app.prefs.removeFavorite(folderToken(folder.id)) }
-                },
-                onRemoveFromFolder = { folder, appInfo ->
-                    scope.launch { app.prefs.removeAppFromFolder(folder.id, appInfo.key) }
-                },
-                appsByKey = appsByKey,
-                foldersById = folders.associateBy { it.id },
-                onMoveFolder = { folderMoveFor = it },
-                onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
-                onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
-                onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id; folderPickerFor = appInfo },
-                keptFavorites = frequentPinned,
-                onKeepFavorite = if (settings.favoritesSource == FavoritesSource.FREQUENT) {
-                    { appInfo -> scope.launch { app.prefs.setFrequentPinned(appInfo.key, true) } }
-                } else {
-                    null
-                },
-                onReorderHome = { newFavKeys, newLayout, newWidgetPos ->
-                    scope.launch {
-                        // The home screen draws only the favorites that resolve to a row, and
-                        // this hands back the order of what it drew. Written as it stands, that
-                        // would replace the stored list and delete every favorite that drew
-                        // nothing — which is exactly what a locked private space's favorites
-                        // do. Whatever drew no row goes back where it was.
-                        val drawn = newFavKeys.toSet()
-                        app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
-                        app.prefs.setHomeLayout(newLayout, newWidgetPos)
-                    }
-                },
-                homeLayoutRaw = homeLayoutRaw,
-                loneWidgetHeights = loneWidgetHeights,
-                onSetLoneWidgetHeight = { id, h -> scope.launch { app.prefs.setLoneWidgetHeight(id, h) } },
-                onSetWidgetLone = { id, lone -> scope.launch { app.prefs.setWidgetLone(id, lone) } },
-                onBlocksChanged = { blocks ->
-                    // Held while the list is up or the layout is being edited, as the
-                    // favorites' own bounds are below.
-                    if (!appListVisible && !homeEditMode) widgetBlocks = blocks
-                },
-                onCommitPadding = { slot: PaddingSlot, value: Int ->
-                    scope.launch { app.prefs.setHomePadding(slot, value) }
-                },
-                onFavoritesBoundsChanged = { top, bottom ->
-                    // Measured in window space, so a home screen still travelling under the
-                    // open overlay would drag the alphabet along with it. Whatever the band
-                    // was when the list opened is what it stays.
-                    //
-                    // Edit mode is ignored for the same reason and a better one: it lays the
-                    // favorites out differently, and the strip should match where they
-                    // actually sit rather than where they sit while being rearranged.
-                    if (appListVisible || homeEditMode) return@HomeScreen
-                    // Not the favorites' own span when that is too short to divide between
-                    // the letters — see ScrubberGeometry.bandForFavorites.
-                    favBounds = top to bottom
-                },
-                nowPlayingHasContent = nowPlayingHasContent,
-                contentColor = settings.contentColor,
-                showFavoriteLabels = settings.showFavoriteLabels,
-                alignment = settings.alignment,
-                iconSide = settings.iconSide,
-                editMode = homeEditMode,
-                onEditModeChange = { homeEditMode = it },
-                onEditScrubBand = { liveBand = band; bandEditMode = true },
-                centerFavorites = settings.centerFavorites,
-                swipeUpOpensAppList = settings.swipeUpOpensAppList,
-                onSwipeUpAction = when (val action = settings.swipeUpAction) {
-                    null, EntryKeys.APP_LIST -> null
-                    else -> { { runGestureAction(action) } }
-                },
-                onSwipeUpDrag = { total, delta ->
-                    appListVisible = true
-                    scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
-                    // Once it is all the way in the finger is usually still moving, so the
-                    // rest of the drag goes to the list rather than stopping dead against it.
-                    if (total > openDistancePx) {
-                        swipeScrolledList = true
-                        appListState.dispatchRawDelta(delta)
-                    }
-                },
-                onSwipeUpEnd = { velocity ->
-                    scope.launch {
-                        val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
-                        if (settled) {
-                            // Asked for once the list is nearly there, not on the way: a keyboard
-                            // arriving mid-animation fights the list for the same space. Nearly
-                            // rather than fully, because the spring's last few pixels take most
-                            // of a second, and that was the keyboard's delay (#151).
-                            val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
-                            var asked = false
-                            openAnim.animateTo(
-                                targetValue = openDistancePx,
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                    stiffness = Spring.StiffnessMediumLow,
-                                ),
-                            ) {
-                                if (wantsSearch && !asked && value >= openDistancePx * 0.9f) {
-                                    asked = true
-                                    searchFocusTick++
+                    },
+                    onOpenCornerSearch = {
+                        appListVisible = true
+                        appListQuery = ""
+                        // Opened the whole way, as tapping the edge does. Marking it visible is
+                        // not opening it: the list is drawn against this, so without it the
+                        // button produced the half-faded list of a swipe abandoned part way.
+                        scope.launch { openAnim.snapTo(openDistancePx) }
+                        searchFocusTick++
+                    },
+                    onCornerButtonBounds = { cornerButtonBounds = it },
+                    favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
+                    shortcutSwipe = settings.shortcutSwipe,
+                    // Edit layout shows every favorite, so one waiting on its network can still be moved.
+                    favorites = if (homeEditMode || contextRules.isEmpty()) {
+                        favorites
+                    } else {
+                        // Switches left on stop counting the moment other apps are no longer allowed to flip them.
+                        val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
+                        favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
+                    },
+                    onShowOnlyWhen = { contextRuleFor = it },
+                    nameOverrides = nameOverrides,
+                    iconSizeDp = settings.iconSizeDp,
+                    labelSizeSp = settings.labelSizeSp,
+                    itemSpacingDp = settings.itemSpacingDp,
+                    sidePaddingDp = settings.sidePaddingDp,
+                    widgetSidePaddingDp = settings.widgetSidePaddingDp,
+                    widgetOffsetXDp = settings.widgetOffsetXDp,
+                    onSetSidePadding = { scope.launch { app.prefs.setSidePaddingDp(it) } },
+                    onSetWidgetSidePadding = { scope.launch { app.prefs.setWidgetSidePaddingDp(it) } },
+                    onSetWidgetOffsetX = { scope.launch { app.prefs.setWidgetOffsetXDp(it) } },
+                    paddings = homePaddings,
+                    widgetIds = widgetIds,
+                    widgetPosition = widgetPosition,
+                    widgetHeightDp = widgetHeightDp,
+                    widgetsStacked = widgetsStacked,
+                    widgetHeightAuto = widgetHeightAuto,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    nowPlayingEnabled = settings.nowPlayingEnabled,
+                    nowPlayingHeightDp = settings.nowPlayingHeightDp,
+                    onResizeNowPlaying = { scope.launch { app.prefs.setNowPlayingHeightDp(it) } },
+                    widgetActions = widgetActions,
+                    onLaunch = { launchEntry(it) },
+                    // Remove means the same thing to whoever taps it either way: take this off my
+                    // home screen. Which list it writes to depends on which list is being shown —
+                    // against the computed favorites it used to edit the manual list nobody could
+                    // see, so the row stayed put and the menu item did nothing at all.
+                    onRemoveFavorite = {
+                        scope.launch {
+                            if (settings.favoritesSource == FavoritesSource.FREQUENT) {
+                                if (it.key in frequentPinned) {
+                                    app.prefs.setFrequentPinned(it.key, pinned = false)
+                                } else {
+                                    app.prefs.setFrequentExcluded(it.key, excluded = true)
+                                }
+                            } else {
+                                app.prefs.removeFavorite(it.key)
+                            }
+                        }
+                    },
+                    onOpenFolderApp = { launchEntry(it) },
+                    onRenameFolder = { folder, name ->
+                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
+                    },
+                    onDeleteFolder = { folderToDelete = it },
+                    onChangeFolderIcon = { folder -> onNavigate(iconPickerRoute(folderToken(folder.id))) },
+                    onResetFolderIcon = { folder -> scope.launch { app.prefs.setFolderIcon(folder.id, null) } },
+                    onManageFolder = { folder -> onNavigate("folder/" + folder.id) },
+                    onRemoveFolderFromHome = if (!settings.foldersInAppList) null else { folder ->
+                        scope.launch { app.prefs.removeFavorite(folderToken(folder.id)) }
+                    },
+                    onRemoveFromFolder = { folder, appInfo ->
+                        scope.launch { app.prefs.removeAppFromFolder(folder.id, appInfo.key) }
+                    },
+                    appsByKey = appsByKey,
+                    foldersById = folders.associateBy { it.id },
+                    onMoveFolder = { folderMoveFor = it },
+                    onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
+                    onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
+                    onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id; folderPickerFor = appInfo },
+                    keptFavorites = frequentPinned,
+                    onKeepFavorite = if (settings.favoritesSource == FavoritesSource.FREQUENT) {
+                        { appInfo -> scope.launch { app.prefs.setFrequentPinned(appInfo.key, true) } }
+                    } else {
+                        null
+                    },
+                    onReorderHome = { newFavKeys, newLayout, newWidgetPos ->
+                        scope.launch {
+                            // The home screen draws only the favorites that resolve to a row, and
+                            // this hands back the order of what it drew. Written as it stands, that
+                            // would replace the stored list and delete every favorite that drew
+                            // nothing — which is exactly what a locked private space's favorites
+                            // do. Whatever drew no row goes back where it was.
+                            val drawn = newFavKeys.toSet()
+                            app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
+                            app.prefs.setHomeLayout(newLayout, newWidgetPos)
+                        }
+                    },
+                    homeLayoutRaw = homeLayoutRaw,
+                    loneWidgetHeights = loneWidgetHeights,
+                    onSetLoneWidgetHeight = { id, h -> scope.launch { app.prefs.setLoneWidgetHeight(id, h) } },
+                    loneWidgetSides = loneWidgetSides,
+                    onSetLoneWidgetSides = { id, pad, offset -> scope.launch { app.prefs.setLoneWidgetSides(id, pad, offset) } },
+                    onSetWidgetLone = { id, lone -> scope.launch { app.prefs.setWidgetLone(id, lone) } },
+                    onBlocksChanged = { blocks ->
+                        // Held while the list is up or the layout is being edited, as the
+                        // favorites' own bounds are below.
+                        if (!appListVisible && !homeEditMode) widgetBlocks = blocks
+                    },
+                    onCommitPadding = { slot: PaddingSlot, value: Int ->
+                        scope.launch { app.prefs.setHomePadding(slot, value) }
+                    },
+                    onFavoritesBoundsChanged = { top, bottom ->
+                        // Measured in window space, so a home screen still travelling under the
+                        // open overlay would drag the alphabet along with it. Whatever the band
+                        // was when the list opened is what it stays.
+                        //
+                        // Edit mode is ignored for the same reason and a better one: it lays the
+                        // favorites out differently, and the strip should match where they
+                        // actually sit rather than where they sit while being rearranged.
+                        if (appListVisible || homeEditMode) return@HomeScreen
+                        // Not the favorites' own span when that is too short to divide between
+                        // the letters — see ScrubberGeometry.bandForFavorites.
+                        favBounds = top to bottom
+                    },
+                    nowPlayingHasContent = nowPlayingHasContent,
+                    contentColor = settings.contentColor,
+                    showFavoriteLabels = settings.showFavoriteLabels,
+                    alignment = settings.alignment,
+                    iconSide = settings.iconSide,
+                    editMode = homeEditMode,
+                    onEditModeChange = { homeEditMode = it },
+                    onEditScrubBand = { liveBand = band; bandEditMode = true },
+                    centerFavorites = settings.centerFavorites,
+                    swipeUpOpensAppList = settings.swipeUpOpensAppList,
+                    onSwipeUpAction = when (val action = settings.swipeUpAction) {
+                        null, EntryKeys.APP_LIST -> null
+                        else -> { { runGestureAction(action) } }
+                    },
+                    onSwipeUpDrag = { total, delta ->
+                        appListVisible = true
+                        scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
+                        // Once it is all the way in the finger is usually still moving, so the
+                        // rest of the drag goes to the list rather than stopping dead against it.
+                        if (total > openDistancePx) {
+                            swipeScrolledList = true
+                            appListState.dispatchRawDelta(delta)
+                        }
+                    },
+                    onSwipeUpEnd = { velocity ->
+                        scope.launch {
+                            val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
+                            if (settled) {
+                                // Asked for once the list is nearly there, not on the way: a keyboard
+                                // arriving mid-animation fights the list for the same space. Nearly
+                                // rather than fully, because the spring's last few pixels take most
+                                // of a second, and that was the keyboard's delay (#151).
+                                val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
+                                var asked = false
+                                openAnim.animateTo(
+                                    targetValue = openDistancePx,
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioNoBouncy,
+                                        stiffness = Spring.StiffnessMediumLow,
+                                    ),
+                                ) {
+                                    if (wantsSearch && !asked && value >= openDistancePx * 0.9f) {
+                                        asked = true
+                                        searchFocusTick++
+                                    }
+                                }
+                                if (wantsSearch && !asked) searchFocusTick++
+                            } else {
+                                openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
+                                closeAppList()
+                            }
+                        }
+                        // The scrolling half of this gesture was fed the drag raw, which carries
+                        // no momentum of its own — so a flick that starts after the list is
+                        // already moving has to have its velocity handed over explicitly, or the
+                        // list stops the instant the finger leaves.
+                        if (swipeScrolledList && velocity < 0f) {
+                            scope.launch {
+                                appListState.scroll {
+                                    var travelled = 0f
+                                    AnimationState(initialValue = 0f, initialVelocity = -velocity)
+                                        .animateDecay(flingDecay) {
+                                            scrollBy(value - travelled)
+                                            travelled = value
+                                        }
                                 }
                             }
-                            if (wantsSearch && !asked) searchFocusTick++
-                        } else {
-                            openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
-                            closeAppList()
                         }
-                    }
-                    // The scrolling half of this gesture was fed the drag raw, which carries
-                    // no momentum of its own — so a flick that starts after the list is
-                    // already moving has to have its velocity handed over explicitly, or the
-                    // list stops the instant the finger leaves.
-                    if (swipeScrolledList && velocity < 0f) {
-                        scope.launch {
-                            appListState.scroll {
-                                var travelled = 0f
-                                AnimationState(initialValue = 0f, initialVelocity = -velocity)
-                                    .animateDecay(flingDecay) {
-                                        scrollBy(value - travelled)
-                                        travelled = value
-                                    }
+                        swipeScrolledList = false
+                    },
+                    quickLaunchEnabled = settings.quickLaunchLeft != null || settings.quickLaunchRight != null,
+                    onQuickLaunch = { slot ->
+                        val target = when (slot) {
+                            QuickLaunchSlot.LEFT -> settings.quickLaunchLeft
+                            QuickLaunchSlot.RIGHT -> settings.quickLaunchRight
+                        }
+                        target?.let { launchEntry(it) }
+                    },
+                    onPeekStatusBar = onPeekStatusBar,
+                    onExpandShade = {
+                        when (val action = settings.swipeDownAction) {
+                            null -> Unit
+                            EntryKeys.NOTIFICATIONS -> {
+                                // Say so rather than failing silently — that way a pull that does
+                                // nothing tells you whether the gesture or the permission is at fault.
+                                if (!SystemUi.expandNotificationShade(context)) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.toast_enable_accessibility_shade),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
                             }
+                            else -> runGestureAction(action)
                         }
-                    }
-                    swipeScrolledList = false
-                },
-                quickLaunchEnabled = settings.quickLaunchLeft != null || settings.quickLaunchRight != null,
-                onQuickLaunch = { slot ->
-                    val target = when (slot) {
-                        QuickLaunchSlot.LEFT -> settings.quickLaunchLeft
-                        QuickLaunchSlot.RIGHT -> settings.quickLaunchRight
-                    }
-                    target?.let { launchEntry(it) }
-                },
-                onPeekStatusBar = onPeekStatusBar,
-                onExpandShade = {
-                    when (val action = settings.swipeDownAction) {
-                        null -> Unit
-                        EntryKeys.NOTIFICATIONS -> {
-                            // Say so rather than failing silently — that way a pull that does
-                            // nothing tells you whether the gesture or the permission is at fault.
-                            if (!SystemUi.expandNotificationShade(context)) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.toast_enable_accessibility_shade),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            }
-                        }
-                        else -> runGestureAction(action)
-                    }
-                },
-                onManageFavorites = { onNavigate("favorites") },
-                onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
-                searchNicknames = searchNicknames,
-                onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
-                onChangeIcon = { appInfo -> onNavigate(iconPickerRoute(appInfo.key)) },
-                onAppInfo = { app.appRepository.openAppInfo(it) },
-                onUnpinShortcut = { app.appRepository.unpin(it) },
-                onOpenSettings = { onNavigate("settings") },
-            )
+                    },
+                    onManageFavorites = { onNavigate("favorites") },
+                    onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
+                    searchNicknames = searchNicknames,
+                    onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
+                    onChangeIcon = { appInfo -> onNavigate(iconPickerRoute(appInfo.key)) },
+                    onAppInfo = { app.appRepository.openAppInfo(it) },
+                    onUnpinShortcut = { app.appRepository.unpin(it) },
+                    onOpenSettings = { onNavigate("settings") },
+                )
+            }
         }
 
         // Kept composed and measured even while hidden, just never placed. Not placing it

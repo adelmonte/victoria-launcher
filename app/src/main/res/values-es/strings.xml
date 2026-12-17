@@ -498,4 +498,5 @@
     <string name="context_rule_switch">Activado por otra aplicación</string>
     <string name="context_rule_switch_why">Una aplicación como Tasker lo activa y desactiva. Configúralo en Ajustes → Pantalla de inicio → Interruptores para otras aplicaciones.</string>
     <string name="context_rule_switch_name">Nombre del interruptor</string>
+    <string name="icon_picker_home_only">Solo pantalla de inicio</string>
 </resources>

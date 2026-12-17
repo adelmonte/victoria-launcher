@@ -498,4 +498,5 @@
     <string name="context_rule_switch">Switched on by another app</string>
     <string name="context_rule_switch_why">An app like Tasker turns this on and off. Set it up in Settings → Home screen → Switches for other apps.</string>
     <string name="context_rule_switch_name">Switch name</string>
+    <string name="icon_picker_home_only">Home screen only</string>
 </resources>

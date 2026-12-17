@@ -502,5 +502,6 @@
     <string name="context_rule_switch">Включено другим приложением</string>
     <string name="context_rule_switch_why">Приложение вроде Tasker включает и выключает это. Настройка: Настройки → Главный экран → Переключатели для других приложений.</string>
     <string name="context_rule_switch_name">Имя переключателя</string>
+    <string name="icon_picker_home_only">Только главный экран</string>
 </resources>
 

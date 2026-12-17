@@ -498,4 +498,5 @@
     <string name="context_rule_switch">Attivato da un\'altra app</string>
     <string name="context_rule_switch_why">Un\'app come Tasker lo attiva e disattiva. Configuralo in Impostazioni → Schermata Home → Interruttori per altre app.</string>
     <string name="context_rule_switch_name">Nome dell\'interruttore</string>
+    <string name="icon_picker_home_only">Solo schermata Home</string>
 </resources>

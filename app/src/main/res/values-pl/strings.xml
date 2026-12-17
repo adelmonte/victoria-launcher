@@ -505,4 +505,5 @@
     <string name="context_rule_switch">Włączone przez inną aplikację</string>
     <string name="context_rule_switch_why">Aplikacja taka jak Tasker włącza to i wyłącza. Skonfiguruj w Ustawienia → Ekran Główny → Przełączniki dla innych aplikacji.</string>
     <string name="context_rule_switch_name">Nazwa przełącznika</string>
+    <string name="icon_picker_home_only">Tylko ekran główny</string>
 </resources>

@@ -504,4 +504,5 @@
     <string name="context_rule_switch">Zapnuté inou aplikáciou</string>
     <string name="context_rule_switch_why">Aplikácia ako Tasker to zapína a vypína. Nastavte v Nastavenia → Domovská obrazovka → Prepínače pre iné aplikácie.</string>
     <string name="context_rule_switch_name">Názov prepínača</string>
+    <string name="icon_picker_home_only">Len plocha</string>
 </resources>

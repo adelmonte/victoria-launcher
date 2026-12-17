@@ -496,4 +496,5 @@
     <string name="context_rule_switch">Ativado por outro app</string>
     <string name="context_rule_switch_why">Um app como o Tasker liga e desliga isto. Configure em Configurações → Tela inicial → Interruptores para outros apps.</string>
     <string name="context_rule_switch_name">Nome do interruptor</string>
+    <string name="icon_picker_home_only">Só tela inicial</string>
 </resources>

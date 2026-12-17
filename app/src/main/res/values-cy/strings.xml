@@ -514,4 +514,5 @@
     <string name="context_rule_switch">Wedi\'i droi ymlaen gan ap arall</string>
     <string name="context_rule_switch_why">Mae ap fel Tasker yn troi hwn ymlaen ac i ffwrdd. Gosodwch ef yn Gosodiadau → Sgrin gartref → Switshys i apiau eraill.</string>
     <string name="context_rule_switch_name">Enw\'r switsh</string>
+    <string name="icon_picker_home_only">Sgrin gartref yn unig</string>
 </resources>

@@ -56,6 +56,9 @@ fun IconPickerScreen(
     onPickFromGallery: () -> Unit,
     onResetIcon: () -> Unit,
     onBack: () -> Unit,
+    /** Whether the pick applies on the home screen only (#234); null where that means nothing. */
+    homeOnly: Boolean? = null,
+    onHomeOnlyChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as VictoriaApp
@@ -111,6 +114,9 @@ fun IconPickerScreen(
             ) {
                 Chip(stringResource(R.string.icon_picker_gallery), selected = false, onClick = onPickFromGallery)
                 Chip(stringResource(R.string.icon_picker_reset), selected = false, onClick = onResetIcon)
+                if (homeOnly != null) {
+                    Chip(stringResource(R.string.icon_picker_home_only), selected = homeOnly, onClick = { onHomeOnlyChange(!homeOnly) })
+                }
             }
 
             if (packs.isEmpty()) {
