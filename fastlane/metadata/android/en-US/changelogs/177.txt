@@ -1,0 +1,1 @@
+• The home screen scrolls back to the top when you lock the phone, like it does when you press Home (Settings → Home screen to turn it off)
