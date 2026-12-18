@@ -499,4 +499,6 @@
     <string name="context_rule_switch_why">En app som Tasker slår på och av detta. Ställ in under Inställningar → Startskärm → Brytare för andra appar.</string>
     <string name="context_rule_switch_name">Brytarens namn</string>
     <string name="icon_picker_home_only">Bara startskärmen</string>
+    <string name="settings_scroll_top_on_lock">Tillbaka till toppen efter låsning</string>
+    <string name="settings_scroll_top_on_lock_detail">När skärmen släcks rullar startskärmen tillbaka till toppen, som när du trycker på Hem</string>
 </resources>

@@ -497,4 +497,6 @@
     <string name="context_rule_switch_why">Um app como o Tasker liga e desliga isto. Configure em Configurações → Tela inicial → Interruptores para outros apps.</string>
     <string name="context_rule_switch_name">Nome do interruptor</string>
     <string name="icon_picker_home_only">Só tela inicial</string>
+    <string name="settings_scroll_top_on_lock">Voltar ao topo ao bloquear</string>
+    <string name="settings_scroll_top_on_lock_detail">Quando a tela apaga, a tela inicial volta ao topo, como quando você toca em Início</string>
 </resources>

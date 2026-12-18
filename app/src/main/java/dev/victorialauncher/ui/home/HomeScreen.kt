@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.core.content.ContextCompat
+import android.content.IntentFilter
+import android.content.Intent
+import android.content.Context
+import android.content.BroadcastReceiver
 import dev.victorialauncher.ui.common.topBarInsets
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -229,6 +234,8 @@ fun HomeScreen(
     edgeZoneExtentDp: Int,
     /** Bumped when HOME is pressed on a home screen already showing. */
     homeIntentTick: Int,
+    /** Back to the top when the screen goes off, so unlocking finds it there too (#239). */
+    scrollTopOnLock: Boolean = true,
     /** Whether opening an app from inside a folder closes the folder behind it. */
     closeFolderOnLaunch: Boolean,
     /** Opening a folder here closes the others, and whatever is open inside them (#196). */
@@ -644,6 +651,21 @@ fun HomeScreen(
                 ),
             )
         }
+    }
+
+    // Done as the screen goes dark rather than at unlock, so the jump is never seen.
+    val lockContext = LocalContext.current
+    DisposableEffect(scrollTopOnLock, lockContext) {
+        if (!scrollTopOnLock) return@DisposableEffect onDispose {}
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                scope.launch { offsetY.snapTo(0f) }
+            }
+        }
+        ContextCompat.registerReceiver(
+            lockContext, receiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        onDispose { runCatching { lockContext.unregisterReceiver(receiver) } }
     }
 
     // Turning the phone changes how much there is to scroll through. A stack dragged up in

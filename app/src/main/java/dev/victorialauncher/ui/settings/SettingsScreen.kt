@@ -1081,6 +1081,9 @@ fun SettingsScreen(
                 checked = compactTapArea, onCheckedChange = onSetCompactTapArea,
             )
         },
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_scroll_top_on_lock), "unlock lock screen off reset top scroll") {
+            ScrollTopOnLockRow()
+        },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_external_switches), "tasker automation intent broadcast show only when") {
             ExternalSwitchesRow(onCopy = { key ->
                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("key", key))
@@ -1404,6 +1407,19 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
             colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
         )
     }
+}
+
+@Composable
+private fun ScrollTopOnLockRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.scrollTopOnLock.collectAsState(initial = true)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_scroll_top_on_lock),
+        detail = stringResource(R.string.settings_scroll_top_on_lock_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setScrollTopOnLock(v) } },
+    )
 }
 
 /** Lets apps like Tasker flip favorites' switches (#233), with the key they need to do it. */

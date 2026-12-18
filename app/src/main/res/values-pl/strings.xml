@@ -506,4 +506,6 @@
     <string name="context_rule_switch_why">Aplikacja taka jak Tasker włącza to i wyłącza. Skonfiguruj w Ustawienia → Ekran Główny → Przełączniki dla innych aplikacji.</string>
     <string name="context_rule_switch_name">Nazwa przełącznika</string>
     <string name="icon_picker_home_only">Tylko ekran główny</string>
+    <string name="settings_scroll_top_on_lock">Powrót na górę po zablokowaniu</string>
+    <string name="settings_scroll_top_on_lock_detail">Gdy ekran się wyłącza, ekran główny wraca na górę, tak jak po naciśnięciu Home</string>
 </resources>

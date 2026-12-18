@@ -318,6 +318,7 @@ fun HomeRoute(
     val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
     val loneWidgetSides by app.prefs.loneWidgetSides.collectAsState(initial = emptyMap())
     val homeIconOverrides by app.prefs.homeIconOverrides.collectAsState(initial = emptyMap())
+    val scrollTopOnLock by app.prefs.scrollTopOnLock.collectAsState(initial = true)
     val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
@@ -880,6 +881,7 @@ fun HomeRoute(
                     loneWidgetHeights = loneWidgetHeights,
                     onSetLoneWidgetHeight = { id, h -> scope.launch { app.prefs.setLoneWidgetHeight(id, h) } },
                     loneWidgetSides = loneWidgetSides,
+                scrollTopOnLock = scrollTopOnLock,
                     onSetLoneWidgetSides = { id, pad, offset -> scope.launch { app.prefs.setLoneWidgetSides(id, pad, offset) } },
                     onSetWidgetLone = { id, lone -> scope.launch { app.prefs.setWidgetLone(id, lone) } },
                     onBlocksChanged = { blocks ->

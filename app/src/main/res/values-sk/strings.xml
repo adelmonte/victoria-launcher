@@ -505,4 +505,6 @@
     <string name="context_rule_switch_why">Aplikácia ako Tasker to zapína a vypína. Nastavte v Nastavenia → Domovská obrazovka → Prepínače pre iné aplikácie.</string>
     <string name="context_rule_switch_name">Názov prepínača</string>
     <string name="icon_picker_home_only">Len plocha</string>
+    <string name="settings_scroll_top_on_lock">Späť hore po zamknutí</string>
+    <string name="settings_scroll_top_on_lock_detail">Keď sa obrazovka vypne, plocha sa posunie späť hore, ako keď stlačíte Domov</string>
 </resources>

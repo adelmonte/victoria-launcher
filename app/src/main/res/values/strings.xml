@@ -499,4 +499,6 @@
     <string name="context_rule_switch_why">An app like Tasker turns this on and off. Set it up in Settings → Home screen → Switches for other apps.</string>
     <string name="context_rule_switch_name">Switch name</string>
     <string name="icon_picker_home_only">Home screen only</string>
+    <string name="settings_scroll_top_on_lock">Back to the top after locking</string>
+    <string name="settings_scroll_top_on_lock_detail">When the screen turns off, the home screen scrolls back to the top, as it does when you press Home</string>
 </resources>

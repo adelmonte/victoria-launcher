@@ -218,6 +218,7 @@ class Prefs(private val context: Context) {
         val HOME_LAYOUT = stringPreferencesKey("home_layout")
         val LONE_WIDGET_HEIGHTS = stringPreferencesKey("lone_widget_heights")
         val LONE_WIDGET_SIDES = stringPreferencesKey("lone_widget_sides")
+        val SCROLL_TOP_ON_LOCK = booleanPreferencesKey("scroll_top_on_lock")
         val AZ_CLEAR_OF_WIDGETS = booleanPreferencesKey("az_clear_of_widgets")
         val WIDGET_HEIGHT_DP = intPreferencesKey("widget_height_dp")
         val WIDGET_IDS = stringPreferencesKey("widget_ids")
@@ -712,6 +713,13 @@ class Prefs(private val context: Context) {
             map[id.toString()] = "${paddingDp.coerceIn(0, 96)},${offsetXDp.coerceIn(-200, 200)}"
             pref[Keys.LONE_WIDGET_SIDES] = mapToJson(map)
         }
+    }
+
+    /** The home screen scrolls back to the top when the screen goes off (#239). */
+    val scrollTopOnLock: Flow<Boolean> = data.map { it[Keys.SCROLL_TOP_ON_LOCK] ?: true }.distinctUntilChanged()
+
+    suspend fun setScrollTopOnLock(v: Boolean) {
+        context.dataStore.edit { it[Keys.SCROLL_TOP_ON_LOCK] = v }
     }
 
     /** The automatic A-Z range stays clear of the widgets around the favorites (#209). */

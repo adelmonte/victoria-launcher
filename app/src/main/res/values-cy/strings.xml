@@ -515,4 +515,6 @@
     <string name="context_rule_switch_why">Mae ap fel Tasker yn troi hwn ymlaen ac i ffwrdd. Gosodwch ef yn Gosodiadau → Sgrin gartref → Switshys i apiau eraill.</string>
     <string name="context_rule_switch_name">Enw\'r switsh</string>
     <string name="icon_picker_home_only">Sgrin gartref yn unig</string>
+    <string name="settings_scroll_top_on_lock">Yn ôl i\'r brig ar ôl cloi</string>
+    <string name="settings_scroll_top_on_lock_detail">Pan fydd y sgrin yn diffodd, mae\'r sgrin gartref yn sgrolio yn ôl i\'r brig, fel y mae pan fyddwch yn pwyso Cartref</string>
 </resources>

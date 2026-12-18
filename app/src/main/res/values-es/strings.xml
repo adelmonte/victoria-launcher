@@ -499,4 +499,6 @@
     <string name="context_rule_switch_why">Una aplicación como Tasker lo activa y desactiva. Configúralo en Ajustes → Pantalla de inicio → Interruptores para otras aplicaciones.</string>
     <string name="context_rule_switch_name">Nombre del interruptor</string>
     <string name="icon_picker_home_only">Solo pantalla de inicio</string>
+    <string name="settings_scroll_top_on_lock">Volver arriba al bloquear</string>
+    <string name="settings_scroll_top_on_lock_detail">Cuando la pantalla se apaga, la pantalla de inicio vuelve arriba, como al pulsar Inicio</string>
 </resources>

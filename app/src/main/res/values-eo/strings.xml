@@ -499,4 +499,6 @@
     <string name="context_rule_switch_why">Apo kiel Tasker ŝaltas kaj malŝaltas ĉi tion. Agordu ĝin en Agordoj → Hejma ekrano → Ŝaltiloj por aliaj apoj.</string>
     <string name="context_rule_switch_name">Nomo de la ŝaltilo</string>
     <string name="icon_picker_home_only">Nur hejmekrano</string>
+    <string name="settings_scroll_top_on_lock">Reen al la supro post ŝlosado</string>
+    <string name="settings_scroll_top_on_lock_detail">Kiam la ekrano malŝaltiĝas, la hejmekrano rulumas reen al la supro, kiel kiam vi premas Hejmo</string>
 </resources>

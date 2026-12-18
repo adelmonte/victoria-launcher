@@ -503,5 +503,7 @@
     <string name="context_rule_switch_why">Приложение вроде Tasker включает и выключает это. Настройка: Настройки → Главный экран → Переключатели для других приложений.</string>
     <string name="context_rule_switch_name">Имя переключателя</string>
     <string name="icon_picker_home_only">Только главный экран</string>
+    <string name="settings_scroll_top_on_lock">Наверх после блокировки</string>
+    <string name="settings_scroll_top_on_lock_detail">Когда экран гаснет, главный экран прокручивается наверх, как при нажатии «Домой»</string>
 </resources>
 

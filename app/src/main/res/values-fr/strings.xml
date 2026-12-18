@@ -503,4 +503,6 @@
     <string name="context_rule_switch_why">Une appli comme Tasker l\'active et le désactive. À configurer dans Paramètres → Écran d\'accueil → Interrupteurs pour d\'autres applis.</string>
     <string name="context_rule_switch_name">Nom de l\'interrupteur</string>
     <string name="icon_picker_home_only">Écran d\'accueil seulement</string>
+    <string name="settings_scroll_top_on_lock">Revenir en haut après verrouillage</string>
+    <string name="settings_scroll_top_on_lock_detail">Quand l\'écran s\'éteint, l\'écran d\'accueil revient en haut, comme quand vous appuyez sur Accueil</string>
 </resources>
