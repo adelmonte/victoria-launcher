@@ -1,0 +1,2 @@
+• The A-Z strip's ends stay clear of the system's gesture edges, so they're easy to grab when resizing
+• The clock widget shows 0° instead of −0°
