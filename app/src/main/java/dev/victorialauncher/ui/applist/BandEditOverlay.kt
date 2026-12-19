@@ -79,6 +79,9 @@ fun BandEditOverlay(
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    /** How far from the top and bottom the system's gestures reach; the edges stay out of them (#240). */
+    safeTopPx: Float = 0f,
+    safeBottomPx: Float = 0f,
 ) {
     val density = LocalDensity.current
     val minHeightPx = with(density) { MIN_BAND_HEIGHT.toPx() }
@@ -87,25 +90,27 @@ fun BandEditOverlay(
     val alignment = if (side == EdgeSide.LEFT) Alignment.TopStart else Alignment.TopEnd
 
     val viewportPx = viewportHeightPx.toFloat()
+    val lowestTop = safeTopPx.coerceIn(0f, viewportPx)
+    val highestBottom = (viewportPx - safeBottomPx).coerceAtLeast(lowestTop)
 
     // Every bound is coerced against a range that cannot invert. Written the obvious way,
     // a band taller than the viewport gives coerceIn a minimum above its maximum, which
     // throws rather than clamping — and the strip ends up somewhere unreachable.
     fun moveTop(delta: Float) {
-        val top = (band.topPx + delta).coerceIn(0f, (band.bottomPx - minHeightPx).coerceAtLeast(0f))
+        val top = (band.topPx + delta).coerceIn(lowestTop, (band.bottomPx - minHeightPx).coerceAtLeast(lowestTop))
         onBandChange(ScrubBand(topPx = top, heightPx = band.bottomPx - top))
     }
 
     fun moveBottom(delta: Float) {
         val lowest = band.topPx + minHeightPx
-        val bottom = (band.bottomPx + delta).coerceIn(lowest, viewportPx.coerceAtLeast(lowest))
+        val bottom = (band.bottomPx + delta).coerceIn(lowest, highestBottom.coerceAtLeast(lowest))
         onBandChange(ScrubBand(topPx = band.topPx, heightPx = bottom - band.topPx))
     }
 
     /** Slides the whole range without resizing it; the handles only ever moved one edge. */
     fun moveWhole(delta: Float) {
-        val highest = (viewportPx - band.heightPx).coerceAtLeast(0f)
-        val top = (band.topPx + delta).coerceIn(0f, highest)
+        val highest = (highestBottom - band.heightPx).coerceAtLeast(lowestTop)
+        val top = (band.topPx + delta).coerceIn(lowestTop, highest)
         onBandChange(ScrubBand(topPx = top, heightPx = band.heightPx))
     }
 

@@ -59,6 +59,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.victorialauncher.TypedKey
 import dev.victorialauncher.VictoriaApp
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import dev.victorialauncher.ui.common.LocalIconConfig
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.data.ContextMonitor
@@ -418,7 +420,16 @@ fun HomeRoute(
             floorPx = floor,
         )
     }
-    val band = liveBand ?: storedBand ?: favBand ?: ScrubBand.fallbackFor(viewportHeightPx)
+    // Where the system's edge gestures are, plus a margin; the strip's ends stay clear of them (#240).
+    val gestureDensity = LocalDensity.current
+    val safeTopPx = with(gestureDensity) {
+        maxOf(WindowInsets.systemGestures.getTop(this), WindowInsets.statusBars.getTop(this)) + 16.dp.toPx()
+    }
+    val safeBottomPx = with(gestureDensity) {
+        maxOf(WindowInsets.systemGestures.getBottom(this), WindowInsets.navigationBars.getBottom(this)) + 16.dp.toPx()
+    }
+    fun ScrubBand.clearOfGestures() = within(safeTopPx, viewportHeightPx - safeBottomPx, minBandHeightPx)
+    val band = liveBand ?: storedBand ?: favBand?.clearOfGestures() ?: ScrubBand.fallbackFor(viewportHeightPx)
 
     /** Locking is a strip gesture now, so the toast that explains it lives with the strip. */
     fun lockOrExplain() {
@@ -912,7 +923,7 @@ fun HomeRoute(
                     iconSide = settings.iconSide,
                     editMode = homeEditMode,
                     onEditModeChange = { homeEditMode = it },
-                    onEditScrubBand = { liveBand = band; bandEditMode = true },
+                    onEditScrubBand = { liveBand = band.clearOfGestures(); bandEditMode = true },
                     centerFavorites = settings.centerFavorites,
                     swipeUpOpensAppList = settings.swipeUpOpensAppList,
                     onSwipeUpAction = when (val action = settings.swipeUpAction) {
@@ -1315,6 +1326,8 @@ fun HomeRoute(
                 // being edited any more.
                 onReset = { liveBand = null; onClearScrubBand() },
                 onDone = { commitBand() },
+                safeTopPx = safeTopPx,
+                safeBottomPx = safeBottomPx,
             )
         }
 

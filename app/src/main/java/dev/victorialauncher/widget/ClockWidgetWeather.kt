@@ -66,7 +66,9 @@ object ClockWidgetWeather {
         val celsius = reading.tempK - 273.15
         val value = if (fahrenheit) celsius * 9 / 5 + 32 else celsius
         val unit = if (fahrenheit) "F" else "C"
-        val degrees = String.format(Locale.getDefault(), "%.0f°%s", value, unit)
+        // Rounded first, then printed: -0.4 rounds to a zero that still carries its sign, and
+        // "-0°C" is not a temperature anyone reads (#241).
+        val degrees = String.format(Locale.getDefault(), "%d°%s", Math.round(value).toInt(), unit)
         return if (reading.condition.isEmpty()) degrees else "$degrees  ${reading.condition}"
     }
 

@@ -71,6 +71,25 @@ object ScrubberGeometry {
 data class ScrubBand(val topPx: Float, val heightPx: Float) {
     val bottomPx: Float get() = topPx + heightPx
 
+    /**
+     * The band kept between [lowestTop] and [highestBottom]: the system's gesture edges, where
+     * Android takes the touch before the strip or its handles can (#240). Grown back to
+     * [minHeightPx] inside them when trimming would leave it shorter.
+     */
+    fun within(lowestTop: Float, highestBottom: Float, minHeightPx: Float): ScrubBand {
+        if (highestBottom <= lowestTop) return this
+        val room = highestBottom - lowestTop
+        var top = topPx.coerceAtLeast(lowestTop)
+        var bottom = bottomPx.coerceAtMost(highestBottom)
+        val wanted = minHeightPx.coerceAtMost(room)
+        if (bottom - top < wanted) {
+            val center = ((top + bottom) / 2f).coerceIn(lowestTop + wanted / 2f, highestBottom - wanted / 2f)
+            top = center - wanted / 2f
+            bottom = center + wanted / 2f
+        }
+        return if (top == topPx && bottom == bottomPx) this else ScrubBand(top, bottom - top)
+    }
+
     companion object {
         fun fallbackFor(viewportHeightPx: Int) = ScrubBand(
             topPx = viewportHeightPx * ScrubberGeometry.FALLBACK_TOP_FRACTION,
