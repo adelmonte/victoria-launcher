@@ -1,0 +1,1 @@
+• The clock widget can show a weather icon beside the temperature, outline or in color, with a moon on clear nights (icons by nking91)
