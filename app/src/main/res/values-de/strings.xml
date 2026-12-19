@@ -495,4 +495,7 @@
     <string name="icon_picker_home_only">Nur Startbildschirm</string>
     <string name="settings_scroll_top_on_lock">Nach dem Sperren nach oben</string>
     <string name="settings_scroll_top_on_lock_detail">Wenn sich der Bildschirm ausschaltet, scrollt der Startbildschirm wieder nach oben, wie beim Drücken von Home</string>
+    <string name="widget_clock_weather_icons_none">Nur Text</string>
+    <string name="widget_clock_weather_icons_outline">Umriss-Symbole</string>
+    <string name="widget_clock_weather_icons_color">Farbige Symbole</string>
 </resources>

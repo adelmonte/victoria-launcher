@@ -501,4 +501,7 @@
     <string name="icon_picker_home_only">Solo pantalla de inicio</string>
     <string name="settings_scroll_top_on_lock">Volver arriba al bloquear</string>
     <string name="settings_scroll_top_on_lock_detail">Cuando la pantalla se apaga, la pantalla de inicio vuelve arriba, como al pulsar Inicio</string>
+    <string name="widget_clock_weather_icons_none">Solo texto</string>
+    <string name="widget_clock_weather_icons_outline">Iconos de contorno</string>
+    <string name="widget_clock_weather_icons_color">Iconos de color</string>
 </resources>

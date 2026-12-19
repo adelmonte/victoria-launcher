@@ -501,4 +501,7 @@
     <string name="icon_picker_home_only">Home screen only</string>
     <string name="settings_scroll_top_on_lock">Back to the top after locking</string>
     <string name="settings_scroll_top_on_lock_detail">When the screen turns off, the home screen scrolls back to the top, as it does when you press Home</string>
+    <string name="widget_clock_weather_icons_none">Text only</string>
+    <string name="widget_clock_weather_icons_outline">Outline icons</string>
+    <string name="widget_clock_weather_icons_color">Color icons</string>
 </resources>

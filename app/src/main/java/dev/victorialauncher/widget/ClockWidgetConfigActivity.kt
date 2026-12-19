@@ -144,6 +144,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 config,
                                 onShow = { config = config.copy(showWeather = it) },
                                 onFahrenheit = { config = config.copy(weatherFahrenheit = it) },
+                                onIcons = { config = config.copy(weatherIcons = it) },
                                 onPickApp = { pickingWeatherApp = true },
                             )
                             NotificationsSection(config) {
@@ -568,6 +569,7 @@ private fun WeatherSection(
     config: ClockWidgetConfig,
     onShow: (Boolean) -> Unit,
     onFahrenheit: (Boolean) -> Unit,
+    onIcons: (ClockWidgetConfig.WeatherIcons) -> Unit,
     onPickApp: () -> Unit,
 ) {
     Column {
@@ -590,6 +592,20 @@ private fun WeatherSection(
                     stringResource(R.string.widget_clock_weather_fahrenheit),
                     config.weatherFahrenheit,
                 ) { onFahrenheit(true) }
+            }
+            Chips {
+                FilledChip(
+                    stringResource(R.string.widget_clock_weather_icons_none),
+                    config.weatherIcons == ClockWidgetConfig.WeatherIcons.NONE,
+                ) { onIcons(ClockWidgetConfig.WeatherIcons.NONE) }
+                FilledChip(
+                    stringResource(R.string.widget_clock_weather_icons_outline),
+                    config.weatherIcons == ClockWidgetConfig.WeatherIcons.OUTLINE,
+                ) { onIcons(ClockWidgetConfig.WeatherIcons.OUTLINE) }
+                FilledChip(
+                    stringResource(R.string.widget_clock_weather_icons_color),
+                    config.weatherIcons == ClockWidgetConfig.WeatherIcons.COLOR,
+                ) { onIcons(ClockWidgetConfig.WeatherIcons.COLOR) }
             }
             TextButton(onClick = onPickApp) {
                 Text(stringResource(R.string.widget_clock_weather_opens))

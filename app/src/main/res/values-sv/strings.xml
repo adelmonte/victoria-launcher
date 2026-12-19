@@ -501,4 +501,7 @@
     <string name="icon_picker_home_only">Bara startskärmen</string>
     <string name="settings_scroll_top_on_lock">Tillbaka till toppen efter låsning</string>
     <string name="settings_scroll_top_on_lock_detail">När skärmen släcks rullar startskärmen tillbaka till toppen, som när du trycker på Hem</string>
+    <string name="widget_clock_weather_icons_none">Bara text</string>
+    <string name="widget_clock_weather_icons_outline">Konturikoner</string>
+    <string name="widget_clock_weather_icons_color">Färgikoner</string>
 </resources>

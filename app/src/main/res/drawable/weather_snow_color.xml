@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the icons nking91 drew for #241, released under CC0 1.0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.6 10.6l4.07-1.1-1.1-4.1M17.43 18.6l-1.1-4.1 4.07-1.1M3.6 13.4l4.07 1.1-1.1 4.1M17.43 5.4l-1.1 4.1 4.07 1.1"
+        android:strokeColor="#82E6FF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        />
+    <path
+        android:pathData="M10,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"
+        android:fillColor="#E0FAFF"
+        />
+</vector>

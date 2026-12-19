@@ -499,4 +499,7 @@
     <string name="icon_picker_home_only">Só tela inicial</string>
     <string name="settings_scroll_top_on_lock">Voltar ao topo ao bloquear</string>
     <string name="settings_scroll_top_on_lock_detail">Quando a tela apaga, a tela inicial volta ao topo, como quando você toca em Início</string>
+    <string name="widget_clock_weather_icons_none">Só texto</string>
+    <string name="widget_clock_weather_icons_outline">Ícones de contorno</string>
+    <string name="widget_clock_weather_icons_color">Ícones coloridos</string>
 </resources>

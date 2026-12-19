@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.widget
 
+import kotlin.math.roundToInt
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.content.ContextCompat
+import androidx.annotation.DrawableRes
+import android.graphics.Color
+import android.graphics.Bitmap
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -88,7 +94,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
             fun gap(dp: Int) = (dp * density).toInt()
             val views = RemoteViews(context.packageName, R.layout.widget_clock).apply {
                 setViewPadding(R.id.widget_date, 0, gap(config.dateGapDp), 0, 0)
-                setViewPadding(R.id.widget_weather, 0, gap(config.weatherGapDp), 0, 0)
+                setViewPadding(R.id.widget_weather_row, 0, gap(config.weatherGapDp), 0, 0)
                 setViewPadding(R.id.widget_notifications, 0, gap(config.notificationsGapDp), 0, 0)
                 setViewPadding(R.id.widget_battery, 0, gap(config.batteryGapDp), 0, 0)
                 when (config.hourFormat) {
@@ -134,9 +140,18 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 // Whatever another app last told us, if it is recent enough to still be true.
                 val weather = if (config.showWeather) ClockWidgetWeather.current(context) else null
                 if (weather == null) {
-                    setViewVisibility(R.id.widget_weather, View.GONE)
+                    setViewVisibility(R.id.widget_weather_row, View.GONE)
                 } else {
-                    setViewVisibility(R.id.widget_weather, View.VISIBLE)
+                    setViewVisibility(R.id.widget_weather_row, View.VISIBLE)
+                    val icon = ClockWidgetWeather.icon(weather, config.weatherIcons)?.let { res ->
+                        weatherIconBitmap(context, res, config.weatherSizeSp, config.colorAt(config.weatherOpacity), config.weatherIcons)
+                    }
+                    if (icon == null) {
+                        setViewVisibility(R.id.widget_weather_icon, View.GONE)
+                    } else {
+                        setImageViewBitmap(R.id.widget_weather_icon, icon)
+                        setViewVisibility(R.id.widget_weather_icon, View.VISIBLE)
+                    }
                     setTextViewText(
                         R.id.widget_weather,
                         ClockWidgetWeather.formatted(weather, config.weatherFahrenheit),
@@ -237,7 +252,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 // nothing is worse than one that plainly is not.
                 val weatherTarget = config.weatherPackage?.let { launchIntentFor(context, it) }
                 setOnClickPendingIntent(
-                    R.id.widget_weather,
+                    R.id.widget_weather_row,
                     weatherTarget?.let { open(context, it, widgetId * 4 + 3) },
                 )
             }
@@ -299,3 +314,26 @@ class ClockWidgetProvider : AppWidgetProvider() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 }
+
+/**
+ * The weather icon at the weather text's size. Outline icons take the text's color and
+ * opacity; color ones keep their own colors and take only the opacity.
+ */
+private fun weatherIconBitmap(
+    context: Context,
+    @DrawableRes res: Int,
+    textSizeSp: Int,
+    textColor: Int,
+    style: ClockWidgetConfig.WeatherIcons,
+): Bitmap? = runCatching {
+    val px = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP, textSizeSp * 1.3f, context.resources.displayMetrics,
+    ).roundToInt().coerceIn(8, 512)
+    val drawable = ContextCompat.getDrawable(context, res)?.mutate() ?: return@runCatching null
+    if (style == ClockWidgetConfig.WeatherIcons.OUTLINE) {
+        drawable.setTint(textColor)
+    } else {
+        drawable.alpha = Color.alpha(textColor)
+    }
+    drawable.toBitmap(px, px)
+}.getOrNull()

@@ -4,6 +4,8 @@ package dev.victorialauncher.widget
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.annotation.DrawableRes
+import dev.victorialauncher.R
 import java.util.Locale
 
 /**
@@ -23,6 +25,9 @@ object ClockWidgetWeather {
     private const val KEY_TEMP_K = "tempK"
     private const val KEY_CONDITION = "condition"
     private const val KEY_RECEIVED_AT = "receivedAt"
+    private const val KEY_CODE = "code"
+    private const val KEY_SUNRISE = "sunrise"
+    private const val KEY_SUNSET = "sunset"
 
     /**
      * Past this, say nothing rather than something old.
@@ -39,7 +44,11 @@ object ClockWidgetWeather {
     /** Enough for "Partly cloudy"; past this something is wrong with the sender, not the sky. */
     private const val MAX_CONDITION_CHARS = 40
 
-    data class Reading(val tempK: Int, val condition: String)
+    /**
+     * [code] is the OpenWeatherMap condition Gadgetbridge's format carries, 0 when not sent;
+     * [night] comes from the day's sunrise and sunset, so a clear night can show a moon (#241).
+     */
+    data class Reading(val tempK: Int, val condition: String, val code: Int = 0, val night: Boolean = false)
 
     /** Null when nothing has arrived, or when what did is too old to repeat. */
     fun current(context: Context): Reading? {
@@ -48,18 +57,63 @@ object ClockWidgetWeather {
         if (tempK !in PLAUSIBLE_K) return null
         val receivedAt = prefs.getLong(KEY_RECEIVED_AT, 0L)
         if (receivedAt <= 0L || System.currentTimeMillis() - receivedAt > FRESH_FOR_MS) return null
-        return Reading(tempK, prefs.getString(KEY_CONDITION, null).orEmpty())
+        val now = System.currentTimeMillis() / 1000
+        val sunrise = prefs.getLong(KEY_SUNRISE, 0L)
+        val sunset = prefs.getLong(KEY_SUNSET, 0L)
+        val night = sunrise > 0L && sunset > sunrise && (now < sunrise || now > sunset)
+        return Reading(tempK, prefs.getString(KEY_CONDITION, null).orEmpty(), prefs.getInt(KEY_CODE, 0), night)
     }
 
     /** Returns false for anything that does not look like a temperature, having stored nothing. */
-    fun store(context: Context, tempK: Int, condition: String?): Boolean {
+    fun store(
+        context: Context,
+        tempK: Int,
+        condition: String?,
+        code: Int = 0,
+        sunriseSec: Long = 0L,
+        sunsetSec: Long = 0L,
+    ): Boolean {
         if (tempK !in PLAUSIBLE_K) return false
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putInt(KEY_TEMP_K, tempK)
+            .putInt(KEY_CODE, code.coerceIn(0, 9999))
+            .putLong(KEY_SUNRISE, sunriseSec.coerceAtLeast(0L))
+            .putLong(KEY_SUNSET, sunsetSec.coerceAtLeast(0L))
             .putString(KEY_CONDITION, condition?.take(MAX_CONDITION_CHARS)?.trim().orEmpty())
             .putLong(KEY_RECEIVED_AT, System.currentTimeMillis())
             .apply()
         return true
+    }
+
+    /**
+     * The icon for a reading, or null when the sender gave no condition to draw. Eight
+     * pictures for OpenWeatherMap's many codes: fog and haze read as overcast, sleet and hail
+     * as snow, squalls and tornadoes as wind.
+     */
+    @DrawableRes
+    fun icon(reading: Reading, style: ClockWidgetConfig.WeatherIcons): Int? {
+        if (style == ClockWidgetConfig.WeatherIcons.NONE) return null
+        val color = style == ClockWidgetConfig.WeatherIcons.COLOR
+        fun pick(colorRes: Int, outlineRes: Int) = if (color) colorRes else outlineRes
+        return when (val code = reading.code) {
+            in 200..299 -> pick(R.drawable.weather_storm_color, R.drawable.weather_storm_outline)
+            in 300..599 -> pick(R.drawable.weather_rain_color, R.drawable.weather_rain_outline)
+            in 600..699 -> pick(R.drawable.weather_snow_color, R.drawable.weather_snow_outline)
+            771, 781 -> pick(R.drawable.weather_wind_color, R.drawable.weather_wind_outline)
+            in 700..799 -> pick(R.drawable.weather_overcast_color, R.drawable.weather_overcast_outline)
+            800 -> if (reading.night) {
+                pick(R.drawable.weather_moon_color, R.drawable.weather_moon_outline)
+            } else {
+                pick(R.drawable.weather_sun_color, R.drawable.weather_sun_outline)
+            }
+            801, 802 -> if (reading.night) {
+                pick(R.drawable.weather_moon_color, R.drawable.weather_moon_outline)
+            } else {
+                pick(R.drawable.weather_partly_cloudy_color, R.drawable.weather_partly_cloudy_outline)
+            }
+            803, 804 -> pick(R.drawable.weather_overcast_color, R.drawable.weather_overcast_outline)
+            else -> if (code == 0) null else pick(R.drawable.weather_overcast_color, R.drawable.weather_overcast_outline)
+        }
     }
 
     fun formatted(reading: Reading, fahrenheit: Boolean): String {

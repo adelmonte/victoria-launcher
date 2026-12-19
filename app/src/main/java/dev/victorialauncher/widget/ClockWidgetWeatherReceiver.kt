@@ -30,13 +30,18 @@ class ClockWidgetWeatherReceiver : BroadcastReceiver() {
         // answer it eventually gives.
         if (json.length > MAX_JSON_CHARS) return
 
-        val parsed = runCatching {
-            val obj = JSONObject(json)
-            // Kelvin, as whole degrees. Gadgetbridge's own WeatherSpec is the shape here.
-            obj.optInt("currentTemp", 0) to obj.optString("currentCondition", "")
-        }.getOrNull() ?: return
-
-        if (!ClockWidgetWeather.store(context, parsed.first, parsed.second)) return
+        val obj = runCatching { JSONObject(json) }.getOrNull() ?: return
+        // Kelvin, as whole degrees. Gadgetbridge's own WeatherSpec is the shape here; the
+        // condition code and the day's sunrise and sunset pick the icon (#241).
+        val stored = ClockWidgetWeather.store(
+            context,
+            tempK = obj.optInt("currentTemp", 0),
+            condition = obj.optString("currentCondition", ""),
+            code = obj.optInt("currentConditionCode", 0),
+            sunriseSec = obj.optLong("sunRise", 0L),
+            sunsetSec = obj.optLong("sunSet", 0L),
+        )
+        if (!stored) return
 
         // The widgets are only ever drawn when something asks, and weather arriving is the
         // only thing that knows this one changed.

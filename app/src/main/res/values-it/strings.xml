@@ -501,4 +501,7 @@
     <string name="icon_picker_home_only">Solo schermata Home</string>
     <string name="settings_scroll_top_on_lock">Torna in cima dopo il blocco</string>
     <string name="settings_scroll_top_on_lock_detail">Quando lo schermo si spegne, la schermata Home torna in cima, come quando premi Home</string>
+    <string name="widget_clock_weather_icons_none">Solo testo</string>
+    <string name="widget_clock_weather_icons_outline">Icone a contorno</string>
+    <string name="widget_clock_weather_icons_color">Icone a colori</string>
 </resources>

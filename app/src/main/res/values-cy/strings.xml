@@ -517,4 +517,7 @@
     <string name="icon_picker_home_only">Sgrin gartref yn unig</string>
     <string name="settings_scroll_top_on_lock">Yn ôl i\'r brig ar ôl cloi</string>
     <string name="settings_scroll_top_on_lock_detail">Pan fydd y sgrin yn diffodd, mae\'r sgrin gartref yn sgrolio yn ôl i\'r brig, fel y mae pan fyddwch yn pwyso Cartref</string>
+    <string name="widget_clock_weather_icons_none">Testun yn unig</string>
+    <string name="widget_clock_weather_icons_outline">Eiconau amlinell</string>
+    <string name="widget_clock_weather_icons_color">Eiconau lliw</string>
 </resources>

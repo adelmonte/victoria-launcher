@@ -505,5 +505,8 @@
     <string name="icon_picker_home_only">Только главный экран</string>
     <string name="settings_scroll_top_on_lock">Наверх после блокировки</string>
     <string name="settings_scroll_top_on_lock_detail">Когда экран гаснет, главный экран прокручивается наверх, как при нажатии «Домой»</string>
+    <string name="widget_clock_weather_icons_none">Только текст</string>
+    <string name="widget_clock_weather_icons_outline">Контурные значки</string>
+    <string name="widget_clock_weather_icons_color">Цветные значки</string>
 </resources>
 

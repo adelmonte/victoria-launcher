@@ -507,4 +507,7 @@
     <string name="icon_picker_home_only">Len plocha</string>
     <string name="settings_scroll_top_on_lock">Späť hore po zamknutí</string>
     <string name="settings_scroll_top_on_lock_detail">Keď sa obrazovka vypne, plocha sa posunie späť hore, ako keď stlačíte Domov</string>
+    <string name="widget_clock_weather_icons_none">Len text</string>
+    <string name="widget_clock_weather_icons_outline">Obrysové ikony</string>
+    <string name="widget_clock_weather_icons_color">Farebné ikony</string>
 </resources>

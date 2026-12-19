@@ -54,21 +54,39 @@
         android:shadowRadius="4"
         android:contentDescription="@string/widget_clock_date" />
 
-    <TextView
-        android:id="@+id/widget_weather"
+    <!-- The weather's picture sits in a row with it (#241). Drawn here as a bitmap the size of
+         the text, since a widget can't be told how big an image should be. -->
+    <LinearLayout
+        android:id="@+id/widget_weather_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_weather" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/widget_weather_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingEnd="6dp"
+            android:visibility="gone"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/widget_weather"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:gravity="start"
+            android:shadowColor="#80000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:contentDescription="@string/widget_clock_weather" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_notifications"

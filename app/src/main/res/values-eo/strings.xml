@@ -501,4 +501,7 @@
     <string name="icon_picker_home_only">Nur hejmekrano</string>
     <string name="settings_scroll_top_on_lock">Reen al la supro post ŝlosado</string>
     <string name="settings_scroll_top_on_lock_detail">Kiam la ekrano malŝaltiĝas, la hejmekrano rulumas reen al la supro, kiel kiam vi premas Hejmo</string>
+    <string name="widget_clock_weather_icons_none">Nur teksto</string>
+    <string name="widget_clock_weather_icons_outline">Konturaj piktogramoj</string>
+    <string name="widget_clock_weather_icons_color">Koloraj piktogramoj</string>
 </resources>

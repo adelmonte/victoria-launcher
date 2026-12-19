@@ -505,4 +505,7 @@
     <string name="icon_picker_home_only">Écran d\'accueil seulement</string>
     <string name="settings_scroll_top_on_lock">Revenir en haut après verrouillage</string>
     <string name="settings_scroll_top_on_lock_detail">Quand l\'écran s\'éteint, l\'écran d\'accueil revient en haut, comme quand vous appuyez sur Accueil</string>
+    <string name="widget_clock_weather_icons_none">Texte seul</string>
+    <string name="widget_clock_weather_icons_outline">Icônes contour</string>
+    <string name="widget_clock_weather_icons_color">Icônes en couleur</string>
 </resources>

@@ -25,6 +25,8 @@ data class ClockWidgetConfig(
     val showWeather: Boolean,
     val weatherSizeSp: Int,
     val weatherFahrenheit: Boolean,
+    /** A picture of the sky beside the temperature (#241); text only unless asked for. */
+    val weatherIcons: WeatherIcons = WeatherIcons.NONE,
     /** Package the weather row opens, or null for a row that is not a tap target. */
     val weatherPackage: String?,
     val showNotifications: Boolean,
@@ -60,6 +62,8 @@ data class ClockWidgetConfig(
 
     /** The color as one row should draw it, since each row is faded on its own. */
     fun colorAt(opacity: Int): Int = opacityOf(textColor, opacity)
+
+    enum class WeatherIcons { NONE, OUTLINE, COLOR }
 
     companion object {
         private const val FILE = "clock_widget"
@@ -148,6 +152,8 @@ data class ClockWidgetConfig(
                 // who sent it. A list of package names we happened to think of would be wrong
                 // for whoever is not on it.
                 weatherPackage = prefs.getString(key("weatherPkg", widgetId), null),
+                weatherIcons = prefs.getString(key("weatherIcons", widgetId), null)
+                    ?.let { name -> WeatherIcons.entries.firstOrNull { it.name == name } } ?: WeatherIcons.NONE,
                 showNotifications = prefs.getBoolean(key("notifications", widgetId), false),
                 showAgenda = prefs.getBoolean(key("agenda", widgetId), false),
                 agendaSizeSp = prefs.getInt(key("agendaSize", widgetId), DEFAULT_ROW_SIZE_SP),
@@ -188,6 +194,7 @@ data class ClockWidgetConfig(
                 .putInt(key("weatherSize", widgetId), config.weatherSizeSp)
                 .putBoolean(key("weatherF", widgetId), config.weatherFahrenheit)
                 .putString(key("weatherPkg", widgetId), config.weatherPackage)
+                .putString(key("weatherIcons", widgetId), config.weatherIcons.name)
                 .putBoolean(key("notifications", widgetId), config.showNotifications)
                 .putBoolean(key("agenda", widgetId), config.showAgenda)
                 .putInt(key("agendaSize", widgetId), config.agendaSizeSp)
@@ -232,6 +239,7 @@ data class ClockWidgetConfig(
                 .remove(key("weatherSize", widgetId))
                 .remove(key("weatherF", widgetId))
                 .remove(key("weatherPkg", widgetId))
+                .remove(key("weatherIcons", widgetId))
                 .remove(key("weatherOpacity", widgetId))
                 .remove(key("notifications", widgetId))
                 .remove(key("notificationsSize", widgetId))

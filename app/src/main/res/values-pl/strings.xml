@@ -508,4 +508,7 @@
     <string name="icon_picker_home_only">Tylko ekran główny</string>
     <string name="settings_scroll_top_on_lock">Powrót na górę po zablokowaniu</string>
     <string name="settings_scroll_top_on_lock_detail">Gdy ekran się wyłącza, ekran główny wraca na górę, tak jak po naciśnięciu Home</string>
+    <string name="widget_clock_weather_icons_none">Tylko tekst</string>
+    <string name="widget_clock_weather_icons_outline">Ikony konturowe</string>
+    <string name="widget_clock_weather_icons_color">Kolorowe ikony</string>
 </resources>
