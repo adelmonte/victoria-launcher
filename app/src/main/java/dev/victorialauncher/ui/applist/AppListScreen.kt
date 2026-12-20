@@ -264,7 +264,7 @@ fun AppListScreen(
     onDismiss: () -> Unit,
     contentColor: Color,
     showAlphabet: Boolean,
-    edgeSide: EdgeSide,
+    stripSide: EdgeSide,
     scrubStyle: ScrubStyle,
     scrubBubbleShape: ScrubBubbleShape,
     rippleParams: RippleParams,
@@ -1237,7 +1237,7 @@ fun AppListScreen(
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
-                edgeSide = edgeSide,
+                stripSide = stripSide,
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
                 onGo = onSearchGo,
@@ -1301,8 +1301,8 @@ fun AppListScreen(
                 // opened from the other one. A margin against an edge the strip can appear on
                 // is worth more than a list that will not stay still.
                 PaddingValues(
-                    start = if (edgeSide != EdgeSide.RIGHT) stripInset else 0.dp,
-                    end = if (edgeSide != EdgeSide.LEFT) stripInset else 0.dp,
+                    start = if (stripSide != EdgeSide.RIGHT) stripInset else 0.dp,
+                    end = if (stripSide != EdgeSide.LEFT) stripInset else 0.dp,
                     top = top,
                     bottom = when {
                         searching -> SEARCH_EDGE_PADDING
@@ -1491,7 +1491,7 @@ fun AppListScreen(
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
-                edgeSide = edgeSide,
+                stripSide = stripSide,
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
                 onGo = onSearchGo,
@@ -1957,7 +1957,7 @@ private fun SearchField(
     onQueryChange: (String) -> Unit,
     contentColor: Color,
     /** The edges the strip may occupy, so the field keeps clear of the same ones the list does. */
-    edgeSide: EdgeSide,
+    stripSide: EdgeSide,
     showAlphabet: Boolean,
     stripInset: Dp,
     onGo: () -> Unit,
@@ -2029,8 +2029,8 @@ private fun SearchField(
                 // Only what the strip actually occupies. The extra 20dp a side matched the
                 // rows, but a field is not a row: it left the box noticeably narrower than the
                 // names under it, which is what reads as the search bar being off to one side.
-                start = if (edgeSide != EdgeSide.RIGHT) stripInset else 8.dp,
-                end = if (edgeSide != EdgeSide.LEFT) stripInset else 8.dp,
+                start = if (stripSide != EdgeSide.RIGHT) stripInset else 8.dp,
+                end = if (stripSide != EdgeSide.LEFT) stripInset else 8.dp,
                 top = if (atBottom) 8.dp else 12.dp,
                 bottom = if (atBottom) 12.dp else 8.dp,
             ),

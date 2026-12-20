@@ -137,6 +137,10 @@
     <string name="settings_haptics_ignore_system">Vibrate with touch feedback off</string>
     <string name="settings_haptics_ignore_system_detail">Vibrates here even when touch feedback is off in Android\'s settings</string>
     <string name="settings_edge_side">Which edge opens the app list</string>
+    <string name="settings_strip_side">Where the A-Z strip shows</string>
+    <string name="settings_strip_side_detail">Same keeps the letters under the hand that opens the list. Mirror puts them on the far edge — with both edges in use, whichever one you did not touch.</string>
+    <string name="strip_side_same">Same</string>
+    <string name="strip_side_mirror">Mirror</string>
     <string name="settings_scrub_style">A-Z strip animation</string>
     <string name="scrub_style_bell">Bell</string>
     <string name="scrub_style_ripple">Ripple</string>

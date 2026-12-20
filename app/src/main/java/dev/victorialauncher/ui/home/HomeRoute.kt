@@ -101,6 +101,7 @@ import dev.victorialauncher.ui.applist.ScrubBand
 import dev.victorialauncher.ui.applist.ScrubberGeometry
 import dev.victorialauncher.ui.applist.ScrubState
 import dev.victorialauncher.ui.applist.buildAppListModel
+import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.ui.common.FolderPickerDialog
 import dev.victorialauncher.widget.WidgetSlotActions
 import kotlinx.coroutines.Dispatchers
@@ -226,6 +227,10 @@ fun HomeRoute(
 
     // Read from the configuration so a change of language, which recreates this, is picked up.
     val japanese = LocalConfiguration.current.locales[0].language == "ja"
+    // The edges the strip may show on, which is not necessarily the edge that opens the list:
+    // the two settings are separate, and a mirrored strip can sit across the screen from the
+    // hand that opens it. Room is reserved on the side it shows on, never on the opening edge.
+    val stripSide = stripSidesToKeepClear(settings.edgeSide, settings.stripMirror)
 
     // Grouping, sorting and flattening every installed app is too much to do in composition,
     // and it re-runs whenever a name override changes.
@@ -537,7 +542,10 @@ fun HomeRoute(
         }
     }
 
-    LaunchedEffect(settings.edgeSide) { scrub.syncRestingSide(settings.edgeSide) }
+
+    LaunchedEffect(settings.edgeSide, settings.stripMirror) {
+        scrub.syncRestingSide(settings.edgeSide, settings.stripMirror)
+    }
 
     // BACK on the home screen must do nothing whatsoever.
     //
@@ -767,7 +775,7 @@ fun HomeRoute(
             }
             CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
                 HomeScreen(
-                    stripInsetSide = if (!stripAlwaysVisible) null else settings.edgeSide,
+                    stripInsetSide = if (!stripAlwaysVisible) null else stripSide,
                     edgeZoneSide = settings.edgeSide,
                     edgeZoneExtentDp = settings.edgeZoneWidthDp + insetLiveDp,
                     homeIntentTick = homeIntentTick,
@@ -1121,7 +1129,7 @@ fun HomeRoute(
                 onDismiss = { closeAppList() },
                 contentColor = settings.contentColor,
                 showAlphabet = settings.showAlphabet,
-                edgeSide = settings.edgeSide,
+                stripSide = stripSide,
                 scrubStyle = settings.scrubStyle,
                 scrubBubbleShape = settings.scrubBubbleShape,
                 rippleParams = settings.rippleParams,
@@ -1403,6 +1411,8 @@ data class HomeSettings(
     val nowPlayingHeightDp: Int,
     val nowPlayingEnabled: Boolean,
     val edgeSide: EdgeSide,
+    /** Where the strip shows: the edge in use, or the far edge of it. */
+    val stripMirror: Boolean,
     val scrubStyle: ScrubStyle,
     val scrubBubbleShape: ScrubBubbleShape,
     val scrubReachPercent: Int,
