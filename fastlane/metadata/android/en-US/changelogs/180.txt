@@ -1,0 +1,3 @@
+• Eight new clock styles for the clock widget, with an accent or system-theme color for the minutes (designed by nking91)
+• Basque translation (thanks jokinzengotita!)
+• The A-Z strip can sit on the edge opposite the one that opens the list (thanks aethernet65535!)
