@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.widget
 
+import androidx.core.graphics.ColorUtils
+import android.os.Build
 import kotlin.math.roundToInt
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.content.ContextCompat
@@ -113,6 +115,18 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 }
                 setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, config.timeSizeSp.toFloat())
                 setTextColor(R.id.widget_time, config.colorAt(config.timeOpacity))
+
+                val styleLayout = config.clockStyle.layout
+                if (styleLayout == null) {
+                    setViewVisibility(R.id.widget_time, View.VISIBLE)
+                    setViewVisibility(R.id.widget_time_styled, View.GONE)
+                    removeAllViews(R.id.widget_time_styled)
+                } else {
+                    setViewVisibility(R.id.widget_time, View.GONE)
+                    setViewVisibility(R.id.widget_time_styled, View.VISIBLE)
+                    removeAllViews(R.id.widget_time_styled)
+                    addView(R.id.widget_time_styled, styledTime(context, config, styleLayout))
+                }
 
                 val date = config.datePattern
                 if (date == null) {
@@ -246,6 +260,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 }
 
                 setOnClickPendingIntent(R.id.widget_time, open(context, clockIntent(context), widgetId * 3))
+                setOnClickPendingIntent(R.id.widget_time_styled, open(context, clockIntent(context), widgetId * 3))
                 setOnClickPendingIntent(R.id.widget_date, open(context, calendarIntent(), widgetId * 3 + 1))
                 setOnClickPendingIntent(R.id.widget_battery, open(context, batteryIntent(context), widgetId * 3 + 2))
                 // Only where there is somewhere to go. A row that looks tappable and does
@@ -337,3 +352,46 @@ private fun weatherIconBitmap(
     }
     drawable.toBitmap(px, px)
 }.getOrNull()
+
+/**
+ * The time in one of the picked styles (#242): hours and minutes as two clocks, so the minutes
+ * can take an accent. A forced 12 or 24 hours gives both formats the same pattern, as the
+ * plain clock does, and seconds ride along with the minutes.
+ */
+private fun styledTime(context: Context, config: ClockWidgetConfig, layout: Int): RemoteViews =
+    RemoteViews(context.packageName, layout).apply {
+        val (hours12, hours24) = when (config.hourFormat) {
+            ClockWidgetConfig.HourFormat.SYSTEM -> "h" to "HH"
+            ClockWidgetConfig.HourFormat.TWELVE -> "h" to "h"
+            ClockWidgetConfig.HourFormat.TWENTY_FOUR -> "HH" to "HH"
+        }
+        val minutes = if (config.showSeconds) "mm:ss" else "mm"
+        setCharSequence(R.id.clock_hours, "setFormat12Hour", hours12)
+        setCharSequence(R.id.clock_hours, "setFormat24Hour", hours24)
+        setCharSequence(R.id.clock_minutes, "setFormat12Hour", minutes)
+        setCharSequence(R.id.clock_minutes, "setFormat24Hour", minutes)
+        val size = config.timeSizeSp.toFloat()
+        val hoursColor = config.colorAt(config.timeOpacity)
+        listOf(R.id.clock_hours, R.id.clock_sep, R.id.clock_minutes).forEach {
+            setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, size)
+            setTextColor(it, hoursColor)
+        }
+        setTextColor(R.id.clock_minutes, minutesColor(context, config, hoursColor))
+    }
+
+/**
+ * The system theme's accent, light on light text and deep on dark, so it reads on the same
+ * wallpaper the text was chosen for. Before Android 12 there is no theme to follow.
+ */
+private fun minutesColor(context: Context, config: ClockWidgetConfig, hoursColor: Int): Int {
+    val base = when (config.minutesColor) {
+        ClockWidgetConfig.MinutesColor.SAME -> return hoursColor
+        ClockWidgetConfig.MinutesColor.ACCENT -> config.accentColor
+        ClockWidgetConfig.MinutesColor.SYSTEM -> {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return hoursColor
+            val lightText = ColorUtils.calculateLuminance(config.textColor) > 0.5
+            context.getColor(if (lightText) android.R.color.system_accent1_200 else android.R.color.system_accent1_600)
+        }
+    }
+    return ClockWidgetConfig.opacityOf(base, config.timeOpacity)
+}

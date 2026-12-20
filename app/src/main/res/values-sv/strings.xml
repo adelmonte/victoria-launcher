@@ -504,4 +504,22 @@
     <string name="widget_clock_weather_icons_none">Bara text</string>
     <string name="widget_clock_weather_icons_outline">Konturikoner</string>
     <string name="widget_clock_weather_icons_color">Färgikoner</string>
+    <string name="settings_strip_side">Var A-Z-remsan visas</string>
+    <string name="settings_strip_side_detail">Samma håller bokstäverna under handen som öppnar listan. Spegla flyttar dem till den bortre kanten – med båda kanterna i bruk, den du inte rörde.</string>
+    <string name="strip_side_same">Samma</string>
+    <string name="strip_side_mirror">Spegla</string>
+    <string name="widget_clock_style">Klockstil</string>
+    <string name="widget_clock_style_default">Standard</string>
+    <string name="widget_clock_style_classic">Klassisk</string>
+    <string name="widget_clock_style_hairline">Hårfin</string>
+    <string name="widget_clock_style_bold">Fet</string>
+    <string name="widget_clock_style_outline">Kontur</string>
+    <string name="widget_clock_style_digital">Digital</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Tvåfärgad</string>
+    <string name="widget_clock_style_stacked">Staplad</string>
+    <string name="widget_clock_minutes_color">Minuternas färg</string>
+    <string name="widget_clock_minutes_same">Samma som timmarna</string>
+    <string name="widget_clock_minutes_accent">Accent</string>
+    <string name="widget_clock_minutes_system">Systemtema</string>
 </resources>

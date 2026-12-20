@@ -38,6 +38,14 @@
         android:shadowRadius="4"
         android:contentDescription="@string/widget_clock_time" />
 
+    <!-- Holds one of the clock styles (#242) in place of the plain clock above, when one is picked. -->
+    <FrameLayout
+        android:id="@+id/widget_time_styled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_time" />
+
     <TextClock
         android:id="@+id/widget_date"
         android:layout_width="match_parent"

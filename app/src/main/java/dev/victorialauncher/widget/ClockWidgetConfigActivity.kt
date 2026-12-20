@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.widget
 
+import android.os.Build
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -134,6 +135,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onSelect = { config = config.copy(hourFormat = it) },
                                 onSeconds = { config = config.copy(showSeconds = it) },
                             )
+                            StyleSection(config) { config = it }
                             DateSection(
                                 config,
                                 onSelect = { config = config.copy(datePattern = it) },
@@ -401,6 +403,82 @@ private fun HourSection(
                 onSeconds(false)
             }
         }
+    }
+}
+
+/** The clock styles and minute colors from #242. */
+@Composable
+private fun StyleSection(config: ClockWidgetConfig, onChange: (ClockWidgetConfig) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    val names = mapOf(
+        ClockWidgetConfig.ClockStyle.DEFAULT to R.string.widget_clock_style_default,
+        ClockWidgetConfig.ClockStyle.CLASSIC to R.string.widget_clock_style_classic,
+        ClockWidgetConfig.ClockStyle.HAIRLINE to R.string.widget_clock_style_hairline,
+        ClockWidgetConfig.ClockStyle.BOLD to R.string.widget_clock_style_bold,
+        ClockWidgetConfig.ClockStyle.OUTLINE to R.string.widget_clock_style_outline,
+        ClockWidgetConfig.ClockStyle.DIGITAL to R.string.widget_clock_style_digital,
+        ClockWidgetConfig.ClockStyle.SERIF to R.string.widget_clock_style_serif,
+        ClockWidgetConfig.ClockStyle.TWO_TONE to R.string.widget_clock_style_two_tone,
+        ClockWidgetConfig.ClockStyle.STACKED to R.string.widget_clock_style_stacked,
+    )
+    Column {
+        Text(stringResource(R.string.widget_clock_style), style = MaterialTheme.typography.bodyMedium)
+        Chips {
+            ClockWidgetConfig.ClockStyle.entries.forEach { style ->
+                FilledChip(stringResource(names.getValue(style)), config.clockStyle == style) {
+                    onChange(config.copy(clockStyle = style))
+                }
+            }
+        }
+        if (config.clockStyle != ClockWidgetConfig.ClockStyle.DEFAULT) {
+            Text(
+                stringResource(R.string.widget_clock_minutes_color),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Chips {
+                FilledChip(stringResource(R.string.widget_clock_minutes_same), config.minutesColor == ClockWidgetConfig.MinutesColor.SAME) {
+                    onChange(config.copy(minutesColor = ClockWidgetConfig.MinutesColor.SAME))
+                }
+                FilledChip(stringResource(R.string.widget_clock_minutes_accent), config.minutesColor == ClockWidgetConfig.MinutesColor.ACCENT) {
+                    onChange(config.copy(minutesColor = ClockWidgetConfig.MinutesColor.ACCENT))
+                }
+                // The system palette only exists from Android 12.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    FilledChip(stringResource(R.string.widget_clock_minutes_system), config.minutesColor == ClockWidgetConfig.MinutesColor.SYSTEM) {
+                        onChange(config.copy(minutesColor = ClockWidgetConfig.MinutesColor.SYSTEM))
+                    }
+                }
+            }
+            if (config.minutesColor == ClockWidgetConfig.MinutesColor.ACCENT) {
+                Chips {
+                    ClockWidgetConfig.ACCENTS.forEach { accent ->
+                        val chosen = accent == config.accentColor
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(Color(accent), CircleShape)
+                                .border(
+                                    if (chosen) 3.dp else 1.dp,
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = if (chosen) 0.9f else 0.4f),
+                                    CircleShape,
+                                )
+                                .clickable { onChange(config.copy(accentColor = accent)) },
+                        )
+                    }
+                    FilledChip(stringResource(R.string.widget_clock_color_pick), selected = config.accentColor !in ClockWidgetConfig.ACCENTS) {
+                        picking = true
+                    }
+                }
+            }
+        }
+    }
+    if (picking) {
+        ColorPickerDialog(
+            initial = config.accentColor,
+            onConfirm = { onChange(config.copy(accentColor = it)); picking = false },
+            onDismiss = { picking = false },
+        )
     }
 }
 

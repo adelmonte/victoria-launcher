@@ -510,4 +510,22 @@
     <string name="widget_clock_weather_icons_none">Len text</string>
     <string name="widget_clock_weather_icons_outline">Obrysové ikony</string>
     <string name="widget_clock_weather_icons_color">Farebné ikony</string>
+    <string name="settings_strip_side">Kde sa zobrazuje pás A-Z</string>
+    <string name="settings_strip_side_detail">Rovnaká strana necháva písmená pod rukou, ktorá otvára zoznam. Zrkadlovo ich presunie na opačný okraj — pri oboch okrajoch na ten, ktorého ste sa nedotkli.</string>
+    <string name="strip_side_same">Rovnaká strana</string>
+    <string name="strip_side_mirror">Zrkadlovo</string>
+    <string name="widget_clock_style">Štýl hodín</string>
+    <string name="widget_clock_style_default">Predvolený</string>
+    <string name="widget_clock_style_classic">Klasický</string>
+    <string name="widget_clock_style_hairline">Tenký</string>
+    <string name="widget_clock_style_bold">Tučný</string>
+    <string name="widget_clock_style_outline">Obrys</string>
+    <string name="widget_clock_style_digital">Digitálny</string>
+    <string name="widget_clock_style_serif">Pätkový</string>
+    <string name="widget_clock_style_two_tone">Dvojfarebný</string>
+    <string name="widget_clock_style_stacked">Pod sebou</string>
+    <string name="widget_clock_minutes_color">Farba minút</string>
+    <string name="widget_clock_minutes_same">Ako hodiny</string>
+    <string name="widget_clock_minutes_accent">Akcent</string>
+    <string name="widget_clock_minutes_system">Motív systému</string>
 </resources>

@@ -511,4 +511,22 @@
     <string name="widget_clock_weather_icons_none">Tylko tekst</string>
     <string name="widget_clock_weather_icons_outline">Ikony konturowe</string>
     <string name="widget_clock_weather_icons_color">Kolorowe ikony</string>
+    <string name="settings_strip_side">Gdzie pokazuje się pasek A-Z</string>
+    <string name="settings_strip_side_detail">Ta sama strona trzyma litery pod ręką, która otwiera listę. Lustro przenosi je na przeciwną krawędź — gdy obie krawędzie są w użyciu, na tę, której nie dotknięto.</string>
+    <string name="strip_side_same">Ta sama strona</string>
+    <string name="strip_side_mirror">Lustro</string>
+    <string name="widget_clock_style">Styl zegara</string>
+    <string name="widget_clock_style_default">Domyślny</string>
+    <string name="widget_clock_style_classic">Klasyczny</string>
+    <string name="widget_clock_style_hairline">Cienki</string>
+    <string name="widget_clock_style_bold">Pogrubiony</string>
+    <string name="widget_clock_style_outline">Kontur</string>
+    <string name="widget_clock_style_digital">Cyfrowy</string>
+    <string name="widget_clock_style_serif">Szeryfowy</string>
+    <string name="widget_clock_style_two_tone">Dwukolorowy</string>
+    <string name="widget_clock_style_stacked">Piętrowy</string>
+    <string name="widget_clock_minutes_color">Kolor minut</string>
+    <string name="widget_clock_minutes_same">Jak godziny</string>
+    <string name="widget_clock_minutes_accent">Akcent</string>
+    <string name="widget_clock_minutes_system">Motyw systemu</string>
 </resources>

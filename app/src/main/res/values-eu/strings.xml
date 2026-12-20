@@ -469,4 +469,22 @@
     <string name="widget_clock_weather_icons_none">Testua soilik</string>
     <string name="widget_clock_weather_icons_outline">Inguruko ikonoak</string>
     <string name="widget_clock_weather_icons_color">Koloretako ikonoak</string>
+    <string name="settings_strip_side">Non agertzen den A-Z barra</string>
+    <string name="settings_strip_side_detail">Berdina aukerak letrak zerrenda irekitzen duen eskuaren azpian uzten ditu. Ispilua aukerak kontrako ertzean jartzen ditu; bi ertzak erabiltzen badira, ukitu ez duzunean.</string>
+    <string name="strip_side_same">Berdina</string>
+    <string name="strip_side_mirror">Ispilua</string>
+    <string name="widget_clock_style">Erlojuaren estiloa</string>
+    <string name="widget_clock_style_default">Lehenetsia</string>
+    <string name="widget_clock_style_classic">Klasikoa</string>
+    <string name="widget_clock_style_hairline">Fina</string>
+    <string name="widget_clock_style_bold">Lodia</string>
+    <string name="widget_clock_style_outline">Ingerada</string>
+    <string name="widget_clock_style_digital">Digitala</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Bi kolorekoa</string>
+    <string name="widget_clock_style_stacked">Pilatua</string>
+    <string name="widget_clock_minutes_color">Minutuen kolorea</string>
+    <string name="widget_clock_minutes_same">Orduen berdina</string>
+    <string name="widget_clock_minutes_accent">Azentua</string>
+    <string name="widget_clock_minutes_system">Sistemaren gaia</string>
 </resources>

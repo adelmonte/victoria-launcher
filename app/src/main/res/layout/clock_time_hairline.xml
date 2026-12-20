@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the clock styles nking91 designed for #242, swapped into the clock widget whole.
+     Hours and minutes are separate clocks so the minutes can take a color of their own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <TextClock
+        android:id="@+id/clock_hours"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="h"
+        android:format24Hour="HH"
+        android:fontFamily="@font/luma_hairline"
+        android:includeFontPadding="false"
+        android:textColor="@color/widget_clock_text"
+        android:textSize="44sp"
+        android:maxLines="1"
+        android:shadowColor="#80000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="4" />
+    <TextView
+        android:id="@+id/clock_sep"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=":"
+        android:fontFamily="@font/luma_hairline"
+        android:includeFontPadding="false"
+        android:textColor="@color/widget_clock_text"
+        android:textSize="44sp"
+        android:visibility="visible"
+        android:shadowColor="#80000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="4" />
+    <TextClock
+        android:id="@+id/clock_minutes"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="mm"
+        android:format24Hour="mm"
+        android:fontFamily="@font/luma_hairline"
+        android:includeFontPadding="false"
+        android:textColor="@color/widget_clock_text"
+        android:textSize="44sp"
+        android:maxLines="1"
+        android:shadowColor="#80000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="4" />
+</LinearLayout>

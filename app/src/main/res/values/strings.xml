@@ -508,4 +508,18 @@
     <string name="widget_clock_weather_icons_none">Text only</string>
     <string name="widget_clock_weather_icons_outline">Outline icons</string>
     <string name="widget_clock_weather_icons_color">Color icons</string>
+    <string name="widget_clock_style">Clock style</string>
+    <string name="widget_clock_style_default">Default</string>
+    <string name="widget_clock_style_classic">Classic</string>
+    <string name="widget_clock_style_hairline">Hairline</string>
+    <string name="widget_clock_style_bold">Bold</string>
+    <string name="widget_clock_style_outline">Outline</string>
+    <string name="widget_clock_style_digital">Digital</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Two-tone</string>
+    <string name="widget_clock_style_stacked">Stacked</string>
+    <string name="widget_clock_minutes_color">Minutes color</string>
+    <string name="widget_clock_minutes_same">Same as hours</string>
+    <string name="widget_clock_minutes_accent">Accent</string>
+    <string name="widget_clock_minutes_system">System theme</string>
 </resources>

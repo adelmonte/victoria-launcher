@@ -498,4 +498,22 @@
     <string name="widget_clock_weather_icons_none">Nur Text</string>
     <string name="widget_clock_weather_icons_outline">Umriss-Symbole</string>
     <string name="widget_clock_weather_icons_color">Farbige Symbole</string>
+    <string name="settings_strip_side">Wo die A-Z-Leiste erscheint</string>
+    <string name="settings_strip_side_detail">Gleich lässt die Buchstaben unter der Hand, die die Liste öffnet. Gespiegelt setzt sie an den anderen Rand – sind beide Ränder aktiv, an den, den du nicht berührt hast.</string>
+    <string name="strip_side_same">Gleich</string>
+    <string name="strip_side_mirror">Gespiegelt</string>
+    <string name="widget_clock_style">Uhrstil</string>
+    <string name="widget_clock_style_default">Standard</string>
+    <string name="widget_clock_style_classic">Klassisch</string>
+    <string name="widget_clock_style_hairline">Haarfein</string>
+    <string name="widget_clock_style_bold">Fett</string>
+    <string name="widget_clock_style_outline">Umriss</string>
+    <string name="widget_clock_style_digital">Digital</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Zweifarbig</string>
+    <string name="widget_clock_style_stacked">Gestapelt</string>
+    <string name="widget_clock_minutes_color">Farbe der Minuten</string>
+    <string name="widget_clock_minutes_same">Wie die Stunden</string>
+    <string name="widget_clock_minutes_accent">Akzent</string>
+    <string name="widget_clock_minutes_system">Systemdesign</string>
 </resources>

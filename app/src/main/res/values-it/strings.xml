@@ -504,4 +504,22 @@
     <string name="widget_clock_weather_icons_none">Solo testo</string>
     <string name="widget_clock_weather_icons_outline">Icone a contorno</string>
     <string name="widget_clock_weather_icons_color">Icone a colori</string>
+    <string name="settings_strip_side">Dove compare la barra A-Z</string>
+    <string name="settings_strip_side_detail">Stesso lato tiene le lettere sotto la mano che apre l\'elenco. Specchio le mette sul bordo opposto; con entrambi i bordi attivi, su quello che non hai toccato.</string>
+    <string name="strip_side_same">Stesso lato</string>
+    <string name="strip_side_mirror">Specchio</string>
+    <string name="widget_clock_style">Stile dell\'orologio</string>
+    <string name="widget_clock_style_default">Predefinito</string>
+    <string name="widget_clock_style_classic">Classico</string>
+    <string name="widget_clock_style_hairline">Sottile</string>
+    <string name="widget_clock_style_bold">Grassetto</string>
+    <string name="widget_clock_style_outline">Contorno</string>
+    <string name="widget_clock_style_digital">Digitale</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Bicolore</string>
+    <string name="widget_clock_style_stacked">Impilato</string>
+    <string name="widget_clock_minutes_color">Colore dei minuti</string>
+    <string name="widget_clock_minutes_same">Come le ore</string>
+    <string name="widget_clock_minutes_accent">Accento</string>
+    <string name="widget_clock_minutes_system">Tema di sistema</string>
 </resources>

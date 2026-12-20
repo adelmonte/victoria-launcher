@@ -508,5 +508,23 @@
     <string name="widget_clock_weather_icons_none">Только текст</string>
     <string name="widget_clock_weather_icons_outline">Контурные значки</string>
     <string name="widget_clock_weather_icons_color">Цветные значки</string>
+    <string name="settings_strip_side">Где показывается полоса A-Z</string>
+    <string name="settings_strip_side_detail">«Та же» оставляет буквы под рукой, которая открывает список. «Зеркально» переносит их на противоположный край — если используются оба края, на тот, которого вы не касались.</string>
+    <string name="strip_side_same">Та же</string>
+    <string name="strip_side_mirror">Зеркально</string>
+    <string name="widget_clock_style">Стиль часов</string>
+    <string name="widget_clock_style_default">По умолчанию</string>
+    <string name="widget_clock_style_classic">Классический</string>
+    <string name="widget_clock_style_hairline">Тонкий</string>
+    <string name="widget_clock_style_bold">Жирный</string>
+    <string name="widget_clock_style_outline">Контур</string>
+    <string name="widget_clock_style_digital">Цифровой</string>
+    <string name="widget_clock_style_serif">С засечками</string>
+    <string name="widget_clock_style_two_tone">Двухцветный</string>
+    <string name="widget_clock_style_stacked">Столбиком</string>
+    <string name="widget_clock_minutes_color">Цвет минут</string>
+    <string name="widget_clock_minutes_same">Как у часов</string>
+    <string name="widget_clock_minutes_accent">Акцент</string>
+    <string name="widget_clock_minutes_system">Тема системы</string>
 </resources>
 

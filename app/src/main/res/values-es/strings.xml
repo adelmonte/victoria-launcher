@@ -504,4 +504,22 @@
     <string name="widget_clock_weather_icons_none">Solo texto</string>
     <string name="widget_clock_weather_icons_outline">Iconos de contorno</string>
     <string name="widget_clock_weather_icons_color">Iconos de color</string>
+    <string name="settings_strip_side">Dónde aparece la barra A-Z</string>
+    <string name="settings_strip_side_detail">Igual deja las letras bajo la mano que abre la lista. Espejo las pone en el borde opuesto; con ambos bordes activos, en el que no tocaste.</string>
+    <string name="strip_side_same">Igual</string>
+    <string name="strip_side_mirror">Espejo</string>
+    <string name="widget_clock_style">Estilo del reloj</string>
+    <string name="widget_clock_style_default">Predeterminado</string>
+    <string name="widget_clock_style_classic">Clásico</string>
+    <string name="widget_clock_style_hairline">Fino</string>
+    <string name="widget_clock_style_bold">Negrita</string>
+    <string name="widget_clock_style_outline">Contorno</string>
+    <string name="widget_clock_style_digital">Digital</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Bicolor</string>
+    <string name="widget_clock_style_stacked">Apilado</string>
+    <string name="widget_clock_minutes_color">Color de los minutos</string>
+    <string name="widget_clock_minutes_same">Igual que las horas</string>
+    <string name="widget_clock_minutes_accent">Acento</string>
+    <string name="widget_clock_minutes_system">Tema del sistema</string>
 </resources>

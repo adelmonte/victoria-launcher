@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.widget
 
+import dev.victorialauncher.R
+import androidx.annotation.LayoutRes
 import android.content.Context
 
 /**
@@ -27,6 +29,11 @@ data class ClockWidgetConfig(
     val weatherFahrenheit: Boolean,
     /** A picture of the sky beside the temperature (#241); text only unless asked for. */
     val weatherIcons: WeatherIcons = WeatherIcons.NONE,
+    /** How the time is drawn (#242); the plain clock unless another is picked. */
+    val clockStyle: ClockStyle = ClockStyle.DEFAULT,
+    /** What color the minutes take in a picked style: the text's, [accentColor], or the system theme's. */
+    val minutesColor: MinutesColor = MinutesColor.SAME,
+    val accentColor: Int = ACCENTS.first(),
     /** Package the weather row opens, or null for a row that is not a tap target. */
     val weatherPackage: String?,
     val showNotifications: Boolean,
@@ -65,8 +72,29 @@ data class ClockWidgetConfig(
 
     enum class WeatherIcons { NONE, OUTLINE, COLOR }
 
+    /** The clock styles nking91 designed for #242, each a layout of its own. */
+    enum class ClockStyle(@LayoutRes val layout: Int?) {
+        DEFAULT(null),
+        CLASSIC(R.layout.clock_time_classic),
+        HAIRLINE(R.layout.clock_time_hairline),
+        BOLD(R.layout.clock_time_bold),
+        OUTLINE(R.layout.clock_time_outline),
+        DIGITAL(R.layout.clock_time_digital),
+        SERIF(R.layout.clock_time_serif),
+        TWO_TONE(R.layout.clock_time_two_tone),
+        STACKED(R.layout.clock_time_stacked),
+    }
+
+    enum class MinutesColor { SAME, ACCENT, SYSTEM }
+
     companion object {
         private const val FILE = "clock_widget"
+
+        /** Red, amber, mint, lilac, sky and berry, from the palette that came with #242. */
+        val ACCENTS = listOf(
+            0xFFFF4248.toInt(), 0xFFFFCA28.toInt(), 0xFF6DFFBD.toInt(),
+            0xFFD899FF.toInt(), 0xFF88C5FF.toInt(), 0xFFBC0045.toInt(),
+        )
         private const val DEFAULT_SIZE_SP = 44
         private const val DEFAULT_DATE_SIZE_SP = 16
         private const val DEFAULT_BATTERY_SIZE_SP = 14
@@ -152,6 +180,11 @@ data class ClockWidgetConfig(
                 // who sent it. A list of package names we happened to think of would be wrong
                 // for whoever is not on it.
                 weatherPackage = prefs.getString(key("weatherPkg", widgetId), null),
+                clockStyle = prefs.getString(key("clockStyle", widgetId), null)
+                    ?.let { name -> ClockStyle.entries.firstOrNull { it.name == name } } ?: ClockStyle.DEFAULT,
+                minutesColor = prefs.getString(key("minutesColor", widgetId), null)
+                    ?.let { name -> MinutesColor.entries.firstOrNull { it.name == name } } ?: MinutesColor.SAME,
+                accentColor = prefs.getInt(key("accentColor", widgetId), ACCENTS.first()),
                 weatherIcons = prefs.getString(key("weatherIcons", widgetId), null)
                     ?.let { name -> WeatherIcons.entries.firstOrNull { it.name == name } } ?: WeatherIcons.NONE,
                 showNotifications = prefs.getBoolean(key("notifications", widgetId), false),
@@ -195,6 +228,9 @@ data class ClockWidgetConfig(
                 .putBoolean(key("weatherF", widgetId), config.weatherFahrenheit)
                 .putString(key("weatherPkg", widgetId), config.weatherPackage)
                 .putString(key("weatherIcons", widgetId), config.weatherIcons.name)
+                .putString(key("clockStyle", widgetId), config.clockStyle.name)
+                .putString(key("minutesColor", widgetId), config.minutesColor.name)
+                .putInt(key("accentColor", widgetId), config.accentColor)
                 .putBoolean(key("notifications", widgetId), config.showNotifications)
                 .putBoolean(key("agenda", widgetId), config.showAgenda)
                 .putInt(key("agendaSize", widgetId), config.agendaSizeSp)
@@ -240,6 +276,9 @@ data class ClockWidgetConfig(
                 .remove(key("weatherF", widgetId))
                 .remove(key("weatherPkg", widgetId))
                 .remove(key("weatherIcons", widgetId))
+                .remove(key("clockStyle", widgetId))
+                .remove(key("minutesColor", widgetId))
+                .remove(key("accentColor", widgetId))
                 .remove(key("weatherOpacity", widgetId))
                 .remove(key("notifications", widgetId))
                 .remove(key("notificationsSize", widgetId))

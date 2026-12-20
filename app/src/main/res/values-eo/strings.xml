@@ -504,4 +504,22 @@
     <string name="widget_clock_weather_icons_none">Nur teksto</string>
     <string name="widget_clock_weather_icons_outline">Konturaj piktogramoj</string>
     <string name="widget_clock_weather_icons_color">Koloraj piktogramoj</string>
+    <string name="settings_strip_side">Kie la A-Z-strio aperas</string>
+    <string name="settings_strip_side_detail">Sama tenas la literojn sub la mano, kiu malfermas la liston. Spegula metas ilin ĉe la malproksima rando — kun ambaŭ randoj uzataj, tiu, kiun vi ne tuŝis.</string>
+    <string name="strip_side_same">Sama</string>
+    <string name="strip_side_mirror">Spegula</string>
+    <string name="widget_clock_style">Horloĝa stilo</string>
+    <string name="widget_clock_style_default">Defaŭlta</string>
+    <string name="widget_clock_style_classic">Klasika</string>
+    <string name="widget_clock_style_hairline">Harfajna</string>
+    <string name="widget_clock_style_bold">Grasa</string>
+    <string name="widget_clock_style_outline">Kontura</string>
+    <string name="widget_clock_style_digital">Cifereca</string>
+    <string name="widget_clock_style_serif">Serifa</string>
+    <string name="widget_clock_style_two_tone">Dukolora</string>
+    <string name="widget_clock_style_stacked">Stakigita</string>
+    <string name="widget_clock_minutes_color">Koloro de la minutoj</string>
+    <string name="widget_clock_minutes_same">Kiel la horoj</string>
+    <string name="widget_clock_minutes_accent">Akcento</string>
+    <string name="widget_clock_minutes_system">Sistema etoso</string>
 </resources>

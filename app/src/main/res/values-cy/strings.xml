@@ -520,4 +520,22 @@
     <string name="widget_clock_weather_icons_none">Testun yn unig</string>
     <string name="widget_clock_weather_icons_outline">Eiconau amlinell</string>
     <string name="widget_clock_weather_icons_color">Eiconau lliw</string>
+    <string name="settings_strip_side">Lle mae\'r stribed A-Z yn ymddangos</string>
+    <string name="settings_strip_side_detail">Mae Yr un fath yn cadw\'r llythrennau o dan y llaw sy\'n agor y rhestr. Mae Drych yn eu rhoi ar yr ymyl bellaf — gyda\'r ddau ymyl ar waith, pa un bynnag na wnaethoch ei gyffwrdd.</string>
+    <string name="strip_side_same">Yr un fath</string>
+    <string name="strip_side_mirror">Drych</string>
+    <string name="widget_clock_style">Arddull y cloc</string>
+    <string name="widget_clock_style_default">Diofyn</string>
+    <string name="widget_clock_style_classic">Clasurol</string>
+    <string name="widget_clock_style_hairline">Main</string>
+    <string name="widget_clock_style_bold">Trwm</string>
+    <string name="widget_clock_style_outline">Amlinell</string>
+    <string name="widget_clock_style_digital">Digidol</string>
+    <string name="widget_clock_style_serif">Serif</string>
+    <string name="widget_clock_style_two_tone">Dwy dôn</string>
+    <string name="widget_clock_style_stacked">Wedi\'u pentyrru</string>
+    <string name="widget_clock_minutes_color">Lliw\'r munudau</string>
+    <string name="widget_clock_minutes_same">Yr un fath â\'r oriau</string>
+    <string name="widget_clock_minutes_accent">Acen</string>
+    <string name="widget_clock_minutes_system">Thema\'r system</string>
 </resources>
