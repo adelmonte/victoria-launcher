@@ -201,6 +201,7 @@ class Prefs(private val context: Context) {
         val TEXT_COLOR_MODE = stringPreferencesKey("text_color_mode")
         val DOUBLE_TAP_TO_LOCK = booleanPreferencesKey("double_tap_to_lock")
         val EDGE_SIDE = stringPreferencesKey("edge_side")
+        val STRIP_MIRROR = booleanPreferencesKey("strip_mirror")
         val SCRUB_STYLE = stringPreferencesKey("scrub_style")
         val SCRUB_BUBBLE_SHAPE = stringPreferencesKey("scrub_bubble_shape")
         val SCRUB_REACH_PERCENT = intPreferencesKey("scrub_reach_percent")
@@ -631,6 +632,14 @@ class Prefs(private val context: Context) {
     val edgeSide: Flow<EdgeSide> = data.map {
         runCatching { EdgeSide.valueOf(it[Keys.EDGE_SIDE] ?: EdgeSide.RIGHT.name) }.getOrDefault(EdgeSide.RIGHT)
     }.distinctUntilChanged()
+
+    /**
+     * Where the A-Z strip shows: off under the hand that opens the list, on the far edge of
+     * it. A separate setting from [edgeSide] because the two are separate choices — the edge
+     * you reach in from need not be the edge you read the letters on.
+     */
+    val stripMirror: Flow<Boolean> =
+        data.map { it[Keys.STRIP_MIRROR] ?: false }.distinctUntilChanged()
 
     val scrubStyle: Flow<ScrubStyle> = data.map {
         runCatching { ScrubStyle.valueOf(it[Keys.SCRUB_STYLE] ?: ScrubStyle.BELL.name) }.getOrDefault(ScrubStyle.BELL)
@@ -1513,6 +1522,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setEdgeSide(v: EdgeSide) {
         context.dataStore.edit { it[Keys.EDGE_SIDE] = v.name }
+    }
+
+    suspend fun setStripMirror(v: Boolean) {
+        context.dataStore.edit { it[Keys.STRIP_MIRROR] = v }
     }
 
     suspend fun setRippleParams(v: RippleParams) {
