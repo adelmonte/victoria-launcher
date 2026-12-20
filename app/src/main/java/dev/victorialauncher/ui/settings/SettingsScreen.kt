@@ -4,6 +4,7 @@ package dev.victorialauncher.ui.settings
 import dev.victorialauncher.ui.applist.scrubEdgeInsetDp
 import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
+import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.offset
@@ -76,7 +77,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.items
 import android.content.ClipData
 import android.content.ClipboardManager
-import dev.victorialauncher.VictoriaApp
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.launch
@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import dev.victorialauncher.BuildConfig
+import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppFont
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.AzStripVisibility
@@ -319,6 +320,12 @@ fun SettingsScreen(
 ) {
     val surface = MaterialTheme.colorScheme.surface
     val context = LocalContext.current
+    // The strip mirror preference is read and written here instead of being passed in as a
+    // value and a setter: that would push the settings route over the JVM's 64 KB method-size
+    // limit.
+    val app = context.applicationContext as VictoriaApp
+    val scope = rememberCoroutineScope()
+    val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
     val clipboard = remember(context) {
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
@@ -644,6 +651,11 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_side), "a-z strip left right") {
             EdgeSideRow(edgeSide) { edgePreviewTick++; onSetEdgeSide(it) }
         },
+        // A separate question from the one above: the edge a finger reaches in from and the
+        // edge the letters sit on can be opposite each other.
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_strip_side), "a-z strip mirror far edge opposite side") {
+            StripSideRow(stripMirror) { edgePreviewTick++; scope.launch { app.prefs.setStripMirror(it) } }
+        },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_style), "a-z strip animation ripple wave bell") {
             ScrubStyleRow(scrubStyle, onSetScrubStyle)
         },
@@ -651,7 +663,7 @@ fun SettingsScreen(
             ScrubBubbleShapeRow(scrubBubbleShape, onSetScrubBubbleShape)
         },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_reach), "a-z strip wave width reach bubble position narrow") {
-            ScrubReachRow(scrubReachPercent, scrubBubbleShape, edgeSide, onSetScrubReachPercent)
+            ScrubReachRow(scrubReachPercent, scrubBubbleShape, stripSidesToKeepClear(edgeSide, stripMirror), onSetScrubReachPercent)
         },
         // The simulation's tunables only mean anything for the ripple style.
         SettingsEntry(
@@ -2273,6 +2285,29 @@ private fun EdgeSideRow(selected: EdgeSide, onSelect: (EdgeSide) -> Unit) {
                 FilledChip(stringResource(side.labelRes()), selected == side) { onSelect(side) }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StripSideRow(mirror: Boolean, onSelect: (Boolean) -> Unit) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(stringResource(R.string.settings_strip_side), style = MaterialTheme.typography.bodyMedium)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(false to R.string.strip_side_same, true to R.string.strip_side_mirror).forEach { (option, label) ->
+                FilledChip(stringResource(label), mirror == option) { onSelect(option) }
+            }
+        }
+        Text(
+            stringResource(R.string.settings_strip_side_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 

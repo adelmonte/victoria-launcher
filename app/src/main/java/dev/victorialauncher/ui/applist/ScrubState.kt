@@ -114,9 +114,12 @@ class ScrubState {
         if (hoverKey != key) hoverKey = key
     }
 
-    /** Which edge is in play, so the strip only appears on the side actually used. */
+    /** Which side the strip is drawn on: the edge in play, or its far side when mirrored. */
     var side by mutableStateOf(EdgeSide.RIGHT)
         private set
+
+    /** The "where the strip shows" setting, read when a gesture starts; see [stripSideFor]. */
+    private var stripMirrorSetting = false
 
     private var y by mutableFloatStateOf(0f)
 
@@ -145,16 +148,17 @@ class ScrubState {
     fun currentShift(): Float = if (releasing) releaseShift.value else shift
 
     /**
-     * Parks the strip on the edge the settings name, so it renders on the right side before
-     * the first scrub of a session ever happens. Ignored mid-gesture: the side in play then
-     * is whichever edge the finger is actually on.
+     * Parks the strip on the side the edge settings name, so it renders there before the first
+     * scrub of a session. Ignored mid-gesture: the side in play then is whatever the touch maps
+     * to, which with the mirror on is the edge the finger is not on.
      */
-    fun syncRestingSide(edgeSide: EdgeSide) {
-        if (!active) side = if (edgeSide == EdgeSide.LEFT) EdgeSide.LEFT else EdgeSide.RIGHT
+    fun syncRestingSide(edgeSide: EdgeSide, stripMirror: Boolean) {
+        stripMirrorSetting = stripMirror
+        if (!active) side = stripRestingSide(edgeSide, stripMirror)
     }
 
     fun begin(side: EdgeSide) {
-        this.side = side
+        this.side = stripSideFor(side, stripMirrorSetting)
         active = true
         updateOnApps(false)
         scrubbing = false

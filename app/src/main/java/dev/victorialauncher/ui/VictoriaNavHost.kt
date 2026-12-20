@@ -340,6 +340,7 @@ fun VictoriaNavHost(
     val nowPlayingHeightDp by app.prefs.nowPlayingHeightDp.collectAsState(initial = 64)
     val homePaddings by app.prefs.homePaddings.collectAsState(initial = HomePaddings.Default)
     val edgeSide by app.prefs.edgeSide.collectAsState(initial = EdgeSide.RIGHT)
+    val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
     val scrubStyle by app.prefs.scrubStyle.collectAsState(initial = ScrubStyle.BELL)
     val scrubBubbleShape by app.prefs.scrubBubbleShape.collectAsState(initial = ScrubBubbleShape.ROUNDED)
     val scrubReachPercent by app.prefs.scrubReachPercent.collectAsState(initial = 100)
@@ -594,6 +595,7 @@ fun VictoriaNavHost(
         nowPlayingHeightDp = nowPlayingHeightDp,
         nowPlayingEnabled = nowPlayingEnabled,
         edgeSide = edgeSide,
+        stripMirror = stripMirror,
         scrubStyle = scrubStyle,
         scrubBubbleShape = scrubBubbleShape,
         scrubReachPercent = scrubReachPercent,
