@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RemoteViews
 import android.widget.TextView
+import dev.victorialauncher.R
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -45,6 +46,9 @@ class VictoriaAppWidgetHost(context: Context, hostId: Int) : AppWidgetHost(conte
         fun applyTypeface() = setTypefaceIn(this)
 
         private fun setTypefaceIn(view: View) {
+            // A picked clock style brings its own font (#242); the launcher's would flatten
+            // every style into the same digits.
+            if (view.id == R.id.widget_time_styled) return
             when (view) {
                 is TextView -> view.typeface = typeface
                 is ViewGroup -> for (i in 0 until view.childCount) setTypefaceIn(view.getChildAt(i))
