@@ -39,6 +39,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -80,6 +81,8 @@ import android.content.ClipboardManager
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -98,6 +101,8 @@ import dev.victorialauncher.BuildConfig
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppFont
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.EntryKind
+import dev.victorialauncher.data.UsageWatcher
 import dev.victorialauncher.data.AzStripVisibility
 import dev.victorialauncher.data.IconShape
 import dev.victorialauncher.data.EdgeSide
@@ -419,6 +424,15 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_app_list), "icons") {
             SwitchRow(stringResource(R.string.settings_icons_app_list), showAppIcons, onSetShowAppIcons)
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_dots_mode), "dots icons colour color") {
+            DotsModeRow()
+        },
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_usage_breaker), "usage limit screen time distracting breaker") {
+            UsageBreakerSection()
+        },
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_music_suggest), "music headphones bluetooth wired audio suggest") {
+            MusicSuggestSection()
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size") {
             SliderRow(
@@ -1398,6 +1412,192 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun RowDivider() {
     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), modifier = Modifier.padding(horizontal = 16.dp))
+}
+
+/**
+ * Usage-breaker settings: a toggle, a shared daily limit and a picker for the apps it watches.
+ * Self-contained for the same reason as [DotsModeRow]: the settings call is already at the
+ * JVM method-size limit, so this reads and writes its prefs directly.
+ */
+@Composable
+private fun UsageBreakerSection() {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = false)
+    val limit by app.prefs.usageBreakerLimit.collectAsState(initial = 30)
+    val watched by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_usage_breaker),
+            stringResource(R.string.settings_usage_breaker_detail),
+            enabled,
+            { on ->
+                scope.launch { app.prefs.setUsageBreakerEnabled(on) }
+                if (on && !UsageWatcher.hasPermission(context)) UsageWatcher.openAccessSettings(context)
+            },
+        )
+        if (enabled) {
+            SliderRow(
+                label = stringResource(R.string.settings_usage_limit),
+                value = limit.toFloat(),
+                range = 5f..180f,
+                step = 5f,
+                valueLabel = "$limit min",
+                onValueChange = { scope.launch { app.prefs.setUsageBreakerLimit(it.toInt()) } },
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { picking = true }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.settings_usage_apps) + " (${watched.size})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(R.string.settings_usage_choose),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+    if (picking) {
+        CheckableAppPicker(
+            title = stringResource(R.string.settings_usage_apps),
+            isChecked = { it.packageName in watched },
+            onAppClick = { item ->
+                val pkg = item.packageName
+                val next = if (pkg in watched) watched - pkg else watched + pkg
+                scope.launch { app.prefs.setUsageBreakerApps(next) }
+            },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/** Distinct apps, checked off against a caller's own set: shared by the usage and music pickers. */
+@Composable
+private fun CheckableAppPicker(
+    title: String,
+    isChecked: (AppInfo) -> Boolean,
+    onAppClick: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    var apps by remember { mutableStateOf<List<AppInfo>?>(null) }
+    LaunchedEffect(Unit) {
+        apps = withContext(Dispatchers.IO) {
+            app.appRepository.queryAllApps()
+                .filter { it.kind == EntryKind.APP }
+                .distinctBy { it.packageName }
+                .sortedBy { it.label.lowercase() }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_usage_done)) }
+        },
+        title = { Text(title) },
+        text = {
+            val list = apps
+            if (list == null) {
+                Text(stringResource(R.string.settings_usage_loading))
+            } else {
+                LazyColumn(modifier = Modifier.height(360.dp)) {
+                    items(list, key = { it.key }) { item ->
+                        val checked = isChecked(item)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onAppClick(item) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = { onAppClick(item) })
+                            Text(
+                                item.label,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    )
+}
+
+/** The music apps surfaced at the top of the favorites while headphones are connected. */
+@Composable
+private fun MusicSuggestSection() {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val enabled by app.prefs.musicSuggestEnabled.collectAsState(initial = false)
+    val chosen by app.prefs.musicApps.collectAsState(initial = emptySet())
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_music_suggest),
+            stringResource(R.string.settings_music_suggest_detail),
+            enabled,
+            { on -> scope.launch { app.prefs.setMusicSuggestEnabled(on) } },
+        )
+        if (enabled) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { picking = true }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.settings_music_apps) + " (${chosen.size})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(R.string.settings_usage_choose),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+    if (picking) {
+        CheckableAppPicker(
+            title = stringResource(R.string.settings_music_apps),
+            isChecked = { it.key in chosen },
+            onAppClick = { item ->
+                val next = if (item.key in chosen) chosen - item.key else chosen + item.key
+                scope.launch { app.prefs.setMusicApps(next) }
+            },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/**
+ * Dots-mode toggle. Kept self-contained rather than threaded through the settings call: that
+ * call already carries every other setting and sits at the JVM's method-size limit.
+ */
+@Composable
+private fun DotsModeRow() {
+    val app = LocalContext.current.applicationContext as VictoriaApp
+    val dots by app.prefs.dotsMode.collectAsState(initial = false)
+    val scope = rememberCoroutineScope()
+    SwitchRowWithDetail(
+        stringResource(R.string.settings_dots_mode),
+        stringResource(R.string.settings_dots_mode_detail),
+        dots,
+        { scope.launch { app.prefs.setDotsMode(it) } },
+    )
 }
 
 @Composable

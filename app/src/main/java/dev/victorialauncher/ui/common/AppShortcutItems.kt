@@ -9,10 +9,13 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +35,8 @@ import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.ShortcutSwipe
+import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
+import dev.victorialauncher.media.NotificationCountBus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -168,6 +173,71 @@ private const val SWIPE_THRESHOLD_PX = 90f
 @Composable
 fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss: () -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        if (expanded) AppNotificationItems(app, labelSizeSp) { onDismiss() }
         AppShortcutItems(app, expanded, labelSizeSp) { onDismiss() }
+    }
+}
+
+/**
+ * The app's newest pinned notifications at the top of its swipe popup (#popup).
+ *
+ * Only present while the optional notification listener is connected and the app has a
+ * clearable notification on the shade: tapping opens it as the shade would, and the trailing
+ * button clears it. Ongoing notifications are left out by the listener service already, so
+ * this is the same set the home-screen previews show.
+ */
+@Composable
+private fun AppNotificationItems(app: AppInfo, labelSizeSp: Int, onStarted: () -> Unit) {
+    val context = LocalContext.current
+    val previews by NotificationCountBus.previews.collectAsState()
+    val lines = previews[app.packageName].orEmpty().take(MAX_NOTIFICATION_LINES)
+    if (lines.isEmpty()) return
+    lines.forEach { line ->
+        val text = line.text.takeIf { it.isNotBlank() } ?: return@forEach
+        DropdownMenuItem(
+            text = { Text(text, fontSize = labelSizeSp.sp, maxLines = 2) },
+            leadingIcon = {
+                Icon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSizeFor(labelSizeSp)),
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = { NotificationCountBus.dismiss(line.key) }) {
+                    Icon(
+                        Icons.Filled.Clear,
+                        contentDescription = stringResource(R.string.popup_dismiss_notification),
+                    )
+                }
+            },
+            onClick = {
+                NotificationCountBus.open(context, line)
+                onStarted()
+            },
+        )
+    }
+}
+
+/**
+ * Swiping a folder sideways opens its apps as a menu, so one can be started without opening
+ * the folder first (#popup). Empty folders offer nothing, and the gesture stays out of edit mode.
+ */
+@Composable
+fun FolderSwipeMenu(
+    members: List<AppInfo>,
+    expanded: Boolean,
+    labelSizeSp: Int,
+    labelOf: (AppInfo) -> String,
+    onOpen: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        members.forEach { member ->
+            DropdownMenuItem(
+                text = { Text(labelOf(member), fontSize = labelSizeSp.sp) },
+                onClick = { onOpen(member) },
+            )
+        }
     }
 }

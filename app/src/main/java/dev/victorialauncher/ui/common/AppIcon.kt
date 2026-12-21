@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -191,6 +192,8 @@ data class IconConfig(
     val overrides: Map<String, String>,
     /** False draws no icons at all, for people who want the list to be nothing but names. */
     val showIcons: Boolean,
+    /** Draw each app as a dot in its icon's dominant colour rather than the icon itself. */
+    val dots: Boolean,
     /** Draw the monochrome layer, tinted, instead of the app's own colors. */
     val themed: Boolean,
     /** Whether an app showing notifications is badged with how many. */
@@ -208,6 +211,7 @@ val LocalIconConfig = staticCompositionLocalOf {
         pack = null,
         overrides = emptyMap(),
         showIcons = true,
+        dots = false,
         themed = false,
         notificationBadges = false,
         notificationPreviews = false,
@@ -234,6 +238,10 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
                     .background(badgeFill(), CircleShape)
             )
         }
+        return
+    }
+    if (config.dots) {
+        DotIcon(app, sizeDp, modifier)
         return
     }
     val iconPackPackage = config.pack
@@ -281,8 +289,44 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
     }
 }
 
-private val GreyedOut = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+/**
+ * The app as one dot in its icon's dominant colour, in place of the icon (#dots mode).
+ *
+ * The colour is read from the icon off the main thread and cached with it, so a screenful of
+ * dots is one pass over icons that the color key already read, not a second. The dot is drawn
+ * inside the icon's own box, so labels and alignment do not move when the mode is switched on.
+ */
+@Composable
+private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
+    val context = LocalContext.current
+    val config = LocalIconConfig.current
+    val override = config.overrides[app.key]
+    val argb by produceState(
+        initialValue = UNKNOWN_DOT_ARG,
+        app.key,
+        config.pack,
+        override,
+    ) {
+        value = withContext(Dispatchers.Default) {
+            runCatching { dotColorArgb(context, app, config.pack, override) }
+                .getOrDefault(UNKNOWN_DOT_ARG)
+        }
+    }
+    val badge = notificationBadgeCount(app)
+    Box(modifier = modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size((sizeDp * 0.52f).dp)
+                .background(Color(argb), CircleShape)
+        )
+        if (badge > 0) NotificationBadge(badge, sizeDp, Modifier.align(Alignment.TopEnd))
+    }
+}
 
+/** A neutral grey until the icon's own colour has been read. */
+private val UNKNOWN_DOT_ARG = 0xFF9E9E9E.toInt()
+
+private val GreyedOut = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 /**
  * How many notifications to show on this app, or zero for none.
  *

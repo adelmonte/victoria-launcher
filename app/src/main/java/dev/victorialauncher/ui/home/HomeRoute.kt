@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.statusBars
 import dev.victorialauncher.ui.common.LocalIconConfig
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.data.ContextMonitor
+import dev.victorialauncher.data.MusicSuggestion
 import dev.victorialauncher.data.ContextState
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
@@ -330,6 +331,9 @@ fun HomeRoute(
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
     val switchesEnabled by app.prefs.externalSwitchesEnabled.collectAsState(initial = false)
+    val musicSuggestEnabled by app.prefs.musicSuggestEnabled.collectAsState(initial = false)
+    val musicAppKeys by app.prefs.musicApps.collectAsState(initial = emptySet())
+    val musicActive by MusicSuggestion.active.collectAsState()
     var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
     // Asked again on every return, since a permission can be taken away in system settings.
     var contextPermissionTick by remember { mutableIntStateOf(0) }
@@ -811,13 +815,19 @@ fun HomeRoute(
                     favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                     shortcutSwipe = settings.shortcutSwipe,
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.
-                    favorites = if (homeEditMode || contextRules.isEmpty()) {
-                        favorites
-                    } else {
-                        // Switches left on stop counting the moment other apps are no longer allowed to flip them.
-                        val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
-                        favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
-                    },
+                    favorites = surfaceMusicApps(
+                        favorites = if (homeEditMode || contextRules.isEmpty()) {
+                            favorites
+                        } else {
+                            // Switches left on stop counting the moment other apps are no longer allowed to flip them.
+                            val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
+                            favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
+                        },
+                        musicKeys = musicAppKeys,
+                        appsByKey = appsByKey,
+                        active = musicActive && !homeEditMode,
+                        enabled = musicSuggestEnabled,
+                    ),
                     onShowOnlyWhen = { contextRuleFor = it },
                     nameOverrides = nameOverrides,
                     iconSizeDp = settings.iconSizeDp,

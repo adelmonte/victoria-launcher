@@ -148,6 +148,9 @@ private val Context.dataStore: DataStore<Preferences>
 /** Bumped only if the shape of an exported file changes, so an old one can be refused. */
 private const val EXPORT_FORMAT = 1
 
+/** Most widgets one stack (the home slot or a folder) may hold in its paged container. */
+const val MAX_STACKED_WIDGETS = 4
+
 /** [json] to write out, and whether anything belonging to the private space was left out of it. */
 data class ExportResult(val json: String, val omittedPrivateSpace: Boolean)
 
@@ -189,6 +192,12 @@ class Prefs(private val context: Context) {
         val SWIPE_FOR_SHORTCUTS = booleanPreferencesKey("swipe_for_shortcuts")
         val SHORTCUT_SWIPE = stringPreferencesKey("shortcut_swipe")
         val THEMED_ICONS = booleanPreferencesKey("themed_icons")
+        val DOTS_MODE = booleanPreferencesKey("dots_mode")
+        val USAGE_BREAKER_ENABLED = booleanPreferencesKey("usage_breaker_enabled")
+        val USAGE_BREAKER_LIMIT = intPreferencesKey("usage_breaker_limit_min")
+        val USAGE_BREAKER_APPS = stringSetPreferencesKey("usage_breaker_apps")
+        val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
+        val MUSIC_APPS = stringSetPreferencesKey("music_apps")
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
         val HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
         val HIDE_NAV_BAR = booleanPreferencesKey("hide_nav_bar")
@@ -585,6 +594,29 @@ class Prefs(private val context: Context) {
      * ordinary icon — there is nothing to derive one from.
      */
     val themedIcons: Flow<Boolean> = data.map { it[Keys.THEMED_ICONS] ?: false }.distinctUntilChanged()
+
+    /** Draw each app as a dot in its icon's dominant colour instead of the icon itself. */
+    val dotsMode: Flow<Boolean> = data.map { it[Keys.DOTS_MODE] ?: false }.distinctUntilChanged()
+
+    /** Gentle daily-limit reminder for chosen distracting apps. */
+    val usageBreakerEnabled: Flow<Boolean> =
+        data.map { it[Keys.USAGE_BREAKER_ENABLED] ?: false }.distinctUntilChanged()
+
+    /** Daily limit in minutes, shared by every tracked app. */
+    val usageBreakerLimit: Flow<Int> =
+        data.map { it[Keys.USAGE_BREAKER_LIMIT] ?: 30 }.distinctUntilChanged()
+
+    /** Package names of the apps the usage breaker watches. */
+    val usageBreakerApps: Flow<Set<String>> =
+        data.map { it[Keys.USAGE_BREAKER_APPS] ?: emptySet() }.distinctUntilChanged()
+
+    /** Surface chosen music apps at the top of the favorites while headphones are connected. */
+    val musicSuggestEnabled: Flow<Boolean> =
+        data.map { it[Keys.MUSIC_SUGGEST_ENABLED] ?: false }.distinctUntilChanged()
+
+    /** App keys of the music apps to surface when audio connects. */
+    val musicApps: Flow<Set<String>> =
+        data.map { it[Keys.MUSIC_APPS] ?: emptySet() }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -1349,8 +1381,21 @@ class Prefs(private val context: Context) {
         it.copy(nowPlaying = on)
     }
 
-    suspend fun addFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
-        it.copy(widgets = it.widgets + FolderWidget(widgetId, FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+    suspend fun addFolderWidget(folderId: String, widgetId: Int): Boolean {
+        var added = false
+        context.dataStore.edit { pref ->
+            val updated = foldersFromJson(pref[Keys.FOLDERS]).map { folder ->
+                if (folder.id != folderId) return@map folder
+                if (folder.widgets.size >= MAX_STACKED_WIDGETS || folder.widgets.any { it.id == widgetId }) {
+                    folder
+                } else {
+                    added = true
+                    folder.copy(widgets = folder.widgets + FolderWidget(widgetId, FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+                }
+            }
+            pref[Keys.FOLDERS] = foldersToJson(updated)
+        }
+        return added
     }
 
     suspend fun removeFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
@@ -1454,6 +1499,30 @@ class Prefs(private val context: Context) {
 
     suspend fun setThemedIcons(v: Boolean) {
         context.dataStore.edit { it[Keys.THEMED_ICONS] = v }
+    }
+
+    suspend fun setDotsMode(v: Boolean) {
+        context.dataStore.edit { it[Keys.DOTS_MODE] = v }
+    }
+
+    suspend fun setUsageBreakerEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.USAGE_BREAKER_ENABLED] = v }
+    }
+
+    suspend fun setUsageBreakerLimit(minutes: Int) {
+        context.dataStore.edit { it[Keys.USAGE_BREAKER_LIMIT] = minutes.coerceIn(1, 1440) }
+    }
+
+    suspend fun setUsageBreakerApps(packages: Set<String>) {
+        context.dataStore.edit { it[Keys.USAGE_BREAKER_APPS] = packages }
+    }
+
+    suspend fun setMusicSuggestEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.MUSIC_SUGGEST_ENABLED] = v }
+    }
+
+    suspend fun setMusicApps(keys: Set<String>) {
+        context.dataStore.edit { it[Keys.MUSIC_APPS] = keys }
     }
 
     suspend fun setIconShape(v: IconShape) {
@@ -1570,11 +1639,15 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { it[Keys.WIDGET_HEIGHT_DP] = v }
     }
 
-    suspend fun addWidgetId(id: Int) {
+    suspend fun addWidgetId(id: Int): Boolean {
+        var added = false
         context.dataStore.edit { pref ->
             val current = readWidgetIds(pref)
-            if (id !in current) pref.writeWidgetIds(current + id)
+            if (id in current || current.size >= MAX_STACKED_WIDGETS) return@edit
+            pref.writeWidgetIds(current + id)
+            added = true
         }
+        return added
     }
 
     suspend fun swapWidgetIds(a: Int, b: Int) {

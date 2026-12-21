@@ -17,6 +17,11 @@
          and the space can never be unlocked from here. Granted at install time, no prompt,
          and it only takes effect while this launcher holds the home role. -->
     <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
+    <!-- Granted by hand under Settings > Special app access > Usage access. Used only to
+         measure how long today a chosen distracting app has been in the foreground; nothing
+         read is stored or leaves the phone. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Asked for at the moment the clock widget is set to show what is coming up, never at
          install. Read only, and nothing read here leaves the phone: there is no internet

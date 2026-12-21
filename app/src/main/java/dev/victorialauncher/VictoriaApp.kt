@@ -4,6 +4,7 @@ package dev.victorialauncher
 import android.app.Application
 import dev.victorialauncher.data.AppRepository
 import dev.victorialauncher.data.IconPackRepository
+import dev.victorialauncher.data.MusicSuggestion
 import dev.victorialauncher.data.CrashLog
 import dev.victorialauncher.data.Prefs
 import dev.victorialauncher.widget.ClockWidgetBattery
@@ -40,6 +41,7 @@ class VictoriaApp : Application() {
         widgetHost = VictoriaAppWidgetHost(this, HOST_ID)
         // Nothing else keeps the clock widget's battery line current; see the object.
         ClockWidgetBattery.watch(this)
+        MusicSuggestion.watch(this)
     }
 
     companion object {

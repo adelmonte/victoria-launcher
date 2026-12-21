@@ -131,3 +131,36 @@ internal fun colorKeyOf(pixels: IntArray): Int {
     val hue = (Math.toDegrees(atan2(y, x)) + 360.0) % 360.0
     return (hue * 10).toInt().coerceIn(0, 3599)
 }
+
+/**
+ * A dot colour for [key]: the icon's dominant hue at a steady, readable saturation, or a grey
+ * for an icon with no colour worth the name. Kept in step with the dot's own brightness so a
+ * row of dots is legible against both light and dark wallpapers.
+ */
+internal fun dotColorArgb(key: Int): Int {
+    if (key < ACHROMATIC_BASE) {
+        val hue = key / 10f
+        return android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.62f, 0.82f))
+    }
+    val darkness = ((key - ACHROMATIC_BASE) / 1000f).coerceIn(0f, 1f)
+    val grey = ((1f - darkness) * 200f).toInt().coerceIn(60, 200)
+    return android.graphics.Color.rgb(grey, grey, grey)
+}
+
+/**
+ * [app]'s dot colour as it is shown: an icon pack's or a chosen override where there is one.
+ * Shares [colorCache] with [iconColorKeys], so a dot costs no second look at the icon.
+ */
+internal suspend fun dotColorArgb(
+    context: Context,
+    app: AppInfo,
+    iconPack: String?,
+    override: String?,
+): Int {
+    val victoriaApp = context.applicationContext as VictoriaApp
+    val cacheKey = "${app.key}|${app.componentName.className}|$iconPack|$override"
+    val key = colorCache[cacheKey] ?: runCatching {
+        iconColorKey(resolveDrawable(context, victoriaApp, app, iconPack, override))
+    }.getOrDefault(UNKNOWN_ICON_COLOR).also { colorCache[cacheKey] = it }
+    return dotColorArgb(key)
+}

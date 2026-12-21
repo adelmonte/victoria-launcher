@@ -430,7 +430,7 @@ fun VictoriaNavHost(
             return@LaunchedEffect
         }
         ClockWidgetProvider.render(context, manager, id)
-        app.prefs.addWidgetId(id)
+        if (!app.prefs.addWidgetId(id)) runCatching { app.widgetHost.deleteAppWidgetId(id) }
     }
     val welcomeSeen by app.prefs.welcomeSeen.collectAsState(initial = true)
     val hasCustomLayout by app.prefs.hasCustomLayout.collectAsState(initial = true)
@@ -689,7 +689,9 @@ fun VictoriaNavHost(
         if (result.resultCode == RESULT_OK) {
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
             // Appended rather than replacing: picking a widget now adds a page.
-            if (id != -1) scope.launch { app.prefs.addWidgetId(id) }
+            if (id != -1) scope.launch {
+                if (!app.prefs.addWidgetId(id)) app.widgetHost.deleteAppWidgetId(id)
+            }
         }
     }
 
@@ -701,7 +703,9 @@ fun VictoriaNavHost(
         folderWidgetTarget = null
         if (result.resultCode == RESULT_OK && folderId != null) {
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
-            if (id != -1) scope.launch { app.prefs.addFolderWidget(folderId, id) }
+            if (id != -1) scope.launch {
+                if (!app.prefs.addFolderWidget(folderId, id)) app.widgetHost.deleteAppWidgetId(id)
+            }
         }
     }
 
@@ -990,31 +994,7 @@ fun VictoriaNavHost(
                 //
                 // A new name every time: the font on screen is mapped from its file, so
                 // writing the next one over it garbled the text until a restart (#110).
-                onPickFontFile = { uri ->
-                    scope.launch {
-                        val path = withContext(Dispatchers.IO) {
-                            runCatching {
-                                val out = java.io.File(context.filesDir, "custom_font_${System.currentTimeMillis()}")
-                                context.contentResolver.openInputStream(uri)?.use { input ->
-                                    out.outputStream().use { input.copyTo(it) }
-                                } ?: return@runCatching null
-                                // Proves it parses before anything starts drawing with it.
-                                runCatching { android.graphics.Typeface.createFromFile(out) }
-                                    .onFailure { out.delete() }.getOrThrow()
-                                context.filesDir.listFiles()
-                                    ?.filter { it.name.startsWith("custom_font") && it != out }
-                                    ?.forEach { it.delete() }
-                                out.absolutePath
-                            }.getOrNull()
-                        }
-                        if (path == null) {
-                            Toast.makeText(context, R.string.font_custom_failed, Toast.LENGTH_SHORT).show()
-                        } else {
-                            app.prefs.setFontFile(path)
-                            app.prefs.setFont(AppFont.CUSTOM)
-                        }
-                    }
-                },
+                onPickFontFile = { uri -> scope.launch { importCustomFont(context, app, uri) } },
                 onSetDoubleTapToLock = { scope.launch { app.prefs.setDoubleTapToLock(it) } },
                 onSetEdgeSide = { scope.launch { app.prefs.setEdgeSide(it) } },
                 onSetScrubStyle = { scope.launch { app.prefs.setScrubStyle(it) } },
@@ -1346,3 +1326,35 @@ fun VictoriaNavHost(
  * from one and the rows from the other. Published together, there is no such moment.
  */
 private data class AppsAndSpace(val privateSpace: PrivateSpace, val apps: List<AppInfo>)
+
+/**
+ * Copy a font picked through the storage picker into this app's own files and select it.
+ *
+ * Copied in rather than referenced: a document URI is only as durable as the file behind it,
+ * and a font picked from Downloads would break the moment it was moved or cleaned up. A new
+ * name every time: the font on screen is mapped from its file, so writing the next one over it
+ * garbled the text until a restart (#110).
+ */
+private suspend fun importCustomFont(context: android.content.Context, app: VictoriaApp, uri: Uri) {
+    val path = withContext(Dispatchers.IO) {
+        runCatching {
+            val out = java.io.File(context.filesDir, "custom_font_${System.currentTimeMillis()}")
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                out.outputStream().use { input.copyTo(it) }
+            } ?: return@runCatching null
+            // Proves it parses before anything starts drawing with it.
+            runCatching { android.graphics.Typeface.createFromFile(out) }
+                .onFailure { out.delete() }.getOrThrow()
+            context.filesDir.listFiles()
+                ?.filter { it.name.startsWith("custom_font") && it != out }
+                ?.forEach { it.delete() }
+            out.absolutePath
+        }.getOrNull()
+    }
+    if (path == null) {
+        Toast.makeText(context, R.string.font_custom_failed, Toast.LENGTH_SHORT).show()
+    } else {
+        app.prefs.setFontFile(path)
+        app.prefs.setFont(AppFont.CUSTOM)
+    }
+}

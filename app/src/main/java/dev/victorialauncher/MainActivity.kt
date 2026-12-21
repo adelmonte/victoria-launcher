@@ -27,6 +27,11 @@ import dev.victorialauncher.service.StatusBarFader
 import dev.victorialauncher.widget.ClockWidgetProvider
 import dev.victorialauncher.ui.VictoriaNavHost
 import dev.victorialauncher.ui.common.IconConfig
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import dev.victorialauncher.ui.common.UsageNudge
 import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import dev.victorialauncher.ui.theme.widgetTypeface
@@ -134,6 +139,7 @@ class MainActivity : ComponentActivity() {
             val iconPackPackage by app.prefs.iconPackPackage.collectAsState(initial = null)
             val iconOverrides by app.prefs.iconOverrides.collectAsState(initial = emptyMap())
             val showAppIcons by app.prefs.showAppIcons.collectAsState(initial = true)
+            val dotsMode by app.prefs.dotsMode.collectAsState(initial = false)
             val themedIcons by app.prefs.themedIcons.collectAsState(initial = false)
             val notificationBadges by app.prefs.notificationBadges.collectAsState(initial = false)
             val notificationPreviews by app.prefs.notificationPreviews.collectAsState(initial = false)
@@ -144,6 +150,7 @@ class MainActivity : ComponentActivity() {
                 iconPackPackage,
                 iconOverrides,
                 showAppIcons,
+                dotsMode,
                 themedIcons,
                 notificationBadges,
                 notificationPreviews,
@@ -155,6 +162,7 @@ class MainActivity : ComponentActivity() {
                     pack = iconPackPackage,
                     overrides = iconOverrides,
                     showIcons = showAppIcons,
+                    dots = dotsMode,
                     themed = themedIcons,
                     notificationBadges = notificationBadges,
                     notificationPreviews = notificationPreviews,
@@ -166,7 +174,8 @@ class MainActivity : ComponentActivity() {
 
             VictoriaTheme(font = font, fontFile = fontFile) {
                 CompositionLocalProvider(LocalIconConfig provides iconConfig) {
-                    VictoriaNavHost(
+                    Box(Modifier.fillMaxSize()) {
+                        VictoriaNavHost(
                         app = app,
                         homeIntentTick = homeIntentTick,
                         typedToSearch = typedToSearch,
@@ -179,6 +188,11 @@ class MainActivity : ComponentActivity() {
                         onPeekStatusBar = { if (peekSeconds > 0) statusBarPeek = true },
                         onAppListVisibleChange = { appListOpen = it },
                     )
+                        UsageNudge(
+                            app = app,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                        )
+                    }
                 }
             }
         }
