@@ -1079,7 +1079,7 @@ class Prefs(private val context: Context) {
      * letting go anywhere else closes the list.
      */
     val releaseToLaunch: Flow<Boolean> =
-        data.map { it[Keys.RELEASE_TO_LAUNCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.RELEASE_TO_LAUNCH] ?: true }.distinctUntilChanged()
 
     /** Whether resting a finger on a letter walks the list on through that letter's apps. */
     val holdScroll: Flow<Boolean> =
