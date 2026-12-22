@@ -387,8 +387,9 @@ fun HomeRoute(
     val nowPlaying by NowPlayingBus.state.collectAsState()
     val listenerGranted = remember(homeIntentTick) { isListenerEnabled(context) }
     // Don't reserve the block (or its padding) unless there is something to render:
-    // no live session means the whole thing collapses, padding included.
-    val nowPlayingHasContent = settings.nowPlayingEnabled && (!listenerGranted || nowPlaying != null)
+    // no live session means the whole thing collapses, padding included. The permission
+    // prompt lives in Settings, so a missing grant no longer leaves an empty card on home.
+    val nowPlayingHasContent = settings.nowPlayingEnabled && listenerGranted && nowPlaying != null
     // While the band is being edited the live value wins; otherwise a range the user set by
     // hand wins over the measured favorites, which is what makes it stop following them.
     var bandEditMode by remember { mutableStateOf(false) }

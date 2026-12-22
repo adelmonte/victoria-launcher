@@ -2041,13 +2041,12 @@ private fun FolderRow(
                     key(widget.id) { FolderWidgetBlock(folder.id, widget, widgetActions, controlsInset) }
                 }
                 if (folder.nowPlaying) {
-                    // Shown even when silent: it was put here on purpose, and an Audio folder
-                    // that opens without it looks like it lost it.
+                    // Only while a live session exists; stopping it through the card or from
+                    // the player collapses it away instead of leaving an empty placeholder.
                     val context = LocalContext.current
                     NowPlayingWidget(
                         contentColor = contentColor,
                         alignment = alignment,
-                        showPlaceholder = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(controlsInset)
