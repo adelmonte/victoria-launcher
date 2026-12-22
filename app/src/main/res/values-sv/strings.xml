@@ -163,6 +163,9 @@
     <string name="settings_always_show_az">Visa alltid A-Z</string>
     <string name="settings_show_alphabet">Visa A-Z i applistan</string>
     <string name="applist_search_web">Sök på webben efter \"%1$s\"</string>
+    <string name="applist_voice_search">Google röstsökning</string>
+    <string name="applist_song_search">Sök efter en låt</string>
+    <string name="applist_google_unavailable">Google-appen är inte tillgänglig</string>
     <string name="settings_web_search">Erbjud en webbsökning</string>
     <string name="settings_web_search_detail">När inget i listan matchar det du skrev, erbjuder en rad orden till din webbläsare. Ingenting skickas någonstans om du inte trycker på den.</string>
     <string name="settings_swipe_up_search">Svep uppåt öppnar sökfunktionen</string>

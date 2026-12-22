@@ -150,6 +150,9 @@
     <string name="settings_always_show_az">Erakutsi beti A-Z</string>
     <string name="settings_show_alphabet">Erakutsi A-Z aplikazioen zerrendan</string>
     <string name="applist_search_web">Bilatu «%1$s» sarean</string>
+    <string name="applist_voice_search">Google ahots bidezko bilaketa</string>
+    <string name="applist_song_search">Abesti bat bilatu</string>
+    <string name="applist_google_unavailable">Google aplikazioa ez dago erabilgarri</string>
     <string name="settings_web_search">Eskaini sareko bilaketa</string>
     <string name="settings_web_search_detail">Zerrendako ezer idatzi duzunarekin bat ez datorrenean, errenkada batek hitzak zure nabigatzaileari eskaintzen dizkio. Ez da ezer inora bidaltzen hura sakatu ezean</string>
     <string name="settings_swipe_up_search">Gora pasatzeak bilaketa irekitzen du</string>

@@ -162,6 +162,9 @@
     <string name="settings_always_show_az">Ĉiam montri A-Z</string>
     <string name="settings_show_alphabet">Montri A-Z en aplikaĵlisto</string>
     <string name="applist_search_web">Serĉi en la reto \"%1$s\"</string>
+    <string name="applist_voice_search">Google voĉa serĉo</string>
+    <string name="applist_song_search">Serĉi kanton</string>
+    <string name="applist_google_unavailable">Google-a aplikaĵo ne haveblas</string>
     <string name="settings_web_search">Proponi retan serĉon</string>
     <string name="settings_web_search_detail">Kiam nenio en la listo kongruas kun tio, kion vi tajpis, vico ofertas la vortojn al via retumilo. Nenio estas sendita ien krom se vi frapetas ĝin</string>
     <string name="settings_swipe_up_search">Suprenglitado malfermas la serĉon</string>

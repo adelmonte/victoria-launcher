@@ -142,6 +142,9 @@
     <string name="settings_always_show_az">Zawsze pokazuj A–Z</string>
     <string name="settings_show_alphabet">Pokaż A–Z na liście aplikacji</string>
     <string name="applist_search_web">Szukaj w internecie „%1$s”</string>
+    <string name="applist_voice_search">Wyszukiwanie głosowe Google</string>
+    <string name="applist_song_search">Wyszukaj piosenkę</string>
+    <string name="applist_google_unavailable">Aplikacja Google jest niedostępna</string>
     <string name="settings_web_search">Oferuj wyszukiwanie w internecie</string>
     <string name="settings_web_search_detail">Gdy nic na liście nie pasuje do wpisanego tekstu, wiersz pozwala przekazać zapytanie do przeglądarki. Nic nie jest wysyłane nigdzie, dopóki w to nie stukniesz</string>
     <string name="settings_swipe_up_search">Przesunięcie w górę otwiera wyszukiwanie</string>

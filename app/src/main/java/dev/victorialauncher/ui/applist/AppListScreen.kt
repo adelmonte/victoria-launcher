@@ -29,7 +29,12 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.IconButton
+import android.content.Context
+import android.content.Intent
+import android.speech.RecognizerIntent
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.Column
@@ -1336,6 +1341,8 @@ fun AppListScreen(
         val onSearchGo: () -> Unit = {
             val first = displayModel.rows.filterIsInstance<AppListRow.Entry>().firstOrNull()
             when {
+                matchingTags.size > 1 -> tagChoice = matchingTags
+                matchingTags.size == 1 -> addTagAndClear(matchingTags[0])
                 first != null -> onLaunch(first.app)
                 webSearchFallback && displayModel.rows.isEmpty() && query.isNotBlank() ->
                     onWebSearch(query.trim())
@@ -1349,10 +1356,8 @@ fun AppListScreen(
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
-                stripSide = stripSide,
-                showAlphabet = showAlphabet,
-                stripInset = stripInset,
                 onGo = onSearchGo,
+                onDismiss = onDismiss,
                 tags = tagOptions,
                 selectedTags = selectedTags,
                 onToggleTag = toggleTag,
@@ -1698,10 +1703,8 @@ fun AppListScreen(
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
-                stripSide = stripSide,
-                showAlphabet = showAlphabet,
-                stripInset = stripInset,
                 onGo = onSearchGo,
+                onDismiss = onDismiss,
                 atBottom = true,
                 tags = tagOptions,
                 selectedTags = selectedTags,
@@ -2203,17 +2206,44 @@ private fun FolderListRow(
     }
 }
 
+private const val GOOGLE_APP_PACKAGE = "com.google.android.googlequicksearchbox"
+
+private fun startGoogleIntent(context: Context, intents: List<Intent>): Boolean {
+    for (intent in intents) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(intent) }.isSuccess) return true
+    }
+    return false
+}
+
+private fun launchGoogleVoiceSearch(context: Context): Boolean = startGoogleIntent(
+    context,
+    listOf(
+        Intent().setClassName(GOOGLE_APP_PACKAGE, "$GOOGLE_APP_PACKAGE.VoiceSearchActivity"),
+        Intent("$GOOGLE_APP_PACKAGE.VOICE_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
+        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.applist_search)),
+    ),
+)
+
+private fun launchGoogleSongSearch(context: Context): Boolean = startGoogleIntent(
+    context,
+    listOf(
+        Intent("$GOOGLE_APP_PACKAGE.MUSIC_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
+        Intent("$GOOGLE_APP_PACKAGE.action.SONG_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
+        Intent().setClassName(GOOGLE_APP_PACKAGE, "$GOOGLE_APP_PACKAGE.MusicSearchActivity"),
+    ),
+)
+
 /** The app list's own search box, styled against the wallpaper rather than a surface. */
 @Composable
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     contentColor: Color,
-    /** The edges the strip may occupy, so the field keeps clear of the same ones the list does. */
-    stripSide: EdgeSide,
-    showAlphabet: Boolean,
-    stripInset: Dp,
     onGo: () -> Unit,
+    onDismiss: () -> Unit,
     tags: List<String> = emptyList(),
     selectedTags: List<String> = emptyList(),
     onToggleTag: (String) -> Unit = {},
@@ -2234,6 +2264,7 @@ private fun SearchField(
     // screen, leaves the cursor after it rather than in front (#224).
     var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
     val value = if (field.text == query) field else TextFieldValue(query, TextRange(query.length))
+    val context = LocalContext.current
     OutlinedTextField(
         value = value,
         onValueChange = {
@@ -2267,6 +2298,32 @@ private fun SearchField(
                     iconSizeDp = iconSizeDp,
                     onSetTagApps = onSetTagApps,
                 )
+                IconButton(onClick = {
+                    if (launchGoogleVoiceSearch(context)) {
+                        onDismiss()
+                    } else {
+                        Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                    }
+                }) {
+                    Icon(
+                        Icons.Filled.Mic,
+                        contentDescription = stringResource(R.string.applist_voice_search),
+                        tint = contentColor.copy(alpha = 0.7f),
+                    )
+                }
+                IconButton(onClick = {
+                    if (launchGoogleSongSearch(context)) {
+                        onDismiss()
+                    } else {
+                        Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                    }
+                }) {
+                    Icon(
+                        Icons.Filled.MusicNote,
+                        contentDescription = stringResource(R.string.applist_song_search),
+                        tint = contentColor.copy(alpha = 0.7f),
+                    )
+                }
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }) {
                         Icon(
@@ -2308,13 +2365,7 @@ private fun SearchField(
             )
             .fillMaxWidth()
             .padding(
-                // Lines up with the rows' own inset instead of hugging the screen edge, and
-                // clears the A-Z strip on whichever side it occupies.
-                // Only what the strip actually occupies. The extra 20dp a side matched the
-                // rows, but a field is not a row: it left the box noticeably narrower than the
-                // names under it, which is what reads as the search bar being off to one side.
-                start = if (stripSide != EdgeSide.RIGHT) stripInset else 8.dp,
-                end = if (stripSide != EdgeSide.LEFT) stripInset else 8.dp,
+                // Edge to edge: the field is the search surface, not a card inset from it.
                 top = if (atBottom) 8.dp else 12.dp,
                 bottom = if (atBottom) 12.dp else 8.dp,
             ),

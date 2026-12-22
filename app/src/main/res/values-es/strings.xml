@@ -320,6 +320,9 @@
     <string name="settings_ripple_stiffness">Fuerza de seguimiento</string>
     <string name="settings_ripple_reset">Restablecer la onda a los valores predeterminados</string>
     <string name="applist_search_web">Buscar «%1$s» en la web</string>
+    <string name="applist_voice_search">Búsqueda por voz de Google</string>
+    <string name="applist_song_search">Buscar una canción</string>
+    <string name="applist_google_unavailable">Aplicación de Google no disponible</string>
     <string name="settings_web_search">Ofrecer búsqueda web</string>
     <string name="settings_web_search_detail">Cuando nada de la lista coincide con lo escrito, una fila ofrece las palabras a tu navegador. No se envía nada a menos que la toques</string>
     <string name="settings_swipe_up_search">Deslizar hacia arriba abre la búsqueda</string>

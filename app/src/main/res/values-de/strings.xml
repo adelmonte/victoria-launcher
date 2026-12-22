@@ -294,6 +294,9 @@
     <string name="az_visibility_landscape">Im Querformat</string>
     <string name="az_visibility_always">Immer</string>
     <string name="applist_search_web">Im Web nach „%1$s“ suchen</string>
+    <string name="applist_voice_search">Google-Sprachsuche</string>
+    <string name="applist_song_search">Nach einem Lied suchen</string>
+    <string name="applist_google_unavailable">Google-App nicht verfügbar</string>
     <string name="settings_web_search">Websuche anbieten</string>
     <string name="settings_web_search_detail">Wenn nichts in der Liste zu deiner Eingabe passt, bietet eine Zeile die Wörter deinem Browser an. Nichts wird gesendet, außer du tippst darauf</string>
     <string name="settings_swipe_up_search">Nach oben wischen öffnet die Suche</string>

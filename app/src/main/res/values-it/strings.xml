@@ -163,6 +163,9 @@
     <string name="settings_always_show_az">Mostra sempre la barra A-Z</string>
     <string name="settings_show_alphabet">Mostra la barra A-Z nell’elenco delle app</string>
     <string name="applist_search_web">Cerca sul web \"%1$s\"</string>
+    <string name="applist_voice_search">Ricerca vocale Google</string>
+    <string name="applist_song_search">Cerca una canzone</string>
+    <string name="applist_google_unavailable">App Google non disponibile</string>
     <string name="settings_web_search">Suggerisci una ricerca sul web</string>
     <string name="settings_web_search_detail">Se non ci sono risultati nell’elenco, compare l’opzione per cercare nel browser. Il testo viene inviato solo se tocchi quella voce.</string>
     <string name="settings_swipe_up_search">Scorri verso l’alto per aprire la ricerca</string>

@@ -163,6 +163,9 @@
     <string name="settings_always_show_az">Dangos A-Z bob amser</string>
     <string name="settings_show_alphabet">Dangos A-Z yn y rhestr apiau</string>
     <string name="applist_search_web">Chwiliwch y we am \"%1$s\"</string>
+    <string name="applist_voice_search">Chwilio llais Google</string>
+    <string name="applist_song_search">Chwilio am gân</string>
+    <string name="applist_google_unavailable">Nid yw ap Google ar gael</string>
     <string name="settings_web_search">Cynnig chwiliad gwe</string>
     <string name="settings_web_search_detail">Pan nad oes dim yn y rhestr yn cyfateb i\'r hyn a deipiwyd gennych, mae rhes yn cynnig y geiriau i\'ch porwr. Nid oes dim yn cael ei anfon i unrhyw le oni bai eich bod chi\'n ei dapio</string>
     <string name="settings_swipe_up_search">Mae llusgo i fyny yn agor y chwiliad</string>

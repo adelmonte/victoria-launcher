@@ -310,6 +310,9 @@
     <string name="settings_ripple_stiffness">Сила следования</string>
     <string name="settings_ripple_reset">Сбросить рябь по умолчанию</string>
     <string name="applist_search_web">Искать «%1$s» в интернете</string>
+    <string name="applist_voice_search">Голосовой поиск Google</string>
+    <string name="applist_song_search">Найти песню</string>
+    <string name="applist_google_unavailable">Приложение Google недоступно</string>
     <string name="settings_web_search">Предлагать поиск в интернете</string>
     <string name="settings_web_search_detail">Если в списке ничего не совпадает с введённым, строка предложит передать слова браузеру. Ничего не отправляется, пока вы её не коснётесь</string>
     <string name="settings_swipe_up_search">Свайп вверх открывает поиск</string>

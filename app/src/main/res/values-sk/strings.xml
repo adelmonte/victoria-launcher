@@ -163,6 +163,9 @@
     <string name="settings_always_show_az">Vždy zobraziť od A po Z</string>
     <string name="settings_show_alphabet">Zobraziť A-Z v zozname aplikácií</string>
     <string name="applist_search_web">Hľadať „%1$s“ na webe</string>
+    <string name="applist_voice_search">Hlasové vyhľadávanie Google</string>
+    <string name="applist_song_search">Vyhľadať pieseň</string>
+    <string name="applist_google_unavailable">Aplikácia Google nie je dostupná</string>
     <string name="settings_web_search">Ponúknite vyhľadávanie na webe</string>
     <string name="settings_web_search_detail">Keď nič v zozname nezodpovedá tomu, čo ste zadali, riadok ponúkne slová vášmu prehliadaču. Nič sa nikam neodosiela, pokiaľ na to neklepnete</string>
     <string name="settings_swipe_up_search">Potiahnutím nahor sa otvorí vyhľadávanie</string>

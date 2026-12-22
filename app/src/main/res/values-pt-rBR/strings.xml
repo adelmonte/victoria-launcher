@@ -161,6 +161,9 @@
     <string name="settings_always_show_az">Sempre mostrar A-Z</string>
     <string name="settings_show_alphabet">Mostrar A-Z na lista de apps</string>
     <string name="applist_search_web">Pesquisar na web por \"%1$s\"</string>
+    <string name="applist_voice_search">Pesquisa por voz do Google</string>
+    <string name="applist_song_search">Pesquisar uma música</string>
+    <string name="applist_google_unavailable">Aplicativo Google indisponível</string>
     <string name="settings_web_search">Oferecer pesquisa na web</string>
     <string name="settings_web_search_detail">Quando nada na lista corresponde ao que você digitou, uma linha oferece enviar as palavras ao seu navegador. Nada é enviado a lugar nenhum a menos que você toque nela</string>
     <string name="settings_swipe_up_search">Deslizar para cima abre a pesquisa</string>
