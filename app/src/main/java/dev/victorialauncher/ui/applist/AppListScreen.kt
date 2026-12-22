@@ -377,6 +377,7 @@ fun AppListScreen(
             .sortedBy { it.lowercase(Locale.ROOT) }
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
+    var tagChoice by remember { mutableStateOf(emptyList<String>()) }
     val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
     val toggleTag: (String) -> Unit = { tag ->
         selectedTags = if (selectedTags.any { it.equals(tag, ignoreCase = true) }) {
@@ -384,6 +385,11 @@ fun AppListScreen(
         } else {
             selectedTags + tag
         }
+    }
+    val addTagAndClear: (String) -> Unit = { tag ->
+        if (selectedTags.none { it.equals(tag, ignoreCase = true) }) selectedTags = selectedTags + tag
+        onQueryChange("")
+        tagChoice = emptyList()
     }
     val applyTags: (List<String>) -> Unit = { tags ->
         val valid = tagOptions.map { it.lowercase(Locale.ROOT) }.toSet()
@@ -396,8 +402,36 @@ fun AppListScreen(
             parseSearchTags(value).any { it.equals(tag, ignoreCase = true) }
         }.keys
     }
+    val installedKeys = remember(allApps) { allApps.map { it.key }.toSet() }
+    val matchingTags = remember(query, tagOptions, searchTags, installedKeys, searchEnabled) {
+        val term = query.trim()
+        if (!searchEnabled || term.isEmpty()) {
+            emptyList()
+        } else {
+            val nonEmpty = tagOptions.filter { tag ->
+                searchTags.any { (key, value) ->
+                    key in installedKeys &&
+                        parseSearchTags(value).any { it.equals(tag, ignoreCase = true) }
+                }
+            }
+            matchSearchTags(term, nonEmpty)
+        }
+    }
+    LaunchedEffect(query, matchingTags) {
+        val term = query.trim()
+        if (
+            term.isNotEmpty() &&
+            matchingTags.size == 1 &&
+            matchingTags[0].equals(term, ignoreCase = true)
+        ) {
+            addTagAndClear(matchingTags[0])
+        }
+    }
     LaunchedEffect(visible) {
-        if (!visible) selectedTags = emptyList()
+        if (!visible) {
+            selectedTags = emptyList()
+            tagChoice = emptyList()
+        }
     }
     BackHandler(enabled = visible && selectedTags.isNotEmpty()) {
         selectedTags = emptyList()
@@ -1443,6 +1477,43 @@ fun AppListScreen(
                 )
             },
         ) {
+            if (searching && query.isNotBlank() && matchingTags.isNotEmpty()) {
+                item(key = "tagmatch") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (matchingTags.size == 1) {
+                                    addTagAndClear(matchingTags[0])
+                                } else {
+                                    tagChoice = matchingTags
+                                }
+                            }
+                            .padding(horizontal = 24.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Filled.Label,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                matchingTags.joinToString(", "),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                stringResource(R.string.applist_filter_tags),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                            )
+                        }
+                    }
+                }
+            }
+
             if (searching && webSearchFallback && displayModel.rows.isEmpty()) {
                 item(key = "websearch") {
                     val term = query.trim()
@@ -1733,6 +1804,30 @@ fun AppListScreen(
         }
       }
     }
+    }
+    tagChoice.takeIf { it.isNotEmpty() }?.let { choices ->
+        AlertDialog(
+            onDismissRequest = { tagChoice = emptyList() },
+            title = { Text(stringResource(R.string.applist_tags)) },
+            text = {
+                Column {
+                    choices.forEach { tag ->
+                        TextButton(
+                            onClick = { addTagAndClear(tag) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(tag, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { tagChoice = emptyList() }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 

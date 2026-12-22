@@ -578,4 +578,7 @@
         <item quantity="one">%1$d sciigo</item>
         <item quantity="other">%1$d sciigoj</item>
     </plurals>
+    <string name="settings_tags_detail">Krei etikedojn kaj elekti, kiujn aplikaĵojn ili montras</string>
+    <string name="tags_empty">Ankoraŭ neniuj etikedoj. Frapetu + por krei unu.</string>
+    <string name="tags_app_count">%1$d aplikaĵoj</string>
 </resources>

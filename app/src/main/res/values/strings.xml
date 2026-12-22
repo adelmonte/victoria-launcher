@@ -593,4 +593,7 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="settings_tags_detail">Create tags and choose which apps they show</string>
+    <string name="tags_empty">No tags yet. Tap + to create one.</string>
+    <string name="tags_app_count">%1$d apps</string>
 </resources>

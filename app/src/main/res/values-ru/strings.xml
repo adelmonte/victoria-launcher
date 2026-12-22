@@ -586,5 +586,8 @@
         <item quantity="many">%1$d уведомлений</item>
         <item quantity="other">%1$d уведомления</item>
     </plurals>
+    <string name="settings_tags_detail">Создавайте теги и выбирайте, какие приложения они показывают</string>
+    <string name="tags_empty">Тегов пока нет. Нажмите +, чтобы создать.</string>
+    <string name="tags_app_count">%1$d приложений</string>
 </resources>
 

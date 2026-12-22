@@ -27,4 +27,16 @@ class TagFilterTest {
     fun `no selected tags matches everything`() {
         assertTrue(searchTagsMatch(null, emptyList()))
     }
+
+    @Test
+    fun `query matches tags by exact prefix or substring`() {
+        val tags = listOf("Work", "Workout", "Network", "Games")
+        assertEquals(listOf("Work"), matchSearchTags("work", tags))
+        assertEquals(listOf("Work", "Workout"), matchSearchTags("WO", tags))
+        assertEquals(listOf("Network"), matchSearchTags("net", tags))
+        assertEquals(listOf("Network"), matchSearchTags("ork", listOf("Network")))
+        assertEquals(emptyList<String>(), matchSearchTags("", tags))
+        assertEquals(emptyList<String>(), matchSearchTags("  ", tags))
+        assertEquals(emptyList<String>(), matchSearchTags("zzz", tags))
+    }
 }

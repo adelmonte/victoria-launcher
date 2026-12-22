@@ -602,4 +602,7 @@
         <item quantity="many">%1$d hysbysiad</item>
         <item quantity="other">%1$d hysbysiad</item>
     </plurals>
+    <string name="settings_tags_detail">Creu tagiau a dewis pa apiau maen nhw’n eu dangos</string>
+    <string name="tags_empty">Dim tagiau eto. Tapiwch + i greu un.</string>
+    <string name="tags_app_count">%1$d apiau</string>
 </resources>

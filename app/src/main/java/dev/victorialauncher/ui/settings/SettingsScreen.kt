@@ -318,7 +318,7 @@ fun SettingsScreen(
     lockGestureReady: Boolean,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAppInfo: () -> Unit,
-    onOpenHiddenApps: () -> Unit,
+    onOpenPage: (String) -> Unit,
     /** Whether this launcher is the one the system opens on HOME. */
     isDefaultLauncher: Boolean,
     onOpenHomeSettings: () -> Unit,
@@ -326,7 +326,6 @@ fun SettingsScreen(
     /** Only meaningful while the favorites are the computed ones. */
     frequentExcludedVisible: Boolean,
     onOpenFrequentExcluded: () -> Unit,
-    onOpenFavorites: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -591,6 +590,13 @@ fun SettingsScreen(
         },
 
         // ---- App list ----
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.applist_tags), "tags labels group apps") {
+            BackupRow(
+                label = stringResource(R.string.applist_tags),
+                detail = stringResource(R.string.settings_tags_detail),
+                onClick = { onOpenPage("tags") },
+            )
+        },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar), "search") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_search_bar),
@@ -1116,7 +1122,7 @@ fun SettingsScreen(
             BackupRow(
                 label = stringResource(R.string.settings_favorites),
                 detail = stringResource(R.string.settings_favorites_detail),
-                onClick = onOpenFavorites,
+                onClick = { onOpenPage("favorites") },
             )
         },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_compact_tap), "tap area accidental launch empty") {
@@ -1188,7 +1194,7 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_hidden_apps),
                 detail = if (hiddenCount == 0) stringResource(R.string.settings_hidden_none)
                     else stringResource(R.string.settings_hidden_count, hiddenCount),
-                onClick = onOpenHiddenApps,
+                onClick = { onOpenPage("settings/hidden") },
             )
         },
     ).filter { it.visible }

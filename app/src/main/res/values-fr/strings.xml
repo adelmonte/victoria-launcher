@@ -582,4 +582,7 @@
         <item quantity="one">%1$d notification</item>
         <item quantity="other">%1$d notifications</item>
     </plurals>
+    <string name="settings_tags_detail">Créez des étiquettes et choisissez les applications qu’elles affichent</string>
+    <string name="tags_empty">Aucune étiquette. Appuyez sur + pour en créer une.</string>
+    <string name="tags_app_count">%1$d applications</string>
 </resources>

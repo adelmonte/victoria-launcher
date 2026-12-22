@@ -543,4 +543,7 @@
         <item quantity="one">%1$d jakinarazpen</item>
         <item quantity="other">%1$d jakinarazpen</item>
     </plurals>
+    <string name="settings_tags_detail">Sortu etiketak eta aukeratu zein aplikazio erakusten dituzten</string>
+    <string name="tags_empty">Oraindik ez dago etiketarik. Sakatu + bat sortzeko.</string>
+    <string name="tags_app_count">%1$d aplikazio</string>
 </resources>

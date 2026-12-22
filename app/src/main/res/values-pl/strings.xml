@@ -589,4 +589,7 @@
         <item quantity="many">%1$d powiadomień</item>
         <item quantity="other">%1$d powiadomienia</item>
     </plurals>
+    <string name="settings_tags_detail">Twórz tagi i wybieraj, które aplikacje pokazują</string>
+    <string name="tags_empty">Brak tagów. Dotknij +, aby utworzyć.</string>
+    <string name="tags_app_count">%1$d aplikacji</string>
 </resources>

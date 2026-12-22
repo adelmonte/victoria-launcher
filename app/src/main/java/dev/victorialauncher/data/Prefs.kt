@@ -1523,6 +1523,86 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /**
+     * Creates or edits a tag from the Tags settings screen. When [previousName] is a different
+     * tag, the old tag is renamed away from every app and saved tag folder; when the target
+     * name already exists its apps are merged in rather than dropped.
+     */
+    suspend fun saveTag(previousName: String, name: String, appKeys: Set<String>) {
+        val tag = name.trim()
+        if (tag.isEmpty()) return
+        val renamedFrom = previousName.trim()
+            .takeIf { it.isNotEmpty() && !it.equals(tag, ignoreCase = true) }
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            val existingWithTarget = map.filterValues { value ->
+                value.split(',', ';').map { it.trim() }.any { it.equals(tag, ignoreCase = true) }
+            }.keys
+            val replaceExisting = previousName.isNotBlank() && renamedFrom == null
+            val selected = if (replaceExisting) {
+                appKeys.toSet()
+            } else {
+                appKeys.toSet() + existingWithTarget
+            }
+            val keys = map.keys + selected + existingWithTarget
+            keys.forEach { key ->
+                val existing = map[key].orEmpty()
+                    .split(',', ';')
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                val rest = existing.filterNot { current ->
+                    current.equals(tag, ignoreCase = true) ||
+                        (renamedFrom != null && current.equals(renamedFrom, ignoreCase = true))
+                }
+                val updated = if (key in selected) rest + tag else rest
+                if (updated.isEmpty()) {
+                    map.remove(key)
+                } else {
+                    map[key] = updated.joinToString(", ")
+                }
+            }
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+            if (renamedFrom != null) {
+                val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS]).map { folder ->
+                    folder.copy(
+                        tags = folder.tags
+                            .map { if (it.equals(renamedFrom, ignoreCase = true)) tag else it }
+                            .distinctBy { it.lowercase(Locale.ROOT) },
+                    )
+                }
+                pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+            }
+        }
+    }
+
+    /** Removes a tag from every app and saved tag folder. */
+    suspend fun deleteTag(name: String) {
+        val tag = name.trim()
+        if (tag.isEmpty()) return
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            map.keys.toList().forEach { key ->
+                val existing = map[key].orEmpty()
+                    .split(',', ';')
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                val updated = existing.filterNot { it.equals(tag, ignoreCase = true) }
+                if (updated.isEmpty()) {
+                    map.remove(key)
+                } else {
+                    map[key] = updated.joinToString(", ")
+                }
+            }
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+            val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS])
+                .map { folder ->
+                    folder.copy(tags = folder.tags.filterNot { it.equals(tag, ignoreCase = true) })
+                }
+                .filter { it.tags.isNotEmpty() }
+            pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+        }
+    }
+
     suspend fun saveTagFolder(name: String, tags: List<String>) {
         val cleanedName = name.trim()
         val cleanedTags = tags

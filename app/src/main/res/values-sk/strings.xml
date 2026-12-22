@@ -588,4 +588,7 @@
         <item quantity="many">%1$d oznámenia</item>
         <item quantity="other">%1$d oznámení</item>
     </plurals>
+    <string name="settings_tags_detail">Vytvárajte štítky a vyberte, ktoré aplikácie zobrazujú</string>
+    <string name="tags_empty">Zatiaľ žiadne štítky. Ťuknutím na + vytvorte jeden.</string>
+    <string name="tags_app_count">%1$d aplikácií</string>
 </resources>

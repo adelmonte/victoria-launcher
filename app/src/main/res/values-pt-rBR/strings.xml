@@ -576,4 +576,7 @@
         <item quantity="one">%1$d notificação</item>
         <item quantity="other">%1$d notificações</item>
     </plurals>
+    <string name="settings_tags_detail">Crie tags e escolha quais apps eles mostram</string>
+    <string name="tags_empty">Nenhuma tag ainda. Toque em + para criar uma.</string>
+    <string name="tags_app_count">%1$d apps</string>
 </resources>

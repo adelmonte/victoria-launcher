@@ -404,6 +404,20 @@ fun AppListModel.withSettingsMark(): AppListModel =
 internal fun parseSearchTags(raw: String?): List<String> =
     raw.orEmpty().split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
 
+/**
+ * Tags a query names: an exact name wins over longer prefix matches, then prefix matches,
+ * then substring matches. Empty input or no match returns nothing.
+ */
+internal fun matchSearchTags(query: String, tags: Collection<String>): List<String> {
+    val term = query.trim()
+    if (term.isEmpty()) return emptyList()
+    val exact = tags.filter { it.equals(term, ignoreCase = true) }
+    if (exact.isNotEmpty()) return exact
+    val prefix = tags.filter { it.startsWith(term, ignoreCase = true) }
+    if (prefix.isNotEmpty()) return prefix
+    return tags.filter { it.contains(term, ignoreCase = true) }
+}
+
 /** Whether an app carries every one of [selected], comparing tags without regard to case. */
 internal fun searchTagsMatch(raw: String?, selected: Collection<String>): Boolean {
     if (selected.isEmpty()) return true

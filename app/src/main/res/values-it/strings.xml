@@ -578,4 +578,7 @@
         <item quantity="one">%1$d notifica</item>
         <item quantity="other">%1$d notifiche</item>
     </plurals>
+    <string name="settings_tags_detail">Crea etichette e scegli quali app mostrano</string>
+    <string name="tags_empty">Ancora nessuna etichetta. Tocca + per crearne una.</string>
+    <string name="tags_app_count">%1$d app</string>
 </resources>

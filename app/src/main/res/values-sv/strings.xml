@@ -578,4 +578,7 @@
         <item quantity="one">%1$d avisering</item>
         <item quantity="other">%1$d aviseringar</item>
     </plurals>
+    <string name="settings_tags_detail">Skapa taggar och välj vilka appar de visar</string>
+    <string name="tags_empty">Inga taggar än. Tryck på + för att skapa en.</string>
+    <string name="tags_app_count">%1$d appar</string>
 </resources>

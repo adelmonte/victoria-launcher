@@ -94,6 +94,7 @@ import dev.victorialauncher.ui.settings.HiddenAppsScreen
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import dev.victorialauncher.ui.settings.ManageFavoritesScreen
 import dev.victorialauncher.ui.settings.SettingsScreen
+import dev.victorialauncher.ui.settings.TagsScreen
 import dev.victorialauncher.ui.theme.rememberContentColor
 import dev.victorialauncher.widget.ClockWidgetProvider
 import dev.victorialauncher.widget.WidgetPickerActivity
@@ -334,6 +335,7 @@ fun VictoriaNavHost(
         if (favoriteKeys.isNotEmpty()) app.prefs.markFavoritesEverSet()
     }
     val nameOverrides by app.prefs.nameOverrides.collectAsState(initial = emptyMap())
+    val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
     val iconSizeDp by app.prefs.iconSizeDp.collectAsState(initial = 56)
     val labelSizeSp by app.prefs.labelSizeSp.collectAsState(initial = 16)
     val itemSpacingDp by app.prefs.itemSpacingDp.collectAsState(initial = 10)
@@ -1071,7 +1073,7 @@ fun VictoriaNavHost(
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 },
-                onOpenHiddenApps = { navController.navigate("settings/hidden") },
+                onOpenPage = { route -> navController.navigate(route) },
                 // Asked again whenever the launcher is returned to, since changing it is the
                 // whole point of the row and the answer changes outside this app.
                 isDefaultLauncher = remember(homeIntentTick, settingsTick) {
@@ -1097,13 +1099,26 @@ fun VictoriaNavHost(
                 frequentExcludedCount = frequentExcluded.size,
                 frequentExcludedVisible = favoritesSource == FavoritesSource.FREQUENT,
                 onOpenFrequentExcluded = { navController.navigate("settings/frequentexcluded") },
-                onOpenFavorites = { navController.navigate("favorites") },
                 onOpenNotificationSettings = {
                     context.startActivity(
                         Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable("tags") {
+            TagsScreen(
+                allApps = allApps,
+                searchTags = searchTags,
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onSaveTag = { previousName, name, keys ->
+                    scope.launch { app.prefs.saveTag(previousName, name, keys) }
+                },
+                onDeleteTag = { name -> scope.launch { app.prefs.deleteTag(name) } },
                 onBack = { navController.popBackStack() },
             )
         }

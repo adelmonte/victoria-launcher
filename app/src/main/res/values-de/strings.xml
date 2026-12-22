@@ -572,4 +572,7 @@
         <item quantity="one">%1$d Benachrichtigung</item>
         <item quantity="other">%1$d Benachrichtigungen</item>
     </plurals>
+    <string name="settings_tags_detail">Tags erstellen und auswählen, welche Apps sie anzeigen</string>
+    <string name="tags_empty">Noch keine Tags. Tippe auf +, um eins zu erstellen.</string>
+    <string name="tags_app_count">%1$d Apps</string>
 </resources>
