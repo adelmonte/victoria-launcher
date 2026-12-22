@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -15,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +67,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -71,6 +75,7 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -155,6 +160,7 @@ import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import java.util.Locale
 import dev.victorialauncher.R
 import androidx.compose.ui.res.stringResource
 
@@ -352,27 +358,70 @@ fun AppListScreen(
     // The touch zone is there with the letters hidden, so what has to be cleared is its
     // width, never mind whether anything is drawn in it.
     val stripInset = maxOf(STRIP_INSET, edgeZoneWidthDp.dp)
-    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames, searchTags) {
-        if (!searching) {
-            model
+    val tagOptions = remember(searchTags) {
+        searchTags.values
+            .flatMap { parseSearchTags(it) }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .sortedBy { it.lowercase(Locale.ROOT) }
+    }
+    var selectedTags by remember { mutableStateOf(emptyList<String>()) }
+    val toggleTag: (String) -> Unit = { tag ->
+        selectedTags = if (selectedTags.any { it.equals(tag, ignoreCase = true) }) {
+            selectedTags.filterNot { it.equals(tag, ignoreCase = true) }
         } else {
-            val term = query.trim()
-            searchModel
-                .filtered { app ->
-                    displayName(app).contains(term, ignoreCase = true) ||
-                        // An app names itself in the language of the device, so on a Japanese
-                        // phone Settings calls itself 設定 and no amount of typing "settings"
-                        // reaches it. Package names are ASCII almost without exception, so the
-                        // English word is usually sitting right there in com.android.settings.
-                        app.componentName.packageName.contains(term, ignoreCase = true) ||
-                        searchNicknames[app.key]?.contains(term, ignoreCase = true) == true ||
-                        searchTags[app.key]?.contains(term, ignoreCase = true) == true
+            selectedTags + tag
+        }
+    }
+    LaunchedEffect(visible) {
+        if (!visible) selectedTags = emptyList()
+    }
+    BackHandler(enabled = visible && selectedTags.isNotEmpty()) {
+        selectedTags = emptyList()
+    }
+    LaunchedEffect(tagOptions) {
+        val valid = tagOptions.map { it.lowercase(Locale.ROOT) }.toSet()
+        selectedTags = selectedTags.filter { it.lowercase(Locale.ROOT) in valid }
+    }
+    val displayModel = remember(
+        model, searchModel, query, searchEnabled, searchNicknames, searchTags, hiddenApps,
+        selectedTags, nameOverrides, markWorkApps, workSuffix,
+    ) {
+        val term = query.trim()
+        val queryActive = searchEnabled && term.isNotEmpty()
+        val tagActive = selectedTags.isNotEmpty()
+        when {
+            !queryActive && !tagActive -> model
+            else -> {
+                val terms = term.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
+                val filtered = searchModel.filtered { app ->
+                    val visible = queryActive || app.key !in hiddenApps
+                    val tagsOk = searchTagsMatch(searchTags[app.key], selectedTags)
+                    val queryOk = !queryActive || run {
+                        val tagHit = searchTags[app.key]?.let { tags ->
+                            tags.contains(term, ignoreCase = true) ||
+                                (terms.size > 1 && terms.all { tags.contains(it, ignoreCase = true) })
+                        } == true
+                        displayName(app).contains(term, ignoreCase = true) ||
+                            // An app names itself in the language of the device, so on a Japanese
+                            // phone Settings calls itself 設定 and no amount of typing "settings"
+                            // reaches it. Package names are ASCII almost without exception, so the
+                            // English word is usually sitting right there in com.android.settings.
+                            app.componentName.packageName.contains(term, ignoreCase = true) ||
+                            searchNicknames[app.key]?.contains(term, ignoreCase = true) == true ||
+                            tagHit
+                    }
+                    visible && tagsOk && queryOk
                 }
-                .rankedBy {
-                    val byNickname = searchNicknames[it.key]?.let { nick -> searchRank(nick, "", term) } ?: 4
-                    val byTag = searchTags[it.key]?.let { tags -> searchRank(tags, "", term) } ?: 4
-                    minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname, byTag)
+                if (queryActive) {
+                    filtered.rankedBy {
+                        val byNickname = searchNicknames[it.key]?.let { nick -> searchRank(nick, "", term) } ?: 4
+                        val byTag = searchTags[it.key]?.let { tags -> searchRank(tags, "", term) } ?: 4
+                        minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname, byTag)
+                    }
+                } else {
+                    filtered
                 }
+            }
         }
     }
     // Animated rather than switched, so an end does not snap from crisp to faded the moment
@@ -389,11 +438,11 @@ fun AppListScreen(
     /** Height of the pinned search field, so list-relative offsets can be compared to taps. */
     var searchHeightPx by remember { mutableIntStateOf(0) }
 
-    // Each query is a fresh list, so it starts at the top. Without this the offset from
-    // whatever was scrolled before carries over, and a query with few matches lands the
-    // results somewhere past the end of the screen.
-    LaunchedEffect(query) {
-        if (query.isNotBlank()) listState.scrollToItem(0)
+    // Each query or tag folder is a fresh list, so it starts at the top. Without this the
+    // offset from whatever was scrolled before carries over, and a short result lands
+    // somewhere past the end of the screen.
+    LaunchedEffect(query, selectedTags) {
+        listState.scrollToItem(0)
     }
 
     // Rows outside the scrubbed letter fade out; the section itself never moves, because it
@@ -1246,9 +1295,34 @@ fun AppListScreen(
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
                 onGo = onSearchGo,
+                tags = tagOptions,
+                selectedTags = selectedTags,
+                onToggleTag = toggleTag,
+                onClearTags = { selectedTags = emptyList() },
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
+            )
+        }
+        if (!searchEnabled && tagOptions.isNotEmpty()) {
+            TagPickerRow(
+                tags = tagOptions,
+                selectedTags = selectedTags,
+                contentColor = contentColor,
+                stripSide = stripSide,
+                stripInset = stripInset,
+                onToggleTag = toggleTag,
+                onClearTags = { selectedTags = emptyList() },
+            )
+        }
+        if (selectedTags.isNotEmpty()) {
+            TagChipsRow(
+                tags = selectedTags,
+                contentColor = contentColor,
+                stripSide = stripSide,
+                stripInset = stripInset,
+                onRemove = toggleTag,
+                onClear = { selectedTags = emptyList() },
             )
         }
         Box(modifier = Modifier.weight(1f)) {
@@ -1347,6 +1421,21 @@ fun AppListScreen(
                             stringResource(R.string.applist_search_web, term),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+
+            if (selectedTags.isNotEmpty() && displayModel.rows.isEmpty()) {
+                item(key = "tagempty") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(R.string.applist_no_tag_matches),
+                            color = contentColor.copy(alpha = 0.7f),
+                            fontSize = (labelSizeSp + 1).sp,
                         )
                     }
                 }
@@ -1501,6 +1590,10 @@ fun AppListScreen(
                 stripInset = stripInset,
                 onGo = onSearchGo,
                 atBottom = true,
+                tags = tagOptions,
+                selectedTags = selectedTags,
+                onToggleTag = toggleTag,
+                onClearTags = { selectedTags = emptyList() },
                 modifier = Modifier.focusRequester(searchFocus),
             )
         }
@@ -1650,6 +1743,7 @@ private fun AppRow(
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
     var shortcutMenu by remember { mutableStateOf(false) }
+    val popupConfig = LocalIconConfig.current
 
     Box {
         Row(
@@ -1747,7 +1841,7 @@ private fun AppRow(
             // Not offered while the favorites keep themselves. Starring an app wrote to a list
             // nothing was drawing, so the app never appeared and there was nothing on screen to
             // say why — which is what #77 reported as favorites being broken.
-            if (favoritesEditable) {
+            if (favoritesEditable && popupConfig.popupShowFavorite) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (isFavorite) R.string.applist_remove_favorite else R.string.applist_add_favorite)) },
                     leadingIcon = {
@@ -1759,15 +1853,17 @@ private fun AppRow(
                     onClick = { onDismissMenu(); onSetFavorite(!isFavorite) },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                onClick = { onDismissMenu(); onEdit() },
-            )
+            if (popupConfig.popupShowEdit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                    onClick = { onDismissMenu(); onEdit() },
+                )
+            }
             // Only an installed app has a settings screen to open; a row that stands for
             // something else — a shortcut, the private space — would send the system looking
             // for a package that is not there.
-            if (app.kind == EntryKind.APP) {
+            if (app.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_app_info)) },
                     leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -1811,11 +1907,13 @@ private fun AppRow(
                     onClick = { onDismissMenu(); onUnpin() },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_move_to_folder)) },
-                leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                onClick = { onDismissMenu(); onMoveToFolder() },
-            )
+            if (popupConfig.popupShowMoveFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_to_folder)) },
+                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                    onClick = { onDismissMenu(); onMoveToFolder() },
+                )
+            }
             onRemoveFromFolder?.let { remove ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.home_folder_remove_app)) },
@@ -1823,22 +1921,24 @@ private fun AppRow(
                     onClick = { onDismissMenu(); remove() },
                 )
             }
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (isHidden) R.string.applist_unhide else R.string.applist_hide
+            if (popupConfig.popupShowHide) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (isHidden) R.string.applist_unhide else R.string.applist_hide
+                            )
                         )
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        if (isHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                        contentDescription = null,
-                    )
-                },
-                onClick = { onDismissMenu(); onHide() },
-            )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            if (isHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = { onDismissMenu(); onHide() },
+                )
+            }
         }
     }
 }
@@ -1968,6 +2068,10 @@ private fun SearchField(
     showAlphabet: Boolean,
     stripInset: Dp,
     onGo: () -> Unit,
+    tags: List<String> = emptyList(),
+    selectedTags: List<String> = emptyList(),
+    onToggleTag: (String) -> Unit = {},
+    onClearTags: () -> Unit = {},
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -1991,13 +2095,24 @@ private fun SearchField(
             Icon(Icons.Filled.Search, contentDescription = null, tint = contentColor.copy(alpha = 0.7f))
         },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.icon_picker_clear_search),
-                        tint = contentColor.copy(alpha = 0.7f),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (tags.isNotEmpty()) {
+                    TagMenuButton(
+                        tags = tags,
+                        selectedTags = selectedTags,
+                        contentColor = contentColor,
+                        onToggleTag = onToggleTag,
+                        onClearTags = onClearTags,
                     )
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.icon_picker_clear_search),
+                            tint = contentColor.copy(alpha = 0.7f),
+                        )
+                    }
                 }
             }
         },
@@ -2042,4 +2157,183 @@ private fun SearchField(
                 bottom = if (atBottom) 12.dp else 8.dp,
             ),
     )
+}
+
+/** Opens the tag picker from the search field, with every tag offered as a checkbox. */
+@Composable
+private fun TagMenuButton(
+    tags: List<String>,
+    selectedTags: List<String>,
+    contentColor: Color,
+    onToggleTag: (String) -> Unit,
+    onClearTags: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                Icons.Filled.Label,
+                contentDescription = stringResource(R.string.applist_filter_tags),
+                tint = if (selectedTags.isEmpty()) contentColor.copy(alpha = 0.7f) else contentColor,
+            )
+        }
+        TagPickerMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            tags = tags,
+            selectedTags = selectedTags,
+            onToggleTag = onToggleTag,
+            onClearTags = onClearTags,
+        )
+    }
+}
+
+/** The tag picker itself. Taps leave it open so several tags can be stacked in one go. */
+@Composable
+private fun TagPickerMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    tags: List<String>,
+    selectedTags: List<String>,
+    onToggleTag: (String) -> Unit,
+    onClearTags: () -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
+        if (selectedTags.isNotEmpty()) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.applist_clear_tags)) },
+                leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
+                onClick = onClearTags,
+            )
+        }
+        tags.forEach { tag ->
+            val selected = selectedTags.any { it.equals(tag, ignoreCase = true) }
+            DropdownMenuItem(
+                text = { Text(tag) },
+                leadingIcon = { Checkbox(checked = selected, onCheckedChange = null) },
+                onClick = { onToggleTag(tag) },
+            )
+        }
+    }
+}
+
+/** Shown when search is off, so the tag picker does not depend on there being a search box. */
+@Composable
+private fun TagPickerRow(
+    tags: List<String>,
+    selectedTags: List<String>,
+    contentColor: Color,
+    stripSide: EdgeSide,
+    stripInset: Dp,
+    onToggleTag: (String) -> Unit,
+    onClearTags: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = if (stripSide != EdgeSide.RIGHT) stripInset else 8.dp,
+                end = if (stripSide != EdgeSide.LEFT) stripInset else 8.dp,
+                top = 8.dp,
+                bottom = 4.dp,
+            ),
+    ) {
+        Box {
+            Surface(
+                color = contentColor.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.clickable { expanded = true },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.Label,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(
+                            if (selectedTags.isEmpty()) R.string.applist_tags
+                            else R.string.applist_tags_selected,
+                            selectedTags.size,
+                        ),
+                        color = contentColor,
+                        fontSize = 14.sp,
+                    )
+                }
+            }
+            TagPickerMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                tags = tags,
+                selectedTags = selectedTags,
+                onToggleTag = onToggleTag,
+                onClearTags = onClearTags,
+            )
+        }
+    }
+}
+
+/** The tags chosen so far, stacked above the list like the name of an on-demand folder. */
+@Composable
+private fun TagChipsRow(
+    tags: List<String>,
+    contentColor: Color,
+    stripSide: EdgeSide,
+    stripInset: Dp,
+    onRemove: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = if (stripSide != EdgeSide.RIGHT) stripInset else 8.dp,
+                end = if (stripSide != EdgeSide.LEFT) stripInset else 8.dp,
+                top = 4.dp,
+                bottom = 4.dp,
+            )
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tags.forEach { tag ->
+            Surface(
+                color = contentColor.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.clickable { onRemove(tag) },
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(tag, color = contentColor, fontSize = 13.sp)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.applist_remove_tag, tag),
+                        tint = contentColor.copy(alpha = 0.8f),
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+        }
+        Surface(
+            color = contentColor.copy(alpha = 0.1f),
+            shape = RoundedCornerShape(50),
+            modifier = Modifier.clickable(onClick = onClear),
+        ) {
+            Text(
+                stringResource(R.string.applist_clear_tags),
+                color = contentColor.copy(alpha = 0.85f),
+                fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
+    }
 }

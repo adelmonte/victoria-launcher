@@ -151,6 +151,11 @@ class MainActivity : ComponentActivity() {
             val popupShowNotifications by app.prefs.popupShowNotifications.collectAsState(initial = true)
             val popupShowShortcuts by app.prefs.popupShowShortcuts.collectAsState(initial = true)
             val popupShowActions by app.prefs.popupShowActions.collectAsState(initial = true)
+            val popupShowFavorite by app.prefs.popupShowFavorite.collectAsState(initial = true)
+            val popupShowEdit by app.prefs.popupShowEdit.collectAsState(initial = true)
+            val popupShowAppInfo by app.prefs.popupShowAppInfo.collectAsState(initial = true)
+            val popupShowMoveFolder by app.prefs.popupShowMoveFolder.collectAsState(initial = true)
+            val popupShowHide by app.prefs.popupShowHide.collectAsState(initial = true)
             val notificationDigest by app.prefs.notificationDigest.collectAsState(initial = false)
             val iconConfig = remember(
                 iconPackPackage,
@@ -166,6 +171,11 @@ class MainActivity : ComponentActivity() {
                 popupShowNotifications,
                 popupShowShortcuts,
                 popupShowActions,
+                popupShowFavorite,
+                popupShowEdit,
+                popupShowAppInfo,
+                popupShowMoveFolder,
+                popupShowHide,
                 notificationDigest,
             ) {
                 IconConfig(
@@ -182,6 +192,11 @@ class MainActivity : ComponentActivity() {
                     popupShowNotifications = popupShowNotifications,
                     popupShowShortcuts = popupShowShortcuts,
                     popupShowActions = popupShowActions,
+                    popupShowFavorite = popupShowFavorite,
+                    popupShowEdit = popupShowEdit,
+                    popupShowAppInfo = popupShowAppInfo,
+                    popupShowMoveFolder = popupShowMoveFolder,
+                    popupShowHide = popupShowHide,
                     notificationDigest = notificationDigest,
                 )
             }

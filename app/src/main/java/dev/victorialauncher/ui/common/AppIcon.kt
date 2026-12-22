@@ -207,6 +207,11 @@ data class IconConfig(
     val popupShowNotifications: Boolean = true,
     val popupShowShortcuts: Boolean = true,
     val popupShowActions: Boolean = true,
+    val popupShowFavorite: Boolean = true,
+    val popupShowEdit: Boolean = true,
+    val popupShowAppInfo: Boolean = true,
+    val popupShowMoveFolder: Boolean = true,
+    val popupShowHide: Boolean = true,
     val notificationDigest: Boolean = false,
 )
 
@@ -225,6 +230,11 @@ val LocalIconConfig = staticCompositionLocalOf {
         popupShowNotifications = true,
         popupShowShortcuts = true,
         popupShowActions = true,
+        popupShowFavorite = true,
+        popupShowEdit = true,
+        popupShowAppInfo = true,
+        popupShowMoveFolder = true,
+        popupShowHide = true,
         notificationDigest = false,
     )
 }

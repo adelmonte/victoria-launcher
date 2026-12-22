@@ -198,6 +198,11 @@ class Prefs(private val context: Context) {
         val POPUP_SHOW_NOTIFICATIONS = booleanPreferencesKey("popup_show_notifications")
         val POPUP_SHOW_SHORTCUTS = booleanPreferencesKey("popup_show_shortcuts")
         val POPUP_SHOW_ACTIONS = booleanPreferencesKey("popup_show_notification_actions")
+        val POPUP_SHOW_FAVORITE = booleanPreferencesKey("popup_show_favorite")
+        val POPUP_SHOW_EDIT = booleanPreferencesKey("popup_show_edit")
+        val POPUP_SHOW_APP_INFO = booleanPreferencesKey("popup_show_app_info")
+        val POPUP_SHOW_MOVE_FOLDER = booleanPreferencesKey("popup_show_move_folder")
+        val POPUP_SHOW_HIDE = booleanPreferencesKey("popup_show_hide")
         val NOTIFICATION_DIGEST = booleanPreferencesKey("notification_digest")
         val DOTS_MODE = booleanPreferencesKey("dots_mode")
         val USAGE_BREAKER_ENABLED = booleanPreferencesKey("usage_breaker_enabled")
@@ -619,6 +624,21 @@ class Prefs(private val context: Context) {
 
     val popupShowActions: Flow<Boolean> =
         data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: true }.distinctUntilChanged()
+
+    val popupShowFavorite: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_FAVORITE] ?: true }.distinctUntilChanged()
+
+    val popupShowEdit: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_EDIT] ?: true }.distinctUntilChanged()
+
+    val popupShowAppInfo: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_APP_INFO] ?: true }.distinctUntilChanged()
+
+    val popupShowMoveFolder: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_MOVE_FOLDER] ?: true }.distinctUntilChanged()
+
+    val popupShowHide: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_HIDE] ?: true }.distinctUntilChanged()
 
     val notificationDigest: Flow<Boolean> =
         data.map { it[Keys.NOTIFICATION_DIGEST] ?: false }.distinctUntilChanged()
@@ -1557,6 +1577,26 @@ class Prefs(private val context: Context) {
 
     suspend fun setPopupShowActions(v: Boolean) {
         context.dataStore.edit { it[Keys.POPUP_SHOW_ACTIONS] = v }
+    }
+
+    suspend fun setPopupShowFavorite(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_FAVORITE] = v }
+    }
+
+    suspend fun setPopupShowEdit(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_EDIT] = v }
+    }
+
+    suspend fun setPopupShowAppInfo(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_APP_INFO] = v }
+    }
+
+    suspend fun setPopupShowMoveFolder(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_MOVE_FOLDER] = v }
+    }
+
+    suspend fun setPopupShowHide(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_HIDE] = v }
     }
 
     suspend fun setNotificationDigest(v: Boolean) {

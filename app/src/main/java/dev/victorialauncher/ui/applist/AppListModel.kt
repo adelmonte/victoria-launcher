@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import dev.victorialauncher.ui.common.ACHROMATIC_BASE
 import dev.victorialauncher.ui.common.UNKNOWN_ICON_COLOR
 import java.text.Normalizer
+import java.util.Locale
 
 /** Section tags, which only have to be distinct from each other and from no tag at all. */
 internal const val PRIVATE_SECTION = "private"
@@ -399,6 +400,17 @@ fun AppListModel.withSettingsMark(): AppListModel =
         copy(letterIndex = letterIndex + (SETTINGS_LETTER to rows.size))
     }
 
+/** Splits the comma/semicolon separated tag field into the tags it names. */
+internal fun parseSearchTags(raw: String?): List<String> =
+    raw.orEmpty().split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+
+/** Whether an app carries every one of [selected], comparing tags without regard to case. */
+internal fun searchTagsMatch(raw: String?, selected: Collection<String>): Boolean {
+    if (selected.isEmpty()) return true
+    val own = parseSearchTags(raw).map { it.lowercase(Locale.ROOT) }.toSet()
+    return selected.all { it.lowercase(Locale.ROOT) in own }
+}
+
 /**
  * The same list with only the entries [match] accepts, and only the headers still holding
  * something. Rebuilt rather than filtered in place: letterIndex stores row indices, so
@@ -427,7 +439,7 @@ fun AppListModel.filtered(match: (AppInfo) -> Boolean): AppListModel {
             // A search finds apps, and each once: a folder's apps are already under their
             // own letters.
             is AppListRow.FolderRow -> Unit
-            is AppListRow.Entry -> if (!row.inFolder && match(row.app)) {
+            is AppListRow.Entry -> if (!row.inFolder && row.section != RECENT_SECTION && match(row.app)) {
                 // Recorded before the heading is added, so the letter points at the heading
                 // where there is one and at its first app where there is not.
                 if (!letterKept) {

@@ -1789,6 +1789,11 @@ private fun AppPopupRow() {
     val notifications by prefs.popupShowNotifications.collectAsState(initial = true)
     val shortcuts by prefs.popupShowShortcuts.collectAsState(initial = true)
     val actions by prefs.popupShowActions.collectAsState(initial = true)
+    val favorite by prefs.popupShowFavorite.collectAsState(initial = true)
+    val edit by prefs.popupShowEdit.collectAsState(initial = true)
+    val appInfo by prefs.popupShowAppInfo.collectAsState(initial = true)
+    val moveFolder by prefs.popupShowMoveFolder.collectAsState(initial = true)
+    val hide by prefs.popupShowHide.collectAsState(initial = true)
     Column {
         Text(
             stringResource(R.string.settings_app_popup_detail),
@@ -1810,6 +1815,37 @@ private fun AppPopupRow() {
             stringResource(R.string.settings_popup_actions),
             actions,
             { v -> scope.launch { prefs.setPopupShowActions(v) } },
+        )
+        Text(
+            stringResource(R.string.settings_popup_long_press),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_favorite),
+            favorite,
+            { v -> scope.launch { prefs.setPopupShowFavorite(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_edit),
+            edit,
+            { v -> scope.launch { prefs.setPopupShowEdit(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_app_info),
+            appInfo,
+            { v -> scope.launch { prefs.setPopupShowAppInfo(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_move_folder),
+            moveFolder,
+            { v -> scope.launch { prefs.setPopupShowMoveFolder(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_hide),
+            hide,
+            { v -> scope.launch { prefs.setPopupShowHide(v) } },
         )
     }
 }

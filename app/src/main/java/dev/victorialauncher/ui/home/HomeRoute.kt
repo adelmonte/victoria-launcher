@@ -801,13 +801,6 @@ fun HomeRoute(
                     cornerButtonIsSearch = cornerButtonIsSearch,
                     cornerButtonIsAssistant = cornerButtonIsAssistant,
                     cornerButtonFolder = cornerButtonFolder,
-                    onOpenCornerFolder = { folder ->
-                        listOpenFolders = listOpenFolders + folder.id
-                        if (!appListVisible) {
-                            appListVisible = true
-                            scope.launch { openAnim.snapTo(openDistancePx) }
-                        }
-                    },
                     onOpenCornerAssistant = {
                         if (!SystemUi.startVoiceAssistant(context)) {
                             Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()

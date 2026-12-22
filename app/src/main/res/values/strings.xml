@@ -65,6 +65,12 @@
     <string name="applist_band_bottom">Bottom of the A-Z strip</string>
 
     <string name="applist_search">Search apps</string>
+    <string name="applist_filter_tags">Filter by tags</string>
+    <string name="applist_tags">Tags</string>
+    <string name="applist_tags_selected">Tags (%1$d)</string>
+    <string name="applist_clear_tags">Clear tags</string>
+    <string name="applist_remove_tag">Remove tag %1$s</string>
+    <string name="applist_no_tag_matches">No apps match these tags</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Enable Victoria Launcher in Settings → Accessibility to open notifications</string>
@@ -120,6 +126,12 @@
     <string name="settings_popup_notifications">Notifications</string>
     <string name="settings_popup_shortcuts">App shortcuts</string>
     <string name="settings_popup_actions">Reply and notification actions</string>
+    <string name="settings_popup_long_press">Long-press app menu</string>
+    <string name="settings_popup_favorite">Add / remove favorite</string>
+    <string name="settings_popup_edit">Edit icon and name</string>
+    <string name="settings_popup_app_info">App info</string>
+    <string name="settings_popup_move_folder">Move to folder</string>
+    <string name="settings_popup_hide">Hide / unhide app</string>
     <string name="settings_notification_digest">Notification digest</string>
     <string name="settings_notification_digest_detail">Show a count above apps with several notifications</string>
     <plurals name="notification_digest_count">

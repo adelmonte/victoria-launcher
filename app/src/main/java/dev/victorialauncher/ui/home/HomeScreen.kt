@@ -80,6 +80,7 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -361,7 +362,6 @@ fun HomeScreen(
     onOpenCornerAssistant: () -> Unit = {},
     /** A folder chosen for the corner button, shown with its preview icon. */
     cornerButtonFolder: Folder? = null,
-    onOpenCornerFolder: (Folder) -> Unit = {},
     /** Where the corner button is in the window, or null when there is none to keep clear. */
     onCornerButtonBounds: (Rect?) -> Unit = {},
 ) {    // Appended at the point of showing rather than stored in the label, so a rename still
@@ -378,6 +378,7 @@ fun HomeScreen(
     var folderMenuFor by remember { mutableStateOf<String?>(null) }
     var folderRenameFor by remember { mutableStateOf<Folder?>(null) }
     var nowPlayingMenu by remember { mutableStateOf(false) }
+    var cornerFolderMenu by remember { mutableStateOf(false) }
     var nowPlayingMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var expandedFolders by remember { mutableStateOf(setOf<String>()) }
     // The folder just opened, so the stack can move up enough to show all of it (#114).
@@ -1440,7 +1441,7 @@ fun HomeScreen(
                         when {
                             cornerButtonIsSearch -> onOpenCornerSearch()
                             cornerButtonIsAssistant -> onOpenCornerAssistant()
-                            cornerButtonFolder != null -> onOpenCornerFolder(cornerButtonFolder)
+                            cornerButtonFolder != null -> cornerFolderMenu = true
                             else -> cornerButtonApp?.let { onOpenCornerApp(it) }
                         }
                     }
@@ -1469,6 +1470,31 @@ fun HomeScreen(
                     )
                 } else {
                     cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
+                }
+                if (cornerButtonFolder != null) {
+                    DropdownMenu(
+                        expanded = cornerFolderMenu,
+                        onDismissRequest = { cornerFolderMenu = false },
+                    ) {
+                        val members = cornerButtonFolder.apps.mapNotNull { appsByKey[it] }
+                        if (members.isEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_folder_empty)) },
+                                onClick = { cornerFolderMenu = false },
+                            )
+                        } else {
+                            members.forEach { member ->
+                                DropdownMenuItem(
+                                    text = { Text(displayName(member)) },
+                                    leadingIcon = { AppIcon(app = member, sizeDp = minOf(iconSizeDp, 32)) },
+                                    onClick = {
+                                        cornerFolderMenu = false
+                                        onLaunch(member)
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1576,6 +1602,7 @@ private fun FavoriteRow(
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
     var shortcutMenu by remember { mutableStateOf(false) }
+    val popupConfig = LocalIconConfig.current
 
     Box(Modifier.fillMaxWidth()) {
         Row(
@@ -1655,20 +1682,24 @@ private fun FavoriteRow(
         AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
 
         TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_move_to_folder)) },
-                leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                onClick = onMoveToFolder,
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit_layout)) },
-                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                onClick = onEditLayout,
-            )
+            if (popupConfig.popupShowMoveFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_to_folder)) },
+                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                    onClick = onMoveToFolder,
+                )
+            }
+            if (popupConfig.popupShowEdit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit_layout)) },
+                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    onClick = onEditLayout,
+                )
+            }
             // Only an installed app has a settings screen to open; a row that stands for
             // something else — a shortcut, the private space — would send the system looking
             // for a package that is not there.
-            if (app.kind == EntryKind.APP) {
+            if (app.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_app_info)) },
                     leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -1704,11 +1735,13 @@ private fun FavoriteRow(
                 onClick = onRemove,
             )
             HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                onClick = onEditIconName,
-            )
+            if (popupConfig.popupShowEdit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                    onClick = onEditIconName,
+                )
+            }
             HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_open_settings)) },
