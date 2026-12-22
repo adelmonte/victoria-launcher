@@ -306,6 +306,8 @@ fun AppListScreen(
     autoKeyboard: Boolean,
     /** Bumped when something has asked for the cursor to be in the search box. */
     searchFocusTick: Int,
+    /** True while the overlay was opened straight into search, so no list shows until typing. */
+    searchOnly: Boolean = false,
     /** Rows a second to walk while a finger rests on a letter. */
     holdScrollSpeed: Int,
     /** Whether the rest of the list fades away while a letter is being scrubbed. */
@@ -375,6 +377,7 @@ fun AppListScreen(
             .sortedBy { it.lowercase(Locale.ROOT) }
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
+    val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
     val toggleTag: (String) -> Unit = { tag ->
         selectedTags = if (selectedTags.any { it.equals(tag, ignoreCase = true) }) {
             selectedTags.filterNot { it.equals(tag, ignoreCase = true) }
@@ -404,14 +407,14 @@ fun AppListScreen(
         selectedTags = selectedTags.filter { it.lowercase(Locale.ROOT) in valid }
     }
     val displayModel = remember(
-        model, searchModel, query, searchEnabled, searchNicknames, searchTags, hiddenApps,
+        model, searchModel, query, searchEnabled, searchOnly, searchNicknames, searchTags, hiddenApps,
         selectedTags, nameOverrides, markWorkApps, workSuffix,
     ) {
         val term = query.trim()
         val queryActive = searchEnabled && term.isNotEmpty()
         val tagActive = selectedTags.isNotEmpty()
         when {
-            !queryActive && !tagActive -> model
+            !queryActive && !tagActive -> if (searchBlank) AppListModel(emptyList(), emptyList()) else model
             else -> {
                 val terms = term.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
                 val filtered = searchModel.filtered { app ->
@@ -1571,7 +1574,7 @@ fun AppListScreen(
             // Settings shortcut, pinned after Z. Optional: it is the one row in a list of
             // apps that is not an app, and someone who knows the long press is there has no
             // use for it.
-            if (showSettingsRow) item(key = "settings", contentType = "settings") {
+            if (showSettingsRow && !searchBlank) item(key = "settings", contentType = "settings") {
                 // Set apart from the apps above it: it is the one row here that is not one.
                 Spacer(Modifier.height(SETTINGS_ROW_GAP))
                 Row(
@@ -1647,7 +1650,7 @@ fun AppListScreen(
         }
         }
 
-        if (showAlphabet && !searching) {
+        if (showAlphabet && !searching && !searchBlank) {
             EdgeScrubber(
                 letters = displayModel.letters,
                 scrubY = scrubY,

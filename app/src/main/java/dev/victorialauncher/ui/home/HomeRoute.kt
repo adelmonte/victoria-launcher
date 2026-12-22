@@ -479,6 +479,10 @@ fun HomeRoute(
     // Bumped to ask the list for the cursor, for the openings that are a search rather than
     // a look — the corner button set to it. A count because the same request can come twice.
     var searchFocusTick by remember { mutableIntStateOf(0) }
+    // Set when the overlay should be just the search box until something is typed.
+    var directSearch by remember { mutableStateOf(false) }
+    // Distance pulled during a swipe that goes straight to search rather than dragging the list.
+    var swipeUpPull by remember { mutableStateOf(0f) }
 
     // A keystroke on the home screen opens the list already searching for it. Only when there
     // is a search field to type into: without one the query filters a list showing no sign of
@@ -489,6 +493,7 @@ fun HomeRoute(
         onTypedToSearchHandled(taken)
         if (!settings.appListSearch || homeEditMode || bandEditMode) return@LaunchedEffect
         if (!appListVisible) {
+            directSearch = false
             appListVisible = true
             openAnim.snapTo(openDistancePx)
         }
@@ -499,6 +504,8 @@ fun HomeRoute(
 
     fun closeAppList(snap: Boolean = false) {
         appListQuery = ""
+        directSearch = false
+        swipeUpPull = 0f
         scope.launch { openAnim.snapTo(0f) }
         launchClose?.cancel()
         launchClose = null
@@ -808,6 +815,7 @@ fun HomeRoute(
                         }
                     },
                     onOpenCornerSearch = {
+                        directSearch = settings.appListSearch
                         appListVisible = true
                         appListQuery = ""
                         // Opened the whole way, as tapping the edge does. Marking it visible is
@@ -954,60 +962,65 @@ fun HomeRoute(
                         else -> { { runGestureAction(action) } }
                     },
                     onSwipeUpDrag = { total, delta ->
-                        appListVisible = true
-                        scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
-                        // Once it is all the way in the finger is usually still moving, so the
-                        // rest of the drag goes to the list rather than stopping dead against it.
-                        if (total > openDistancePx) {
-                            swipeScrolledList = true
-                            appListState.dispatchRawDelta(delta)
+                        if (settings.swipeUpOpensSearch && settings.appListSearch) {
+                            swipeUpPull = total
+                        } else {
+                            directSearch = false
+                            appListVisible = true
+                            scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
+                            // Once it is all the way in the finger is usually still moving, so the
+                            // rest of the drag goes to the list rather than stopping dead against it.
+                            if (total > openDistancePx) {
+                                swipeScrolledList = true
+                                appListState.dispatchRawDelta(delta)
+                            }
                         }
                     },
                     onSwipeUpEnd = { velocity ->
-                        scope.launch {
-                            val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
-                            if (settled) {
-                                // Asked for once the list is nearly there, not on the way: a keyboard
-                                // arriving mid-animation fights the list for the same space. Nearly
-                                // rather than fully, because the spring's last few pixels take most
-                                // of a second, and that was the keyboard's delay (#151).
-                                val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
-                                var asked = false
-                                openAnim.animateTo(
-                                    targetValue = openDistancePx,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                                ) {
-                                    if (wantsSearch && !asked && value >= openDistancePx * 0.9f) {
-                                        asked = true
-                                        searchFocusTick++
+                        if (settings.swipeUpOpensSearch && settings.appListSearch) {
+                            val pulled = swipeUpPull
+                            swipeUpPull = 0f
+                            if (pulled > openDistancePx * 0.25f || velocity < -1200f) {
+                                directSearch = true
+                                swipeScrolledList = false
+                                appListVisible = true
+                                searchFocusTick++
+                                scope.launch { openAnim.snapTo(openDistancePx) }
+                            }
+                        } else {
+                            scope.launch {
+                                val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
+                                if (settled) {
+                                    openAnim.animateTo(
+                                        targetValue = openDistancePx,
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            stiffness = Spring.StiffnessMediumLow,
+                                        ),
+                                    )
+                                } else {
+                                    openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
+                                    closeAppList()
+                                }
+                            }
+                            // The scrolling half of this gesture was fed the drag raw, which carries
+                            // no momentum of its own — so a flick that starts after the list is
+                            // already moving has to have its velocity handed over explicitly, or the
+                            // list stops the instant the finger leaves.
+                            if (swipeScrolledList && velocity < 0f) {
+                                scope.launch {
+                                    appListState.scroll {
+                                        var travelled = 0f
+                                        AnimationState(initialValue = 0f, initialVelocity = -velocity)
+                                            .animateDecay(flingDecay) {
+                                                scrollBy(value - travelled)
+                                                travelled = value
+                                            }
                                     }
                                 }
-                                if (wantsSearch && !asked) searchFocusTick++
-                            } else {
-                                openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
-                                closeAppList()
                             }
+                            swipeScrolledList = false
                         }
-                        // The scrolling half of this gesture was fed the drag raw, which carries
-                        // no momentum of its own — so a flick that starts after the list is
-                        // already moving has to have its velocity handed over explicitly, or the
-                        // list stops the instant the finger leaves.
-                        if (swipeScrolledList && velocity < 0f) {
-                            scope.launch {
-                                appListState.scroll {
-                                    var travelled = 0f
-                                    AnimationState(initialValue = 0f, initialVelocity = -velocity)
-                                        .animateDecay(flingDecay) {
-                                            scrollBy(value - travelled)
-                                            travelled = value
-                                        }
-                                }
-                            }
-                        }
-                        swipeScrolledList = false
                     },
                     quickLaunchEnabled = settings.quickLaunchLeft != null || settings.quickLaunchRight != null,
                     onQuickLaunch = { slot ->
@@ -1166,6 +1179,7 @@ fun HomeRoute(
                 showSettingsRow = settings.showSettingsRow,
                 autoKeyboard = autoKeyboard,
                 searchFocusTick = searchFocusTick,
+                searchOnly = directSearch,
                 holdScrollSpeed = settings.holdScrollSpeed,
                 dimOthers = settings.dimOthersScrubbing,
                 markWorkApps = settings.markWorkApps,
@@ -1400,6 +1414,7 @@ fun HomeRoute(
                     listOpen = appListVisible,
                     onDismiss = { closeAppList() },
                     onOpen = {
+                        directSearch = false
                         appListVisible = true
                         // Opened by touching the edge, so there is nothing to animate in.
                         scope.launch { openAnim.snapTo(openDistancePx) }
