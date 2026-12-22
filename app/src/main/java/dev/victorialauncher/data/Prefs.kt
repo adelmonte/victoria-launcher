@@ -16,6 +16,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dev.victorialauncher.ui.home.HomeLayout
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
+import dev.victorialauncher.ui.theme.ThemePreset
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -167,6 +168,7 @@ class Prefs(private val context: Context) {
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
+        val SEARCH_TAGS = stringPreferencesKey(PREF_SEARCH_TAGS)
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
@@ -192,6 +194,11 @@ class Prefs(private val context: Context) {
         val SWIPE_FOR_SHORTCUTS = booleanPreferencesKey("swipe_for_shortcuts")
         val SHORTCUT_SWIPE = stringPreferencesKey("shortcut_swipe")
         val THEMED_ICONS = booleanPreferencesKey("themed_icons")
+        val THEME_PRESET = stringPreferencesKey("theme_preset")
+        val POPUP_SHOW_NOTIFICATIONS = booleanPreferencesKey("popup_show_notifications")
+        val POPUP_SHOW_SHORTCUTS = booleanPreferencesKey("popup_show_shortcuts")
+        val POPUP_SHOW_ACTIONS = booleanPreferencesKey("popup_show_notification_actions")
+        val NOTIFICATION_DIGEST = booleanPreferencesKey("notification_digest")
         val DOTS_MODE = booleanPreferencesKey("dots_mode")
         val USAGE_BREAKER_ENABLED = booleanPreferencesKey("usage_breaker_enabled")
         val USAGE_BREAKER_LIMIT = intPreferencesKey("usage_breaker_limit_min")
@@ -508,6 +515,10 @@ class Prefs(private val context: Context) {
     val searchNicknames: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.SEARCH_NICKNAMES]) }.distinctUntilChanged()
 
+    /** Words search finds an app by, comma-separated per app, never shown. */
+    val searchTags: Flow<Map<String, String>> =
+        data.map { pref -> jsonToMap(pref[Keys.SEARCH_TAGS]) }.distinctUntilChanged()
+
     val iconOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
 
@@ -594,6 +605,23 @@ class Prefs(private val context: Context) {
      * ordinary icon — there is nothing to derive one from.
      */
     val themedIcons: Flow<Boolean> = data.map { it[Keys.THEMED_ICONS] ?: false }.distinctUntilChanged()
+
+    val themePreset: Flow<ThemePreset> = data.map { prefs ->
+        prefs[Keys.THEME_PRESET]?.let { name -> runCatching { ThemePreset.valueOf(name) }.getOrNull() }
+            ?: ThemePreset.SYSTEM
+    }.distinctUntilChanged()
+
+    val popupShowNotifications: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_NOTIFICATIONS] ?: true }.distinctUntilChanged()
+
+    val popupShowShortcuts: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_SHORTCUTS] ?: true }.distinctUntilChanged()
+
+    val popupShowActions: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: true }.distinctUntilChanged()
+
+    val notificationDigest: Flow<Boolean> =
+        data.map { it[Keys.NOTIFICATION_DIGEST] ?: false }.distinctUntilChanged()
 
     /** Draw each app as a dot in its icon's dominant colour instead of the icon itself. */
     val dotsMode: Flow<Boolean> = data.map { it[Keys.DOTS_MODE] ?: false }.distinctUntilChanged()
@@ -1212,6 +1240,9 @@ class Prefs(private val context: Context) {
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
             if (componentKey in nicknames) pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames - componentKey)
 
+            val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
+            if (componentKey in tags) pref[Keys.SEARCH_TAGS] = mapToJson(tags - componentKey)
+
             val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             if (componentKey in rules) pref[Keys.CONTEXT_RULES] = mapToJson(rules - componentKey)
 
@@ -1249,13 +1280,14 @@ class Prefs(private val context: Context) {
             val folders = foldersFromJson(pref[Keys.FOLDERS])
             val names = jsonToMap(pref[Keys.NAME_OVERRIDES])
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
+            val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
             val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             val homeIcons = jsonToMap(pref[Keys.HOME_ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
-            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
+            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + tags.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
                 counts.keys + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
@@ -1268,6 +1300,7 @@ class Prefs(private val context: Context) {
             }
             pref[Keys.NAME_OVERRIDES] = mapToJson(names.toMutableMap().apply { follow() })
             pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames.toMutableMap().apply { follow() })
+            pref[Keys.SEARCH_TAGS] = mapToJson(tags.toMutableMap().apply { follow() })
             pref[Keys.CONTEXT_RULES] = mapToJson(rules.toMutableMap().apply { follow() })
             pref[Keys.ICON_OVERRIDES] = mapToJson(icons.toMutableMap().apply { follow() })
             pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(homeIcons.toMutableMap().apply { follow() })
@@ -1431,6 +1464,15 @@ class Prefs(private val context: Context) {
         }
     }
 
+    suspend fun setSearchTags(componentKey: String, tags: String?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            val cleaned = tags?.split(',', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()?.joinToString(", ")
+            if (cleaned.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = cleaned
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+        }
+    }
+
     suspend fun setIconOverride(componentKey: String, uri: String?) {
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.ICON_OVERRIDES]).toMutableMap()
@@ -1499,6 +1541,26 @@ class Prefs(private val context: Context) {
 
     suspend fun setThemedIcons(v: Boolean) {
         context.dataStore.edit { it[Keys.THEMED_ICONS] = v }
+    }
+
+    suspend fun setThemePreset(v: ThemePreset) {
+        context.dataStore.edit { it[Keys.THEME_PRESET] = v.name }
+    }
+
+    suspend fun setPopupShowNotifications(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_NOTIFICATIONS] = v }
+    }
+
+    suspend fun setPopupShowShortcuts(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_SHORTCUTS] = v }
+    }
+
+    suspend fun setPopupShowActions(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_ACTIONS] = v }
+    }
+
+    suspend fun setNotificationDigest(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_DIGEST] = v }
     }
 
     suspend fun setDotsMode(v: Boolean) {

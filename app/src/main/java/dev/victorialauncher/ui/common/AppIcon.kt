@@ -204,6 +204,10 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
+    val popupShowNotifications: Boolean = true,
+    val popupShowShortcuts: Boolean = true,
+    val popupShowActions: Boolean = true,
+    val notificationDigest: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -218,6 +222,10 @@ val LocalIconConfig = staticCompositionLocalOf {
         notificationTextSp = 12,
         badgeColor = null,
         shape = IconShape.SYSTEM,
+        popupShowNotifications = true,
+        popupShowShortcuts = true,
+        popupShowActions = true,
+        notificationDigest = false,
     )
 }
 

@@ -25,6 +25,7 @@ internal const val PREF_FREQUENT_EXCLUDED = "frequent_excluded"
 internal const val PREF_FREQUENT_PINNED = "frequent_pinned"
 internal const val PREF_NAME_OVERRIDES = "name_overrides_json"
 internal const val PREF_SEARCH_NICKNAMES = "search_nicknames_json"
+internal const val PREF_SEARCH_TAGS = "search_tags_json"
 internal const val PREF_ICON_OVERRIDES = "icon_overrides_json"
 internal const val PREF_HOME_ICON_OVERRIDES = "home_icon_overrides_json"
 internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
@@ -72,7 +73,7 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
         PREF_HIDDEN_APPS, PREF_FREQUENT_EXCLUDED, PREF_FREQUENT_PINNED ->
             (value as? Set<*>)?.let { stripStringSet(it, isPrivate) } ?: value
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
-        PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
+        PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_SEARCH_TAGS, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
         PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION, PREF_SWIPE_DOWN_ACTION -> {
             // Not `?.let { ... } ?: value`: that Elvis would mistake the deliberate null this

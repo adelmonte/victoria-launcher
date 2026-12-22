@@ -132,6 +132,19 @@ class IconPackRepository(private val context: Context) {
         }
     }
 
+    /** Whether [packPackage] actually maps this component to a drawable it can load. */
+    fun hasIcon(packPackage: String?, componentName: ComponentName): Boolean {
+        if (packPackage.isNullOrEmpty()) return false
+        return try {
+            val pack = load(packPackage)
+            val drawableName = pack.map[componentName.flattenToString()] ?: return false
+            val res = pack.resources ?: return false
+            res.getIdentifier(drawableName, "drawable", packPackage) != 0
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     fun getIcon(packPackage: String?, componentName: ComponentName, fallback: () -> Drawable): Drawable {
         if (packPackage.isNullOrEmpty()) return fallback()
         return try {

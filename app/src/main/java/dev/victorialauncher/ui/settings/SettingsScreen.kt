@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +68,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import dev.victorialauncher.ui.theme.fontFamilyOf
 import dev.victorialauncher.ui.theme.rememberWallpaperPalette
@@ -96,6 +98,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlin.math.roundToInt
 import dev.victorialauncher.BuildConfig
 import dev.victorialauncher.VictoriaApp
@@ -122,11 +126,14 @@ import dev.victorialauncher.data.QuickLaunchSlot
 import dev.victorialauncher.data.IconPackRepository
 import dev.victorialauncher.data.TextColorMode
 import dev.victorialauncher.ui.common.AppIcon
+import dev.victorialauncher.ui.common.IconPickerScreen
+import dev.victorialauncher.ui.common.encodePackOverride
 import dev.victorialauncher.ui.theme.toFontFamily
 import dev.victorialauncher.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
+import dev.victorialauncher.ui.theme.ThemePreset
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -427,6 +434,15 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_dots_mode), "dots icons colour color") {
             DotsModeRow()
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_assistant), "icon pack missing fallback assistant") {
+            IconAssistantRow()
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_theme_preset), "theme colour color material preset amoled") {
+            ThemePresetRow()
+        },
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_app_popup), "popup swipe shortcuts notifications actions") {
+            AppPopupRow()
         },
         SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_usage_breaker), "usage limit screen time distracting breaker") {
             UsageBreakerSection()
@@ -1048,6 +1064,9 @@ fun SettingsScreen(
                 checked = notificationPreviews, onCheckedChange = onSetNotificationPreviews,
             )
         },
+        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_digest), "summary count digest") {
+            NotificationDigestRow()
+        },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_text_size), "font notification size",
             visible = notificationPreviews,
@@ -1597,6 +1616,214 @@ private fun DotsModeRow() {
         stringResource(R.string.settings_dots_mode_detail),
         dots,
         { scope.launch { app.prefs.setDotsMode(it) } },
+    )
+}
+
+@Composable
+private fun ThemePresetRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val preset by prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+    var open by remember { mutableStateOf(false) }
+    fun labelOf(p: ThemePreset) = when (p) {
+        ThemePreset.SYSTEM -> R.string.theme_preset_system
+        ThemePreset.OCEAN -> R.string.theme_preset_ocean
+        ThemePreset.FOREST -> R.string.theme_preset_forest
+        ThemePreset.SUNSET -> R.string.theme_preset_sunset
+        ThemePreset.LAVENDER -> R.string.theme_preset_lavender
+        ThemePreset.MONOCHROME -> R.string.theme_preset_monochrome
+        ThemePreset.AMOLED -> R.string.theme_preset_amoled
+    }
+    BackupRow(
+        label = stringResource(R.string.settings_theme_preset),
+        detail = stringResource(labelOf(preset)),
+        onClick = { open = true },
+    )
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.settings_theme_preset)) },
+            text = {
+                Column {
+                    ThemePreset.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    open = false
+                                    scope.launch { prefs.setThemePreset(option) }
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = preset == option, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(labelOf(option)), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+/** Finds apps an icon pack does not cover and lets each be fixed without leaving settings. */
+@Composable
+private fun IconAssistantRow() {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val prefs = app.prefs
+    val scope = rememberCoroutineScope()
+    val pack by prefs.iconPackPackage.collectAsState(initial = null)
+    val overrides by prefs.iconOverrides.collectAsState(initial = emptyMap())
+    var checking by remember { mutableStateOf(false) }
+    var missing by remember { mutableStateOf<List<AppInfo>?>(null) }
+    var selected by remember { mutableStateOf<AppInfo?>(null) }
+    val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val target = selected
+        if (uri != null && target != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            scope.launch { prefs.setIconOverride(target.key, uri.toString()) }
+        }
+        selected = null
+    }
+    fun scan() {
+        val chosen = pack
+        if (chosen == null) {
+            Toast.makeText(context, R.string.settings_icon_assistant_no_pack, Toast.LENGTH_SHORT).show()
+            return
+        }
+        checking = true
+        scope.launch {
+            val list = withContext(Dispatchers.IO) {
+                app.appRepository.queryAllApps().filter { info ->
+                    info.kind == EntryKind.APP &&
+                        info.key !in overrides &&
+                        !app.iconPackRepository.hasIcon(chosen, info.componentName)
+                }
+            }
+            missing = list
+            checking = false
+        }
+    }
+    BackupRow(
+        label = stringResource(R.string.settings_icon_assistant),
+        detail = when {
+            checking -> stringResource(R.string.settings_icon_assistant_checking)
+            pack == null -> stringResource(R.string.settings_icon_assistant_no_pack)
+            else -> stringResource(R.string.settings_icon_assistant_detail)
+        },
+        onClick = { scan() },
+    )
+    missing?.let { list ->
+        AlertDialog(
+            onDismissRequest = { missing = null },
+            title = {
+                Text(
+                    if (list.isEmpty()) stringResource(R.string.settings_icon_assistant)
+                    else pluralStringResource(R.plurals.settings_icon_assistant_missing, list.size, list.size)
+                )
+            },
+            text = {
+                if (list.isEmpty()) {
+                    Text(stringResource(R.string.settings_icon_assistant_all_covered))
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                        items(list, key = { it.key }) { info ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { missing = null; selected = info }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                AppIcon(app = info, sizeDp = 36)
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    overrides[info.key]?.let { info.label } ?: info.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { missing = null }) { Text(stringResource(R.string.action_done)) }
+            },
+        )
+    }
+    selected?.let { target ->
+        Dialog(
+            onDismissRequest = { selected = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            IconPickerScreen(
+                appLabel = target.label,
+                onPickPackIcon = { packPkg, drawableName ->
+                    scope.launch { prefs.setIconOverride(target.key, encodePackOverride(packPkg, drawableName)) }
+                    selected = null
+                },
+                onPickFromGallery = { galleryPicker.launch(arrayOf("image/*")) },
+                onResetIcon = {
+                    scope.launch { prefs.setIconOverride(target.key, null) }
+                    selected = null
+                },
+                onBack = { selected = null },
+            )
+        }
+    }
+}
+
+/** Choose what the swipe-up popup on an app offers. Self-contained to keep SettingsScreen small. */
+@Composable
+private fun AppPopupRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val notifications by prefs.popupShowNotifications.collectAsState(initial = true)
+    val shortcuts by prefs.popupShowShortcuts.collectAsState(initial = true)
+    val actions by prefs.popupShowActions.collectAsState(initial = true)
+    Column {
+        Text(
+            stringResource(R.string.settings_app_popup_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_notifications),
+            notifications,
+            { v -> scope.launch { prefs.setPopupShowNotifications(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_shortcuts),
+            shortcuts,
+            { v -> scope.launch { prefs.setPopupShowShortcuts(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_actions),
+            actions,
+            { v -> scope.launch { prefs.setPopupShowActions(v) } },
+        )
+    }
+}
+
+@Composable
+private fun NotificationDigestRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.notificationDigest.collectAsState(initial = false)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_notification_digest),
+        detail = stringResource(R.string.settings_notification_digest_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setNotificationDigest(v) } },
     )
 }
 

@@ -30,9 +30,13 @@ fun EditAppDialog(
     /** Other names search finds it by (#206); null leaves the field out. */
     currentNickname: String? = null,
     onConfirmNickname: (String?) -> Unit = {},
+    /** Words search finds it by, comma-separated; null leaves the field out. */
+    currentTags: String? = null,
+    onConfirmTags: (String?) -> Unit = {},
 ) {
     var text by remember { mutableStateOf(currentName) }
     var nickname by remember { mutableStateOf(currentNickname.orEmpty()) }
+    var tags by remember { mutableStateOf(currentTags.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.action_edit_icon_and_name)) },
@@ -48,16 +52,25 @@ fun EditAppDialog(
                         supportingText = { Text(stringResource(R.string.search_nickname_hint)) },
                     )
                 }
+                if (currentTags != null) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = tags,
+                        onValueChange = { tags = it },
+                        label = { Text(stringResource(R.string.search_tags_label)) },
+                        supportingText = { Text(stringResource(R.string.search_tags_hint)) },
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { onChangeIcon(text) }) { Text(stringResource(R.string.action_change_icon)) }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirmNickname(nickname); onConfirmName(text) }) { Text(stringResource(R.string.action_save)) }
+            TextButton(onClick = { onConfirmNickname(nickname); onConfirmTags(tags); onConfirmName(text) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { onConfirmNickname(null); onConfirmName(null) }) { Text(stringResource(R.string.action_reset)) }
+                TextButton(onClick = { onConfirmNickname(null); onConfirmTags(null); onConfirmName(null) }) { Text(stringResource(R.string.action_reset)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },

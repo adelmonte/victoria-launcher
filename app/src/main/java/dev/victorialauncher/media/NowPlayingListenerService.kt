@@ -2,9 +2,12 @@
 package dev.victorialauncher.media
 
 import android.app.Notification
+import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -64,6 +67,7 @@ class NowPlayingListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         NotificationCountBus.canceller = { key -> cancelNotification(key) }
+        NotificationCountBus.replier = { key, text -> replyTo(key, text) }
         publishCounts()
         sessionManager = getSystemService(MediaSessionManager::class.java)
         componentName = ComponentName(this, NowPlayingListenerService::class.java)
@@ -78,6 +82,7 @@ class NowPlayingListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         NotificationCountBus.canceller = null
+        NotificationCountBus.replier = null
         runCatching { sessionManager.removeOnActiveSessionsChangedListener(sessionsListener) }
         detach()
         NowPlayingBus.update(null)
@@ -126,18 +131,7 @@ class NowPlayingListenerService : NotificationListenerService() {
             shown.getOrPut(sbn.packageName) { mutableListOf() }.add(sbn)
         }
         val previews = shown.mapValues { (_, list) ->
-            list.sortedByDescending { it.postTime }.mapNotNull { sbn ->
-                previewOf(sbn.notification)?.let { text ->
-                    NotificationLine(
-                        key = sbn.key,
-                        text = text,
-                        intent = sbn.notification.contentIntent,
-                        autoCancel = sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0,
-                        conversation = conversationOf(sbn),
-                        postTime = sbn.postTime,
-                    )
-                }
-            }
+            list.sortedByDescending { it.postTime }.mapNotNull { lineOf(it) }
         }.filterValues { it.isNotEmpty() }
         val before = NotificationCountBus.counts.value.values.sum()
         NotificationCountBus.update(counts, previews, conversationCounts)
@@ -153,6 +147,23 @@ class NowPlayingListenerService : NotificationListenerService() {
         return conversationKey(sbn.packageName, id)
     }
 
+    /** Everything the pop-up needs: collapsed line, expanded body, and the notification's buttons. */
+    private fun lineOf(sbn: StatusBarNotification): NotificationLine? {
+        val notification = sbn.notification ?: return null
+        val text = previewOf(notification) ?: return null
+        return NotificationLine(
+            key = sbn.key,
+            text = text,
+            intent = notification.contentIntent,
+            autoCancel = notification.flags and Notification.FLAG_AUTO_CANCEL != 0,
+            conversation = conversationOf(sbn),
+            postTime = sbn.postTime,
+            detail = detailOf(notification, text),
+            actions = actionsOf(notification),
+            replyLabel = replyLabelOf(notification),
+        )
+    }
+
     /** "Title: text" on one line, or whichever of the two the notification has. */
     private fun previewOf(notification: Notification): String? {
         val extras = notification.extras ?: return null
@@ -163,6 +174,63 @@ class NowPlayingListenerService : NotificationListenerService() {
             else -> title + text
         }
         return line.replace('\n', ' ').takeIf { it.isNotEmpty() }
+    }
+
+    /** The expanded body (BigText or InboxStyle) when it says more than the collapsed line. */
+    private fun detailOf(notification: Notification, collapsed: String): String? {
+        val extras = notification.extras ?: return null
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+        val big = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
+        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.mapNotNull { it?.toString()?.trim()?.takeIf(String::isNotEmpty) }
+            .orEmpty()
+        val body = when {
+            big.isNotEmpty() -> big
+            lines.isNotEmpty() -> lines.joinToString("\n")
+            else -> return null
+        }
+        val full = if (title.isNotEmpty()) "$title: $body" else body
+        return full.takeIf { it.replace('\n', ' ') != collapsed }
+    }
+
+    /** Action buttons the app put beside the notification, leaving out the reply action. */
+    private fun actionsOf(notification: Notification): List<dev.victorialauncher.media.NotificationAction> =
+        notification.actions.orEmpty().mapNotNull { action ->
+            if (!action.remoteInputs.isNullOrEmpty()) return@mapNotNull null
+            val title = action.title?.toString()?.trim().orEmpty()
+            if (title.isEmpty() || action.actionIntent == null) return@mapNotNull null
+            dev.victorialauncher.media.NotificationAction(title, action.actionIntent)
+        }.take(4)
+
+    /** Non-null (possibly empty for an untitled action) when the notification accepts a reply. */
+    private fun replyLabelOf(notification: Notification): String? {
+        val action = notification.actions.orEmpty().firstOrNull { !it.remoteInputs.isNullOrEmpty() }
+            ?: return null
+        return action.title?.toString()?.trim().orEmpty()
+    }
+
+    /** Routes a reply through the notification's own RemoteInput action. */
+    private fun replyTo(key: String, text: String): Boolean {
+        val sbn = runCatching { activeNotifications }.getOrNull()
+            ?.firstOrNull { it.key == key } ?: return false
+        val action = sbn.notification?.actions.orEmpty()
+            .firstOrNull { !it.remoteInputs.isNullOrEmpty() } ?: return false
+        val inputs = action.remoteInputs ?: return false
+        val intent = Intent()
+        val results = Bundle()
+        inputs.forEach { input -> results.putCharSequence(input.resultKey, text) }
+        RemoteInput.addResultsToIntent(inputs, intent, results)
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val options = android.app.ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(
+                        android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    )
+                action.actionIntent.send(this, 0, intent, null, null, null, options.toBundle())
+            } else {
+                action.actionIntent.send(this, 0, intent)
+            }
+        }.isSuccess
     }
 
     /** Follow whichever session is worth showing, and watch it for changes. */

@@ -74,6 +74,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Settings
@@ -82,6 +83,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.BorderStroke
@@ -149,6 +151,7 @@ import dev.victorialauncher.service.HapticUtil
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.common.NotificationBadge
+import dev.victorialauncher.ui.common.NotificationReplyDialog
 import dev.victorialauncher.ui.common.badgeFill
 import dev.victorialauncher.ui.common.notificationBadgeCount
 import dev.victorialauncher.ui.common.swipeForShortcuts
@@ -169,6 +172,7 @@ import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 private sealed interface HomeItem {
@@ -340,6 +344,8 @@ fun HomeScreen(
     /** Other names search finds an app by (#206). */
     searchNicknames: Map<String, String> = emptyMap(),
     onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
+    searchTags: Map<String, String> = emptyMap(),
+    onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onUnpinShortcut: (AppInfo) -> Unit,
@@ -353,6 +359,9 @@ fun HomeScreen(
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean = false,
     onOpenCornerAssistant: () -> Unit = {},
+    /** A folder chosen for the corner button, shown with its preview icon. */
+    cornerButtonFolder: Folder? = null,
+    onOpenCornerFolder: (Folder) -> Unit = {},
     /** Where the corner button is in the window, or null when there is none to keep clear. */
     onCornerButtonBounds: (Rect?) -> Unit = {},
 ) {    // Appended at the point of showing rather than stored in the label, so a rename still
@@ -1415,7 +1424,7 @@ fun HomeScreen(
         // A button in the corner nearest the thumb, for the one app reached often enough to
         // deserve a target rather than a gesture. Nothing is drawn without an app chosen for
         // it, and it steps aside in edit mode, where that corner belongs to Done.
-        if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant) && !editMode) {
+        if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant || cornerButtonFolder != null) && !editMode) {
             val corner = if (alignment == HomeAlignment.RIGHT) Alignment.BottomStart else Alignment.BottomEnd
             DisposableEffect(Unit) { onDispose { onCornerButtonBounds(null) } }
             Box(
@@ -1431,6 +1440,7 @@ fun HomeScreen(
                         when {
                             cornerButtonIsSearch -> onOpenCornerSearch()
                             cornerButtonIsAssistant -> onOpenCornerAssistant()
+                            cornerButtonFolder != null -> onOpenCornerFolder(cornerButtonFolder)
                             else -> cornerButtonApp?.let { onOpenCornerApp(it) }
                         }
                     }
@@ -1449,6 +1459,13 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.settings_corner_assistant),
                         tint = contentColor,
                         modifier = Modifier.size(iconSizeDp.dp),
+                    )
+                } else if (cornerButtonFolder != null) {
+                    FolderIcon(
+                        cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
+                        iconSizeDp,
+                        contentColor,
+                        cornerButtonFolder.icon,
                     )
                 } else {
                     cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
@@ -1514,6 +1531,8 @@ fun HomeScreen(
             onDismiss = { renameDialogFor = null },
             currentNickname = searchNicknames[app.key].orEmpty(),
             onConfirmNickname = { onSetNickname(app, it) },
+            currentTags = searchTags[app.key].orEmpty(),
+            onConfirmTags = { onSetTags(app, it) },
         )
     }
     }
@@ -2433,41 +2452,68 @@ private fun NotificationLines(
     onFallback: () -> Unit,
 ) {
     val context = LocalContext.current
-    val sizeSp = LocalIconConfig.current.notificationTextSp
+    val config = LocalIconConfig.current
+    val sizeSp = config.notificationTextSp
+    if (config.notificationDigest && lines.size > 1) {
+        Text(
+            pluralStringResource(R.plurals.notification_digest_count, lines.size, lines.size),
+            color = contentColor.copy(alpha = 0.75f),
+            fontSize = sizeSp.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = alignment.textAlign(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     lines.forEach { line ->
         key(line.key) {
             val offset = remember { Animatable(0f) }
             val scope = rememberCoroutineScope()
             var width by remember { mutableStateOf(1) }
-            Text(
-                line.text,
-                color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
-                fontSize = sizeSp.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = alignment.textAlign(),
-                modifier = Modifier
-                    .onSizeChanged { width = it.width.coerceAtLeast(1) }
-                    .graphicsLayer { translationX = offset.value }
-                    .then(
-                        if (!interactive) Modifier else Modifier
-                            .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
-                            .draggable(
-                                orientation = Orientation.Horizontal,
-                                state = rememberDraggableState { delta ->
-                                    scope.launch { offset.snapTo(offset.value + delta) }
-                                },
-                                onDragStopped = {
-                                    if (abs(offset.value) > width / 3f) {
-                                        offset.animateTo(if (offset.value > 0) width.toFloat() else -width.toFloat())
-                                        NotificationCountBus.dismiss(line.key)
-                                    } else {
-                                        offset.animateTo(0f)
-                                    }
-                                },
-                            )
-                    ),
-            )
+            var replying by remember(line.key) { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    line.text,
+                    color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
+                    fontSize = sizeSp.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = alignment.textAlign(),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .onSizeChanged { width = it.width.coerceAtLeast(1) }
+                        .graphicsLayer { translationX = offset.value }
+                        .then(
+                            if (!interactive) Modifier else Modifier
+                                .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
+                                .draggable(
+                                    orientation = Orientation.Horizontal,
+                                    state = rememberDraggableState { delta ->
+                                        scope.launch { offset.snapTo(offset.value + delta) }
+                                    },
+                                    onDragStopped = {
+                                        if (abs(offset.value) > width / 3f) {
+                                            offset.animateTo(if (offset.value > 0) width.toFloat() else -width.toFloat())
+                                            NotificationCountBus.dismiss(line.key)
+                                        } else {
+                                            offset.animateTo(0f)
+                                        }
+                                    },
+                                )
+                        ),
+                )
+                if (interactive && line.replyLabel != null) {
+                    IconButton(onClick = { replying = true }, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            Icons.Filled.Send,
+                            contentDescription = stringResource(R.string.notification_reply),
+                            tint = contentColor.copy(alpha = 0.6f),
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+            }
+            if (replying) NotificationReplyDialog(line, onDismiss = { replying = false })
         }
     }
 }

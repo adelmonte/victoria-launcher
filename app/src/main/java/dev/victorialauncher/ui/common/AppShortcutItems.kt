@@ -11,6 +11,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,7 @@ import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.ShortcutSwipe
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.NotificationCountBus
+import dev.victorialauncher.media.NotificationLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -172,9 +175,28 @@ private const val SWIPE_THRESHOLD_PX = 90f
  */
 @Composable
 fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss: () -> Unit) {
+    var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+    val config = LocalIconConfig.current
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        if (expanded) AppNotificationItems(app, labelSizeSp) { onDismiss() }
-        AppShortcutItems(app, expanded, labelSizeSp) { onDismiss() }
+        if (expanded && config.popupShowNotifications) {
+            AppNotificationItems(
+                app = app,
+                labelSizeSp = labelSizeSp,
+                showActions = config.popupShowActions,
+                showDigest = config.notificationDigest,
+                onReply = { line ->
+                    replyingTo = line
+                    onDismiss()
+                },
+                onStarted = onDismiss,
+            )
+        }
+        if (config.popupShowShortcuts) {
+            AppShortcutItems(app, expanded, labelSizeSp) { onDismiss() }
+        }
+    }
+    replyingTo?.let { line ->
+        NotificationReplyDialog(line, onDismiss = { replyingTo = null })
     }
 }
 
@@ -187,15 +209,40 @@ fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss
  * this is the same set the home-screen previews show.
  */
 @Composable
-private fun AppNotificationItems(app: AppInfo, labelSizeSp: Int, onStarted: () -> Unit) {
+private fun AppNotificationItems(
+    app: AppInfo,
+    labelSizeSp: Int,
+    showActions: Boolean,
+    showDigest: Boolean,
+    onReply: (NotificationLine) -> Unit,
+    onStarted: () -> Unit,
+) {
     val context = LocalContext.current
     val previews by NotificationCountBus.previews.collectAsState()
     val lines = previews[app.packageName].orEmpty().take(MAX_NOTIFICATION_LINES)
     if (lines.isEmpty()) return
-    lines.forEach { line ->
-        val text = line.text.takeIf { it.isNotBlank() } ?: return@forEach
+    if (showDigest && lines.size > 1) {
         DropdownMenuItem(
-            text = { Text(text, fontSize = labelSizeSp.sp, maxLines = 2) },
+            text = {
+                Text(
+                    pluralStringResource(R.plurals.notification_digest_count, lines.size, lines.size),
+                    fontSize = labelSizeSp.sp,
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSizeFor(labelSizeSp)),
+                )
+            },
+            onClick = {},
+        )
+    }
+    lines.forEach { line ->
+        val text = (line.detail ?: line.text).takeIf { it.isNotBlank() } ?: return@forEach
+        DropdownMenuItem(
+            text = { Text(text, fontSize = labelSizeSp.sp, maxLines = if (line.detail != null) 4 else 2) },
             leadingIcon = {
                 Icon(
                     Icons.Filled.Notifications,
@@ -216,6 +263,33 @@ private fun AppNotificationItems(app: AppInfo, labelSizeSp: Int, onStarted: () -
                 onStarted()
             },
         )
+        if (showActions && line.replyLabel != null) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        line.replyLabel.ifBlank { stringResource(R.string.notification_reply) },
+                        fontSize = labelSizeSp.sp,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.Send,
+                        contentDescription = null,
+                        modifier = Modifier.size(iconSizeFor(labelSizeSp)),
+                    )
+                },
+                onClick = { onReply(line) },
+            )
+        }
+        if (showActions) line.actions.take(3).forEach { action ->
+            DropdownMenuItem(
+                text = { Text(action.title, fontSize = labelSizeSp.sp) },
+                onClick = {
+                    NotificationCountBus.sendAction(context, action)
+                    onStarted()
+                },
+            )
+        }
     }
 }
 

@@ -159,6 +159,8 @@ fun HomeRoute(
     cornerButtonIsSearch: Boolean,
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean,
+    /** A folder chosen for the corner button. */
+    cornerButtonFolder: Folder? = null,
     /** Whether opening the app list puts the cursor in its search box. */
     autoKeyboard: Boolean,
     /** Whether the last letters reach the same line as the first. */
@@ -361,6 +363,7 @@ fun HomeRoute(
     var folderEditFor by remember { mutableStateOf<Folder?>(null) }
     var folderMoveFor by remember { mutableStateOf<Folder?>(null) }
     val searchNicknames by app.prefs.searchNicknames.collectAsState(initial = emptyMap())
+    val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
     // Asked first: it sits at the bottom of the menu where the other menus keep settings, and
     // a folder's arrangement and widgets cannot be had back.
     var folderToDelete by remember { mutableStateOf<Folder?>(null) }
@@ -797,6 +800,14 @@ fun HomeRoute(
                     onOpenCornerApp = { launchEntry(it) },
                     cornerButtonIsSearch = cornerButtonIsSearch,
                     cornerButtonIsAssistant = cornerButtonIsAssistant,
+                    cornerButtonFolder = cornerButtonFolder,
+                    onOpenCornerFolder = { folder ->
+                        listOpenFolders = listOpenFolders + folder.id
+                        if (!appListVisible) {
+                            appListVisible = true
+                            scope.launch { openAnim.snapTo(openDistancePx) }
+                        }
+                    },
                     onOpenCornerAssistant = {
                         if (!SystemUi.startVoiceAssistant(context)) {
                             Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
@@ -1034,6 +1045,8 @@ fun HomeRoute(
                     onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
                     searchNicknames = searchNicknames,
                     onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
+                    searchTags = searchTags,
+                    onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
                     onChangeIcon = { appInfo -> onNavigate(iconPickerRoute(appInfo.key)) },
                     onAppInfo = { app.appRepository.openAppInfo(it) },
                     onUnpinShortcut = { app.appRepository.unpin(it) },

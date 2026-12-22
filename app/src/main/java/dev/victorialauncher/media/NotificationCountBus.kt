@@ -8,6 +8,12 @@ import android.os.Build
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+/** One button from a notification's action row, for popping up next to its text. */
+data class NotificationAction(
+    val title: String,
+    val intent: PendingIntent?,
+)
+
 /** One notification as the home screen shows it: a line of text, and where tapping it goes. */
 data class NotificationLine(
     val key: String,
@@ -19,6 +25,12 @@ data class NotificationLine(
     val conversation: String? = null,
     /** When it was posted, to put several apps' lines in one order. */
     val postTime: Long = 0L,
+    /** Expanded body when the notification has more than its collapsed line, for the pop-up. */
+    val detail: String? = null,
+    /** Action buttons other than a reply; the pop-up offers these after the notification. */
+    val actions: List<NotificationAction> = emptyList(),
+    /** Label of the direct-reply action when the notification accepts one, else null. */
+    val replyLabel: String? = null,
 )
 
 /** A conversation's shortcut as the bus keys it, the same for a notification and a pinned chat. */
@@ -58,6 +70,9 @@ object NotificationCountBus {
     /** Set by the service while it is connected, since only it can dismiss a notification. */
     var canceller: ((String) -> Unit)? = null
 
+    /** Set by the service while it is connected, since only it can send a notification reply. */
+    var replier: ((String, String) -> Boolean)? = null
+
     fun update(
         counts: Map<String, Int>,
         previews: Map<String, List<NotificationLine>>,
@@ -75,8 +90,24 @@ object NotificationCountBus {
 
     /** Opens what the notification opens, as the shade would. False if there was nothing to open. */
     fun open(context: Context, line: NotificationLine): Boolean {
-        val intent = line.intent ?: return false
-        val sent = runCatching {
+        val sent = line.intent?.let { sendPendingIntent(context, it) } ?: false
+        if (sent && line.autoCancel) runCatching { canceller?.invoke(line.key) }
+        return sent
+    }
+
+    /** Presses one of the notification's own action buttons. */
+    fun sendAction(context: Context, action: NotificationAction): Boolean =
+        action.intent?.let { sendPendingIntent(context, it) } ?: false
+
+    /** Sends a direct reply to the notification, through its RemoteInput action. */
+    fun reply(key: String, text: String): Boolean {
+        val body = text.trim()
+        if (body.isEmpty()) return false
+        return runCatching { replier?.invoke(key, body) == true }.getOrDefault(false)
+    }
+
+    private fun sendPendingIntent(context: Context, intent: PendingIntent): Boolean =
+        runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 val options = ActivityOptions.makeBasic()
                     .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
@@ -85,9 +116,6 @@ object NotificationCountBus {
                 intent.send()
             }
         }.isSuccess
-        if (sent && line.autoCancel) runCatching { canceller?.invoke(line.key) }
-        return sent
-    }
 
     /** Nothing is known once the service goes, and a stale badge is worse than no badge. */
     fun clear() {

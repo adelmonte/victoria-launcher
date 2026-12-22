@@ -244,6 +244,9 @@ fun AppListScreen(
     /** Other names search finds an app by (#206). */
     searchNicknames: Map<String, String> = emptyMap(),
     onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
+    /** Comma-separated words search also finds each app by. */
+    searchTags: Map<String, String> = emptyMap(),
+    onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onUnpinShortcut: (AppInfo) -> Unit,
@@ -349,7 +352,7 @@ fun AppListScreen(
     // The touch zone is there with the letters hidden, so what has to be cleared is its
     // width, never mind whether anything is drawn in it.
     val stripInset = maxOf(STRIP_INSET, edgeZoneWidthDp.dp)
-    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames) {
+    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames, searchTags) {
         if (!searching) {
             model
         } else {
@@ -362,11 +365,13 @@ fun AppListScreen(
                         // reaches it. Package names are ASCII almost without exception, so the
                         // English word is usually sitting right there in com.android.settings.
                         app.componentName.packageName.contains(term, ignoreCase = true) ||
-                        searchNicknames[app.key]?.contains(term, ignoreCase = true) == true
+                        searchNicknames[app.key]?.contains(term, ignoreCase = true) == true ||
+                        searchTags[app.key]?.contains(term, ignoreCase = true) == true
                 }
                 .rankedBy {
                     val byNickname = searchNicknames[it.key]?.let { nick -> searchRank(nick, "", term) } ?: 4
-                    minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname)
+                    val byTag = searchTags[it.key]?.let { tags -> searchRank(tags, "", term) } ?: 4
+                    minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname, byTag)
                 }
         }
     }
@@ -1533,6 +1538,8 @@ fun AppListScreen(
                 onDismiss = { editDialogFor = null },
                 currentNickname = searchNicknames[target.key].orEmpty(),
                 onConfirmNickname = { onSetNickname(target, it) },
+                currentTags = searchTags[target.key].orEmpty(),
+                onConfirmTags = { onSetTags(target, it) },
             )
         }
 

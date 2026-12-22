@@ -22,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.victorialauncher.data.AppFont
 import dev.victorialauncher.data.IconShape
+import dev.victorialauncher.ui.theme.ThemePreset
 import dev.victorialauncher.media.NowPlayingListenerService
 import dev.victorialauncher.service.StatusBarFader
 import dev.victorialauncher.widget.ClockWidgetProvider
@@ -146,6 +147,11 @@ class MainActivity : ComponentActivity() {
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
+            val themePreset by app.prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+            val popupShowNotifications by app.prefs.popupShowNotifications.collectAsState(initial = true)
+            val popupShowShortcuts by app.prefs.popupShowShortcuts.collectAsState(initial = true)
+            val popupShowActions by app.prefs.popupShowActions.collectAsState(initial = true)
+            val notificationDigest by app.prefs.notificationDigest.collectAsState(initial = false)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
@@ -157,6 +163,10 @@ class MainActivity : ComponentActivity() {
                 notificationTextSp,
                 badgeColor,
                 iconShape,
+                popupShowNotifications,
+                popupShowShortcuts,
+                popupShowActions,
+                notificationDigest,
             ) {
                 IconConfig(
                     pack = iconPackPackage,
@@ -169,10 +179,14 @@ class MainActivity : ComponentActivity() {
                     notificationTextSp = notificationTextSp,
                     badgeColor = badgeColor,
                     shape = iconShape,
+                    popupShowNotifications = popupShowNotifications,
+                    popupShowShortcuts = popupShowShortcuts,
+                    popupShowActions = popupShowActions,
+                    notificationDigest = notificationDigest,
                 )
             }
 
-            VictoriaTheme(font = font, fontFile = fontFile) {
+            VictoriaTheme(font = font, fontFile = fontFile, preset = themePreset) {
                 CompositionLocalProvider(LocalIconConfig provides iconConfig) {
                     Box(Modifier.fillMaxSize()) {
                         VictoriaNavHost(
