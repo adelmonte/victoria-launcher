@@ -307,7 +307,7 @@ fun AppListScreen(
     /** Bumped when something has asked for the cursor to be in the search box. */
     searchFocusTick: Int,
     /** True while the overlay was opened straight into search, so no list shows until typing. */
-    searchOnly: Boolean = false,
+    searchOnly: Boolean,
     /** Rows a second to walk while a finger rests on a letter. */
     holdScrollSpeed: Int,
     /** Whether the rest of the list fades away while a letter is being scrubbed. */
