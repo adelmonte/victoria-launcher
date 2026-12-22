@@ -533,6 +533,11 @@
     <string name="applist_save_tag_folder">Spara aktuella taggar…</string>
     <string name="applist_saved_tag_folders">Sparade taggmappar</string>
     <string name="applist_delete_tag_folder">Ta bort sparad taggmapp</string>
+    <string name="applist_new_tag">Ny tagg…</string>
+    <string name="applist_tag_name">Taggnamn</string>
+    <string name="applist_tag_apps_title">Appar för tagg</string>
+    <string name="applist_tag_apps_count">%1$d appar valda</string>
+    <string name="applist_edit_tag_apps">Redigera appar för taggen %1$s</string>
     <string name="settings_icon_assistant">Ikonassistent</string>
     <string name="settings_icon_assistant_detail">Hittar appar som det valda ikonpaketet inte täcker och ger dem en ikon</string>
     <string name="settings_icon_assistant_no_pack">Välj ett ikonpaket först</string>

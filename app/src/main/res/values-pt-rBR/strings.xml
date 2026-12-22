@@ -531,6 +531,11 @@
     <string name="applist_save_tag_folder">Salvar etiquetas atuais…</string>
     <string name="applist_saved_tag_folders">Pastas de etiquetas salvas</string>
     <string name="applist_delete_tag_folder">Excluir pasta de etiquetas salva</string>
+    <string name="applist_new_tag">Nova tag…</string>
+    <string name="applist_tag_name">Nome da tag</string>
+    <string name="applist_tag_apps_title">Apps para a tag</string>
+    <string name="applist_tag_apps_count">%1$d apps selecionados</string>
+    <string name="applist_edit_tag_apps">Editar apps da tag %1$s</string>
     <string name="settings_icon_assistant">Assistente de ícones</string>
     <string name="settings_icon_assistant_detail">Encontra apps que o pacote de ícones selecionado não cobre e atribui um ícone a elas</string>
     <string name="settings_icon_assistant_no_pack">Escolha um pacote de ícones primeiro</string>

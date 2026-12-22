@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,17 +15,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
@@ -88,6 +95,20 @@ fun ManageFavoritesScreen(
         }
     }
     val shownKeys = remember(favoriteKeys, conceal) { favoriteKeys.filterNot(conceal) }
+    var query by remember { mutableStateOf("") }
+    val filteredApps = remember(allApps, query, nameOverrides) {
+        val term = query.trim()
+        if (term.isEmpty()) {
+            emptyList()
+        } else {
+            allApps
+                .filter {
+                    (nameOverrides[it.key] ?: it.label).contains(term, ignoreCase = true) ||
+                        it.componentName.packageName.contains(term, ignoreCase = true)
+                }
+                .sortedBy { (nameOverrides[it.key] ?: it.label).lowercase() }
+        }
+    }
 
     Scaffold(
         containerColor = surface,
@@ -104,10 +125,53 @@ fun ManageFavoritesScreen(
             )
         },
     ) { padding ->
-        LazyColumn(
-            contentPadding = PaddingValues(vertical = 8.dp),
-            modifier = Modifier.padding(padding),
-        ) {
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                label = { Text(stringResource(R.string.applist_search)) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.icon_picker_clear_search),
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            LazyColumn(
+                contentPadding = PaddingValues(vertical = 8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                if (query.isNotBlank()) {
+                    items(filteredApps, key = { it.key }) { app ->
+                        val checked = app.key in favorites
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSetFavorite(app, !checked) }
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AppIcon(app = app, sizeDp = minOf(iconSizeDp, 44))
+                            Spacer(Modifier.width(16.dp))
+                            Text(
+                                nameOverrides[app.key] ?: app.label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Checkbox(checked = checked, onCheckedChange = { onSetFavorite(app, !checked) })
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                    }
+                } else {
             item {
                 ListSectionLabel(stringResource(R.string.favorites_count, shownKeys.size))
             }
@@ -188,6 +252,8 @@ fun ManageFavoritesScreen(
                     Checkbox(checked = false, onCheckedChange = { onSetFavorite(app, true) })
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+            }
+                }
             }
         }
     }

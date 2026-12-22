@@ -537,6 +537,11 @@
     <string name="applist_save_tag_folder">Enregistrer les étiquettes actuelles…</string>
     <string name="applist_saved_tag_folders">Dossiers d’étiquettes enregistrés</string>
     <string name="applist_delete_tag_folder">Supprimer le dossier d’étiquettes enregistré</string>
+    <string name="applist_new_tag">Nouvelle étiquette…</string>
+    <string name="applist_tag_name">Nom de l’étiquette</string>
+    <string name="applist_tag_apps_title">Apps avec l’étiquette</string>
+    <string name="applist_tag_apps_count">%1$d apps sélectionnées</string>
+    <string name="applist_edit_tag_apps">Modifier les apps de l’étiquette %1$s</string>
     <string name="settings_icon_assistant">Assistant d\'icônes</string>
     <string name="settings_icon_assistant_detail">Trouve les applis non couvertes par le pack d\'icônes choisi et leur attribue une icône</string>
     <string name="settings_icon_assistant_no_pack">Choisissez d\'abord un pack d\'icônes</string>

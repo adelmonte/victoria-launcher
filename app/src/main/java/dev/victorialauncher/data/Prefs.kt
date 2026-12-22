@@ -855,10 +855,10 @@ class Prefs(private val context: Context) {
 
     /** Opening the app list by swiping up from the home screen. */
     val swipeUpOpensList: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: true }.distinctUntilChanged()
 
     val appListSearchEnabled: Flow<Boolean> =
-        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: true }.distinctUntilChanged()
 
     /** Within thumb reach on a tall phone, rather than up by the status bar. */
     val appListSearchBottom: Flow<Boolean> =
@@ -1035,7 +1035,7 @@ class Prefs(private val context: Context) {
 
     /** Whether swiping up puts the cursor in the search box rather than only opening the list. */
     val swipeUpOpensSearch: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: true }.distinctUntilChanged()
 
     /**
      * Whether the private space's apps get a section of their own below the alphabet.
@@ -1498,6 +1498,31 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /** Replaces the membership of one tag across the whole app list in a single write. */
+    suspend fun setTagApps(name: String, appKeys: Set<String>) {
+        val tag = name.trim()
+        if (tag.isEmpty()) return
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            val selected = appKeys.toSet()
+            val keys = map.keys + selected
+            keys.forEach { key ->
+                val existing = map[key].orEmpty()
+                    .split(',', ';')
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                val rest = existing.filterNot { it.equals(tag, ignoreCase = true) }
+                val updated = if (key in selected) rest + tag else rest
+                if (updated.isEmpty()) {
+                    map.remove(key)
+                } else {
+                    map[key] = updated.joinToString(", ")
+                }
+            }
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+        }
+    }
+
     suspend fun saveTagFolder(name: String, tags: List<String>) {
         val cleanedName = name.trim()
         val cleanedTags = tags
@@ -1856,7 +1881,7 @@ class Prefs(private val context: Context) {
      * it always was, so a stored choice from before this means the same thing it did.
      */
     val swipeUpAction: Flow<String?> = data.map { pref ->
-        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] == true }
+        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] != false }
     }.distinctUntilChanged()
 
     /** What pulling down on the home screen does (#225): the notifications unless told otherwise, or null for nothing. */

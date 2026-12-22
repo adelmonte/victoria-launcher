@@ -74,6 +74,11 @@
     <string name="applist_save_tag_folder">Save current tags…</string>
     <string name="applist_saved_tag_folders">Saved tag folders</string>
     <string name="applist_delete_tag_folder">Delete saved tag folder</string>
+    <string name="applist_new_tag">New tag…</string>
+    <string name="applist_tag_name">Tag name</string>
+    <string name="applist_tag_apps_title">Apps for tag</string>
+    <string name="applist_tag_apps_count">%1$d apps selected</string>
+    <string name="applist_edit_tag_apps">Edit apps for tag %1$s</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Enable Victoria Launcher in Settings → Accessibility to open notifications</string>

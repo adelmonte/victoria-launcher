@@ -326,7 +326,7 @@ fun VictoriaNavHost(
     val edgeZoneInsetDp by app.prefs.edgeZoneInsetDp.collectAsState(initial = 0)
     val edgeZoneInsetAuto by app.prefs.edgeZoneInsetAuto.collectAsState(initial = true)
     val webSearchFallback by app.prefs.webSearchFallback.collectAsState(initial = false)
-    val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = false)
+    val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = true)
     val holdScrollSpeed by app.prefs.holdScrollSpeed.collectAsState(initial = 4)
     // Noted the first time there is one, and never unset. Whether the hint is still wanted is a
     // question about whether someone has done this before, not about the list being empty now.
@@ -367,10 +367,10 @@ fun VictoriaNavHost(
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
-    val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = false)
-    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(initial = null)
+    val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = true)
+    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(initial = EntryKeys.APP_LIST)
     val swipeDownAction by app.prefs.swipeDownAction.collectAsState(initial = EntryKeys.NOTIFICATIONS)
-    val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = false)
+    val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = true)
     val appListSearchBottom by app.prefs.appListSearchBottom.collectAsState(initial = false)
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)
     val closeFolderOnLaunch by app.prefs.closeFolderOnLaunch.collectAsState(initial = false)

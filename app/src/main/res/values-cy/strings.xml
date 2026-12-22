@@ -549,6 +549,11 @@
     <string name="applist_save_tag_folder">Cadw tagiau cyfredol…</string>
     <string name="applist_saved_tag_folders">Ffolderi tagiau wedi\'u cadw</string>
     <string name="applist_delete_tag_folder">Dileu ffolder tagiau wedi\'i chadw</string>
+    <string name="applist_new_tag">Tag newydd…</string>
+    <string name="applist_tag_name">Enw tag</string>
+    <string name="applist_tag_apps_title">Apiau ar gyfer y tag</string>
+    <string name="applist_tag_apps_count">%1$d ap wedi\'u dewis</string>
+    <string name="applist_edit_tag_apps">Golygu apiau ar gyfer y tag %1$s</string>
     <string name="settings_icon_assistant">Cynorthwyydd eiconau</string>
     <string name="settings_icon_assistant_detail">Dod o hyd i apiau nad yw\'r pecyn eiconau dethol yn eu cynnwys a rhoi eicon iddynt</string>
     <string name="settings_icon_assistant_no_pack">Dewiswch becyn eiconau yn gyntaf</string>

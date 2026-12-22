@@ -498,6 +498,11 @@
     <string name="applist_save_tag_folder">Gorde uneko etiketak…</string>
     <string name="applist_saved_tag_folders">Gordetako etiketa-karpetak</string>
     <string name="applist_delete_tag_folder">Ezabatu gordetako etiketa-karpeta</string>
+    <string name="applist_new_tag">Etiketa berria…</string>
+    <string name="applist_tag_name">Etiketaren izena</string>
+    <string name="applist_tag_apps_title">Etiketa duten aplikazioak</string>
+    <string name="applist_tag_apps_count">%1$d aplikazio hautatuta</string>
+    <string name="applist_edit_tag_apps">Editatu etiketaren aplikazioak: %1$s</string>
     <string name="settings_icon_assistant">Ikono-laguntzailea</string>
     <string name="settings_icon_assistant_detail">Hautatutako ikono-paketeak estaltzen ez dituen aplikazioak aurkitu eta ikono bat ematen die</string>
     <string name="settings_icon_assistant_no_pack">Hautatu ikono-pakete bat lehenengo</string>

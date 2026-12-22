@@ -153,6 +153,7 @@ import dev.victorialauncher.data.HomeAlignment
 import dev.victorialauncher.data.IconSide
 import dev.victorialauncher.data.ShortcutSwipe
 import dev.victorialauncher.ui.common.AppIcon
+import dev.victorialauncher.ui.common.TagAppsDialog
 import dev.victorialauncher.ui.common.AppShortcutMenu
 import dev.victorialauncher.ui.common.swipeForShortcuts
 import dev.victorialauncher.ui.common.LocalIconConfig
@@ -257,6 +258,8 @@ fun AppListScreen(
     /** Comma-separated words search also finds each app by. */
     searchTags: Map<String, String> = emptyMap(),
     onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
+    allApps: List<AppInfo> = emptyList(),
+    onSetTagApps: (String, Set<String>) -> Unit = { _, _ -> },
     savedTagFolders: List<TagFolder> = emptyList(),
     onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
     onDeleteTagFolder: (String) -> Unit = {},
@@ -384,6 +387,11 @@ fun AppListScreen(
         selectedTags = tags
             .filter { it.lowercase(Locale.ROOT) in valid }
             .distinctBy { it.lowercase(Locale.ROOT) }
+    }
+    val appsWithTag: (String) -> Set<String> = { tag ->
+        searchTags.filterValues { value ->
+            parseSearchTags(value).any { it.equals(tag, ignoreCase = true) }
+        }.keys
     }
     LaunchedEffect(visible) {
         if (!visible) selectedTags = emptyList()
@@ -1316,12 +1324,17 @@ fun AppListScreen(
                 onApplyTags = applyTags,
                 onSaveTagFolder = onSaveTagFolder,
                 onDeleteTagFolder = onDeleteTagFolder,
+                allApps = allApps,
+                appsWithTag = appsWithTag,
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onSetTagApps = onSetTagApps,
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
             )
         }
-        if (!searchEnabled && tagOptions.isNotEmpty()) {
+        if (!searchEnabled) {
             TagPickerRow(
                 tags = tagOptions,
                 selectedTags = selectedTags,
@@ -1334,6 +1347,11 @@ fun AppListScreen(
                 onApplyTags = applyTags,
                 onSaveTagFolder = onSaveTagFolder,
                 onDeleteTagFolder = onDeleteTagFolder,
+                allApps = allApps,
+                appsWithTag = appsWithTag,
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onSetTagApps = onSetTagApps,
             )
         }
         if (selectedTags.isNotEmpty()) {
@@ -1619,6 +1637,11 @@ fun AppListScreen(
                 onApplyTags = applyTags,
                 onSaveTagFolder = onSaveTagFolder,
                 onDeleteTagFolder = onDeleteTagFolder,
+                allApps = allApps,
+                appsWithTag = appsWithTag,
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onSetTagApps = onSetTagApps,
                 modifier = Modifier.focusRequester(searchFocus),
             )
         }
@@ -2101,6 +2124,11 @@ private fun SearchField(
     onApplyTags: (List<String>) -> Unit = {},
     onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
     onDeleteTagFolder: (String) -> Unit = {},
+    allApps: List<AppInfo> = emptyList(),
+    appsWithTag: (String) -> Set<String> = { emptySet() },
+    nameOverrides: Map<String, String> = emptyMap(),
+    iconSizeDp: Int = 56,
+    onSetTagApps: (String, Set<String>) -> Unit = { _, _ -> },
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -2125,19 +2153,22 @@ private fun SearchField(
         },
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (tags.isNotEmpty()) {
-                    TagMenuButton(
-                        tags = tags,
-                        selectedTags = selectedTags,
-                        contentColor = contentColor,
-                        onToggleTag = onToggleTag,
-                        onClearTags = onClearTags,
-                        savedTagFolders = savedTagFolders,
-                        onApplyTags = onApplyTags,
-                        onSaveTagFolder = onSaveTagFolder,
-                        onDeleteTagFolder = onDeleteTagFolder,
-                    )
-                }
+                TagMenuButton(
+                    tags = tags,
+                    selectedTags = selectedTags,
+                    contentColor = contentColor,
+                    onToggleTag = onToggleTag,
+                    onClearTags = onClearTags,
+                    savedTagFolders = savedTagFolders,
+                    onApplyTags = onApplyTags,
+                    onSaveTagFolder = onSaveTagFolder,
+                    onDeleteTagFolder = onDeleteTagFolder,
+                    allApps = allApps,
+                    appsWithTag = appsWithTag,
+                    nameOverrides = nameOverrides,
+                    iconSizeDp = iconSizeDp,
+                    onSetTagApps = onSetTagApps,
+                )
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }) {
                         Icon(
@@ -2204,6 +2235,11 @@ private fun TagMenuButton(
     onApplyTags: (List<String>) -> Unit,
     onSaveTagFolder: (String, List<String>) -> Unit,
     onDeleteTagFolder: (String) -> Unit,
+    allApps: List<AppInfo>,
+    appsWithTag: (String) -> Set<String>,
+    nameOverrides: Map<String, String>,
+    iconSizeDp: Int,
+    onSetTagApps: (String, Set<String>) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -2225,6 +2261,11 @@ private fun TagMenuButton(
             onApplyTags = onApplyTags,
             onSaveTagFolder = onSaveTagFolder,
             onDeleteTagFolder = onDeleteTagFolder,
+            allApps = allApps,
+            appsWithTag = appsWithTag,
+            nameOverrides = nameOverrides,
+            iconSizeDp = iconSizeDp,
+            onSetTagApps = onSetTagApps,
         )
     }
 }
@@ -2242,10 +2283,24 @@ private fun TagPickerMenu(
     onApplyTags: (List<String>) -> Unit,
     onSaveTagFolder: (String, List<String>) -> Unit,
     onDeleteTagFolder: (String) -> Unit,
+    allApps: List<AppInfo>,
+    appsWithTag: (String) -> Set<String>,
+    nameOverrides: Map<String, String>,
+    iconSizeDp: Int,
+    onSetTagApps: (String, Set<String>) -> Unit,
 ) {
     var showSaveDialog by remember { mutableStateOf(false) }
     var folderName by remember { mutableStateOf("") }
+    var tagEditorFor by remember { mutableStateOf<String?>(null) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.applist_new_tag)) },
+            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            onClick = {
+                tagEditorFor = ""
+                onDismissRequest()
+            },
+        )
         if (selectedTags.isNotEmpty()) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.applist_clear_tags)) },
@@ -2294,6 +2349,18 @@ private fun TagPickerMenu(
             DropdownMenuItem(
                 text = { Text(tag) },
                 leadingIcon = { Checkbox(checked = selected, onCheckedChange = null) },
+                trailingIcon = {
+                    IconButton(onClick = {
+                        tagEditorFor = tag
+                        onDismissRequest()
+                    }) {
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = stringResource(R.string.applist_edit_tag_apps, tag),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
                 onClick = { onToggleTag(tag) },
             )
         }
@@ -2326,6 +2393,20 @@ private fun TagPickerMenu(
             },
         )
     }
+    tagEditorFor?.let { initial ->
+        TagAppsDialog(
+            initialTag = initial,
+            allApps = allApps,
+            appsWithTag = appsWithTag,
+            nameOverrides = nameOverrides,
+            iconSizeDp = iconSizeDp,
+            onConfirm = { name, apps ->
+                onSetTagApps(name, apps)
+                tagEditorFor = null
+            },
+            onDismiss = { tagEditorFor = null },
+        )
+    }
 }
 
 /** Shown when search is off, so the tag picker does not depend on there being a search box. */
@@ -2342,6 +2423,11 @@ private fun TagPickerRow(
     onApplyTags: (List<String>) -> Unit,
     onSaveTagFolder: (String, List<String>) -> Unit,
     onDeleteTagFolder: (String) -> Unit,
+    allApps: List<AppInfo>,
+    appsWithTag: (String) -> Set<String>,
+    nameOverrides: Map<String, String>,
+    iconSizeDp: Int,
+    onSetTagApps: (String, Set<String>) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
@@ -2393,6 +2479,11 @@ private fun TagPickerRow(
                 onApplyTags = onApplyTags,
                 onSaveTagFolder = onSaveTagFolder,
                 onDeleteTagFolder = onDeleteTagFolder,
+                allApps = allApps,
+                appsWithTag = appsWithTag,
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onSetTagApps = onSetTagApps,
             )
         }
     }

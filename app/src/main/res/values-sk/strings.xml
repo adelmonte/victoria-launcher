@@ -539,6 +539,11 @@
     <string name="applist_save_tag_folder">Uložiť aktuálne tagy…</string>
     <string name="applist_saved_tag_folders">Uložené priečinky tagov</string>
     <string name="applist_delete_tag_folder">Odstrániť uložený priečinok tagov</string>
+    <string name="applist_new_tag">Nový štítok…</string>
+    <string name="applist_tag_name">Názov štítka</string>
+    <string name="applist_tag_apps_title">Aplikácie pre štítok</string>
+    <string name="applist_tag_apps_count">Vybraných aplikácií: %1$d</string>
+    <string name="applist_edit_tag_apps">Upraviť aplikácie pre štítok %1$s</string>
     <string name="settings_icon_assistant">Asistent ikon</string>
     <string name="settings_icon_assistant_detail">Nájde aplikácie, ktoré vybraný balík ikon nepokrýva, a priradí im ikonu</string>
     <string name="settings_icon_assistant_no_pack">Najprv vyberte balík ikon</string>
