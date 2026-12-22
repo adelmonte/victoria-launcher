@@ -165,6 +165,7 @@ import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.recordTouchPosition
 import dev.victorialauncher.ui.common.EditAppDialog
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
@@ -383,6 +384,7 @@ fun AppListScreen(
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
     var tagChoice by remember { mutableStateOf(emptyList<String>()) }
+    var tagPromptedFor by remember { mutableStateOf("") }
     val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
     val toggleTag: (String) -> Unit = { tag ->
         selectedTags = if (selectedTags.any { it.equals(tag, ignoreCase = true) }) {
@@ -424,18 +426,29 @@ fun AppListScreen(
     }
     LaunchedEffect(query, matchingTags) {
         val term = query.trim()
-        if (
-            term.isNotEmpty() &&
-            matchingTags.size == 1 &&
-            matchingTags[0].equals(term, ignoreCase = true)
-        ) {
+        if (!searchEnabled || term.isEmpty() || matchingTags.isEmpty()) {
+            tagPromptedFor = ""
+            return@LaunchedEffect
+        }
+        if (matchingTags.size == 1 && matchingTags[0].equals(term, ignoreCase = true)) {
             addTagAndClear(matchingTags[0])
+            return@LaunchedEffect
+        }
+        // Let typing finish before turning a partial tag name into a selection or a chooser.
+        delay(400)
+        when {
+            matchingTags.size == 1 -> addTagAndClear(matchingTags[0])
+            tagPromptedFor != term -> {
+                tagPromptedFor = term
+                tagChoice = matchingTags
+            }
         }
     }
     LaunchedEffect(visible) {
         if (!visible) {
             selectedTags = emptyList()
             tagChoice = emptyList()
+            tagPromptedFor = ""
         }
     }
     BackHandler(enabled = visible && selectedTags.isNotEmpty()) {
