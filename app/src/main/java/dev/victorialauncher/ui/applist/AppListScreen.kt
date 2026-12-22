@@ -69,17 +69,20 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.LinkOff
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
 import dev.victorialauncher.ui.theme.launcherTextShadow
@@ -137,6 +140,7 @@ import dev.victorialauncher.data.ScrubStyle
 import dev.victorialauncher.data.ScrubBubbleShape
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
+import dev.victorialauncher.data.TagFolder
 import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.ui.home.FolderIcon
 import androidx.compose.material.icons.filled.Delete
@@ -253,6 +257,9 @@ fun AppListScreen(
     /** Comma-separated words search also finds each app by. */
     searchTags: Map<String, String> = emptyMap(),
     onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
+    savedTagFolders: List<TagFolder> = emptyList(),
+    onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
+    onDeleteTagFolder: (String) -> Unit = {},
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onUnpinShortcut: (AppInfo) -> Unit,
@@ -371,6 +378,12 @@ fun AppListScreen(
         } else {
             selectedTags + tag
         }
+    }
+    val applyTags: (List<String>) -> Unit = { tags ->
+        val valid = tagOptions.map { it.lowercase(Locale.ROOT) }.toSet()
+        selectedTags = tags
+            .filter { it.lowercase(Locale.ROOT) in valid }
+            .distinctBy { it.lowercase(Locale.ROOT) }
     }
     LaunchedEffect(visible) {
         if (!visible) selectedTags = emptyList()
@@ -1299,6 +1312,10 @@ fun AppListScreen(
                 selectedTags = selectedTags,
                 onToggleTag = toggleTag,
                 onClearTags = { selectedTags = emptyList() },
+                savedTagFolders = savedTagFolders,
+                onApplyTags = applyTags,
+                onSaveTagFolder = onSaveTagFolder,
+                onDeleteTagFolder = onDeleteTagFolder,
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
@@ -1313,6 +1330,10 @@ fun AppListScreen(
                 stripInset = stripInset,
                 onToggleTag = toggleTag,
                 onClearTags = { selectedTags = emptyList() },
+                savedTagFolders = savedTagFolders,
+                onApplyTags = applyTags,
+                onSaveTagFolder = onSaveTagFolder,
+                onDeleteTagFolder = onDeleteTagFolder,
             )
         }
         if (selectedTags.isNotEmpty()) {
@@ -1594,6 +1615,10 @@ fun AppListScreen(
                 selectedTags = selectedTags,
                 onToggleTag = toggleTag,
                 onClearTags = { selectedTags = emptyList() },
+                savedTagFolders = savedTagFolders,
+                onApplyTags = applyTags,
+                onSaveTagFolder = onSaveTagFolder,
+                onDeleteTagFolder = onDeleteTagFolder,
                 modifier = Modifier.focusRequester(searchFocus),
             )
         }
@@ -2072,6 +2097,10 @@ private fun SearchField(
     selectedTags: List<String> = emptyList(),
     onToggleTag: (String) -> Unit = {},
     onClearTags: () -> Unit = {},
+    savedTagFolders: List<TagFolder> = emptyList(),
+    onApplyTags: (List<String>) -> Unit = {},
+    onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
+    onDeleteTagFolder: (String) -> Unit = {},
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -2103,6 +2132,10 @@ private fun SearchField(
                         contentColor = contentColor,
                         onToggleTag = onToggleTag,
                         onClearTags = onClearTags,
+                        savedTagFolders = savedTagFolders,
+                        onApplyTags = onApplyTags,
+                        onSaveTagFolder = onSaveTagFolder,
+                        onDeleteTagFolder = onDeleteTagFolder,
                     )
                 }
                 if (query.isNotEmpty()) {
@@ -2167,6 +2200,10 @@ private fun TagMenuButton(
     contentColor: Color,
     onToggleTag: (String) -> Unit,
     onClearTags: () -> Unit,
+    savedTagFolders: List<TagFolder>,
+    onApplyTags: (List<String>) -> Unit,
+    onSaveTagFolder: (String, List<String>) -> Unit,
+    onDeleteTagFolder: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -2184,6 +2221,10 @@ private fun TagMenuButton(
             selectedTags = selectedTags,
             onToggleTag = onToggleTag,
             onClearTags = onClearTags,
+            savedTagFolders = savedTagFolders,
+            onApplyTags = onApplyTags,
+            onSaveTagFolder = onSaveTagFolder,
+            onDeleteTagFolder = onDeleteTagFolder,
         )
     }
 }
@@ -2197,7 +2238,13 @@ private fun TagPickerMenu(
     selectedTags: List<String>,
     onToggleTag: (String) -> Unit,
     onClearTags: () -> Unit,
+    savedTagFolders: List<TagFolder>,
+    onApplyTags: (List<String>) -> Unit,
+    onSaveTagFolder: (String, List<String>) -> Unit,
+    onDeleteTagFolder: (String) -> Unit,
 ) {
+    var showSaveDialog by remember { mutableStateOf(false) }
+    var folderName by remember { mutableStateOf("") }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
         if (selectedTags.isNotEmpty()) {
             DropdownMenuItem(
@@ -2205,6 +2252,42 @@ private fun TagPickerMenu(
                 leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
                 onClick = onClearTags,
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.applist_save_tag_folder)) },
+                leadingIcon = { Icon(Icons.Filled.Save, contentDescription = null) },
+                onClick = {
+                    folderName = ""
+                    showSaveDialog = true
+                    onDismissRequest()
+                },
+            )
+        }
+        if (savedTagFolders.isNotEmpty()) {
+            Text(
+                stringResource(R.string.applist_saved_tag_folders),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            savedTagFolders.forEach { folder ->
+                DropdownMenuItem(
+                    text = { Text(folder.name) },
+                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { onDeleteTagFolder(folder.id) }) {
+                            Icon(
+                                Icons.Filled.Delete,
+                                contentDescription = stringResource(R.string.applist_delete_tag_folder),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    onClick = {
+                        onApplyTags(folder.tags)
+                        onDismissRequest()
+                    },
+                )
+            }
         }
         tags.forEach { tag ->
             val selected = selectedTags.any { it.equals(tag, ignoreCase = true) }
@@ -2214,6 +2297,34 @@ private fun TagPickerMenu(
                 onClick = { onToggleTag(tag) },
             )
         }
+    }
+    if (showSaveDialog) {
+        AlertDialog(
+            onDismissRequest = { showSaveDialog = false },
+            title = { Text(stringResource(R.string.applist_save_tag_folder)) },
+            text = {
+                OutlinedTextField(
+                    value = folderName,
+                    onValueChange = { folderName = it },
+                    label = { Text(stringResource(R.string.home_folder_name_label)) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = folderName.isNotBlank(),
+                    onClick = {
+                        onSaveTagFolder(folderName.trim(), selectedTags)
+                        showSaveDialog = false
+                    },
+                ) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSaveDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -2227,6 +2338,10 @@ private fun TagPickerRow(
     stripInset: Dp,
     onToggleTag: (String) -> Unit,
     onClearTags: () -> Unit,
+    savedTagFolders: List<TagFolder>,
+    onApplyTags: (List<String>) -> Unit,
+    onSaveTagFolder: (String, List<String>) -> Unit,
+    onDeleteTagFolder: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
@@ -2274,6 +2389,10 @@ private fun TagPickerRow(
                 selectedTags = selectedTags,
                 onToggleTag = onToggleTag,
                 onClearTags = onClearTags,
+                savedTagFolders = savedTagFolders,
+                onApplyTags = onApplyTags,
+                onSaveTagFolder = onSaveTagFolder,
+                onDeleteTagFolder = onDeleteTagFolder,
             )
         }
     }

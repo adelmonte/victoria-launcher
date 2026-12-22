@@ -25,6 +25,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 enum class EdgeSide { LEFT, RIGHT, BOTH }
 
@@ -169,6 +170,7 @@ class Prefs(private val context: Context) {
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
         val SEARCH_TAGS = stringPreferencesKey(PREF_SEARCH_TAGS)
+        val TAG_FOLDERS = stringPreferencesKey("saved_tag_folders_json")
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
@@ -523,6 +525,9 @@ class Prefs(private val context: Context) {
     /** Words search finds an app by, comma-separated per app, never shown. */
     val searchTags: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.SEARCH_TAGS]) }.distinctUntilChanged()
+
+    val tagFolders: Flow<List<TagFolder>> =
+        data.map { pref -> tagFoldersFromJson(pref[Keys.TAG_FOLDERS]) }.distinctUntilChanged()
 
     val iconOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
@@ -1490,6 +1495,36 @@ class Prefs(private val context: Context) {
             val cleaned = tags?.split(',', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()?.joinToString(", ")
             if (cleaned.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = cleaned
             pref[Keys.SEARCH_TAGS] = mapToJson(map)
+        }
+    }
+
+    suspend fun saveTagFolder(name: String, tags: List<String>) {
+        val cleanedName = name.trim()
+        val cleanedTags = tags
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+        if (cleanedName.isEmpty() || cleanedTags.isEmpty()) return
+        context.dataStore.edit { pref ->
+            val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS]).toMutableList()
+            val existing = folders.indexOfFirst { it.name.equals(cleanedName, ignoreCase = true) }
+            if (existing >= 0) {
+                folders[existing] = folders[existing].copy(name = cleanedName, tags = cleanedTags)
+            } else {
+                folders += TagFolder(
+                    id = System.currentTimeMillis().toString(36),
+                    name = cleanedName,
+                    tags = cleanedTags,
+                )
+            }
+            pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+        }
+    }
+
+    suspend fun deleteTagFolder(id: String) {
+        context.dataStore.edit { pref ->
+            val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS])
+            pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders.filterNot { it.id == id })
         }
     }
 

@@ -71,6 +71,9 @@
     <string name="applist_clear_tags">Clear tags</string>
     <string name="applist_remove_tag">Remove tag %1$s</string>
     <string name="applist_no_tag_matches">No apps match these tags</string>
+    <string name="applist_save_tag_folder">Save current tags…</string>
+    <string name="applist_saved_tag_folders">Saved tag folders</string>
+    <string name="applist_delete_tag_folder">Delete saved tag folder</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Enable Victoria Launcher in Settings → Accessibility to open notifications</string>
