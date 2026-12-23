@@ -178,6 +178,7 @@ import kotlin.math.roundToInt
 import java.util.Locale
 import dev.victorialauncher.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Breathing room above A and below the settings row when no scrub has placed the list.
@@ -390,6 +391,7 @@ fun AppListScreen(
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
     var tagChoice by remember { mutableStateOf(emptyList<String>()) }
+    var tagGroupChoice by remember { mutableStateOf(emptyList<String>()) }
     var tagPromptedFor by remember { mutableStateOf("") }
     val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
     val toggleTag: (String) -> Unit = { tag ->
@@ -458,6 +460,7 @@ fun AppListScreen(
         if (!visible) {
             selectedTags = emptyList()
             tagChoice = emptyList()
+            tagGroupChoice = emptyList()
             tagPromptedFor = ""
         }
     }
@@ -1597,6 +1600,7 @@ fun AppListScreen(
                         is AppListRow.Header -> 0
                         is AppListRow.Entry -> 1
                         is AppListRow.FolderRow -> 2
+                        is AppListRow.TagGroup -> 3
                     }
                 },
             ) { index, row ->
@@ -1609,6 +1613,17 @@ fun AppListScreen(
                 ) {
                 when (row) {
                     is AppListRow.Header -> SectionHeader(row.text, labelSizeSp, contentColor, alignment)
+                    is AppListRow.TagGroup -> TagGroupRow(
+                        tags = row.tags,
+                        selectedTags = selectedTags,
+                        contentColor = contentColor,
+                        labelSizeSp = labelSizeSp,
+                        alignment = alignment,
+                        onClick = {
+                            if (row.tags.size == 1) toggleTag(row.tags[0])
+                            else tagGroupChoice = row.tags
+                        },
+                    )
                     is AppListRow.FolderRow -> FolderListRow(
                         row = row,
                         contentColor = contentColor,
@@ -1858,6 +1873,47 @@ fun AppListScreen(
             },
         )
     }
+    tagGroupChoice.takeIf { it.isNotEmpty() }?.let { choices ->
+        AlertDialog(
+            onDismissRequest = { tagGroupChoice = emptyList() },
+            title = { Text(stringResource(R.string.applist_tags)) },
+            text = {
+                Column {
+                    choices.forEach { tag ->
+                        val checked = selectedTags.any { it.equals(tag, ignoreCase = true) }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { toggleTag(tag) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(tag)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { tagGroupChoice = emptyList() }) {
+                    Text(stringResource(R.string.action_done))
+                }
+            },
+            dismissButton = if (selectedTags.isNotEmpty()) {
+                {
+                    TextButton(onClick = {
+                        selectedTags = emptyList()
+                        tagGroupChoice = emptyList()
+                    }) {
+                        Text(stringResource(R.string.applist_clear_tags))
+                    }
+                }
+            } else {
+                null
+            },
+        )
+    }
 }
 
 @Composable
@@ -1876,6 +1932,47 @@ private fun SectionHeader(text: String, labelSizeSp: Int, contentColor: Color, a
             fontSize = (labelSizeSp + 2).sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun TagGroupRow(
+    tags: List<String>,
+    selectedTags: List<String>,
+    contentColor: Color,
+    labelSizeSp: Int,
+    alignment: HomeAlignment,
+    onClick: () -> Unit,
+) {
+    val active = tags.any { tag -> selectedTags.any { it.equals(tag, ignoreCase = true) } }
+    val tint = if (active) MaterialTheme.colorScheme.primary else contentColor.copy(alpha = 0.75f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .background(
+                color = if (active) contentColor.copy(alpha = 0.12f) else Color.Transparent,
+                shape = RoundedCornerShape(16.dp),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = when (alignment) {
+            HomeAlignment.LEFT -> Arrangement.Start
+            HomeAlignment.CENTER -> Arrangement.Center
+            HomeAlignment.RIGHT -> Arrangement.End
+        },
+    ) {
+        Icon(Icons.Filled.Label, contentDescription = null, tint = tint)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = tags.joinToString(", "),
+            color = if (active) MaterialTheme.colorScheme.primary else contentColor,
+            fontSize = labelSizeSp.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -2120,6 +2217,7 @@ private fun AppRow(
 
 private fun rowKey(row: AppListRow): String = when (row) {
     is AppListRow.Header -> "header:${row.text}"
+    is AppListRow.TagGroup -> "tagrow:${row.letter}"
     is AppListRow.FolderRow -> "folderrow:${row.folder.id}"
     is AppListRow.Entry -> row.section?.let { "$it:${row.app.key}" } ?: row.app.key
 }

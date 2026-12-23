@@ -50,6 +50,13 @@ sealed interface AppListRow {
 
     /** A folder filed under its name, its apps listed right below it while [expanded]. */
     data class FolderRow(val folder: Folder, val members: List<AppInfo>, val expanded: Boolean) : AppListRow
+
+    /**
+     * Selectable tag filter rows at the top of a letter's section. Tags sharing an initial
+     * share one row; a row with more than one tag opens a chooser instead of toggling a
+     * single filter.
+     */
+    data class TagGroup(val letter: Char, val tags: List<String>) : AppListRow
 }
 
 /**
@@ -293,6 +300,8 @@ fun buildAppListModel(
     foldersSection: String? = null,
     /** Whether an app in one of [folders] is listed only there, not under its own letter too (#176). */
     hideFolderApps: Boolean = false,
+    /** Canonical tags to offer as selectable filter rows above the apps of their initial letter. */
+    tagNames: List<String> = emptyList(),
     /**
      * Icon color keys by app key, to list the apps by the color of their icons instead of
      * by name; null for the alphabet. The colors then have no headings, and folders, which
@@ -349,10 +358,24 @@ fun buildAppListModel(
     } else {
         folderRows.groupBy { filingLetter(it.folder.name, renamed = true, japanese) { null } }
     }
+    // Tags live in the same A-Z strip as apps: each initial gets one selectable row above that
+    // letter's first app, with all tags starting with that letter grouped into it.
+    val tagsByLetter = if (byColor) {
+        emptyMap()
+    } else {
+        tagNames
+            .filter { it.isNotBlank() }
+            .distinctBy { tagKey(it) }
+            .groupBy { indexLetter(it) }
+            .mapValues { (_, tags) -> tags.sortedBy { it.lowercase() } }
+    }
 
-    (byLetter.keys + foldersByLetter.keys).toSortedSet().forEach { letter ->
+    (byLetter.keys + foldersByLetter.keys + tagsByLetter.keys).toSortedSet().forEach { letter ->
         letterIndex += letter to rows.size
         if (showHeaders && !byColor) rows += AppListRow.Header(letter.toString())
+        tagsByLetter[letter]?.let { tags ->
+            rows += AppListRow.TagGroup(letter, tags)
+        }
         // Ahead of the letter's apps: a handful at most, and found where they always are.
         addFolders(foldersByLetter[letter].orEmpty())
         byLetter[letter].orEmpty().sortedWith(
@@ -473,8 +496,9 @@ fun AppListModel.filtered(match: (AppInfo) -> Boolean): AppListModel {
         when (row) {
             is AppListRow.Header -> pendingHeader = row
             // A search finds apps, and each once: a folder's apps are already under their
-            // own letters.
+            // own letters. Tag filter rows belong to browsing the full list, not its results.
             is AppListRow.FolderRow -> Unit
+            is AppListRow.TagGroup -> Unit
             is AppListRow.Entry -> if (!row.inFolder && row.section != RECENT_SECTION && match(row.app)) {
                 // Recorded before the heading is added, so the letter points at the heading
                 // where there is one and at its first app where there is not.

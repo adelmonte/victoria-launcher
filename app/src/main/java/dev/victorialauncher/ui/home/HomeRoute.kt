@@ -84,6 +84,7 @@ import dev.victorialauncher.data.QuickLaunchSlot
 import dev.victorialauncher.data.PaddingSlot
 import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.data.folderAndDescendants
+import dev.victorialauncher.data.tagKey
 import dev.victorialauncher.data.subfolderIds
 import dev.victorialauncher.media.NowPlayingBus
 import dev.victorialauncher.media.NotificationCountBus
@@ -102,6 +103,7 @@ import dev.victorialauncher.ui.applist.ScrubBand
 import dev.victorialauncher.ui.applist.ScrubberGeometry
 import dev.victorialauncher.ui.applist.ScrubState
 import dev.victorialauncher.ui.applist.buildAppListModel
+import dev.victorialauncher.ui.applist.parseSearchTags
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.ui.common.FolderPickerDialog
 import dev.victorialauncher.widget.WidgetSlotActions
@@ -227,6 +229,14 @@ fun HomeRoute(
     // model of its own for it, as hidden apps do.
     val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
     val separateSearch = includeHiddenInSearch || hideFolderApps
+    val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
+    val installedTagNames = remember(searchTags, appsByKey) {
+        val installed = appsByKey.keys
+        searchTags.filterKeys { it in installed }.values
+            .flatMap { parseSearchTags(it) }
+            .distinctBy { tagKey(it) }
+            .sortedBy { tagKey(it) }
+    }
 
     // Read from the configuration so a change of language, which recreates this, is picked up.
     val japanese = LocalConfiguration.current.locales[0].language == "ja"
@@ -250,6 +260,7 @@ fun HomeRoute(
         foldersSection,
         hideFolderApps,
         settings.iconColors,
+        installedTagNames,
     ) {
         val apps = appsByKey.values.toList()
         val counts = if (settings.sortByUsage) launchCounts else emptyMap()
@@ -270,6 +281,7 @@ fun HomeRoute(
                 foldersSection = foldersSection,
                 hideFolderApps = hideFolderApps,
                 iconColors = settings.iconColors,
+                tagNames = installedTagNames,
             )
         }
     }
@@ -286,6 +298,7 @@ fun HomeRoute(
         listFolders,
         listOpenFolders,
         settings.iconColors,
+        installedTagNames,
     ) {
         val apps = appsByKey.values.toList()
         val counts = if (settings.sortByUsage) launchCounts else emptyMap()
@@ -307,6 +320,7 @@ fun HomeRoute(
                     folders = listFolders,
                     expandedFolders = listOpenFolders,
                     iconColors = settings.iconColors,
+                    tagNames = installedTagNames,
                 )
             }
         }
@@ -363,7 +377,6 @@ fun HomeRoute(
     var folderEditFor by remember { mutableStateOf<Folder?>(null) }
     var folderMoveFor by remember { mutableStateOf<Folder?>(null) }
     val searchNicknames by app.prefs.searchNicknames.collectAsState(initial = emptyMap())
-    val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
     val tagAliases by app.prefs.tagAliases.collectAsState(initial = emptyMap())
     val tagFolders by app.prefs.tagFolders.collectAsState(initial = emptyList())
     // Asked first: it sits at the bottom of the menu where the other menus keep settings, and
