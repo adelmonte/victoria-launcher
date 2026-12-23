@@ -36,19 +36,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.tagDepth
+import dev.victorialauncher.data.tagKey
+import dev.victorialauncher.data.tagMatchesSelection
 import dev.victorialauncher.ui.applist.parseSearchTags
 import dev.victorialauncher.ui.common.TagAppsDialog
 import dev.victorialauncher.ui.common.topBarInsets
-import java.util.Locale
 
 /** Create tags and choose which apps carry them without opening the app list first. */
 @Composable
 fun TagsScreen(
     allApps: List<AppInfo>,
     searchTags: Map<String, String>,
+    tagAliases: Map<String, List<String>>,
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
-    onSaveTag: (String, String, Set<String>) -> Unit,
+    onSaveTag: (String, String, Set<String>, List<String>) -> Unit,
     onDeleteTag: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -56,12 +59,13 @@ fun TagsScreen(
     val tags = remember(searchTags) {
         searchTags.values
             .flatMap { parseSearchTags(it) }
-            .distinctBy { it.lowercase(Locale.ROOT) }
-            .sortedBy { it.lowercase(Locale.ROOT) }
+            .distinctBy { tagKey(it) }
+            .sortedBy { tagKey(it) }
     }
     val appsWithTag: (String) -> Set<String> = { tag ->
+        val key = tagKey(tag)
         searchTags.filterValues { value ->
-            parseSearchTags(value).any { it.equals(tag, ignoreCase = true) }
+            parseSearchTags(value).any { tagKey(it) == key }
         }.keys
     }
     var editorTag by remember { mutableStateOf<String?>(null) }
@@ -104,13 +108,21 @@ fun TagsScreen(
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(vertical = 8.dp),
             ) {
-                items(tags, key = { it.lowercase(Locale.ROOT) }) { tag ->
-                    val count = appsWithTag(tag).size
+                items(tags, key = { tagKey(it) }) { tag ->
+                    val count = searchTags.count { (_, value) ->
+                        parseSearchTags(value).any { tagMatchesSelection(it, tag) }
+                    }
+                    val aliases = tagAliases[tagKey(tag)].orEmpty()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { editorTag = tag }
-                            .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                            .padding(
+                                start = (20 + 16 * tagDepth(tag)).dp,
+                                end = 8.dp,
+                                top = 10.dp,
+                                bottom = 10.dp,
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
@@ -126,6 +138,16 @@ fun TagsScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             )
+                            if (aliases.isNotEmpty()) {
+                                Text(
+                                    stringResource(
+                                        R.string.tags_aliases_summary,
+                                        aliases.joinToString(", "),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                )
+                            }
                         }
                         IconButton(onClick = { onDeleteTag(tag) }) {
                             Icon(
@@ -148,8 +170,10 @@ fun TagsScreen(
             appsWithTag = appsWithTag,
             nameOverrides = nameOverrides,
             iconSizeDp = iconSizeDp,
-            onConfirm = { name, apps ->
-                onSaveTag(initial, name, apps)
+            initialAliases = tagAliases[tagKey(initial)].orEmpty(),
+            showAliases = true,
+            onConfirm = { name, apps, aliases ->
+                onSaveTag(initial, name, apps, aliases)
                 editorTag = null
             },
             onDismiss = { editorTag = null },

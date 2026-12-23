@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import dev.victorialauncher.data.cleanTagAliases
+import dev.victorialauncher.data.normalizeTagPath
+import dev.victorialauncher.data.renameTagPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,5 +41,29 @@ class TagFilterTest {
         assertEquals(emptyList<String>(), matchSearchTags("", tags))
         assertEquals(emptyList<String>(), matchSearchTags("  ", tags))
         assertEquals(emptyList<String>(), matchSearchTags("zzz", tags))
+    }
+
+    @Test
+    fun `parent tag matches descendants`() {
+        assertTrue(searchTagsMatch("Work/Client A", listOf("Work")))
+        assertTrue(searchTagsMatch("work/client a", listOf("WORK")))
+        assertFalse(searchTagsMatch("Workshop", listOf("Work")))
+    }
+
+    @Test
+    fun `alias query and selection resolve to canonical tag`() {
+        val aliases = mapOf("health" to listOf("Workout"))
+        assertEquals(listOf("Health"), matchSearchTags("workout", listOf("Health", "Medical"), aliases))
+        assertTrue(searchTagsMatch("Health", listOf("Workout"), aliases))
+        assertFalse(searchTagsMatch("Medical", listOf("Workout"), aliases))
+    }
+
+    @Test
+    fun `tag paths normalize and subtree rename preserves children`() {
+        assertEquals("Work/Client", normalizeTagPath(" Work / Client / "))
+        assertEquals("Office/Client", renameTagPath("Work/Client", "Work", "Office"))
+        assertEquals("Office", renameTagPath("work", "Work", "Office"))
+        assertEquals("Workshop", renameTagPath("Workshop", "Work", "Office"))
+        assertEquals(listOf("Job"), cleanTagAliases("Office", listOf(" Job ", "office", "JOB", "Office")))
     }
 }

@@ -5,6 +5,11 @@ import androidx.compose.runtime.Immutable
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
+import dev.victorialauncher.data.normalizeTagPath
+import dev.victorialauncher.data.resolveTagKey
+import dev.victorialauncher.data.tagKey
+import dev.victorialauncher.data.tagMatchesSelection
+import dev.victorialauncher.data.tagSearchNames
 import android.icu.text.Transliterator
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -400,29 +405,46 @@ fun AppListModel.withSettingsMark(): AppListModel =
         copy(letterIndex = letterIndex + (SETTINGS_LETTER to rows.size))
     }
 
-/** Splits the comma/semicolon separated tag field into the tags it names. */
+/** Splits the comma/semicolon separated tag field into the normalized tags it names. */
 internal fun parseSearchTags(raw: String?): List<String> =
-    raw.orEmpty().split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+    raw.orEmpty()
+        .split(',', ';', '\n')
+        .map { normalizeTagPath(it) }
+        .filter { it.isNotEmpty() }
 
 /**
- * Tags a query names: an exact name wins over longer prefix matches, then prefix matches,
- * then substring matches. Empty input or no match returns nothing.
+ * Tags a query names: an exact name or alias wins over longer prefix matches, then prefix
+ * matches, then substring matches. Empty input or no match returns nothing.
  */
-internal fun matchSearchTags(query: String, tags: Collection<String>): List<String> {
+internal fun matchSearchTags(
+    query: String,
+    tags: Collection<String>,
+    aliases: Map<String, List<String>> = emptyMap(),
+): List<String> {
     val term = query.trim()
     if (term.isEmpty()) return emptyList()
-    val exact = tags.filter { it.equals(term, ignoreCase = true) }
+    val exact = tags.filter { tag -> tagSearchNames(tag, aliases).any { it.equals(term, ignoreCase = true) } }
     if (exact.isNotEmpty()) return exact
-    val prefix = tags.filter { it.startsWith(term, ignoreCase = true) }
+    val prefix = tags.filter { tag -> tagSearchNames(tag, aliases).any { it.startsWith(term, ignoreCase = true) } }
     if (prefix.isNotEmpty()) return prefix
-    return tags.filter { it.contains(term, ignoreCase = true) }
+    return tags.filter { tag -> tagSearchNames(tag, aliases).any { it.contains(term, ignoreCase = true) } }
 }
 
-/** Whether an app carries every one of [selected], comparing tags without regard to case. */
-internal fun searchTagsMatch(raw: String?, selected: Collection<String>): Boolean {
+/**
+ * Whether an app carries every one of [selected]. Aliases resolve to their canonical tag and
+ * selecting a parent tag also matches its descendants.
+ */
+internal fun searchTagsMatch(
+    raw: String?,
+    selected: Collection<String>,
+    aliases: Map<String, List<String>> = emptyMap(),
+): Boolean {
     if (selected.isEmpty()) return true
-    val own = parseSearchTags(raw).map { it.lowercase(Locale.ROOT) }.toSet()
-    return selected.all { it.lowercase(Locale.ROOT) in own }
+    val own = parseSearchTags(raw).map { tagKey(it) }
+    return selected.all { selectedTag ->
+        val canonical = resolveTagKey(selectedTag, aliases)
+        own.any { tagMatchesSelection(it, canonical) }
+    }
 }
 
 /**

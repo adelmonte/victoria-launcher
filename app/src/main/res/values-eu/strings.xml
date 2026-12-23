@@ -549,4 +549,8 @@
     <string name="settings_tags_detail">Sortu etiketak eta aukeratu zein aplikazio erakusten dituzten</string>
     <string name="tags_empty">Oraindik ez dago etiketarik. Sakatu + bat sortzeko.</string>
     <string name="tags_app_count">%1$d aplikazio</string>
+    <string name="tag_name_hint">Erabili / azpikategoriak egiteko, adib. Work/Client</string>
+    <string name="tag_aliases_label">Beste izen batzuk</string>
+    <string name="tag_aliases_hint">Bereizi aliasak komarekin. Bilaketak etiketa hau edozein izenarekin aurkitzen du</string>
+    <string name="tags_aliases_summary">Gainera: %1$s</string>
 </resources>

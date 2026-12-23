@@ -364,6 +364,7 @@ fun HomeRoute(
     var folderMoveFor by remember { mutableStateOf<Folder?>(null) }
     val searchNicknames by app.prefs.searchNicknames.collectAsState(initial = emptyMap())
     val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
+    val tagAliases by app.prefs.tagAliases.collectAsState(initial = emptyMap())
     val tagFolders by app.prefs.tagFolders.collectAsState(initial = emptyList())
     // Asked first: it sits at the bottom of the menu where the other menus keep settings, and
     // a folder's arrangement and widgets cannot be had back.
@@ -1130,6 +1131,7 @@ fun HomeRoute(
                 searchNicknames = searchNicknames,
                 onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
                 searchTags = searchTags,
+                tagAliases = tagAliases,
                 onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
                 allApps = appsByKey.values.toList(),
                 onSetTagApps = { name, keys -> scope.launch { app.prefs.setTagApps(name, keys) } },

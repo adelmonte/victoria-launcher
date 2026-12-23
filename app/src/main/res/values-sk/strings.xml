@@ -594,4 +594,8 @@
     <string name="settings_tags_detail">Vytvárajte štítky a vyberte, ktoré aplikácie zobrazujú</string>
     <string name="tags_empty">Zatiaľ žiadne štítky. Ťuknutím na + vytvorte jeden.</string>
     <string name="tags_app_count">%1$d aplikácií</string>
+    <string name="tag_name_hint">Použite / pre podkategórie, napr. Work/Client</string>
+    <string name="tag_aliases_label">Iné názvy</string>
+    <string name="tag_aliases_hint">Oddeľte aliasy čiarkami. Hľadanie nájde túto značku pod ktorýmkoľvek názvom</string>
+    <string name="tags_aliases_summary">Tiež: %1$s</string>
 </resources>

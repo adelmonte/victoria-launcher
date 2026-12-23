@@ -41,6 +41,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.cleanTagAliases
+import dev.victorialauncher.data.normalizeTagPath
 import java.util.Locale
 
 /**
@@ -54,10 +56,13 @@ fun TagAppsDialog(
     appsWithTag: (String) -> Set<String>,
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
-    onConfirm: (String, Set<String>) -> Unit,
+    onConfirm: (String, Set<String>, List<String>) -> Unit,
     onDismiss: () -> Unit,
+    initialAliases: List<String> = emptyList(),
+    showAliases: Boolean = false,
 ) {
     var tagName by remember(initialTag) { mutableStateOf(initialTag) }
+    var aliasText by remember(initialTag) { mutableStateOf(initialAliases.joinToString(", ")) }
     var query by remember { mutableStateOf("") }
     var touched by remember(initialTag) { mutableStateOf(initialTag.isNotBlank()) }
     var selected by remember(initialTag) {
@@ -97,8 +102,15 @@ fun TagAppsDialog(
                     },
                     actions = {
                         TextButton(
-                            enabled = tagName.isNotBlank(),
-                            onClick = { onConfirm(tagName.trim(), selected) },
+                            enabled = normalizeTagPath(tagName).isNotEmpty(),
+                            onClick = {
+                                val tag = normalizeTagPath(tagName)
+                                val aliases = cleanTagAliases(
+                                    tag,
+                                    aliasText.split(',', ';', '\n'),
+                                )
+                                onConfirm(tag, selected, aliases)
+                            },
                         ) { Text(stringResource(R.string.action_save)) }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -113,10 +125,23 @@ fun TagAppsDialog(
                     onValueChange = { tagName = it },
                     singleLine = true,
                     label = { Text(stringResource(R.string.applist_tag_name)) },
+                    supportingText = { Text(stringResource(R.string.tag_name_hint)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
+                if (showAliases) {
+                    OutlinedTextField(
+                        value = aliasText,
+                        onValueChange = { aliasText = it },
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.tag_aliases_label)) },
+                        supportingText = { Text(stringResource(R.string.tag_aliases_hint)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

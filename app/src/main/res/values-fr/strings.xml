@@ -588,4 +588,8 @@
     <string name="settings_tags_detail">Créez des étiquettes et choisissez les applications qu’elles affichent</string>
     <string name="tags_empty">Aucune étiquette. Appuyez sur + pour en créer une.</string>
     <string name="tags_app_count">%1$d applications</string>
+    <string name="tag_name_hint">Utilisez / pour les sous-catégories, ex. Work/Client</string>
+    <string name="tag_aliases_label">Autres noms</string>
+    <string name="tag_aliases_hint">Séparez les alias par des virgules. La recherche trouve cette étiquette par n\'importe quel nom</string>
+    <string name="tags_aliases_summary">Aussi : %1$s</string>
 </resources>

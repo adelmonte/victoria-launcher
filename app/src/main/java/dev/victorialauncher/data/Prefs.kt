@@ -171,6 +171,7 @@ class Prefs(private val context: Context) {
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
         val SEARCH_TAGS = stringPreferencesKey(PREF_SEARCH_TAGS)
         val TAG_FOLDERS = stringPreferencesKey("saved_tag_folders_json")
+        val TAG_ALIASES = stringPreferencesKey("tag_aliases_json")
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
@@ -528,6 +529,10 @@ class Prefs(private val context: Context) {
 
     val tagFolders: Flow<List<TagFolder>> =
         data.map { pref -> tagFoldersFromJson(pref[Keys.TAG_FOLDERS]) }.distinctUntilChanged()
+
+    /** Other names that select each canonical tag, keyed by [tagKey]. */
+    val tagAliases: Flow<Map<String, List<String>>> =
+        data.map { pref -> tagAliasesFromPref(pref) }.distinctUntilChanged()
 
     val iconOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
@@ -1500,23 +1505,21 @@ class Prefs(private val context: Context) {
 
     /** Replaces the membership of one tag across the whole app list in a single write. */
     suspend fun setTagApps(name: String, appKeys: Set<String>) {
-        val tag = name.trim()
+        val tag = normalizeTagPath(name)
         if (tag.isEmpty()) return
+        val key = tagKey(tag)
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
             val selected = appKeys.toSet()
             val keys = map.keys + selected
-            keys.forEach { key ->
-                val existing = map[key].orEmpty()
-                    .split(',', ';')
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                val rest = existing.filterNot { it.equals(tag, ignoreCase = true) }
-                val updated = if (key in selected) rest + tag else rest
+            keys.forEach { appKey ->
+                val existing = splitTags(map[appKey])
+                val rest = existing.filterNot { tagKey(it) == key }
+                val updated = if (appKey in selected) rest + tag else rest
                 if (updated.isEmpty()) {
-                    map.remove(key)
+                    map.remove(appKey)
                 } else {
-                    map[key] = updated.joinToString(", ")
+                    map[appKey] = updated.joinToString(", ")
                 }
             }
             pref[Keys.SEARCH_TAGS] = mapToJson(map)
@@ -1525,18 +1528,25 @@ class Prefs(private val context: Context) {
 
     /**
      * Creates or edits a tag from the Tags settings screen. When [previousName] is a different
-     * tag, the old tag is renamed away from every app and saved tag folder; when the target
-     * name already exists its apps are merged in rather than dropped.
+     * tag, the old tag and its descendants are renamed away from every app, saved tag folder,
+     * and alias table; when the target name already exists its apps are merged in rather than
+     * dropped.
      */
-    suspend fun saveTag(previousName: String, name: String, appKeys: Set<String>) {
-        val tag = name.trim()
+    suspend fun saveTag(
+        previousName: String,
+        name: String,
+        appKeys: Set<String>,
+        aliases: List<String> = emptyList(),
+    ) {
+        val tag = normalizeTagPath(name)
         if (tag.isEmpty()) return
-        val renamedFrom = previousName.trim()
-            .takeIf { it.isNotEmpty() && !it.equals(tag, ignoreCase = true) }
+        val previous = normalizeTagPath(previousName)
+        val renamedFrom = previous.takeIf { it.isNotEmpty() && tagKey(it) != tagKey(tag) }
+        val targetKey = tagKey(tag)
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
             val existingWithTarget = map.filterValues { value ->
-                value.split(',', ';').map { it.trim() }.any { it.equals(tag, ignoreCase = true) }
+                splitTags(value).any { tagKey(it) == targetKey }
             }.keys
             val replaceExisting = previousName.isNotBlank() && renamedFrom == null
             val selected = if (replaceExisting) {
@@ -1545,29 +1555,63 @@ class Prefs(private val context: Context) {
                 appKeys.toSet() + existingWithTarget
             }
             val keys = map.keys + selected + existingWithTarget
-            keys.forEach { key ->
-                val existing = map[key].orEmpty()
-                    .split(',', ';')
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                val rest = existing.filterNot { current ->
-                    current.equals(tag, ignoreCase = true) ||
-                        (renamedFrom != null && current.equals(renamedFrom, ignoreCase = true))
-                }
-                val updated = if (key in selected) rest + tag else rest
+            keys.forEach { appKey ->
+                val existing = splitTags(map[appKey])
+                val rest = existing.mapNotNull { current ->
+                    val renamed = if (renamedFrom != null) {
+                        renameTagPath(current, renamedFrom, tag)
+                    } else {
+                        normalizeTagPath(current)
+                    }
+                    renamed.takeIf { tagKey(it) != targetKey }
+                }.toMutableList()
+                if (appKey in selected) rest += tag
+                val updated = rest.distinctBy { tagKey(it) }
                 if (updated.isEmpty()) {
-                    map.remove(key)
+                    map.remove(appKey)
                 } else {
-                    map[key] = updated.joinToString(", ")
+                    map[appKey] = updated.joinToString(", ")
                 }
             }
             pref[Keys.SEARCH_TAGS] = mapToJson(map)
+
+            var aliasMap = tagAliasesFromPref(pref).toMutableMap()
+            if (renamedFrom != null) {
+                val renamedMap = mutableMapOf<String, List<String>>()
+                aliasMap.forEach { (canonicalKey, list) ->
+                    val renamedCanonical = renameTagPath(canonicalKey, renamedFrom, tag).lowercase(Locale.ROOT)
+                    val renamedAliases = list.map { renameTagPath(it, renamedFrom, tag) }
+                    renamedMap[renamedCanonical] = cleanTagAliases(
+                        renamedCanonical,
+                        renamedMap[renamedCanonical].orEmpty() + renamedAliases,
+                    )
+                }
+                aliasMap = renamedMap.filterValues { it.isNotEmpty() }.toMutableMap()
+            }
+            val incoming = cleanTagAliases(tag, aliases)
+            val existingAliases = aliasMap[targetKey].orEmpty()
+            val mergedAliases = when {
+                previousName.isBlank() || renamedFrom != null ->
+                    cleanTagAliases(tag, existingAliases + incoming)
+                else -> incoming
+            }
+            if (mergedAliases.isEmpty()) {
+                aliasMap.remove(targetKey)
+            } else {
+                aliasMap[targetKey] = mergedAliases
+            }
+            val canonicalKeys = map.values.flatMap { splitTags(it) }.map { tagKey(it) }.toSet()
+            aliasMap = aliasMap.mapValues { (canonicalKey, list) ->
+                cleanTagAliases(canonicalKey, list).filter { tagKey(it) !in canonicalKeys }
+            }.filterValues { it.isNotEmpty() }.toMutableMap()
+            pref[Keys.TAG_ALIASES] = aliasMapToJson(aliasMap)
+
             if (renamedFrom != null) {
                 val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS]).map { folder ->
                     folder.copy(
                         tags = folder.tags
-                            .map { if (it.equals(renamedFrom, ignoreCase = true)) tag else it }
-                            .distinctBy { it.lowercase(Locale.ROOT) },
+                            .map { renameTagPath(it, renamedFrom, tag) }
+                            .distinctBy { tagKey(it) },
                     )
                 }
                 pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
@@ -1575,28 +1619,36 @@ class Prefs(private val context: Context) {
         }
     }
 
-    /** Removes a tag from every app and saved tag folder. */
+    /** Removes a tag, its descendants, and its aliases from every app and saved tag folder. */
     suspend fun deleteTag(name: String) {
-        val tag = name.trim()
+        val tag = normalizeTagPath(name)
         if (tag.isEmpty()) return
+        val key = tagKey(tag)
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
-            map.keys.toList().forEach { key ->
-                val existing = map[key].orEmpty()
-                    .split(',', ';')
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                val updated = existing.filterNot { it.equals(tag, ignoreCase = true) }
+            map.keys.toList().forEach { appKey ->
+                val updated = splitTags(map[appKey]).filterNot { current ->
+                    tagMatchesSelection(current, tag)
+                }
                 if (updated.isEmpty()) {
-                    map.remove(key)
+                    map.remove(appKey)
                 } else {
-                    map[key] = updated.joinToString(", ")
+                    map[appKey] = updated.joinToString(", ")
                 }
             }
             pref[Keys.SEARCH_TAGS] = mapToJson(map)
+
+            val aliasMap = tagAliasesFromPref(pref)
+                .filterKeys { canonical -> canonical != key && !canonical.startsWith("$key/") }
+                .mapValues { (canonicalKey, list) ->
+                    cleanTagAliases(canonicalKey, list.filterNot { tagMatchesSelection(it, tag) })
+                }
+                .filterValues { it.isNotEmpty() }
+            pref[Keys.TAG_ALIASES] = aliasMapToJson(aliasMap)
+
             val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS])
                 .map { folder ->
-                    folder.copy(tags = folder.tags.filterNot { it.equals(tag, ignoreCase = true) })
+                    folder.copy(tags = folder.tags.filterNot { tagMatchesSelection(it, tag) })
                 }
                 .filter { it.tags.isNotEmpty() }
             pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
@@ -2281,6 +2333,20 @@ class Prefs(private val context: Context) {
             }
         }
     }
+
+    private fun splitTags(raw: String?): List<String> =
+        raw.orEmpty()
+            .split(',', ';', '\n')
+            .map { normalizeTagPath(it) }
+            .filter { it.isNotEmpty() }
+
+    private fun tagAliasesFromPref(pref: Preferences): Map<String, List<String>> =
+        jsonToMap(pref[Keys.TAG_ALIASES]).mapValues { (canonicalKey, raw) ->
+            cleanTagAliases(canonicalKey, raw.split('\n'))
+        }.filterValues { it.isNotEmpty() }
+
+    private fun aliasMapToJson(map: Map<String, List<String>>): String =
+        mapToJson(map.mapValues { (_, list) -> list.joinToString("\n") })
 
     private fun jsonToMap(json: String?): Map<String, String> {
         if (json.isNullOrBlank()) return emptyMap()

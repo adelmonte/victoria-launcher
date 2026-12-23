@@ -584,4 +584,8 @@
     <string name="settings_tags_detail">Crea etiquetas y elige qué aplicaciones muestran</string>
     <string name="tags_empty">Aún no hay etiquetas. Toca + para crear una.</string>
     <string name="tags_app_count">%1$d apps</string>
+    <string name="tag_name_hint">Usa / para subcategorías, p. ej. Work/Client</string>
+    <string name="tag_aliases_label">Otros nombres</string>
+    <string name="tag_aliases_hint">Separa los alias con comas. La búsqueda encuentra esta etiqueta por cualquier nombre</string>
+    <string name="tags_aliases_summary">También: %1$s</string>
 </resources>

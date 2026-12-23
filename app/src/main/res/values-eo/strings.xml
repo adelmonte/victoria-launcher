@@ -584,4 +584,8 @@
     <string name="settings_tags_detail">Krei etikedojn kaj elekti, kiujn aplikaĵojn ili montras</string>
     <string name="tags_empty">Ankoraŭ neniuj etikedoj. Frapetu + por krei unu.</string>
     <string name="tags_app_count">%1$d aplikaĵoj</string>
+    <string name="tag_name_hint">Uzu / por subkategorioj, ekz. Work/Client</string>
+    <string name="tag_aliases_label">Aliaj nomoj</string>
+    <string name="tag_aliases_hint">Apartigu kromnomojn per komoj. Serĉo trovas ĉi tiun etikedon per iu ajn nomo</string>
+    <string name="tags_aliases_summary">Ankaŭ: %1$s</string>
 </resources>

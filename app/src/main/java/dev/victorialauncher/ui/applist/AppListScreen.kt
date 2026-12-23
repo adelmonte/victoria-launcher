@@ -138,6 +138,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.victorialauncher.data.tagDepth
+import dev.victorialauncher.data.tagKey
+import dev.victorialauncher.data.tagMatchesSelection
+import dev.victorialauncher.data.tagSearchNames
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EdgeSide
 import dev.victorialauncher.data.RippleParams
@@ -263,6 +267,8 @@ fun AppListScreen(
     onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
     /** Comma-separated words search also finds each app by. */
     searchTags: Map<String, String> = emptyMap(),
+    /** Other names that resolve to each canonical tag, keyed by tagKey. */
+    tagAliases: Map<String, List<String>> = emptyMap(),
     onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
     allApps: List<AppInfo> = emptyList(),
     onSetTagApps: (String, Set<String>) -> Unit = { _, _ -> },
@@ -379,8 +385,8 @@ fun AppListScreen(
     val tagOptions = remember(searchTags) {
         searchTags.values
             .flatMap { parseSearchTags(it) }
-            .distinctBy { it.lowercase(Locale.ROOT) }
-            .sortedBy { it.lowercase(Locale.ROOT) }
+            .distinctBy { tagKey(it) }
+            .sortedBy { tagKey(it) }
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
     var tagChoice by remember { mutableStateOf(emptyList<String>()) }
@@ -405,23 +411,27 @@ fun AppListScreen(
             .distinctBy { it.lowercase(Locale.ROOT) }
     }
     val appsWithTag: (String) -> Set<String> = { tag ->
+        val key = tagKey(tag)
         searchTags.filterValues { value ->
-            parseSearchTags(value).any { it.equals(tag, ignoreCase = true) }
+            parseSearchTags(value).any { tagKey(it) == key }
         }.keys
     }
     val installedKeys = remember(allApps) { allApps.map { it.key }.toSet() }
-    val matchingTags = remember(query, tagOptions, searchTags, installedKeys, searchEnabled) {
+    val matchingTags = remember(
+        query, tagOptions, searchTags, tagAliases, installedKeys, searchEnabled,
+    ) {
         val term = query.trim()
         if (!searchEnabled || term.isEmpty()) {
             emptyList()
         } else {
             val nonEmpty = tagOptions.filter { tag ->
-                searchTags.any { (key, value) ->
-                    key in installedKeys &&
-                        parseSearchTags(value).any { it.equals(tag, ignoreCase = true) }
+                val key = tagKey(tag)
+                searchTags.any { (appKey, value) ->
+                    appKey in installedKeys &&
+                        parseSearchTags(value).any { tagMatchesSelection(it, key) }
                 }
             }
-            matchSearchTags(term, nonEmpty)
+            matchSearchTags(term, nonEmpty, tagAliases)
         }
     }
     LaunchedEffect(query, matchingTags) {
@@ -459,8 +469,8 @@ fun AppListScreen(
         selectedTags = selectedTags.filter { it.lowercase(Locale.ROOT) in valid }
     }
     val displayModel = remember(
-        model, searchModel, query, searchEnabled, searchOnly, searchNicknames, searchTags, hiddenApps,
-        selectedTags, nameOverrides, markWorkApps, workSuffix,
+        model, searchModel, query, searchEnabled, searchOnly, searchNicknames, searchTags, tagAliases,
+        hiddenApps, selectedTags, nameOverrides, markWorkApps, workSuffix,
     ) {
         val term = query.trim()
         val queryActive = searchEnabled && term.isNotEmpty()
@@ -471,11 +481,14 @@ fun AppListScreen(
                 val terms = term.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
                 val filtered = searchModel.filtered { app ->
                     val visible = queryActive || app.key !in hiddenApps
-                    val tagsOk = searchTagsMatch(searchTags[app.key], selectedTags)
+                    val tagsOk = searchTagsMatch(searchTags[app.key], selectedTags, tagAliases)
                     val queryOk = !queryActive || run {
                         val tagHit = searchTags[app.key]?.let { tags ->
-                            tags.contains(term, ignoreCase = true) ||
-                                (terms.size > 1 && terms.all { tags.contains(it, ignoreCase = true) })
+                            val names = parseSearchTags(tags)
+                                .flatMap { tagSearchNames(it, tagAliases) }
+                                .joinToString(" ")
+                            names.contains(term, ignoreCase = true) ||
+                                (terms.size > 1 && terms.all { names.contains(it, ignoreCase = true) })
                         } == true
                         displayName(app).contains(term, ignoreCase = true) ||
                             // An app names itself in the language of the device, so on a Japanese
@@ -2509,7 +2522,12 @@ private fun TagPickerMenu(
         tags.forEach { tag ->
             val selected = selectedTags.any { it.equals(tag, ignoreCase = true) }
             DropdownMenuItem(
-                text = { Text(tag) },
+                text = {
+                    Text(
+                        tag,
+                        modifier = Modifier.padding(start = (tagDepth(tag) * 12).dp),
+                    )
+                },
                 leadingIcon = { Checkbox(checked = selected, onCheckedChange = null) },
                 trailingIcon = {
                     IconButton(onClick = {
@@ -2562,7 +2580,7 @@ private fun TagPickerMenu(
             appsWithTag = appsWithTag,
             nameOverrides = nameOverrides,
             iconSizeDp = iconSizeDp,
-            onConfirm = { name, apps ->
+            onConfirm = { name, apps, _ ->
                 onSetTagApps(name, apps)
                 tagEditorFor = null
             },

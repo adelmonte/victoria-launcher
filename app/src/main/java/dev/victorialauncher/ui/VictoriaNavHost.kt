@@ -336,6 +336,7 @@ fun VictoriaNavHost(
     }
     val nameOverrides by app.prefs.nameOverrides.collectAsState(initial = emptyMap())
     val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
+    val tagAliases by app.prefs.tagAliases.collectAsState(initial = emptyMap())
     val iconSizeDp by app.prefs.iconSizeDp.collectAsState(initial = 56)
     val labelSizeSp by app.prefs.labelSizeSp.collectAsState(initial = 16)
     val itemSpacingDp by app.prefs.itemSpacingDp.collectAsState(initial = 10)
@@ -1113,10 +1114,11 @@ fun VictoriaNavHost(
             TagsScreen(
                 allApps = allApps,
                 searchTags = searchTags,
+                tagAliases = tagAliases,
                 nameOverrides = nameOverrides,
                 iconSizeDp = iconSizeDp,
-                onSaveTag = { previousName, name, keys ->
-                    scope.launch { app.prefs.saveTag(previousName, name, keys) }
+                onSaveTag = { previousName, name, keys, aliases ->
+                    scope.launch { app.prefs.saveTag(previousName, name, keys, aliases) }
                 },
                 onDeleteTag = { name -> scope.launch { app.prefs.deleteTag(name) } },
                 onBack = { navController.popBackStack() },

@@ -608,4 +608,8 @@
     <string name="settings_tags_detail">Creu tagiau a dewis pa apiau maen nhw’n eu dangos</string>
     <string name="tags_empty">Dim tagiau eto. Tapiwch + i greu un.</string>
     <string name="tags_app_count">%1$d apiau</string>
+    <string name="tag_name_hint">Defnyddiwch / ar gyfer is-gategorïau, e.e. Work/Client</string>
+    <string name="tag_aliases_label">Enwau eraill</string>
+    <string name="tag_aliases_hint">Gwahanwch aliasau â choma. Mae chwilio\'n dod o hyd i\'r tag hwn wrth unrhyw enw</string>
+    <string name="tags_aliases_summary">Hefyd: %1$s</string>
 </resources>

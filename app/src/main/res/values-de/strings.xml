@@ -578,4 +578,8 @@
     <string name="settings_tags_detail">Tags erstellen und auswählen, welche Apps sie anzeigen</string>
     <string name="tags_empty">Noch keine Tags. Tippe auf +, um eins zu erstellen.</string>
     <string name="tags_app_count">%1$d Apps</string>
+    <string name="tag_name_hint">Mit / Unterkategorien anlegen, z. B. Work/Client</string>
+    <string name="tag_aliases_label">Andere Namen</string>
+    <string name="tag_aliases_hint">Aliasse mit Kommas trennen. Die Suche findet dieses Tag unter jedem Namen</string>
+    <string name="tags_aliases_summary">Auch: %1$s</string>
 </resources>

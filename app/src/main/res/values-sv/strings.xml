@@ -584,4 +584,8 @@
     <string name="settings_tags_detail">Skapa taggar och välj vilka appar de visar</string>
     <string name="tags_empty">Inga taggar än. Tryck på + för att skapa en.</string>
     <string name="tags_app_count">%1$d appar</string>
+    <string name="tag_name_hint">Använd / för underkategorier, t.ex. Work/Client</string>
+    <string name="tag_aliases_label">Andra namn</string>
+    <string name="tag_aliases_hint">Separera alias med kommatecken. Sökningen hittar denna tagg med vilket namn som helst</string>
+    <string name="tags_aliases_summary">Även: %1$s</string>
 </resources>

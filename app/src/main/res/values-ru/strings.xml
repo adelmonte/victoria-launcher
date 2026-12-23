@@ -592,5 +592,9 @@
     <string name="settings_tags_detail">Создавайте теги и выбирайте, какие приложения они показывают</string>
     <string name="tags_empty">Тегов пока нет. Нажмите +, чтобы создать.</string>
     <string name="tags_app_count">%1$d приложений</string>
+    <string name="tag_name_hint">Используйте / для подкатегорий, напр. Work/Client</string>
+    <string name="tag_aliases_label">Другие названия</string>
+    <string name="tag_aliases_hint">Разделяйте псевдонимы запятыми. Поиск находит этот тег по любому названию</string>
+    <string name="tags_aliases_summary">Также: %1$s</string>
 </resources>
 
