@@ -496,7 +496,7 @@
     <string name="settings_external_switches_new_key">Nova ŝlosilo</string>
     <string name="settings_external_switches_how">En Tasker, uzu Send Intent: Action dev.victorialauncher.SET_SWITCH, Package dev.victorialauncher, Target Broadcast Receiver, Extras name:…, state:on/off/toggle, key:…</string>
     <string name="context_rule_switch">Ŝaltita de alia aplikaĵo</string>
-    <string name="context_rule_switch_why">Apo kiel Tasker ŝaltas kaj malŝaltas ĉi tion. Agordu ĝin en Agordoj → Hejma ekrano → Ŝaltiloj por aliaj apoj.</string>
+    <string name="context_rule_switch_why">Aplikaĵo kiel Tasker ŝaltas kaj malŝaltas ĉi tion. Agordu ĝin en Agordoj → Hejma ekrano → Ŝaltiloj por aliaj aplikaĵoj.</string>
     <string name="context_rule_switch_name">Nomo de la ŝaltilo</string>
     <string name="icon_picker_home_only">Nur hejmekrano</string>
     <string name="settings_scroll_top_on_lock">Reen al la supro post ŝlosado</string>
