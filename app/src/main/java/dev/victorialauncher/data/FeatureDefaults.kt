@@ -71,6 +71,9 @@ object FeatureDefaults {
     /** "Daily limit", in minutes, under "Usage breaker" */
     const val USAGE_BREAKER_LIMIT_MIN = 30
 
+    /** "At a glance", in the clock widget's own settings */
+    const val CLOCK_GLANCE_LINE = false
+
     // Upstream settings, at upstream's defaults.
 
     /** "Release to open" */

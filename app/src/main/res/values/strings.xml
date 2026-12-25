@@ -475,6 +475,10 @@
     <string name="widget_clock_event_all_day">%1$s  today</string>
     <string name="widget_clock_event_now">%1$s  now</string>
     <string name="widget_clock_alarm_at">Alarm %1$s</string>
+    <string name="widget_clock_glance" tools:ignore="MissingTranslation">At a glance</string>
+    <string name="widget_clock_glance_detail" tools:ignore="MissingTranslation">A line with the next alarm, charging or low battery, and your next event</string>
+    <string name="widget_clock_glance_charging" tools:ignore="MissingTranslation">Charging · %1$d%%</string>
+    <string name="widget_clock_glance_low" tools:ignore="MissingTranslation">Battery low · %1$d%%</string>
     <string name="widget_clock_agenda_show">Coming up</string>
     <string name="widget_clock_agenda_hide">Nothing</string>
     <string name="widget_clock_agenda_size">Coming up size</string>

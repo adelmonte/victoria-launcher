@@ -144,6 +144,14 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onSelect = { config = config.copy(datePattern = it) },
                                 onCustom = { editingDateFormat = true },
                             )
+                            GlanceSection(
+                                config = config,
+                                hasCalendarPermission = calendarGranted,
+                                onShow = { config = config.copy(showGlance = it) },
+                                onAskPermission = {
+                                    askCalendar.launch(Manifest.permission.READ_CALENDAR)
+                                },
+                            )
                             BatterySection(config) { config = config.copy(showBattery = it) }
                             WeatherSection(
                                 config,
@@ -352,6 +360,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
         // Weather arrives by broadcast, and the receiver for it exists only while something
         // wants it. This is the moment that can have changed.
         ClockWidgetProvider.syncWeatherReceiver(this)
+        ClockWidgetGlance.sync(this)
         setResult(Activity.RESULT_OK, resultIntent())
         finish()
     }
@@ -883,6 +892,37 @@ private fun NotificationsSection(config: ClockWidgetConfig, onSelect: (Boolean) 
                 stringResource(R.string.widget_clock_notifications_hide),
                 !config.showNotifications,
             ) { onSelect(false) }
+        }
+    }
+}
+
+/** The at-a-glance line. Its events need the calendar, which is offered here and nowhere else. */
+@Composable
+private fun GlanceSection(
+    config: ClockWidgetConfig,
+    hasCalendarPermission: Boolean,
+    onShow: (Boolean) -> Unit,
+    onAskPermission: () -> Unit,
+) {
+    Column {
+        Text(stringResource(R.string.widget_clock_glance), style = MaterialTheme.typography.bodyMedium)
+        Chips {
+            FilledChip(stringResource(R.string.widget_clock_battery_show), config.showGlance) {
+                onShow(true)
+            }
+            FilledChip(stringResource(R.string.widget_clock_battery_hide), !config.showGlance) {
+                onShow(false)
+            }
+        }
+        Text(
+            stringResource(R.string.widget_clock_glance_detail),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        // With the agenda on, its own section does the asking.
+        if (config.showGlance && !config.showAgenda && !hasCalendarPermission) {
+            TextButton(onClick = onAskPermission) {
+                Text(stringResource(R.string.widget_clock_agenda_permission))
+            }
         }
     }
 }

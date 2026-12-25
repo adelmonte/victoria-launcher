@@ -8,6 +8,7 @@ import dev.victorialauncher.data.MusicSuggestion
 import dev.victorialauncher.data.CrashLog
 import dev.victorialauncher.data.Prefs
 import dev.victorialauncher.widget.ClockWidgetBattery
+import dev.victorialauncher.widget.ClockWidgetGlance
 import dev.victorialauncher.widget.HostedWidgets
 import dev.victorialauncher.widget.VictoriaAppWidgetHost
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,7 @@ class VictoriaApp : Application() {
         widgetHost = VictoriaAppWidgetHost(this, HOST_ID)
         // Nothing else keeps the clock widget's battery line current; see the object.
         ClockWidgetBattery.watch(this)
+        ClockWidgetGlance.sync(this)
         MusicSuggestion.watch(this)
     }
 
