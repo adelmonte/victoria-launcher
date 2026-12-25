@@ -56,4 +56,12 @@ class TagSearchTest {
             stackableTags(listOf("Office"), listOf("Job"), listOf("Office"), aliases, setOf("office")),
         )
     }
+
+    @Test
+    fun `only a tag that has just gone is dropped from the selection`() {
+        assertEquals(
+            listOf("Work", "Missing"),
+            withoutRemovedTags(listOf("Work", "Old", "Missing"), setOf("work", "old"), setOf("work")),
+        )
+    }
 }

@@ -417,12 +417,9 @@ fun AppListScreen(
         onQueryChange("")
         tagChoice = emptyList()
     }
-    val applyTags: (List<String>) -> Unit = { tags ->
-        val valid = selectableTagKeys(tagOptions)
-        selectedTags = tags
-            .filter { tagKey(it) in valid }
-            .distinctBy { tagKey(it) }
-    }
+    // A saved folder keeps a tag no app carries any more: dropping it would show more apps than
+    // the folder names, where an empty list says why.
+    val applyTags: (List<String>) -> Unit = { tags -> selectedTags = tags.distinctBy { tagKey(it) } }
     val appsWithTag: (String) -> Set<String> = { tag ->
         val key = tagKey(tag)
         searchTags.filterValues { value ->
@@ -459,9 +456,11 @@ fun AppListScreen(
     BackHandler(enabled = visible && selectedTags.isNotEmpty()) {
         selectedTags = emptyList()
     }
+    var knownTagKeys by remember { mutableStateOf(selectableTagKeys(tagOptions)) }
     LaunchedEffect(tagOptions) {
-        val valid = selectableTagKeys(tagOptions)
-        selectedTags = selectedTags.filter { tagKey(it) in valid }
+        val now = selectableTagKeys(tagOptions)
+        selectedTags = withoutRemovedTags(selectedTags, knownTagKeys, now)
+        knownTagKeys = now
     }
     val displayModel = remember(
         model, searchModel, query, searchEnabled, searchOnly, searchNicknames, searchTags, tagAliases,

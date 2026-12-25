@@ -504,6 +504,13 @@ internal fun selectableTagKeys(assigned: Collection<String>): Set<String> =
     }.toSet()
 
 /**
+ * [selected] less the tags that have just stopped existing. One that was already missing, out
+ * of a saved tag folder, stays.
+ */
+internal fun withoutRemovedTags(selected: List<String>, before: Set<String>, now: Set<String>): List<String> =
+    selected.filterNot { tagKey(it) in before && tagKey(it) !in now }
+
+/**
  * Whether an app carries every one of [selected]. Aliases resolve to their canonical tag and
  * selecting a parent tag also matches its descendants.
  */
