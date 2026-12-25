@@ -300,6 +300,32 @@ class Prefs(private val context: Context) {
 
     private val data get() = context.dataStore.data
 
+    companion object {
+        /** Every key edit layout writes to, for its undo and cancel. A new one belongs here. */
+        internal val LAYOUT_KEYS: List<Preferences.Key<*>>
+            get() = listOf(
+                // Order and placement, and which widgets there are.
+                Keys.FAVORITES, Keys.HOME_LAYOUT, Keys.WIDGET_POSITION, Keys.WIDGET_IDS, Keys.WIDGET_ID,
+                // Spacing.
+                Keys.NOW_PLAYING_PAD_TOP, Keys.NOW_PLAYING_PAD_BOTTOM, Keys.WIDGET_PAD_TOP,
+                Keys.WIDGET_PAD_BOTTOM, Keys.FAVORITES_PAD_TOP, Keys.FAVORITES_PAD_BOTTOM,
+                // Sizes and sideways placement.
+                Keys.SIDE_PADDING_DP, Keys.WIDGET_SIDE_PADDING_DP, Keys.WIDGET_OFFSET_X_DP,
+                Keys.LONE_WIDGET_SIDES, Keys.LONE_WIDGET_HEIGHTS, Keys.WIDGET_HEIGHT_DP,
+                Keys.WIDGET_HEIGHT_AUTO, Keys.NOW_PLAYING_HEIGHT_DP,
+                // The A-Z strip range.
+                Keys.AZ_BAND_TOP_FRACTION, Keys.AZ_BAND_HEIGHT_FRACTION,
+            )
+    }
+
+    val layoutSnapshot: Flow<LayoutSnapshot>
+        get() = data.map { it.layoutSnapshot(LAYOUT_KEYS) }.distinctUntilChanged()
+
+    /** One write, so the home screen never shows a half restored layout. */
+    suspend fun restoreLayout(snapshot: LayoutSnapshot) {
+        context.dataStore.edit { it.restoreLayout(LAYOUT_KEYS, snapshot) }
+    }
+
     /**
      * Every stored setting as JSON, for moving a set-up to another phone or keeping it.
      *
@@ -1599,9 +1625,14 @@ class Prefs(private val context: Context) {
         }
     }
 
-    suspend fun setHomeLayout(raw: String, widgetPosition: Int) {
+    /**
+     * A drag's result in one write, so it undoes as one step. [favorites] is null while they are
+     * computed: the drag moved something among them, and the stored list is not theirs to change.
+     */
+    suspend fun reorderHome(favorites: List<String>?, layout: String, widgetPosition: Int) {
         context.dataStore.edit {
-            it[Keys.HOME_LAYOUT] = raw
+            if (favorites != null) it.writeFavorites(favorites)
+            it[Keys.HOME_LAYOUT] = layout
             it[Keys.WIDGET_POSITION] = widgetPosition
         }
     }
