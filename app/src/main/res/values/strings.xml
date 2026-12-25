@@ -602,6 +602,8 @@
     <string name="widget_clock_minutes_system">System theme</string>
     <string name="settings_tags_detail">Create tags and choose which apps they show</string>
     <string name="settings_tags_enabled_detail" tools:ignore="MissingTranslation">Label apps, then filter and search the list by tag</string>
+    <string name="settings_search_box_only" tools:ignore="MissingTranslation">Search without the list</string>
+    <string name="settings_search_box_only_detail" tools:ignore="MissingTranslation">Swiping up to search, or the search button, shows only the box until you type</string>
     <string name="settings_manage_tags" tools:ignore="MissingTranslation">Manage tags</string>
     <string name="settings_tag_rows" tools:ignore="MissingTranslation">Tag rows in the A-Z list</string>
     <string name="settings_tag_rows_detail" tools:ignore="MissingTranslation">Tags listed under their letter; tap one to filter</string>

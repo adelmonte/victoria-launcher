@@ -503,6 +503,9 @@ fun HomeRoute(
     var directSearch by remember { mutableStateOf(false) }
     // Distance pulled during a swipe that goes straight to search rather than dragging the list.
     var swipeUpPull by remember { mutableStateOf(0f) }
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    // Only then does a swipe up skip the list following the finger.
+    val swipeUpToSearchBox = searchBoxOnly && settings.swipeUpOpensSearch && settings.appListSearch
 
     // A keystroke on the home screen opens the list already searching for it. Only when there
     // is a search field to type into: without one the query filters a list showing no sign of
@@ -842,7 +845,7 @@ fun HomeRoute(
                         }
                     },
                     onOpenCornerSearch = {
-                        directSearch = settings.appListSearch
+                        directSearch = searchBoxOnly && settings.appListSearch
                         appListVisible = true
                         appListQuery = ""
                         // Opened the whole way, as tapping the edge does. Marking it visible is
@@ -984,7 +987,7 @@ fun HomeRoute(
                         else -> { { runGestureAction(action) } }
                     },
                     onSwipeUpDrag = { total, delta ->
-                        if (settings.swipeUpOpensSearch && settings.appListSearch) {
+                        if (swipeUpToSearchBox) {
                             swipeUpPull = total
                         } else {
                             directSearch = false
@@ -999,7 +1002,7 @@ fun HomeRoute(
                         }
                     },
                     onSwipeUpEnd = { velocity, draggedBack ->
-                        if (settings.swipeUpOpensSearch && settings.appListSearch) {
+                        if (swipeUpToSearchBox) {
                             val pulled = swipeUpPull
                             swipeUpPull = 0f
                             if (swipeUpOpensSearch(pulled, draggedBack, velocity, openDistancePx)) {
@@ -1013,13 +1016,25 @@ fun HomeRoute(
                             scope.launch {
                                 val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
                                 if (settled) {
+                                    // Asked for once the list is nearly there, not on the way: a keyboard
+                                    // arriving mid-animation fights the list for the same space. Nearly
+                                    // rather than fully, because the spring's last few pixels take most
+                                    // of a second, and that was the keyboard's delay (#151).
+                                    val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
+                                    var asked = false
                                     openAnim.animateTo(
                                         targetValue = openDistancePx,
                                         animationSpec = spring(
                                             dampingRatio = Spring.DampingRatioNoBouncy,
                                             stiffness = Spring.StiffnessMediumLow,
                                         ),
-                                    )
+                                    ) {
+                                        if (wantsSearch && !asked && value >= openDistancePx * 0.9f) {
+                                            asked = true
+                                            searchFocusTick++
+                                        }
+                                    }
+                                    if (wantsSearch && !asked) searchFocusTick++
                                 } else {
                                     openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
                                     closeAppList()

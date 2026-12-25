@@ -339,6 +339,7 @@ fun SettingsScreen(
     val app = context.applicationContext as VictoriaApp
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
     val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
     val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
     val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
@@ -804,6 +805,17 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_swipe_up_search),
                 detail = stringResource(R.string.settings_swipe_up_search_detail),
                 checked = swipeUpOpensSearch, onCheckedChange = onSetSwipeUpOpensSearch,
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_search_box_only), "swipe up search button direct",
+            visible = appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_search_box_only),
+                detail = stringResource(R.string.settings_search_box_only_detail),
+                checked = searchBoxOnly,
+                onCheckedChange = { scope.launch { app.prefs.setSearchBoxOnly(it) } },
             )
         },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_stay_private_unlock), "private space unlock stay list") {
