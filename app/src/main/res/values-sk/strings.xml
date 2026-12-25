@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Ďalšie názvy, podľa ktorých ju nájde hľadanie; nikdy sa nezobrazia</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Bočné odsadenie</string>
-    <string name="handle_widget_top">Widget - hore</string>
-    <string name="handle_widget_bottom">Widget - dole</string>
     <string name="handle_widget_height">Výška widgetu</string>
     <string name="handle_widget_height_auto">Automatická výška (Victoria hodiny)</string>
-    <string name="handle_widget_side_padding">Bočné odsadenie widgetu</string>
-    <string name="handle_widget_offset_x">Widget vľavo / vpravo</string>
     <string name="edit_value_range">%1$d až %2$d dp</string>
-    <string name="handle_favorites_top">Obľúbené hore</string>
-    <string name="handle_favorites_bottom">Obľúbené dole</string>
-    <string name="handle_now_playing_top">Teraz hrá – hore</string>
-    <string name="handle_now_playing_bottom">Teraz hrá – dole</string>
-    <string name="handle_now_playing_height">Teraz hrá – výška</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Pridať do obľúbených</string>

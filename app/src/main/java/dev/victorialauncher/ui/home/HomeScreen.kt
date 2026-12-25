@@ -2,6 +2,10 @@
 package dev.victorialauncher.ui.home
 
 import androidx.core.content.ContextCompat
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import android.content.IntentFilter
 import android.content.Intent
 import android.content.Context
@@ -18,7 +22,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
-import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
 import dev.victorialauncher.data.FolderWidget
 import dev.victorialauncher.data.canAddWidget
@@ -237,6 +240,7 @@ private fun buildHomeItems(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     /** The side an always-present A-Z strip occupies, so content can keep out from under it. */
@@ -439,6 +443,11 @@ fun HomeScreen(
     // A value held from the last tap would otherwise hide what an undo put back.
     LaunchedEffect(editActions.revision) { liveSlot = null }
     var editBarHeightPx by remember { mutableIntStateOf(0) }
+    // The section whose panel is open, and the row tapped to open it.
+    var openSection by remember { mutableStateOf<EditSection?>(null) }
+    var tappedKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(editMode) { if (!editMode) openSection = null }
+    BackHandler(enabled = editMode && openSection != null) { openSection = null }
 
     // Show the widget slot when a widget exists, and also in edit mode when there isn't one —
     // that placeholder is the only way back to the picker once a widget has been removed.
@@ -925,44 +934,6 @@ fun HomeScreen(
                 )
                 .onSizeChanged { contentHeight = it.height },
         ) {
-            if (editMode) {
-                // Up here only while there are no favorites to put it beside; otherwise it sits
-                // with them, since they are all it moves (#149).
-                if (firstRowIndex < 0) {
-                    StepperRow(
-                        label = stringResource(R.string.handle_side_padding),
-                        value = sidePaddingDp,
-                        range = 0..96,
-                        step = PADDING_STEP_DP,
-                        onChange = onSetSidePadding,
-                        contentColor = contentColor,
-                    )
-                }
-                // Only with a widget to apply them to (#219): an edit screen full of controls
-                // for something not on the home screen is a poor picture of it.
-                if (widgetIds.isNotEmpty()) {
-                    if (firstRowIndex < 0) Spacer(Modifier.height(6.dp))
-                    StepperRow(
-                        label = stringResource(R.string.handle_widget_side_padding),
-                        value = widgetSidePaddingDp,
-                        range = 0..96,
-                        step = PADDING_STEP_DP,
-                        onChange = onSetWidgetSidePadding,
-                        contentColor = contentColor,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    StepperRow(
-                        label = stringResource(R.string.handle_widget_offset_x),
-                        value = widgetOffsetXDp,
-                        range = -200..200,
-                        step = PADDING_STEP_DP,
-                        onChange = onSetWidgetOffsetX,
-                        contentColor = contentColor,
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-
             if (displayItems.isEmpty() && showEmptyHint) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(32.dp),
@@ -1056,33 +1027,35 @@ fun HomeScreen(
                 // Spacing handles live outside the draggable wrapper: inside it they would
                 // travel with a dragged row and skew the height the swap threshold uses.
                 if (item is HomeItem.Widget) {
-                    if (hasWidget) {
-                        PaddingHandle(
-                            editMode = editMode,
-                            label = R.string.handle_widget_top,
-                            value = padOf(PaddingSlot.WIDGET_TOP),
-                            onChange = { setPadding(PaddingSlot.WIDGET_TOP, it) },
-                            contentColor = contentColor,
-                        )
-                    }
+                    if (hasWidget) Spacer(Modifier.height(padOf(PaddingSlot.WIDGET_TOP).dp))
                 } else if (index == firstRowIndex) {
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_favorites_top,
-                        value = padOf(PaddingSlot.FAVORITES_TOP),
-                        onChange = { setPadding(PaddingSlot.FAVORITES_TOP, it) },
+                    Spacer(Modifier.height(padOf(PaddingSlot.FAVORITES_TOP).dp))
+                }
+
+                // What tapping this row opens in edit layout; an empty widget slot keeps its own tap.
+                val section = when (item) {
+                    HomeItem.Widget -> EditSection.Widgets.takeIf { hasWidget }
+                    HomeItem.NowPlaying -> EditSection.NowPlaying
+                    is HomeItem.LoneWidget -> EditSection.LoneWidget(item.id)
+                    is HomeItem.Favorite, is HomeItem.FolderItem -> EditSection.Favorites
+                }
+                val sectionModifier = if (editMode && section != null) {
+                    Modifier.editSection(
+                        selected = openSection == section,
+                        hinted = item.layoutToken != null,
                         contentColor = contentColor,
-                    )
-                    if (editMode) {
-                        StepperRow(
-                            label = stringResource(R.string.handle_side_padding),
-                            value = sidePaddingDp,
-                            range = 0..96,
-                            step = PADDING_STEP_DP,
-                            onChange = onSetSidePadding,
-                            contentColor = contentColor,
-                        )
+                        label = sectionTitle(section),
+                    ) {
+                        openSection = section
+                        tappedKey = itemKey
                     }
+                } else {
+                    Modifier
+                }
+                // The panel takes the bottom of the screen, so what was tapped moves up clear of it.
+                val inView = remember { BringIntoViewRequester() }
+                LaunchedEffect(openSection, editBarHeightPx) {
+                    if (openSection != null && tappedKey == itemKey) inView.bringIntoView()
                 }
 
                 Box(
@@ -1092,6 +1065,8 @@ fun HomeScreen(
                         // already set to taste, and moving it would be answering a complaint
                         // about the favorites by shifting something else.
                         .then(if (item.layoutToken != null) Modifier else stripInset)
+                        .bringIntoViewRequester(inView)
+                        .then(if (item.layoutToken != null) Modifier else sectionModifier)
                         .onGloballyPositioned { coords ->
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
@@ -1112,7 +1087,7 @@ fun HomeScreen(
                         }
                 ) {
                     when (item) {
-                        HomeItem.Widget -> Box {
+                        HomeItem.Widget -> Box(sectionModifier) {
                             // A widget lays out its own contents and most clocks center
                             // theirs, which nothing out here can reach inside. Narrowing the
                             // slot and putting it against a side moves what it draws with it.
@@ -1149,7 +1124,6 @@ fun HomeScreen(
 
                         HomeItem.NowPlaying -> Column {
                             NowPlayingBlock(
-                                editMode = editMode,
                                 showPlaceholder = editMode,
                                 heightDp = nowPlayingHeightDp,
                                 contentColor = contentColor,
@@ -1165,13 +1139,12 @@ fun HomeScreen(
                                 onDismissMenu = { nowPlayingMenu = false },
                                 onEditLayout = { nowPlayingMenu = false; onEditModeChange(true) },
                                 onOpenSettings = { nowPlayingMenu = false; onOpenSettings() },
-                                onResize = onResizeNowPlaying,
-                                onSetPadding = { slot, v -> setPadding(slot, v) },
+                                modifier = sectionModifier,
                                 dragHandle = dragHandle,
                             )
                         }
 
-                        is HomeItem.LoneWidget -> Box {
+                        is HomeItem.LoneWidget -> Box(sectionModifier) {
                             WidgetSlot(
                                 widgetIds = listOf(item.id),
                                 heightDp = loneWidgetHeights[item.id] ?: widgetHeightDp,
@@ -1333,77 +1306,13 @@ fun HomeScreen(
                 if (item is HomeItem.Widget && !hasWidget) {
                     Spacer(Modifier.height(6.dp))
                 } else if (item is HomeItem.Widget) {
-                    if (editMode) {
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_height),
-                            value = widgetHeightDp,
-                            range = 80..900,
-                            step = HEIGHT_STEP_DP,
-                            onChange = { widgetActions.onResize(it) },
-                            contentColor = contentColor,
-                        )
-                        // Only where it can do something: no other widget says how tall its
-                        // content is, so for those the box would do nothing.
-                        val context = LocalContext.current
-                        if (widgetIds.any { isVictoriaClock(context, it) }) {
-                            Spacer(Modifier.height(6.dp))
-                            CheckRow(
-                                label = stringResource(R.string.handle_widget_height_auto),
-                                checked = widgetHeightAuto,
-                                onCheckedChange = { widgetActions.onSetAutoHeight(it) },
-                            )
-                        }
-                    }
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_widget_bottom,
-                        value = padOf(PaddingSlot.WIDGET_BOTTOM),
-                        onChange = { setPadding(PaddingSlot.WIDGET_BOTTOM, it) },
-                        contentColor = contentColor,
-                    )
+                    Spacer(Modifier.height(padOf(PaddingSlot.WIDGET_BOTTOM).dp))
                 } else if (item is HomeItem.NowPlaying) {
-                    // Its own paddings are inside the block, with its own handles.
+                    // Its own paddings are inside the block.
                 } else if (item is HomeItem.LoneWidget) {
-                    if (editMode) {
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_height),
-                            value = loneWidgetHeights[item.id] ?: widgetHeightDp,
-                            range = 80..900,
-                            step = HEIGHT_STEP_DP,
-                            onChange = { onSetLoneWidgetHeight(item.id, it) },
-                            contentColor = contentColor,
-                        )
-                        val sides = loneWidgetSides[item.id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_side_padding),
-                            value = sides.first,
-                            range = 0..96,
-                            step = PADDING_STEP_DP,
-                            onChange = { onSetLoneWidgetSides(item.id, it, sides.second) },
-                            contentColor = contentColor,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_offset_x),
-                            value = sides.second,
-                            range = -200..200,
-                            step = PADDING_STEP_DP,
-                            onChange = { onSetLoneWidgetSides(item.id, sides.first, it) },
-                            contentColor = contentColor,
-                        )
-                    }
                     Spacer(Modifier.height(itemSpacingDp.dp))
                 } else if (index == lastRowIndex) {
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_favorites_bottom,
-                        value = padOf(PaddingSlot.FAVORITES_BOTTOM),
-                        onChange = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
-                        contentColor = contentColor,
-                    )
+                    Spacer(Modifier.height(padOf(PaddingSlot.FAVORITES_BOTTOM).dp))
                 } else {
                     Spacer(Modifier.height(itemSpacingDp.dp))
                 }
@@ -1490,15 +1399,114 @@ fun HomeScreen(
         }
 
         if (editMode) {
-            EditBar(
-                actions = editActions,
-                onDone = { onEditModeChange(false) },
-                onEditScrubBand = onEditScrubBand,
+            Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .widthIn(max = MAX_CONTENT_WIDTH)
                     .onSizeChanged { editBarHeightPx = it.height },
-            )
+            ) {
+                // A section can go while its panel is open, by removing it or by undoing.
+                val shown = openSection?.takeIf { section ->
+                    when (section) {
+                        EditSection.Widgets -> hasWidget
+                        is EditSection.LoneWidget -> section.id in loneIds
+                        EditSection.NowPlaying -> showNowPlaying
+                        EditSection.Favorites -> firstRowIndex >= 0
+                    }
+                }
+                if (shown != null) {
+                    val canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets)
+                    EditPanel(title = sectionTitle(shown), onClose = { openSection = null }) {
+                        when (shown) {
+                            EditSection.Widgets -> {
+                                SpacingSettings(
+                                    above = padOf(PaddingSlot.WIDGET_TOP),
+                                    below = padOf(PaddingSlot.WIDGET_BOTTOM),
+                                    onAbove = { setPadding(PaddingSlot.WIDGET_TOP, it) },
+                                    onBelow = { setPadding(PaddingSlot.WIDGET_BOTTOM, it) },
+                                )
+                                WidgetSizeSettings(
+                                    ids = slotIds,
+                                    heightDp = widgetHeightDp,
+                                    onHeight = widgetActions.onResize,
+                                    autoHeight = widgetHeightAuto,
+                                    onSetAutoHeight = widgetActions.onSetAutoHeight,
+                                    sidePaddingDp = widgetSidePaddingDp,
+                                    onSidePadding = onSetWidgetSidePadding,
+                                    offsetXDp = widgetOffsetXDp,
+                                    onOffsetX = onSetWidgetOffsetX,
+                                )
+                                slotIds.forEach { id ->
+                                    WidgetPanelActions(
+                                        widgetId = id,
+                                        slotIds = slotIds,
+                                        stacked = widgetsStacked,
+                                        actions = widgetActions,
+                                        // Only out of a slot that would still have one left.
+                                        placeLabel = R.string.widget_place_alone.takeIf { slotIds.size > 1 },
+                                        onPlace = { onSetWidgetLone(id, true) },
+                                    )
+                                }
+                                AddWidgetButton(canAdd, widgetActions.onAddWidget)
+                            }
+
+                            is EditSection.LoneWidget -> {
+                                val id = shown.id
+                                val sides = loneWidgetSides[id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
+                                WidgetSizeSettings(
+                                    ids = listOf(id),
+                                    heightDp = loneWidgetHeights[id] ?: widgetHeightDp,
+                                    onHeight = { onSetLoneWidgetHeight(id, it) },
+                                    autoHeight = widgetHeightAuto,
+                                    onSetAutoHeight = widgetActions.onSetAutoHeight,
+                                    sidePaddingDp = sides.first,
+                                    onSidePadding = { onSetLoneWidgetSides(id, it, sides.second) },
+                                    offsetXDp = sides.second,
+                                    onOffsetX = { onSetLoneWidgetSides(id, sides.first, it) },
+                                )
+                                WidgetPanelActions(
+                                    widgetId = id,
+                                    slotIds = listOf(id),
+                                    stacked = widgetsStacked,
+                                    actions = widgetActions,
+                                    placeLabel = R.string.widget_place_with_others,
+                                    onPlace = {
+                                        onSetWidgetLone(id, false)
+                                        openSection = EditSection.Widgets
+                                    },
+                                )
+                                AddWidgetButton(canAdd, widgetActions.onAddWidget)
+                            }
+
+                            EditSection.NowPlaying -> {
+                                SpacingSettings(
+                                    above = padOf(PaddingSlot.NOW_PLAYING_TOP),
+                                    below = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                    onAbove = { setPadding(PaddingSlot.NOW_PLAYING_TOP, it) },
+                                    onBelow = { setPadding(PaddingSlot.NOW_PLAYING_BOTTOM, it) },
+                                )
+                                NowPlayingHeightSetting(nowPlayingHeightDp, onResizeNowPlaying)
+                            }
+
+                            EditSection.Favorites -> {
+                                SpacingSettings(
+                                    above = padOf(PaddingSlot.FAVORITES_TOP),
+                                    below = padOf(PaddingSlot.FAVORITES_BOTTOM),
+                                    onAbove = { setPadding(PaddingSlot.FAVORITES_TOP, it) },
+                                    onBelow = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
+                                )
+                                SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                            }
+                        }
+                    }
+                }
+                EditBar(
+                    actions = editActions,
+                    onDone = { onEditModeChange(false) },
+                    onEditScrubBand = onEditScrubBand,
+                    hint = shown == null,
+                )
+            }
         }
 
         TouchAnchoredMenu(
@@ -2290,10 +2298,9 @@ private fun FolderRow(
     }
 }
 
-/** Now Playing with its own padding handles and height handle. */
+/** Now Playing with its own space above and below. */
 @Composable
 private fun NowPlayingBlock(
-    editMode: Boolean,
     showPlaceholder: Boolean,
     heightDp: Int,
     contentColor: Color,
@@ -2309,21 +2316,15 @@ private fun NowPlayingBlock(
     onDismissMenu: () -> Unit,
     onEditLayout: () -> Unit,
     onOpenSettings: () -> Unit,
-    onResize: (Int) -> Unit,
-    onSetPadding: (PaddingSlot, Int) -> Unit,
+    /** The card's own, without the space around it; edit layout selects with it. */
+    modifier: Modifier = Modifier,
     dragHandle: Modifier? = null,
 ) {
     val density = LocalDensity.current
     val context = LocalContext.current
 
-    PaddingHandle(
-        editMode = editMode,
-        label = R.string.handle_now_playing_top,
-        value = padTop,
-        onChange = { onSetPadding(PaddingSlot.NOW_PLAYING_TOP, it) },
-        contentColor = contentColor,
-    )
-    Box {
+    Spacer(Modifier.height(padTop.dp))
+    Box(modifier) {
         NowPlayingWidget(
             heightDp = heightDp,
             contentColor = contentColor,
@@ -2377,24 +2378,7 @@ private fun NowPlayingBlock(
             )
         }
     }
-    if (editMode) {
-        Spacer(Modifier.height(6.dp))
-        StepperRow(
-            label = stringResource(R.string.handle_now_playing_height),
-            value = heightDp,
-            range = 48..220,
-            step = HEIGHT_STEP_DP,
-            onChange = onResize,
-            contentColor = contentColor,
-        )
-    }
-    PaddingHandle(
-        editMode = editMode,
-        label = R.string.handle_now_playing_bottom,
-        value = padBottom,
-        onChange = { onSetPadding(PaddingSlot.NOW_PLAYING_BOTTOM, it) },
-        contentColor = contentColor,
-    )
+    Spacer(Modifier.height(padBottom.dp))
 }
 @Composable
 internal fun FolderIcon(
@@ -2490,6 +2474,15 @@ private fun HomeAlignment.wideScreenAlignment(): Alignment = when (this) {
     HomeAlignment.LEFT -> Alignment.TopStart
     HomeAlignment.CENTER -> Alignment.TopCenter
     HomeAlignment.RIGHT -> Alignment.TopEnd
+}
+
+/** What a section's panel is headed, and what selecting it is called. */
+@Composable
+private fun sectionTitle(section: EditSection): String = when (section) {
+    EditSection.Widgets -> stringResource(R.string.edit_widgets)
+    is EditSection.LoneWidget -> widgetLabel(LocalContext.current, section.id)
+    EditSection.NowPlaying -> stringResource(R.string.edit_now_playing)
+    EditSection.Favorites -> stringResource(R.string.edit_favorites)
 }
 
 /** The grab handle that reorders a row in edit mode. */

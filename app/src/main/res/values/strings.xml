@@ -39,24 +39,25 @@
     <string name="search_tags_hint">Comma-separated tags search finds it by, never shown</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Side padding</string>
-    <string name="handle_widget_top">Widget top</string>
-    <string name="handle_widget_bottom">Widget bottom</string>
     <string name="handle_widget_height">Widget height</string>
     <string name="handle_widget_height_auto">Auto height (Victoria clock)</string>
-    <string name="handle_widget_side_padding">Widget side padding</string>
-    <string name="handle_widget_offset_x">Widget left / right</string>
     <string name="edit_az_range" tools:ignore="MissingTranslation">A-Z range</string>
     <string name="edit_undo" tools:ignore="MissingTranslation">Undo</string>
     <string name="edit_discard_title" tools:ignore="MissingTranslation">Discard layout changes?</string>
     <string name="edit_discard" tools:ignore="MissingTranslation">Discard</string>
     <string name="edit_keep" tools:ignore="MissingTranslation">Keep editing</string>
+    <string name="edit_hint" tools:ignore="MissingTranslation">Tap something to adjust it</string>
+    <string name="edit_close" tools:ignore="MissingTranslation">Close</string>
+    <string name="edit_widgets" tools:ignore="MissingTranslation">Widgets</string>
+    <string name="edit_favorites" tools:ignore="MissingTranslation">Favorites</string>
+    <string name="edit_now_playing" tools:ignore="MissingTranslation">Now Playing</string>
+    <string name="edit_space_above" tools:ignore="MissingTranslation">Space above</string>
+    <string name="edit_space_below" tools:ignore="MissingTranslation">Space below</string>
+    <string name="edit_height" tools:ignore="MissingTranslation">Height</string>
+    <string name="edit_side_margin" tools:ignore="MissingTranslation">Side margin</string>
+    <string name="edit_side_margin_page" tools:ignore="MissingTranslation">Side margin, whole page</string>
+    <string name="edit_shift" tools:ignore="MissingTranslation">Shift sideways</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
-    <string name="handle_favorites_top">Favorites top</string>
-    <string name="handle_favorites_bottom">Favorites bottom</string>
-    <string name="handle_now_playing_top">Now Playing top</string>
-    <string name="handle_now_playing_bottom">Now Playing bottom</string>
-    <string name="handle_now_playing_height">Now Playing height</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Add to favorites</string>

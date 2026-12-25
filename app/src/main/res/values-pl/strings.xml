@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Inne nazwy, po których wyszukiwanie ją znajdzie; nigdy niewyświetlane</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Margines boczny</string>
-    <string name="handle_widget_top">Góra widżetu</string>
-    <string name="handle_widget_bottom">Dół widżetu</string>
     <string name="handle_widget_height">Wysokość widżetu</string>
     <string name="handle_widget_height_auto">Automatyczna wysokość (zegar Victorii)</string>
-    <string name="handle_widget_side_padding">Margines boczny widżetu</string>
-    <string name="handle_widget_offset_x">Widżet w lewo / w prawo</string>
     <string name="edit_value_range">Od %1$d do %2$d dp</string>
-    <string name="handle_favorites_top">Góra ulubionych</string>
-    <string name="handle_favorites_bottom">Dół ulubionych</string>
-    <string name="handle_now_playing_top">Góra sekcji "Teraz odtwarzane"</string>
-    <string name="handle_now_playing_bottom">Dół sekcji "Teraz odtwarzane"</string>
-    <string name="handle_now_playing_height">Wysokość sekcji "Teraz odtwarzane"</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Dodaj do ulubionych</string>

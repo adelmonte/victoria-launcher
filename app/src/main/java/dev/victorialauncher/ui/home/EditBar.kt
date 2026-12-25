@@ -39,6 +39,8 @@ fun EditBar(
     actions: EditActions,
     onDone: () -> Unit,
     onEditScrubBand: () -> Unit,
+    /** Whether to say that parts of the screen can be tapped. */
+    hint: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var confirmCancel by remember { mutableStateOf(false) }
@@ -48,10 +50,16 @@ fun EditBar(
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         tonalElevation = 3.dp,
     ) {
-        Row(
-            modifier = Modifier.navigationBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
+        Column(Modifier.navigationBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp)) {
+        if (hint) {
+            Text(
+                stringResource(R.string.edit_hint),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.SpaceEvenly) {
             BarAction(Icons.Filled.Close, stringResource(R.string.action_cancel)) {
                 if (actions.changed) confirmCancel = true else actions.onCancel()
             }
@@ -63,6 +71,7 @@ fun EditBar(
             )
             BarAction(Icons.Filled.Height, stringResource(R.string.edit_az_range), onClick = onEditScrubBand)
             BarAction(Icons.Filled.Done, stringResource(R.string.action_done), onClick = onDone)
+        }
         }
     }
 

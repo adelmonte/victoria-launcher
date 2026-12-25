@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Autres noms sous lesquels la recherche la trouve, jamais affichés</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Marge latérale</string>
-    <string name="handle_widget_top">Haut du widget</string>
-    <string name="handle_widget_bottom">Bas du widget</string>
     <string name="handle_widget_height">Hauteur du widget</string>
     <string name="handle_widget_height_auto">Hauteur automatique (horloge Victoria)</string>
-    <string name="handle_widget_side_padding">Marge latérale du widget</string>
-    <string name="handle_widget_offset_x">Widget gauche / droite</string>
     <string name="edit_value_range">%1$d à %2$d dp</string>
-    <string name="handle_favorites_top">Haut des favoris</string>
-    <string name="handle_favorites_bottom">Bas des favoris</string>
-    <string name="handle_now_playing_top">Haut d\'En cours de lecture</string>
-    <string name="handle_now_playing_bottom">Bas d\'En cours de lecture</string>
-    <string name="handle_now_playing_height">Hauteur d\'En cours de lecture</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Ajouter aux favoris</string>
