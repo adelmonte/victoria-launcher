@@ -545,7 +545,12 @@
     <string name="applist_new_tag">Nový štítok…</string>
     <string name="applist_tag_name">Názov štítka</string>
     <string name="applist_tag_apps_title">Aplikácie pre štítok</string>
-    <string name="applist_tag_apps_count">Vybraných aplikácií: %1$d</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">Vybraných aplikácií: %1$d</item>
+        <item quantity="few">Vybraných aplikácií: %1$d</item>
+        <item quantity="many">Vybraných aplikácií: %1$d</item>
+        <item quantity="other">Vybraných aplikácií: %1$d</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Upraviť aplikácie pre štítok %1$s</string>
     <string name="settings_icon_assistant">Asistent ikon</string>
     <string name="settings_icon_assistant_detail">Nájde aplikácie, ktoré vybraný balík ikon nepokrýva, a priradí im ikonu</string>
@@ -592,7 +597,12 @@
     </plurals>
     <string name="settings_tags_detail">Vytvárajte štítky a vyberte, ktoré aplikácie zobrazujú</string>
     <string name="tags_empty">Zatiaľ žiadne štítky. Ťuknutím na + vytvorte jeden.</string>
-    <string name="tags_app_count">%1$d aplikácií</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikácia</item>
+        <item quantity="few">%1$d aplikácie</item>
+        <item quantity="many">%1$d aplikácie</item>
+        <item quantity="other">%1$d aplikácií</item>
+    </plurals>
     <string name="tag_name_hint">Použite / pre podkategórie, napr. Work/Client</string>
     <string name="tag_aliases_label">Iné názvy</string>
     <string name="tag_aliases_hint">Oddeľte aliasy čiarkami. Hľadanie nájde túto značku pod ktorýmkoľvek názvom</string>

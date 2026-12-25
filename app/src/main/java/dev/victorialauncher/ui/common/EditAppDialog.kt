@@ -70,7 +70,7 @@ fun EditAppDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { onConfirmNickname(null); onConfirmTags(null); onConfirmName(null) }) { Text(stringResource(R.string.action_reset)) }
+                TextButton(onClick = { onConfirmNickname(null); onConfirmName(null) }) { Text(stringResource(R.string.action_reset)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },

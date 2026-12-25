@@ -504,7 +504,10 @@
     <string name="applist_new_tag">Etiketa berria…</string>
     <string name="applist_tag_name">Etiketaren izena</string>
     <string name="applist_tag_apps_title">Etiketa duten aplikazioak</string>
-    <string name="applist_tag_apps_count">%1$d aplikazio hautatuta</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d aplikazio hautatuta</item>
+        <item quantity="other">%1$d aplikazio hautatuta</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Editatu etiketaren aplikazioak: %1$s</string>
     <string name="settings_icon_assistant">Ikono-laguntzailea</string>
     <string name="settings_icon_assistant_detail">Hautatutako ikono-paketeak estaltzen ez dituen aplikazioak aurkitu eta ikono bat ematen die</string>
@@ -547,7 +550,10 @@
     </plurals>
     <string name="settings_tags_detail">Sortu etiketak eta aukeratu zein aplikazio erakusten dituzten</string>
     <string name="tags_empty">Oraindik ez dago etiketarik. Sakatu + bat sortzeko.</string>
-    <string name="tags_app_count">%1$d aplikazio</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikazio</item>
+        <item quantity="other">%1$d aplikazio</item>
+    </plurals>
     <string name="tag_name_hint">Erabili / azpikategoriak egiteko, adib. Work/Client</string>
     <string name="tag_aliases_label">Beste izen batzuk</string>
     <string name="tag_aliases_hint">Bereizi aliasak komarekin. Bilaketak etiketa hau edozein izenarekin aurkitzen du</string>

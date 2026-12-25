@@ -539,7 +539,10 @@
     <string name="applist_new_tag">Nova etikedo…</string>
     <string name="applist_tag_name">Etikeda nomo</string>
     <string name="applist_tag_apps_title">Aplikoj por etikedo</string>
-    <string name="applist_tag_apps_count">%1$d aplikoj elektitaj</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d aplikaĵo elektita</item>
+        <item quantity="other">%1$d aplikoj elektitaj</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Redakti aplikojn por etikedo %1$s</string>
     <string name="settings_icon_assistant">Ikono-asistanto</string>
     <string name="settings_icon_assistant_detail">Trovas aplikaĵojn ne kovritajn de la elektita ikonaro kaj donas al ili ikonon</string>
@@ -582,7 +585,10 @@
     </plurals>
     <string name="settings_tags_detail">Krei etikedojn kaj elekti, kiujn aplikaĵojn ili montras</string>
     <string name="tags_empty">Ankoraŭ neniuj etikedoj. Frapetu + por krei unu.</string>
-    <string name="tags_app_count">%1$d aplikaĵoj</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikaĵo</item>
+        <item quantity="other">%1$d aplikaĵoj</item>
+    </plurals>
     <string name="tag_name_hint">Uzu / por subkategorioj, ekz. Work/Client</string>
     <string name="tag_aliases_label">Aliaj nomoj</string>
     <string name="tag_aliases_hint">Apartigu kromnomojn per komoj. Serĉo trovas ĉi tiun etikedon per iu ajn nomo</string>

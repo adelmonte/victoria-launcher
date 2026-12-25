@@ -543,7 +543,12 @@
     <string name="applist_new_tag">Новый тег…</string>
     <string name="applist_tag_name">Название тега</string>
     <string name="applist_tag_apps_title">Приложения с тегом</string>
-    <string name="applist_tag_apps_count">Выбрано приложений: %1$d</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">Выбрано приложений: %1$d</item>
+        <item quantity="few">Выбрано приложений: %1$d</item>
+        <item quantity="many">Выбрано приложений: %1$d</item>
+        <item quantity="other">Выбрано приложений: %1$d</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Изменить приложения для тега %1$s</string>
     <string name="settings_icon_assistant">Помощник иконок</string>
     <string name="settings_icon_assistant_detail">Находит приложения, не покрытые выбранным набором иконок, и назначает им иконку</string>
@@ -590,7 +595,12 @@
     </plurals>
     <string name="settings_tags_detail">Создавайте теги и выбирайте, какие приложения они показывают</string>
     <string name="tags_empty">Тегов пока нет. Нажмите +, чтобы создать.</string>
-    <string name="tags_app_count">%1$d приложений</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="few">%1$d приложения</item>
+        <item quantity="many">%1$d приложений</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
     <string name="tag_name_hint">Используйте / для подкатегорий, напр. Work/Client</string>
     <string name="tag_aliases_label">Другие названия</string>
     <string name="tag_aliases_hint">Разделяйте псевдонимы запятыми. Поиск находит этот тег по любому названию</string>

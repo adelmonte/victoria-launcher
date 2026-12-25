@@ -77,7 +77,10 @@
     <string name="applist_new_tag">New tag…</string>
     <string name="applist_tag_name">Tag name</string>
     <string name="applist_tag_apps_title">Apps for tag</string>
-    <string name="applist_tag_apps_count">%1$d apps selected</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d app selected</item>
+        <item quantity="other">%1$d apps selected</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Edit apps for tag %1$s</string>
 
     <!-- Toasts -->
@@ -597,7 +600,12 @@
     <string name="widget_clock_minutes_system">System theme</string>
     <string name="settings_tags_detail">Create tags and choose which apps they show</string>
     <string name="tags_empty">No tags yet. Tap + to create one.</string>
-    <string name="tags_app_count">%1$d apps</string>
+    <string name="tags_delete">Delete</string>
+    <string name="tags_delete_confirm">Delete “%1$s” and its sub-tags? It is removed from every app.</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
     <string name="tag_name_hint">Use / for subcategories, e.g. Work/Client</string>
     <string name="tag_aliases_label">Other names</string>
     <string name="tag_aliases_hint">Separate aliases with commas. Search finds this tag by any name</string>

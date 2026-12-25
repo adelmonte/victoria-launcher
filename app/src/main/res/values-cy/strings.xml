@@ -555,7 +555,14 @@
     <string name="applist_new_tag">Tag newydd…</string>
     <string name="applist_tag_name">Enw tag</string>
     <string name="applist_tag_apps_title">Apiau ar gyfer y tag</string>
-    <string name="applist_tag_apps_count">%1$d ap wedi\'u dewis</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="zero">%1$d ap wedi\'u dewis</item>
+        <item quantity="one">%1$d ap wedi\'u dewis</item>
+        <item quantity="two">%1$d ap wedi\'u dewis</item>
+        <item quantity="few">%1$d ap wedi\'u dewis</item>
+        <item quantity="many">%1$d ap wedi\'u dewis</item>
+        <item quantity="other">%1$d ap wedi\'u dewis</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Golygu apiau ar gyfer y tag %1$s</string>
     <string name="settings_icon_assistant">Cynorthwyydd eiconau</string>
     <string name="settings_icon_assistant_detail">Dod o hyd i apiau nad yw\'r pecyn eiconau dethol yn eu cynnwys a rhoi eicon iddynt</string>
@@ -606,7 +613,14 @@
     </plurals>
     <string name="settings_tags_detail">Creu tagiau a dewis pa apiau maen nhw’n eu dangos</string>
     <string name="tags_empty">Dim tagiau eto. Tapiwch + i greu un.</string>
-    <string name="tags_app_count">%1$d apiau</string>
+    <plurals name="tags_app_count">
+        <item quantity="zero">%1$d apiau</item>
+        <item quantity="one">%1$d apiau</item>
+        <item quantity="two">%1$d apiau</item>
+        <item quantity="few">%1$d apiau</item>
+        <item quantity="many">%1$d apiau</item>
+        <item quantity="other">%1$d apiau</item>
+    </plurals>
     <string name="tag_name_hint">Defnyddiwch / ar gyfer is-gategorïau, e.e. Work/Client</string>
     <string name="tag_aliases_label">Enwau eraill</string>
     <string name="tag_aliases_hint">Gwahanwch aliasau â choma. Mae chwilio\'n dod o hyd i\'r tag hwn wrth unrhyw enw</string>

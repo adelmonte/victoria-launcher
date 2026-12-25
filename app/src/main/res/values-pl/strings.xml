@@ -546,7 +546,12 @@
     <string name="applist_new_tag">Nowy tag…</string>
     <string name="applist_tag_name">Nazwa tagu</string>
     <string name="applist_tag_apps_title">Aplikacje dla tagu</string>
-    <string name="applist_tag_apps_count">Wybrano aplikacje: %1$d</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">Wybrano aplikacje: %1$d</item>
+        <item quantity="few">Wybrano aplikacje: %1$d</item>
+        <item quantity="many">Wybrano aplikacje: %1$d</item>
+        <item quantity="other">Wybrano aplikacje: %1$d</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Edytuj aplikacje dla tagu %1$s</string>
     <string name="settings_icon_assistant">Asystent ikon</string>
     <string name="settings_icon_assistant_detail">Znajduje aplikacje nieobsługiwane przez wybrany zestaw ikon i nadaje im ikonę</string>
@@ -593,7 +598,12 @@
     </plurals>
     <string name="settings_tags_detail">Twórz tagi i wybieraj, które aplikacje pokazują</string>
     <string name="tags_empty">Brak tagów. Dotknij +, aby utworzyć.</string>
-    <string name="tags_app_count">%1$d aplikacji</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikacja</item>
+        <item quantity="few">%1$d aplikacje</item>
+        <item quantity="many">%1$d aplikacji</item>
+        <item quantity="other">%1$d aplikacji</item>
+    </plurals>
     <string name="tag_name_hint">Użyj / dla podkategorii, np. Work/Client</string>
     <string name="tag_aliases_label">Inne nazwy</string>
     <string name="tag_aliases_hint">Oddziel aliasy przecinkami. Wyszukiwanie znajdzie ten tag pod każdą nazwą</string>

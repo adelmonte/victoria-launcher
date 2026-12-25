@@ -537,7 +537,11 @@
     <string name="applist_new_tag">Nova tag…</string>
     <string name="applist_tag_name">Nome da tag</string>
     <string name="applist_tag_apps_title">Apps para a tag</string>
-    <string name="applist_tag_apps_count">%1$d apps selecionados</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d app selecionado</item>
+        <item quantity="many">%1$d apps selecionados</item>
+        <item quantity="other">%1$d apps selecionados</item>
+    </plurals>
     <string name="applist_edit_tag_apps">Editar apps da tag %1$s</string>
     <string name="settings_icon_assistant">Assistente de ícones</string>
     <string name="settings_icon_assistant_detail">Encontra apps que o pacote de ícones selecionado não cobre e atribui um ícone a elas</string>
@@ -580,7 +584,11 @@
     </plurals>
     <string name="settings_tags_detail">Crie tags e escolha quais apps eles mostram</string>
     <string name="tags_empty">Nenhuma tag ainda. Toque em + para criar uma.</string>
-    <string name="tags_app_count">%1$d apps</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
     <string name="tag_name_hint">Use / para subcategorias, ex. Work/Client</string>
     <string name="tag_aliases_label">Outros nomes</string>
     <string name="tag_aliases_hint">Separe os aliases com vírgulas. A busca encontra esta tag por qualquer nome</string>

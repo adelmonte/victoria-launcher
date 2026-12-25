@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -102,7 +103,8 @@ fun TagAppsDialog(
                     },
                     actions = {
                         TextButton(
-                            enabled = normalizeTagPath(tagName).isNotEmpty(),
+                            // A tag exists only on apps, so saving one with none would delete it.
+                            enabled = normalizeTagPath(tagName).isNotEmpty() && selected.isNotEmpty(),
                             onClick = {
                                 val tag = normalizeTagPath(tagName)
                                 val aliases = cleanTagAliases(
@@ -163,7 +165,7 @@ fun TagAppsDialog(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
                 Text(
-                    stringResource(R.string.applist_tag_apps_count, selected.size),
+                    pluralStringResource(R.plurals.applist_tag_apps_count, selected.size, selected.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
