@@ -44,7 +44,6 @@
     <string name="handle_widget_height_auto">Automatická výška (Victoria hodiny)</string>
     <string name="handle_widget_side_padding">Bočné odsadenie widgetu</string>
     <string name="handle_widget_offset_x">Widget vľavo / vpravo</string>
-    <string name="handle_az_range">Rozsah pásu A-Z</string>
     <string name="edit_value_range">%1$d až %2$d dp</string>
     <string name="handle_favorites_top">Obľúbené hore</string>
     <string name="handle_favorites_bottom">Obľúbené dole</string>
