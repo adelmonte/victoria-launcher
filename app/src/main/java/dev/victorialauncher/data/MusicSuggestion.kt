@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
  * whenever a device comes or goes. Not from broadcasts: the Bluetooth ones never reach an
  * unexported receiver and need a permission this app does not ask for, and "becoming noisy"
  * arrives while the old device is still listed. Wired and Bluetooth both count, since either is
- * a cue that music is about to play.
+ * a cue that music is about to play. Not the calls-only Bluetooth profile (SCO): a watch or a car
+ * kit stays connected on it all day, and real headsets appear as A2DP too.
  */
 object MusicSuggestion {
     private val _active = MutableStateFlow(false)
@@ -30,8 +31,8 @@ object MusicSuggestion {
         add(AudioDeviceInfo.TYPE_WIRED_HEADSET)
         add(AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
         add(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
-        add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
         add(AudioDeviceInfo.TYPE_USB_HEADSET)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(AudioDeviceInfo.TYPE_HEARING_AID)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(AudioDeviceInfo.TYPE_BLE_HEADSET)
     }
 
