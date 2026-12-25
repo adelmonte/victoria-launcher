@@ -20,6 +20,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -1884,7 +1885,7 @@ fun AppListScreen(
             onDismissRequest = { tagChoice = emptyList() },
             title = { Text(stringResource(R.string.applist_tags)) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     choices.forEach { tag ->
                         TextButton(
                             onClick = { addTagAndClear(tag) },
@@ -1908,7 +1909,7 @@ fun AppListScreen(
             onDismissRequest = { tagGroupChoice = emptyList() },
             title = { Text(stringResource(R.string.applist_tags)) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     choices.forEach { tag ->
                         val checked = selectedTags.any { it.equals(tag, ignoreCase = true) }
                         Row(
