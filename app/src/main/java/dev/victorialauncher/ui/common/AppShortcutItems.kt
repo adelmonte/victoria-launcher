@@ -40,6 +40,7 @@ import dev.victorialauncher.data.ShortcutSwipe
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
+import dev.victorialauncher.media.appLines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -219,7 +220,8 @@ private fun AppNotificationItems(
 ) {
     val context = LocalContext.current
     val previews by NotificationCountBus.previews.collectAsState()
-    val all = previews[app.packageName].orEmpty()
+    val pinned by NotificationCountBus.pinnedConversations.collectAsState()
+    val all = appLines(previews[app.packageName].orEmpty(), app.userSerial, pinned)
     val lines = all.take(MAX_NOTIFICATION_LINES)
     if (lines.isEmpty()) return
     if (showDigest && lines.size > 1) {

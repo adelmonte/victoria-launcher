@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.UserManager
 import android.provider.Settings
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -161,6 +162,10 @@ class NowPlayingListenerService : NotificationListenerService() {
             detail = detailOf(notification, text),
             actions = actionsOf(notification),
             replyLabel = replyLabelOf(notification),
+            // Negative for one posted to every user, which has no serial of its own.
+            userSerial = getSystemService(UserManager::class.java)
+                ?.getSerialNumberForUser(sbn.user)
+                ?.takeIf { it >= 0 },
         )
     }
 
