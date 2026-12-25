@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -103,6 +104,7 @@ import dev.victorialauncher.ui.applist.EdgeTouchZone
 import dev.victorialauncher.ui.applist.ScrubBand
 import dev.victorialauncher.ui.applist.ScrubberGeometry
 import dev.victorialauncher.ui.applist.ScrubState
+import dev.victorialauncher.ui.applist.rememberRecentSearchApps
 import dev.victorialauncher.ui.applist.buildAppListModel
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.ui.common.FolderPickerDialog
@@ -336,6 +338,8 @@ fun HomeRoute(
     val searchModel = hiddenSearchModel ?: listModel
 
     var appListVisible by remember { mutableStateOf(false) }
+    // The apps with a row of their own on the home screen, which recent apps leave out.
+    var homeRowKeys by remember { mutableStateOf(emptySet<String>()) }
     var cornerButtonBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val scrub = remember { ScrubState() }
     var viewportHeightPx by remember { mutableIntStateOf(0) }
@@ -819,6 +823,17 @@ fun HomeRoute(
                 val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
                 favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
             }
+            val suggested = surfaceMusicApps(
+                favorites = shownFavorites,
+                musicKeys = musicAppKeys,
+                appsByKey = appsByKey,
+                active = musicActive && !homeEditMode,
+                enabled = musicSuggestEnabled,
+            )
+            SideEffect {
+                homeRowKeys = (shownFavorites + suggested).filterIsInstance<FavoriteEntry.App>()
+                    .mapTo(HashSet()) { it.app.key }
+            }
             CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
                 HomeScreen(
                     stripInsetSide = if (!stripAlwaysVisible) null else stripSide,
@@ -860,13 +875,7 @@ fun HomeRoute(
                     shortcutSwipe = settings.shortcutSwipe,
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.
                     favorites = shownFavorites,
-                    suggested = surfaceMusicApps(
-                        favorites = shownFavorites,
-                        musicKeys = musicAppKeys,
-                        appsByKey = appsByKey,
-                        active = musicActive && !homeEditMode,
-                        enabled = musicSuggestEnabled,
-                    ),
+                    suggested = suggested,
                     onShowOnlyWhen = { contextRuleFor = it },
                     nameOverrides = nameOverrides,
                     iconSizeDp = settings.iconSizeDp,
@@ -1227,6 +1236,13 @@ fun HomeRoute(
                 autoKeyboard = autoKeyboard,
                 searchFocusTick = searchFocusTick,
                 searchOnly = directSearch,
+                recentApps = rememberRecentSearchApps(
+                    app = app,
+                    open = appListVisible && directSearch,
+                    appsByKey = appsByKey,
+                    hiddenApps = hiddenApps,
+                    homeKeys = homeRowKeys,
+                ),
                 holdScrollSpeed = settings.holdScrollSpeed,
                 dimOthers = settings.dimOthersScrubbing,
                 markWorkApps = settings.markWorkApps,

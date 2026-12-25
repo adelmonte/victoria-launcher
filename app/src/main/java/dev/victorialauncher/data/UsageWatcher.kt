@@ -79,6 +79,23 @@ object UsageWatcher {
         return foregroundMillis(events, start, now).mapValues { (it.value / 60_000L).toInt() }
     }
 
+    /** Packages brought to the front since [since], the latest first. Empty without access. */
+    fun recentPackages(context: Context, since: Long): List<String> {
+        if (!hasPermission(context)) return emptyList()
+        val manager = context.getSystemService(UsageStatsManager::class.java) ?: return emptyList()
+        return runCatching {
+            val query = manager.queryEvents(since, System.currentTimeMillis()) ?: return emptyList()
+            val event = UsageEvents.Event()
+            val resumed = buildList {
+                while (query.getNextEvent(event)) {
+                    if (event.eventType != ACTIVITY_RESUMED) continue
+                    add(UsageEvent(event.timeStamp, event.packageName, "", event.eventType))
+                }
+            }
+            packagesByLastResume(resumed)
+        }.getOrDefault(emptyList())
+    }
+
     /** Watched packages whose usage today has reached [limitMinutes]. */
     fun overLimit(context: Context, packages: Set<String>, limitMinutes: Int): Map<String, Int> {
         if (limitMinutes <= 0) return emptyMap()
@@ -105,7 +122,7 @@ internal data class UsageEvent(val time: Long, val packageName: String, val acti
 
 // The values of ACTIVITY_RESUMED, ACTIVITY_PAUSED and ACTIVITY_STOPPED, spelled out because the
 // names arrived in API 29; before it the first two were MOVE_TO_FOREGROUND and MOVE_TO_BACKGROUND.
-private const val RESUMED = 1
+internal const val ACTIVITY_RESUMED = 1
 private const val PAUSED = 2
 private const val STOPPED = 23
 // Hidden constants, logged under the package "android".
@@ -151,11 +168,11 @@ internal fun foregroundMillis(events: List<UsageEvent>, start: Long, now: Long):
             awaitingStop.clear()
             continue
         }
-        if (event.type != RESUMED && event.type != PAUSED && event.type != STOPPED) continue
+        if (event.type != ACTIVITY_RESUMED && event.type != PAUSED && event.type != STOPPED) continue
         val name = event.packageName
         val first = seen.add(name)
         val open = resumed.getOrPut(name) { mutableSetOf() }
-        if (event.type == RESUMED) {
+        if (event.type == ACTIVITY_RESUMED) {
             if (open.isEmpty()) since[name] = event.time
             open += event.activity
             continue

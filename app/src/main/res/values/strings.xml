@@ -248,6 +248,12 @@
     <string name="settings_web_search_detail">When nothing in the list matches what you typed, a row offers the words to your browser. Nothing is sent anywhere unless you tap it</string>
     <string name="settings_swipe_up_search">Swipe up opens the search</string>
     <string name="settings_swipe_up_search_detail">Swiping up opens the app list with the cursor already in the search box</string>
+    <string name="settings_recents_in_search" tools:ignore="MissingTranslation">Recent apps in search</string>
+    <string name="settings_recents_in_search_detail" tools:ignore="MissingTranslation">A search with nothing typed lists the apps you used last</string>
+    <string name="settings_recents_anywhere" tools:ignore="MissingTranslation">Opened anywhere</string>
+    <string name="settings_recents_launcher" tools:ignore="MissingTranslation">Opened from the launcher</string>
+    <string name="settings_recents_needs_access" tools:ignore="MissingTranslation">Tap to allow usage access. Until then only apps opened from the launcher are listed.</string>
+    <string name="applist_recent_search" tools:ignore="MissingTranslation">Recent</string>
     <string name="app_work_suffix"> (Work)</string>
     <string name="settings_edge_inset_auto">Make room for the back gesture automatically</string>
     <string name="settings_edge_inset_auto_detail">Keeps the A-Z strip clear of the edge Android uses for its back swipe. Changes nothing with button navigation</string>

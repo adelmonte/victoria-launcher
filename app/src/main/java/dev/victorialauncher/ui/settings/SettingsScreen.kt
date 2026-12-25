@@ -3,6 +3,11 @@ package dev.victorialauncher.ui.settings
 
 import kotlinx.coroutines.flow.Flow
 import dev.victorialauncher.data.Prefs
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import dev.victorialauncher.data.RecentAppsSource
 import dev.victorialauncher.ui.applist.scrubEdgeInsetDp
 import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
@@ -830,6 +835,14 @@ fun SettingsScreen(
                 onCheckedChange = { scope.launch { app.prefs.setSearchBoxOnly(it) } },
             )
         },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_recents_in_search),
+            "recent apps swipe up search history usage access",
+            // Recents fill the box-only view; the full list has its letters to keep in place.
+            visible = appListSearch && searchBoxOnly,
+        ) {
+            RecentsInSearchRow()
+        },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_stay_private_unlock), "private space unlock stay list") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_stay_private_unlock),
@@ -1587,6 +1600,70 @@ private fun UsageBreakerSection() {
             },
             onDismiss = { picking = false },
         )
+    }
+}
+
+/** Recent apps in an empty search, and where they come from. Self-contained like [DotsModeRow]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecentsInSearchRow() {
+    val context = LocalContext.current
+    val prefs = (context.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val enabled by prefs.recentsInSearch.collectAsState(initial = false)
+    val source by prefs.recentsInSearchSource.collectAsState(initial = RecentAppsSource.ANYWHERE)
+    var hasAccess by remember { mutableStateOf(UsageWatcher.hasPermission(context)) }
+    // Granted on a system screen, so asked again on the way back from it.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) hasAccess = UsageWatcher.hasPermission(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    fun askForAccess(wanted: RecentAppsSource) {
+        if (wanted == RecentAppsSource.ANYWHERE && !hasAccess) UsageWatcher.openAccessSettings(context)
+    }
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_recents_in_search),
+            stringResource(R.string.settings_recents_in_search_detail),
+            enabled,
+            { on ->
+                scope.launch { prefs.setRecentsInSearch(on) }
+                if (on) askForAccess(source)
+            },
+        )
+        if (enabled) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RecentAppsSource.entries.forEach { option ->
+                    val label = when (option) {
+                        RecentAppsSource.ANYWHERE -> R.string.settings_recents_anywhere
+                        RecentAppsSource.LAUNCHER -> R.string.settings_recents_launcher
+                    }
+                    FilledChip(stringResource(label), source == option) {
+                        scope.launch { prefs.setRecentsInSearchSource(option) }
+                        askForAccess(option)
+                    }
+                }
+            }
+            if (source == RecentAppsSource.ANYWHERE && !hasAccess) {
+                Text(
+                    stringResource(R.string.settings_recents_needs_access),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { UsageWatcher.openAccessSettings(context) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+        }
     }
 }
 

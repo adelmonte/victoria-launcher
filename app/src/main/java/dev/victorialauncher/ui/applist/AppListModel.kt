@@ -22,6 +22,7 @@ import java.util.Locale
 /** Section tags, which only have to be distinct from each other and from no tag at all. */
 internal const val PRIVATE_SECTION = "private"
 internal const val RECENT_SECTION = "recent"
+internal const val RECENT_SEARCH_SECTION = "recent_search"
 
 /** The strip's mark for the folders when they have a section of their own, above the letters. */
 internal const val FOLDERS_LETTER = '•'
@@ -671,4 +672,11 @@ fun AppListModel.rankedBy(rank: (AppInfo) -> Int): AppListModel {
             ?.let { it to index }
     }
     return AppListModel(sorted, letterIndex)
+}
+
+/** What a search with nothing typed lists: [apps] under [label], or nothing at all. */
+internal fun recentSearchModel(label: String, apps: List<AppInfo>): AppListModel {
+    if (apps.isEmpty()) return AppListModel(emptyList(), emptyList())
+    val rows = listOf(AppListRow.Header(label)) + apps.map { AppListRow.Entry(it, RECENT_SEARCH_SECTION) }
+    return AppListModel(rows, emptyList())
 }

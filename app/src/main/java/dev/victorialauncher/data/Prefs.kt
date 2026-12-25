@@ -317,6 +317,9 @@ class Prefs(private val context: Context) {
         val SWIPE_UP_OPENS_SEARCH = booleanPreferencesKey("swipe_up_opens_search")
         val SEARCH_BOX_ONLY = booleanPreferencesKey("search_box_only")
         val VOICE_SONG_BUTTONS = booleanPreferencesKey("voice_song_buttons")
+        val RECENTS_IN_SEARCH = booleanPreferencesKey("recents_in_search")
+        val RECENTS_IN_SEARCH_SOURCE = stringPreferencesKey("recents_in_search_source")
+        val RECENT_LAUNCHES = stringPreferencesKey(PREF_RECENT_LAUNCHES)
         val HOLD_SCROLL_SPEED = intPreferencesKey("hold_scroll_speed")
         val ALIGNMENT = stringPreferencesKey("alignment")
         val APPLIST_ALIGNMENT = stringPreferencesKey("applist_alignment")
@@ -1102,6 +1105,31 @@ class Prefs(private val context: Context) {
     val swipeUpOpensSearch: Flow<Boolean> =
         data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: false }.distinctUntilChanged()
 
+    /** Whether a search opened with nothing typed lists the apps used last. */
+    val recentsInSearch: Flow<Boolean> =
+        data.map { it[Keys.RECENTS_IN_SEARCH] ?: false }.distinctUntilChanged()
+
+    /** Where those come from. */
+    val recentsInSearchSource: Flow<RecentAppsSource> = data.map { pref ->
+        RecentAppsSource.entries.firstOrNull { it.name == pref[Keys.RECENTS_IN_SEARCH_SOURCE] }
+            ?: RecentAppsSource.ANYWHERE
+    }.distinctUntilChanged()
+
+    /** Keys of what this launcher started last, newest first. */
+    val recentLaunches: Flow<List<String>> =
+        data.map { readRecentLaunches(it) }.distinctUntilChanged()
+
+    suspend fun setRecentsInSearch(v: Boolean) {
+        context.dataStore.edit { it[Keys.RECENTS_IN_SEARCH] = v }
+    }
+
+    suspend fun setRecentsInSearchSource(v: RecentAppsSource) {
+        context.dataStore.edit { it[Keys.RECENTS_IN_SEARCH_SOURCE] = v.name }
+    }
+
+    private fun readRecentLaunches(pref: Preferences): List<String> =
+        pref[Keys.RECENT_LAUNCHES]?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
+
     /**
      * Whether the private space's apps get a section of their own below the alphabet.
      *
@@ -1353,6 +1381,9 @@ class Prefs(private val context: Context) {
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             if (componentKey in counts) pref[Keys.LAUNCH_COUNTS] = mapToJson(counts - componentKey)
 
+            val recent = readRecentLaunches(pref)
+            if (componentKey in recent) pref[Keys.RECENT_LAUNCHES] = (recent - componentKey).joinToString("\n")
+
             // A quick-launch slot that still points at this key would otherwise swipe to
             // nothing once the row is gone for good.
             if (pref[Keys.CORNER_BUTTON_KEY] == componentKey) pref.remove(Keys.CORNER_BUTTON_KEY)
@@ -1382,9 +1413,10 @@ class Prefs(private val context: Context) {
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val music = pref[Keys.MUSIC_APPS] ?: emptySet()
+            val recent = readRecentLaunches(pref)
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
             val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + tags.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
-                counts.keys + music + slots.mapNotNull { pref[it] }
+                counts.keys + music + recent + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
             fun moved(key: String) = moves[key] ?: key
@@ -1403,6 +1435,7 @@ class Prefs(private val context: Context) {
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
             pref[Keys.MUSIC_APPS] = music.map(::moved).toSet()
+            pref[Keys.RECENT_LAUNCHES] = recent.map(::moved).distinct().joinToString("\n")
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }
         }
     }
@@ -2120,6 +2153,8 @@ class Prefs(private val context: Context) {
             val map = jsonToMap(pref[Keys.LAUNCH_COUNTS]).toMutableMap()
             map[componentKey] = ((map[componentKey]?.toIntOrNull() ?: 0) + 1).toString()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(map)
+            pref[Keys.RECENT_LAUNCHES] =
+                withRecentLaunch(readRecentLaunches(pref), componentKey).joinToString("\n")
         }
     }
 

@@ -68,6 +68,11 @@ class PrivateSpaceExportTest {
         assertEquals(setOf(a), stripPrivateSpaceFromExport(PREF_MUSIC_APPS, raw, strip))
     }
 
+    @Test
+    fun `a recent launch of a private app is removed, the order of the rest survives`() {
+        assertEquals("$c\n$a", stripPrivateSpaceFromExport(PREF_RECENT_LAUNCHES, "$c\n$bPrivate\n$a", strip))
+    }
+
     // --- name_overrides_json / icon_overrides_json / launch_counts_json (key -> value JSON) --
 
     @Test

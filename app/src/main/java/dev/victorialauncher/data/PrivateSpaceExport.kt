@@ -32,6 +32,7 @@ internal const val PREF_TAG_FOLDERS = "saved_tag_folders_json"
 internal const val PREF_ICON_OVERRIDES = "icon_overrides_json"
 internal const val PREF_HOME_ICON_OVERRIDES = "home_icon_overrides_json"
 internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
+internal const val PREF_RECENT_LAUNCHES = "recent_launches"
 internal const val PREF_CONTEXT_RULES = "context_rules_json"
 internal const val PREF_QUICK_LAUNCH_LEFT = "quick_launch_left_key"
 internal const val PREF_QUICK_LAUNCH_RIGHT = "quick_launch_right_key"
@@ -80,7 +81,7 @@ fun stripPrivateSpaceFromExport(
     val isPrivate = { key: String -> EntryKeys.userSerial(key) != 0L }
 
     return when (name) {
-        PREF_FAVORITES -> (value as? String)?.let { stripNewlineList(it, isPrivate) } ?: value
+        PREF_FAVORITES, PREF_RECENT_LAUNCHES -> (value as? String)?.let { stripNewlineList(it, isPrivate) } ?: value
         PREF_HIDDEN_APPS, PREF_FREQUENT_EXCLUDED, PREF_FREQUENT_PINNED, PREF_MUSIC_APPS ->
             (value as? Set<*>)?.let { stripStringSet(it, isPrivate) } ?: value
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
@@ -104,7 +105,7 @@ fun stripPrivateSpaceFromExport(
     }
 }
 
-/** Favorites are newline-joined keys; a folder token never matches, so folders pass through. */
+/** Favorites and recent launches are newline-joined keys; a folder token never matches, so folders pass through. */
 private fun stripNewlineList(raw: String, isPrivate: (String) -> Boolean): String {
     val lines = raw.split("\n")
     val kept = lines.filterNot(isPrivate)

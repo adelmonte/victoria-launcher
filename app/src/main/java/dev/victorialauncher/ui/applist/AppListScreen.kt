@@ -338,6 +338,8 @@ fun AppListScreen(
     searchFocusTick: Int,
     /** True while the overlay was opened straight into search, so no list shows until typing. */
     searchOnly: Boolean,
+    /** What that empty search lists, newest first. */
+    recentApps: List<AppInfo>,
     /** Rows a second to walk while a finger rests on a letter. */
     holdScrollSpeed: Int,
     /** Whether the rest of the list fades away while a letter is being scrubbed. */
@@ -422,6 +424,8 @@ fun AppListScreen(
     var tagGroupChoice by remember { mutableStateOf(emptyList<String>()) }
     var tagPromptedFor by remember { mutableStateOf("") }
     val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
+    val showingRecents = searchBlank && recentApps.isNotEmpty()
+    val recentLabel = stringResource(R.string.applist_recent_search)
     val toggleTag: (String) -> Unit = { tag ->
         selectedTags = if (selectedTags.any { it.equals(tag, ignoreCase = true) }) {
             selectedTags.filterNot { it.equals(tag, ignoreCase = true) }
@@ -489,13 +493,13 @@ fun AppListScreen(
     }
     val displayModel = remember(
         model, searchModel, query, searchEnabled, searchOnly, searchNicknames, searchTags, tagAliases,
-        hiddenApps, selectedTags, nameOverrides, markWorkApps, workSuffix,
+        hiddenApps, selectedTags, nameOverrides, markWorkApps, workSuffix, recentApps,
     ) {
         val term = query.trim()
         val queryActive = searchEnabled && term.isNotEmpty()
         val tagActive = selectedTags.isNotEmpty()
         when {
-            !queryActive && !tagActive -> if (searchBlank) AppListModel(emptyList(), emptyList()) else model
+            !queryActive && !tagActive -> if (searchBlank) recentSearchModel(recentLabel, recentApps) else model
             else -> {
                 val terms = term.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
                 val realTags = realTagKeys(searchTags.values)
@@ -579,6 +583,10 @@ fun AppListScreen(
         val tagsChanged = selectedTags != scrolledTags
         scrolledTags = selectedTags
         if (visible && (query.isNotBlank() || tagsChanged)) listState.scrollToItem(0)
+    }
+    // Wherever the full list was left, the recent apps start at their heading.
+    LaunchedEffect(showingRecents) {
+        if (showingRecents) listState.scrollToItem(0)
     }
 
     // Rows outside the scrubbed letter fade out; the section itself never moves, because it
@@ -1541,7 +1549,7 @@ fun AppListScreen(
             // only there while one is: at rest the list ends where its content does.
             contentPadding = with(density) {
                 val top = when {
-                    searching -> SEARCH_EDGE_PADDING
+                    searching || showingRecents -> SEARCH_EDGE_PADDING
                     scrubLetter != null || !highlightRange.isEmpty() -> sectionTopPx.toDp()
                     else -> restingTopPadding
                 }
