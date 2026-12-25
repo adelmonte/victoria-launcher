@@ -4,6 +4,7 @@ package dev.victorialauncher.ui.applist
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -93,6 +94,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
+import dev.victorialauncher.ui.common.MOTION_MS
+import dev.victorialauncher.ui.common.motionExpand
+import dev.victorialauncher.ui.common.motionShrink
 import dev.victorialauncher.ui.theme.launcherTextShadow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1505,9 +1509,12 @@ fun AppListScreen(
                 onSetTagApps = saveTagApps,
             )
         }
-        if (selectedTags.isNotEmpty()) {
+        // The last tags stay in the row while it closes.
+        var chipTags by remember { mutableStateOf(selectedTags) }
+        if (selectedTags.isNotEmpty()) chipTags = selectedTags
+        AnimatedVisibility(visible = selectedTags.isNotEmpty(), enter = motionExpand, exit = motionShrink) {
             TagChipsRow(
-                tags = selectedTags,
+                tags = chipTags,
                 contentColor = contentColor,
                 stripSide = stripSide,
                 stripInset = stripInset,
@@ -1595,6 +1602,7 @@ fun AppListScreen(
                 item(key = "tagmatch") {
                     Row(
                         modifier = Modifier
+                            .animateItem(fadeInSpec = tween(MOTION_MS), placementSpec = null, fadeOutSpec = tween(MOTION_MS))
                             .fillMaxWidth()
                             .clickable {
                                 if (matchingTags.size == 1) {
@@ -1656,7 +1664,10 @@ fun AppListScreen(
             if (selectedTags.isNotEmpty() && displayModel.rows.isEmpty()) {
                 item(key = "tagempty") {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 24.dp),
+                        modifier = Modifier
+                            .animateItem(fadeInSpec = tween(MOTION_MS), placementSpec = null, fadeOutSpec = tween(MOTION_MS))
+                            .fillMaxWidth()
+                            .padding(horizontal = 28.dp, vertical = 24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -1687,9 +1698,16 @@ fun AppListScreen(
                 Box(
                     // Read in the draw phase on purpose: the scrub fade would otherwise
                     // recompose every visible row on every frame of the 180ms tween.
-                    modifier = Modifier.graphicsLayer {
-                        alpha = if (index in highlightRange) 1f else othersAlpha
-                    },
+                    // With no list behind the search, the recent apps and the results fade in.
+                    modifier = Modifier
+                        .then(
+                            if (!searchOnly) Modifier else Modifier.animateItem(
+                                fadeInSpec = tween(MOTION_MS), placementSpec = null, fadeOutSpec = null,
+                            ),
+                        )
+                        .graphicsLayer {
+                            alpha = if (index in highlightRange) 1f else othersAlpha
+                        },
                 ) {
                 when (row) {
                     is AppListRow.Header -> SectionHeader(row.text, labelSizeSp, contentColor, alignment)

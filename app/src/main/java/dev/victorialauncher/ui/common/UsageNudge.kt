@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.common
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,27 +78,30 @@ fun UsageNudge(app: VictoriaApp, modifier: Modifier = Modifier) {
             }
         }
     }
-    val putAway = dismissed ?: return
-    val shown = over.filterKeys { !isDismissed(putAway, it, today) }
-    if (shown.isEmpty()) return
-    Card(
-        modifier = modifier
-            .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-            shown.forEach { (pkg, pair) ->
-                val (label, minutes) = pair
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.usage_breaker_nudge, label, minutes, limit),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = { scope.launch { app.prefs.dismissUsageNudge(pkg, today) } }) {
-                        Text(stringResource(R.string.usage_breaker_dismiss))
+    val shown = dismissed?.let { putAway -> over.filterKeys { !isDismissed(putAway, it, today) } }.orEmpty()
+    // The last lines stay on the card while it goes.
+    var onCard by remember { mutableStateOf(shown) }
+    if (shown.isNotEmpty()) onCard = shown
+    AnimatedVisibility(shown.isNotEmpty(), modifier, enter = motionExpand, exit = motionShrink) {
+        Card(
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                onCard.forEach { (pkg, pair) ->
+                    val (label, minutes) = pair
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.usage_breaker_nudge, label, minutes, limit),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { scope.launch { app.prefs.dismissUsageNudge(pkg, today) } }) {
+                            Text(stringResource(R.string.usage_breaker_dismiss))
+                        }
                     }
                 }
             }
