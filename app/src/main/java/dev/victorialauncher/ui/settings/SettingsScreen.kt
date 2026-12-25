@@ -1498,6 +1498,7 @@ private fun UsageBreakerSection() {
             // Stored as bare package names, which an export cannot tell apart, so a private
             // app must never get into the set.
             include = { !it.privateProfile },
+            markWork = false,
             onAppClick = { item ->
                 scope.launch { app.prefs.toggleUsageBreakerApp(item.packageName) }
             },
@@ -1506,7 +1507,10 @@ private fun UsageBreakerSection() {
     }
 }
 
-/** Distinct apps, checked off against a caller's own set: shared by the usage and music pickers. */
+/**
+ * Apps checked off against a caller's own set: shared by the usage and music pickers. One row
+ * per [distinctBy], which is the package unless the caller stores app keys.
+ */
 @Composable
 private fun CheckableAppPicker(
     title: String,
@@ -1514,15 +1518,20 @@ private fun CheckableAppPicker(
     onAppClick: (AppInfo) -> Unit,
     onDismiss: () -> Unit,
     include: (AppInfo) -> Boolean = { true },
+    distinctBy: (AppInfo) -> String = { it.packageName },
+    /** Off where a row stands for both profiles' copies of a package. */
+    markWork: Boolean = true,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as VictoriaApp
+    val markWorkApps by app.prefs.markWorkApps.collectAsState(initial = true)
+    val workSuffix = stringResource(R.string.app_work_suffix)
     var apps by remember { mutableStateOf<List<AppInfo>?>(null) }
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
             app.appRepository.queryAllApps()
                 .filter { it.kind == EntryKind.APP && include(it) }
-                .distinctBy { it.packageName }
+                .distinctBy(distinctBy)
                 .sortedBy { it.label.lowercase() }
         }
     }
@@ -1549,7 +1558,7 @@ private fun CheckableAppPicker(
                         ) {
                             Checkbox(checked = checked, onCheckedChange = { onAppClick(item) })
                             Text(
-                                item.label,
+                                if (markWork && markWorkApps && item.work) item.label + workSuffix else item.label,
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.padding(start = 8.dp),
                             )
@@ -1602,6 +1611,8 @@ private fun MusicSuggestSection() {
             title = stringResource(R.string.settings_music_apps),
             isChecked = { it.key in chosen },
             onAppClick = { item -> scope.launch { app.prefs.toggleMusicApp(item.key) } },
+            // Stored by app key, so a work copy is a choice of its own.
+            distinctBy = { it.key },
             onDismiss = { picking = false },
         )
     }
