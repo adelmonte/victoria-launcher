@@ -64,12 +64,14 @@ object UsageWatcher {
         val events = runCatching {
             val query = manager.queryEvents(start, now) ?: return@runCatching emptyList()
             val event = UsageEvents.Event()
+            var previousTime: Long? = null
             buildList {
                 while (query.getNextEvent(event)) {
-                    val name = event.packageName
-                    if (name in packages) {
-                        add(UsageEvent(event.timeStamp, name, event.className.orEmpty(), event.eventType))
-                    }
+                    val read = UsageEvent(
+                        event.timeStamp, event.packageName, event.className.orEmpty(), event.eventType,
+                    )
+                    keptEvent(read, packages, previousTime)?.let { add(it) }
+                    previousTime = read.time
                 }
             }
         }.getOrDefault(emptyList())
@@ -97,12 +99,27 @@ internal data class UsageEvent(val time: Long, val packageName: String, val acti
 private const val RESUMED = 1
 private const val PAUSED = 2
 private const val STOPPED = 23
+// Hidden constants, logged under the package "android".
+private const val DEVICE_SHUTDOWN = 26
+private const val DEVICE_STARTUP = 27
+
+/**
+ * What [foregroundMillis] needs of [event]: the watched packages' own, and the device going
+ * down or coming up. A forced reboot logs no shutdown, so a startup is dated [previousTime],
+ * the last thing logged before it, rather than counting the hours the phone was off.
+ */
+internal fun keptEvent(event: UsageEvent, packages: Set<String>, previousTime: Long?): UsageEvent? = when {
+    event.type == DEVICE_STARTUP -> event.copy(time = previousTime ?: event.time)
+    event.type == DEVICE_SHUTDOWN || event.packageName in packages -> event
+    else -> null
+}
 
 /**
  * Time each package spent in front between [start] and [now], from [events] in time order.
  *
  * A package is in front while any of its activities is resumed. Activities are told apart
  * because moving between two of them stops the old one only after the new one has resumed.
+ * The device shutting down or starting up ends everything: an app in front then gets no pause.
  */
 internal fun foregroundMillis(events: List<UsageEvent>, start: Long, now: Long): Map<String, Long> {
     val total = HashMap<String, Long>()
@@ -115,7 +132,16 @@ internal fun foregroundMillis(events: List<UsageEvent>, start: Long, now: Long):
     fun count(packageName: String, millis: Long) {
         total[packageName] = (total[packageName] ?: 0L) + millis
     }
+    fun countOpen(until: Long) {
+        resumed.forEach { (name, open) -> if (open.isNotEmpty()) count(name, until - since.getValue(name)) }
+    }
     for (event in events) {
+        if (event.type == DEVICE_SHUTDOWN || event.type == DEVICE_STARTUP) {
+            countOpen(event.time)
+            resumed.clear()
+            awaitingStop.clear()
+            continue
+        }
         if (event.type != RESUMED && event.type != PAUSED && event.type != STOPPED) continue
         val name = event.packageName
         val first = seen.add(name)
@@ -139,6 +165,6 @@ internal fun foregroundMillis(events: List<UsageEvent>, start: Long, now: Long):
             count(name, event.time - start)
         }
     }
-    resumed.forEach { (name, open) -> if (open.isNotEmpty()) count(name, now - since.getValue(name)) }
+    countOpen(now)
     return total
 }

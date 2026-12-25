@@ -58,4 +58,36 @@ class ForegroundTimeTest {
     fun `a stop without a pause still ends it`() {
         assertEquals(mapOf("app" to 400L), millis(resumed(2000), stopped(2400)))
     }
+
+    private fun shutdown(time: Long) = UsageEvent(time, "android", "", 26)
+
+    private fun startup(time: Long) = UsageEvent(time, "android", "", 27)
+
+    @Test
+    fun `a shutdown ends what was in front`() {
+        assertEquals(mapOf("app" to 500L), millis(resumed(2000), shutdown(2500), startup(8000)))
+    }
+
+    @Test
+    fun `counting starts afresh after a reboot`() {
+        assertEquals(
+            mapOf("app" to 600L),
+            millis(resumed(2000), shutdown(2500), startup(7000), resumed(8000), paused(8100)),
+        )
+    }
+
+    @Test
+    fun `a forced reboot counts only up to the last thing logged before it`() {
+        val kept = listOf(
+            keptEvent(resumed(2000), setOf("app"), previousTime = null),
+            keptEvent(startup(8000), setOf("app"), previousTime = 2300),
+        ).filterNotNull()
+        assertEquals(mapOf("app" to 300L), millis(*kept.toTypedArray()))
+    }
+
+    @Test
+    fun `only watched packages and the device's own events are kept`() {
+        assertEquals(null, keptEvent(resumed(2000, app = "other"), setOf("app"), previousTime = null))
+        assertEquals(shutdown(2000), keptEvent(shutdown(2000), setOf("app"), previousTime = 1500))
+    }
 }
