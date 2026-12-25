@@ -465,7 +465,6 @@ fun HomeScreen(
     var openSection by remember { mutableStateOf<EditSection?>(null) }
     var tappedKey by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(editMode) { if (!editMode) openSection = null }
-    BackHandler(enabled = editMode && openSection != null) { openSection = null }
 
     /** The handle on one of a section's gaps, there while the section is selected. */
     @Composable
@@ -1565,6 +1564,8 @@ fun HomeScreen(
                         EditSection.Look -> true
                     }
                 }
+                // Only for a panel on screen: one whose section has gone must not eat a Back.
+                BackHandler(enabled = shown != null) { openSection = null }
                 if (shown != null) {
                     val canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets)
                     EditPanel(title = sectionTitle(shown), onClose = { openSection = null }) {
@@ -1660,7 +1661,12 @@ fun HomeScreen(
                 EditBar(
                     actions = editActions,
                     onDone = { onEditModeChange(false) },
-                    onEditScrubBand = onEditScrubBand,
+                    // The range is set with everything else out of sight, an open panel too,
+                    // which would otherwise still take the Back meant for the range.
+                    onEditScrubBand = {
+                        openSection = null
+                        onEditScrubBand()
+                    },
                     onLook = {
                         openSection = EditSection.Look
                         tappedKey = null
