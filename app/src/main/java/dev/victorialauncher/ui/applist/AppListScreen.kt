@@ -1539,20 +1539,25 @@ fun AppListScreen(
         // The last tags stay in the row while it closes.
         var chipTags by remember { mutableStateOf(selectedTags) }
         if (selectedTags.isNotEmpty()) chipTags = selectedTags
-        AnimatedVisibility(
-            visible = selectedTags.isNotEmpty() && !showTagPicker,
-            enter = motionExpand,
-            exit = motionShrink,
-        ) {
-            TagChipsRow(
-                tags = chipTags,
-                contentColor = contentColor,
-                stripSide = stripSide,
-                stripInset = stripInset,
-                onRemove = toggleTag,
-                onClear = { selectedTags = emptyList() },
-            )
+        // The panel shows what is ticked itself.
+        val tagChips: @Composable () -> Unit = {
+            AnimatedVisibility(
+                visible = selectedTags.isNotEmpty() && !showTagPicker,
+                enter = motionExpand,
+                exit = motionShrink,
+            ) {
+                TagChipsRow(
+                    tags = chipTags,
+                    contentColor = contentColor,
+                    stripSide = stripSide,
+                    stripInset = stripInset,
+                    onRemove = toggleTag,
+                    onClear = { selectedTags = emptyList() },
+                )
+            }
         }
+        val chipsAtBottom = searchEnabled && searchAtBottom
+        if (!chipsAtBottom) tagChips()
         // The connection is on the list alone: the tag picker scrolls too, and its drags must
         // not pull the overlay shut.
         Box(modifier = Modifier.weight(1f).nestedScroll(listConnection)) {
@@ -1873,6 +1878,7 @@ fun AppListScreen(
         }
         if (searchEnabled && searchAtBottom) {
             tagPicker()
+            tagChips()
             SearchField(
                 trailingInset = searchTrailingInset,
                 query = query,
