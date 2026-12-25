@@ -204,18 +204,25 @@ class NowPlayingListenerService : NotificationListenerService() {
 
     /** Non-null (possibly empty for an untitled action) when the notification accepts a reply. */
     private fun replyLabelOf(notification: Notification): String? {
-        val action = notification.actions.orEmpty().firstOrNull { !it.remoteInputs.isNullOrEmpty() }
-            ?: return null
+        val (action, _) = replyActionOf(notification) ?: return null
         return action.title?.toString()?.trim().orEmpty()
     }
+
+    /**
+     * The action that takes typed text, with the inputs that take it. One offering only set
+     * choices, or only data, would accept free text and drop it without saying so.
+     */
+    private fun replyActionOf(notification: Notification): Pair<Notification.Action, Array<RemoteInput>>? =
+        notification.actions.orEmpty().firstNotNullOfOrNull { action ->
+            val typed = action.remoteInputs.orEmpty().filter { it.allowFreeFormInput }
+            if (typed.isEmpty()) null else action to typed.toTypedArray()
+        }
 
     /** Routes a reply through the notification's own RemoteInput action. */
     private fun replyTo(key: String, text: String): Boolean {
         val sbn = runCatching { activeNotifications }.getOrNull()
             ?.firstOrNull { it.key == key } ?: return false
-        val action = sbn.notification?.actions.orEmpty()
-            .firstOrNull { !it.remoteInputs.isNullOrEmpty() } ?: return false
-        val inputs = action.remoteInputs ?: return false
+        val (action, inputs) = sbn.notification?.let { replyActionOf(it) } ?: return false
         val intent = Intent()
         val results = Bundle()
         inputs.forEach { input -> results.putCharSequence(input.resultKey, text) }
