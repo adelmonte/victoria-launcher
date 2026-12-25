@@ -1493,24 +1493,19 @@ fun HomeScreen(
                         expanded = cornerFolderMenu,
                         onDismissRequest = { cornerFolderMenu = false },
                     ) {
-                        val members = cornerButtonFolder.apps.mapNotNull { appsByKey[it] }
-                        if (members.isEmpty()) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.home_folder_empty)) },
-                                onClick = { cornerFolderMenu = false },
-                            )
-                        } else {
-                            members.forEach { member ->
-                                DropdownMenuItem(
-                                    text = { Text(displayName(member)) },
-                                    leadingIcon = { AppIcon(app = member, sizeDp = minOf(iconSizeDp, 32)) },
-                                    onClick = {
-                                        cornerFolderMenu = false
-                                        onLaunch(member)
-                                    },
-                                )
-                            }
-                        }
+                        CornerFolderItems(
+                            folder = cornerButtonFolder,
+                            foldersById = foldersById,
+                            appsByKey = appsByKey,
+                            path = setOf(cornerButtonFolder.id),
+                            iconSizeDp = minOf(iconSizeDp, 32),
+                            displayName = { displayName(it) },
+                            onLaunch = { member ->
+                                cornerFolderMenu = false
+                                onLaunch(member)
+                            },
+                            onDismiss = { cornerFolderMenu = false },
+                        )
                     }
                 }
             }
@@ -1580,6 +1575,65 @@ fun HomeScreen(
             onConfirmTags = { onSetTags(app, it) },
         )
     }
+    }
+}
+
+/**
+ * The corner folder's menu entries in the folder's own order. A folder inside opens in place,
+ * as on the home row; [path] is the way down to this one, so a loop that got stored still ends.
+ */
+@Composable
+private fun CornerFolderItems(
+    folder: Folder,
+    foldersById: Map<String, Folder>,
+    appsByKey: Map<String, AppInfo>,
+    path: Set<String>,
+    iconSizeDp: Int,
+    displayName: (AppInfo) -> String,
+    onLaunch: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // Forgotten with the menu, so it opens closed up again.
+    var open by remember { mutableStateOf(setOf<String>()) }
+    val indent = Modifier.padding(start = ((path.size - 1) * 24).dp)
+    val entries = folder.apps.filter { entry ->
+        val id = folderIdFromToken(entry)
+        if (id == null) entry in appsByKey else id !in path && id in foldersById
+    }
+    if (entries.isEmpty()) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.home_folder_empty)) },
+            onClick = onDismiss,
+            modifier = indent,
+        )
+    }
+    entries.forEach { entry ->
+        val sub = folderIdFromToken(entry)?.let { foldersById[it] }
+        if (sub != null) {
+            key(sub.id) {
+                DropdownMenuItem(
+                    text = { Text(sub.name) },
+                    leadingIcon = {
+                        FolderIcon(sub.apps.mapNotNull { appsByKey[it] }, iconSizeDp, LocalContentColor.current, sub.icon)
+                    },
+                    onClick = { open = if (sub.id in open) open - sub.id else open + sub.id },
+                    modifier = indent,
+                )
+                if (sub.id in open) {
+                    CornerFolderItems(
+                        sub, foldersById, appsByKey, path + sub.id, iconSizeDp, displayName, onLaunch, onDismiss,
+                    )
+                }
+            }
+        } else {
+            val member = appsByKey.getValue(entry)
+            DropdownMenuItem(
+                text = { Text(displayName(member)) },
+                leadingIcon = { AppIcon(app = member, sizeDp = iconSizeDp) },
+                onClick = { onLaunch(member) },
+                modifier = indent,
+            )
+        }
     }
 }
 
