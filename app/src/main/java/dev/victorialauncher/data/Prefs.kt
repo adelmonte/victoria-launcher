@@ -891,10 +891,10 @@ class Prefs(private val context: Context) {
 
     /** Opening the app list by swiping up from the home screen. */
     val swipeUpOpensList: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: true }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: false }.distinctUntilChanged()
 
     val appListSearchEnabled: Flow<Boolean> =
-        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: true }.distinctUntilChanged()
+        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: false }.distinctUntilChanged()
 
     /** Within thumb reach on a tall phone, rather than up by the status bar. */
     val appListSearchBottom: Flow<Boolean> =
@@ -1071,7 +1071,7 @@ class Prefs(private val context: Context) {
 
     /** Whether swiping up puts the cursor in the search box rather than only opening the list. */
     val swipeUpOpensSearch: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: true }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: false }.distinctUntilChanged()
 
     /**
      * Whether the private space's apps get a section of their own below the alphabet.
@@ -2033,7 +2033,7 @@ class Prefs(private val context: Context) {
      * it always was, so a stored choice from before this means the same thing it did.
      */
     val swipeUpAction: Flow<String?> = data.map { pref ->
-        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] != false }
+        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] == true }
     }.distinctUntilChanged()
 
     /** What pulling down on the home screen does (#225): the notifications unless told otherwise, or null for nothing. */
