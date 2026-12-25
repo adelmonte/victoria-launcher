@@ -25,6 +25,9 @@ import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.EntryKeys
 import dev.victorialauncher.ui.theme.VictoriaTheme
+import dev.victorialauncher.ui.theme.ThemePreset
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 private const val STATE_ACCEPTED = "accepted"
 
@@ -100,7 +103,8 @@ class PinShortcutActivity : ComponentActivity() {
         }.getOrNull() ?: shortcut.`package`
 
         setContent {
-            VictoriaTheme {
+            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+            VictoriaTheme(preset = preset) {
                 AlertDialog(
                     // Tapping away is a decision too, and the same one Cancel is.
                     onDismissRequest = { finish() },
