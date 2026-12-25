@@ -358,6 +358,9 @@ fun AppListScreen(
     val speechRecognizer = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        // It can arrive after the list has gone, when the activity was recreated underneath the
+        // recognizer. A query nobody can see would take the edge strips away with it.
+        if (!visible) return@rememberLauncherForActivityResult
         result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
             ?.let(onQueryChange)
     }
