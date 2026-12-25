@@ -229,8 +229,9 @@ fun HomeRoute(
     val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
     val separateSearch = includeHiddenInSearch || hideFolderApps
     val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
-    val installedTagNames = remember(searchTags, appsByKey) {
-        val installed = appsByKey.keys
+    val installedTagNames = remember(searchTags, appsByKey, hiddenApps) {
+        // A tag only hidden apps carry would get a row that filters to nothing.
+        val installed = appsByKey.keys - hiddenApps
         searchTags.filterKeys { it in installed }.values
             .flatMap { parseSearchTags(it) }
             .distinctBy { tagKey(it) }
@@ -1418,7 +1419,8 @@ fun HomeRoute(
                     widthDp = settings.edgeZoneWidthDp.dp,
                     insetDp = insetDp.dp,
                     bottomKeepOut = keepOut,
-                    letters = listModel.letters,
+                    // The letters the list is drawing, which a tag filter cuts down.
+                    letters = scrub.filteredLetters ?: listModel.letters,
                     band = band,
                     bandOnly = settings.edgeZoneBandOnly,
                     holdScroll = settings.holdScroll,

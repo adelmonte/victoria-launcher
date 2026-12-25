@@ -454,6 +454,37 @@ internal fun matchSearchTags(
 }
 
 /**
+ * Whether the query names the app itself. Its tags are left out: every tag a query matches is
+ * carried by some app, so counting them would mean a tag name always "finds an app".
+ */
+internal fun appMatchesQuery(name: String, packageName: String, nickname: String?, term: String): Boolean =
+    name.contains(term, ignoreCase = true) ||
+        // An app names itself in the language of the device, so on a Japanese phone Settings
+        // calls itself 設定 and no amount of typing "settings" reaches it. Package names are
+        // ASCII almost without exception, so the English word is usually sitting right there
+        // in com.android.settings.
+        packageName.contains(term, ignoreCase = true) ||
+        nickname?.contains(term, ignoreCase = true) == true
+
+/**
+ * The tags a search may act on without being tapped: one is applied, several open the chooser.
+ * None while there is an app to be had, or typing "Workout" or "Gallery" would be taken over
+ * by the tag "Work" or "Games" halfway through.
+ */
+internal fun tagsToOffer(matchingTags: List<String>, anyAppMatches: Boolean): List<String> =
+    if (anyAppMatches) emptyList() else matchingTags
+
+/**
+ * The keys of every tag that can be selected: each assigned tag and each of its parents, since
+ * selecting a parent matches what is below it even when nothing carries the parent itself.
+ */
+internal fun selectableTagKeys(assigned: Collection<String>): Set<String> =
+    assigned.flatMap { tag ->
+        val path = tagKey(tag).split('/').filter { it.isNotEmpty() }
+        path.indices.map { path.subList(0, it + 1).joinToString("/") }
+    }.toSet()
+
+/**
  * Whether an app carries every one of [selected]. Aliases resolve to their canonical tag and
  * selecting a parent tag also matches its descendants.
  */

@@ -53,6 +53,9 @@ class ScrubState {
     /** [atEnd] asks for the very end of the list, past the last letter's apps (#169). */
     data class Placement(val letter: Char, val count: Long, val atEnd: Boolean = false)
 
+    /** The letters the list is drawing while a tag filter cuts them down, else null. */
+    var filteredLetters by mutableStateOf<List<Char>?>(null)
+
     /** True while a finger is down on an edge zone. */
     var active by mutableStateOf(false)
         private set

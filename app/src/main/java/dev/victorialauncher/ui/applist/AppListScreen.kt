@@ -95,6 +95,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -175,7 +176,6 @@ import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import java.util.Locale
 import dev.victorialauncher.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -407,10 +407,10 @@ fun AppListScreen(
         tagChoice = emptyList()
     }
     val applyTags: (List<String>) -> Unit = { tags ->
-        val valid = tagOptions.map { it.lowercase(Locale.ROOT) }.toSet()
+        val valid = selectableTagKeys(tagOptions)
         selectedTags = tags
-            .filter { it.lowercase(Locale.ROOT) in valid }
-            .distinctBy { it.lowercase(Locale.ROOT) }
+            .filter { tagKey(it) in valid }
+            .distinctBy { tagKey(it) }
     }
     val appsWithTag: (String) -> Set<String> = { tag ->
         val key = tagKey(tag)
@@ -418,9 +418,10 @@ fun AppListScreen(
             parseSearchTags(value).any { tagKey(it) == key }
         }.keys
     }
-    val installedKeys = remember(allApps) { allApps.map { it.key }.toSet() }
+    // A tag only hidden apps carry would be suggested and then filter to nothing.
+    val suggestableKeys = remember(allApps, hiddenApps) { allApps.map { it.key }.toSet() - hiddenApps }
     val matchingTags = remember(
-        query, tagOptions, searchTags, tagAliases, installedKeys, searchEnabled,
+        query, tagOptions, searchTags, tagAliases, suggestableKeys, searchEnabled,
     ) {
         val term = query.trim()
         if (!searchEnabled || term.isEmpty()) {
@@ -429,31 +430,11 @@ fun AppListScreen(
             val nonEmpty = tagOptions.filter { tag ->
                 val key = tagKey(tag)
                 searchTags.any { (appKey, value) ->
-                    appKey in installedKeys &&
+                    appKey in suggestableKeys &&
                         parseSearchTags(value).any { tagMatchesSelection(it, key) }
                 }
             }
             matchSearchTags(term, nonEmpty, tagAliases)
-        }
-    }
-    LaunchedEffect(query, matchingTags) {
-        val term = query.trim()
-        if (!searchEnabled || term.isEmpty() || matchingTags.isEmpty()) {
-            tagPromptedFor = ""
-            return@LaunchedEffect
-        }
-        if (matchingTags.size == 1 && matchingTags[0].equals(term, ignoreCase = true)) {
-            addTagAndClear(matchingTags[0])
-            return@LaunchedEffect
-        }
-        // Let typing finish before turning a partial tag name into a selection or a chooser.
-        delay(400)
-        when {
-            matchingTags.size == 1 -> addTagAndClear(matchingTags[0])
-            tagPromptedFor != term -> {
-                tagPromptedFor = term
-                tagChoice = matchingTags
-            }
         }
     }
     LaunchedEffect(visible) {
@@ -468,8 +449,8 @@ fun AppListScreen(
         selectedTags = emptyList()
     }
     LaunchedEffect(tagOptions) {
-        val valid = tagOptions.map { it.lowercase(Locale.ROOT) }.toSet()
-        selectedTags = selectedTags.filter { it.lowercase(Locale.ROOT) in valid }
+        val valid = selectableTagKeys(tagOptions)
+        selectedTags = selectedTags.filter { tagKey(it) in valid }
     }
     val displayModel = remember(
         model, searchModel, query, searchEnabled, searchOnly, searchNicknames, searchTags, tagAliases,
@@ -493,14 +474,9 @@ fun AppListScreen(
                             names.contains(term, ignoreCase = true) ||
                                 (terms.size > 1 && terms.all { names.contains(it, ignoreCase = true) })
                         } == true
-                        displayName(app).contains(term, ignoreCase = true) ||
-                            // An app names itself in the language of the device, so on a Japanese
-                            // phone Settings calls itself 設定 and no amount of typing "settings"
-                            // reaches it. Package names are ASCII almost without exception, so the
-                            // English word is usually sitting right there in com.android.settings.
-                            app.componentName.packageName.contains(term, ignoreCase = true) ||
-                            searchNicknames[app.key]?.contains(term, ignoreCase = true) == true ||
-                            tagHit
+                        appMatchesQuery(
+                            displayName(app), app.componentName.packageName, searchNicknames[app.key], term,
+                        ) || tagHit
                     }
                     visible && tagsOk && queryOk
                 }
@@ -516,6 +492,34 @@ fun AppListScreen(
             }
         }
     }
+    val anyAppMatches = remember(displayModel) {
+        searching && displayModel.rows.any {
+            it is AppListRow.Entry && appMatchesQuery(
+                displayName(it.app), it.app.componentName.packageName, searchNicknames[it.app.key], query.trim(),
+            )
+        }
+    }
+    val offeredTags = tagsToOffer(matchingTags, anyAppMatches)
+    LaunchedEffect(query, offeredTags) {
+        val term = query.trim()
+        if (offeredTags.isEmpty()) {
+            tagPromptedFor = ""
+            return@LaunchedEffect
+        }
+        // Let typing finish before turning a tag name into a selection or a chooser.
+        delay(400)
+        when {
+            offeredTags.size == 1 -> addTagAndClear(offeredTags[0])
+            tagPromptedFor != term -> {
+                tagPromptedFor = term
+                tagChoice = offeredTags
+            }
+        }
+    }
+    // The edge zones live outside this composable and have to divide the band between the same
+    // letters as the strip drawn here, which a tag filter cuts down.
+    val filteredLetters = displayModel.letters.takeIf { selectedTags.isNotEmpty() }
+    SideEffect { scrub.filteredLetters = filteredLetters }
     // Animated rather than switched, so an end does not snap from crisp to faded the moment
     // the first pixel scrolls past it.
     val topFade by animateFloatAsState(
@@ -533,8 +537,14 @@ fun AppListScreen(
     // Each query or tag folder is a fresh list, so it starts at the top. Without this the
     // offset from whatever was scrolled before carries over, and a short result lands
     // somewhere past the end of the screen.
+    // Not on the first composition, nor when closing resets the query and the tags: a scroll
+    // asked for while hidden is still pending when the list next opens, and races the letter
+    // it was opened at (see the placement effect below).
+    var scrolledTags by remember { mutableStateOf(selectedTags) }
     LaunchedEffect(query, selectedTags) {
-        listState.scrollToItem(0)
+        val tagsChanged = selectedTags != scrolledTags
+        scrolledTags = selectedTags
+        if (visible && (query.isNotBlank() || tagsChanged)) listState.scrollToItem(0)
     }
 
     // Rows outside the scrubbed letter fade out; the section itself never moves, because it
@@ -1369,10 +1379,11 @@ fun AppListScreen(
         ) {
         val onSearchGo: () -> Unit = {
             val first = displayModel.rows.filterIsInstance<AppListRow.Entry>().firstOrNull()
+            val tags = tagsToOffer(matchingTags, anyAppMatches = first != null)
             when {
-                matchingTags.size > 1 -> tagChoice = matchingTags
-                matchingTags.size == 1 -> addTagAndClear(matchingTags[0])
                 first != null -> onLaunch(first.app)
+                tags.size > 1 -> tagChoice = tags
+                tags.size == 1 -> addTagAndClear(tags[0])
                 webSearchFallback && displayModel.rows.isEmpty() && query.isNotBlank() ->
                     onWebSearch(query.trim())
             }
