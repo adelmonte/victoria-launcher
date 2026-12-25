@@ -157,6 +157,7 @@ import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
 import dev.victorialauncher.data.TagFolder
 import dev.victorialauncher.data.folderToken
+import dev.victorialauncher.data.renameTagPath
 import dev.victorialauncher.ui.home.FolderIcon
 import androidx.compose.material.icons.filled.Delete
 import dev.victorialauncher.data.PRIVATE_SPACE_UNLOCKED_CLASS
@@ -420,6 +421,13 @@ fun AppListScreen(
     // A saved folder keeps a tag no app carries any more: dropping it would show more apps than
     // the folder names, where an empty list says why.
     val applyTags: (List<String>) -> Unit = { tags -> selectedTags = tags.distinctBy { tagKey(it) } }
+    // A rename has to carry the filter with it, or the old name is pruned as a deleted tag.
+    val saveTagApps: (String, String, Set<String>) -> Unit = { previous, name, keys ->
+        if (previous.isNotBlank()) {
+            selectedTags = selectedTags.map { renameTagPath(it, previous, name) }.distinctBy { tagKey(it) }
+        }
+        onSetTagApps(previous, name, keys)
+    }
     val appsWithTag: (String) -> Set<String> = { tag ->
         val key = tagKey(tag)
         searchTags.filterValues { value ->
@@ -1428,7 +1436,7 @@ fun AppListScreen(
                 appsWithTag = appsWithTag,
                 nameOverrides = nameOverrides,
                 iconSizeDp = iconSizeDp,
-                onSetTagApps = onSetTagApps,
+                onSetTagApps = saveTagApps,
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
@@ -1451,7 +1459,7 @@ fun AppListScreen(
                 appsWithTag = appsWithTag,
                 nameOverrides = nameOverrides,
                 iconSizeDp = iconSizeDp,
-                onSetTagApps = onSetTagApps,
+                onSetTagApps = saveTagApps,
             )
         }
         if (selectedTags.isNotEmpty()) {
@@ -1789,7 +1797,7 @@ fun AppListScreen(
                 appsWithTag = appsWithTag,
                 nameOverrides = nameOverrides,
                 iconSizeDp = iconSizeDp,
-                onSetTagApps = onSetTagApps,
+                onSetTagApps = saveTagApps,
                 modifier = Modifier.focusRequester(searchFocus),
             )
         }
