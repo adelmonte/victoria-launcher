@@ -26,6 +26,7 @@ import dev.victorialauncher.widget.WidgetPage
 import dev.victorialauncher.data.FolderWidget
 import dev.victorialauncher.data.canAddWidget
 import dev.victorialauncher.widget.addWidgetLabel
+import dev.victorialauncher.widget.isVictoriaClock
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -112,6 +113,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -197,6 +199,9 @@ private sealed interface HomeItem {
     /** A widget given a place of its own, outside the widget slot (#208). */
     data class LoneWidget(val id: Int) : HomeItem
 }
+
+/** Where along a widget's bottom edge its height handle sits: clear of the middle and the sides. */
+private const val HEIGHT_HANDLE_BIAS = -0.6f
 
 /** Where a row that is not a favorite sits, or null for a favorite. */
 private val HomeItem.layoutToken: String?
@@ -430,6 +435,15 @@ fun HomeScreen(
         else -> paddings[slot]
     }
 
+    // A widget height under the finger, not yet stored.
+    var liveHeight by remember { mutableStateOf<Pair<EditSection, Int>?>(null) }
+    LaunchedEffect(widgetHeightDp, loneWidgetHeights, editActions.revision, editMode) { liveHeight = null }
+
+    fun heldHeight(section: EditSection): Int? = liveHeight?.takeIf { it.first == section }?.second
+    fun blockHeight(): Int = heldHeight(EditSection.Widgets) ?: widgetHeightDp
+    fun loneHeight(id: Int): Int =
+        heldHeight(EditSection.LoneWidget(id)) ?: loneWidgetHeights[id] ?: blockHeight()
+
     fun setPadding(slot: PaddingSlot, value: Int) {
         // Nothing to write out first. Only setting the favorites' own top gap retires the
         // computed center now, so adjusting anything else leaves the center to recompute
@@ -452,6 +466,52 @@ fun HomeScreen(
     var tappedKey by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(editMode) { if (!editMode) openSection = null }
     BackHandler(enabled = editMode && openSection != null) { openSection = null }
+
+    /** The handle on one of a section's gaps, there while the section is selected. */
+    @Composable
+    fun gapTarget(slot: PaddingSlot, section: EditSection, above: Boolean): DragTarget? {
+        if (!editMode || openSection != section) return null
+        return DragTarget(
+            label = if (above) R.string.edit_space_above_of else R.string.edit_space_below_of,
+            section = sectionTitle(section),
+            value = padOf(slot),
+            range = PADDING_RANGE,
+            onDrag = { liveSlot = slot; liveValue = it },
+            onCommit = { setPadding(slot, it) },
+            onRevert = { liveSlot = null },
+        )
+    }
+
+    /** The handle on the bottom edge of a selected widget slot, where its height does something. */
+    @Composable
+    fun HeightHandle(section: EditSection, ids: List<Int>, stacked: Boolean, modifier: Modifier) {
+        if (!editMode || openSection != section) return
+        val context = LocalContext.current
+        val clocks = remember(ids) { ids.count { isVictoriaClock(context, it) } }
+        val followers = heightFollowers(ids.size, clocks, widgetHeightAuto, stacked)
+        if (followers == 0) return
+        val lone = section as? EditSection.LoneWidget
+        EditDragHandle(
+            target = DragTarget(
+                label = R.string.edit_height_of,
+                section = sectionTitle(section),
+                value = if (lone != null) loneHeight(lone.id) else blockHeight(),
+                range = WIDGET_HEIGHT_RANGE,
+                followers = followers,
+                onDrag = { liveHeight = section to it },
+                onCommit = {
+                    liveHeight = section to it
+                    if (lone != null) onSetLoneWidgetHeight(lone.id, it) else widgetActions.onResize(it)
+                },
+                onRevert = { liveHeight = null },
+            ),
+            hapticsEnabled = hapticsEnabled,
+            // Inside the widget, clear of the gap handle below.
+            bubbleOffset = DpOffset(0.dp, -EDIT_CONTROL_SIZE),
+            // Centered on the edge, and to one side of the gap handle just under it.
+            modifier = modifier.offset(y = EDIT_CONTROL_SIZE / 2),
+        )
+    }
 
     // Show the widget slot when a widget exists, and also in edit mode when there isn't one —
     // that placeholder is the only way back to the picker once a widget has been removed.
@@ -1058,9 +1118,21 @@ fun HomeScreen(
                 // Spacing handles live outside the draggable wrapper: inside it they would
                 // travel with a dragged row and skew the height the swap threshold uses.
                 if (item is HomeItem.Widget) {
-                    if (hasWidget) Spacer(Modifier.height(padOf(PaddingSlot.WIDGET_TOP).dp))
+                    if (hasWidget) {
+                        EditGap(
+                            heightDp = padOf(PaddingSlot.WIDGET_TOP),
+                            target = gapTarget(PaddingSlot.WIDGET_TOP, EditSection.Widgets, above = true),
+                            hapticsEnabled = hapticsEnabled,
+                            atTop = index == 0,
+                        )
+                    }
                 } else if (index == firstRowIndex) {
-                    Spacer(Modifier.height(padOf(PaddingSlot.FAVORITES_TOP).dp))
+                    EditGap(
+                        heightDp = padOf(PaddingSlot.FAVORITES_TOP),
+                        target = gapTarget(PaddingSlot.FAVORITES_TOP, EditSection.Favorites, above = true),
+                        hapticsEnabled = hapticsEnabled,
+                        atTop = index == 0,
+                    )
                 }
 
                 // What tapping this row opens in edit layout; an empty widget slot keeps its own tap.
@@ -1107,7 +1179,14 @@ fun HomeScreen(
                             // reads them until edit layout closes, and that moves the rows anyway.
                             if (!editMode) refreshFavBounds()
                         }
-                        .zIndex(if (draggingIndex == index) 1f else 0f)
+                        // Selected, its handles reach past it and have to win over what follows.
+                        .zIndex(
+                            when {
+                                draggingIndex == index -> 1f
+                                editMode && openSection != null && openSection == section -> 0.5f
+                                else -> 0f
+                            },
+                        )
                         .graphicsLayer {
                             if (draggingIndex == index) {
                                 translationY = dragOffset
@@ -1125,7 +1204,7 @@ fun HomeScreen(
                             WidgetSlot(
                                 widgetIds = slotIds,
                                 // Empty, it is only there in edit layout to add one with.
-                                heightDp = if (hasWidget) widgetHeightDp else EMPTY_SLOT_HEIGHT_DP,
+                                heightDp = if (hasWidget) blockHeight() else EMPTY_SLOT_HEIGHT_DP,
                                 stacked = widgetsStacked,
                                 autoHeight = widgetHeightAuto,
                                 onEditLayout = { onEditModeChange(true) },
@@ -1140,6 +1219,12 @@ fun HomeScreen(
                                 reorderable = true,
                                 canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets),
                             )
+                            if (hasWidget) {
+                                HeightHandle(
+                                    EditSection.Widgets, slotIds, widgetsStacked,
+                                    Modifier.align(BiasAlignment(HEIGHT_HANDLE_BIAS, 1f)),
+                                )
+                            }
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.
                             if (dragHandle != null) {
@@ -1161,8 +1246,22 @@ fun HomeScreen(
                                 alignment = alignment,
                                 iconSide = iconSide,
                                 sidePaddingDp = sidePaddingDp,
-                                padTop = padOf(PaddingSlot.NOW_PLAYING_TOP),
-                                padBottom = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                gapAbove = {
+                                    EditGap(
+                                        heightDp = padOf(PaddingSlot.NOW_PLAYING_TOP),
+                                        target = gapTarget(PaddingSlot.NOW_PLAYING_TOP, EditSection.NowPlaying, above = true),
+                                        hapticsEnabled = hapticsEnabled,
+                                        atTop = index == 0,
+                                    )
+                                },
+                                gapBelow = {
+                                    EditGap(
+                                        heightDp = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                        target = gapTarget(PaddingSlot.NOW_PLAYING_BOTTOM, EditSection.NowPlaying, above = false),
+                                        hapticsEnabled = hapticsEnabled,
+                                        atBottom = index == displayItems.lastIndex,
+                                    )
+                                },
                                 touchPosition = touchPosition,
                                 menuExpanded = nowPlayingMenu,
                                 menuOffset = nowPlayingMenuOffset,
@@ -1178,7 +1277,7 @@ fun HomeScreen(
                         is HomeItem.LoneWidget -> Box(sectionModifier) {
                             WidgetSlot(
                                 widgetIds = listOf(item.id),
-                                heightDp = loneWidgetHeights[item.id] ?: widgetHeightDp,
+                                heightDp = loneHeight(item.id),
                                 stacked = false,
                                 autoHeight = widgetHeightAuto,
                                 onEditLayout = { onEditModeChange(true) },
@@ -1190,6 +1289,10 @@ fun HomeScreen(
                                     .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp),
                                 onPlaceWithOthers = { id -> onSetWidgetLone(id, false) },
                                 canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets),
+                            )
+                            HeightHandle(
+                                EditSection.LoneWidget(item.id), listOf(item.id), stacked = false,
+                                Modifier.align(BiasAlignment(HEIGHT_HANDLE_BIAS, 1f)),
                             )
                             if (dragHandle != null) {
                                 DragHandle(
@@ -1337,13 +1440,23 @@ fun HomeScreen(
                 if (item is HomeItem.Widget && !hasWidget) {
                     Spacer(Modifier.height(6.dp))
                 } else if (item is HomeItem.Widget) {
-                    Spacer(Modifier.height(padOf(PaddingSlot.WIDGET_BOTTOM).dp))
+                    EditGap(
+                        heightDp = padOf(PaddingSlot.WIDGET_BOTTOM),
+                        target = gapTarget(PaddingSlot.WIDGET_BOTTOM, EditSection.Widgets, above = false),
+                        hapticsEnabled = hapticsEnabled,
+                        atBottom = index == displayItems.lastIndex,
+                    )
                 } else if (item is HomeItem.NowPlaying) {
                     // Its own paddings are inside the block.
                 } else if (item is HomeItem.LoneWidget) {
                     Spacer(Modifier.height(itemSpacingDp.dp))
                 } else if (index == lastRowIndex) {
-                    Spacer(Modifier.height(padOf(PaddingSlot.FAVORITES_BOTTOM).dp))
+                    EditGap(
+                        heightDp = padOf(PaddingSlot.FAVORITES_BOTTOM),
+                        target = gapTarget(PaddingSlot.FAVORITES_BOTTOM, EditSection.Favorites, above = false),
+                        hapticsEnabled = hapticsEnabled,
+                        atBottom = index == displayItems.lastIndex,
+                    )
                 } else {
                     Spacer(Modifier.height(itemSpacingDp.dp))
                 }
@@ -1459,7 +1572,7 @@ fun HomeScreen(
                                 )
                                 WidgetSizeSettings(
                                     ids = slotIds,
-                                    heightDp = widgetHeightDp,
+                                    heightDp = blockHeight(),
                                     onHeight = widgetActions.onResize,
                                     autoHeight = widgetHeightAuto,
                                     onSetAutoHeight = widgetActions.onSetAutoHeight,
@@ -1487,7 +1600,7 @@ fun HomeScreen(
                                 val sides = loneWidgetSides[id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
                                 WidgetSizeSettings(
                                     ids = listOf(id),
-                                    heightDp = loneWidgetHeights[id] ?: widgetHeightDp,
+                                    heightDp = loneHeight(id),
                                     onHeight = { onSetLoneWidgetHeight(id, it) },
                                     autoHeight = widgetHeightAuto,
                                     onSetAutoHeight = widgetActions.onSetAutoHeight,
@@ -2349,8 +2462,9 @@ private fun NowPlayingBlock(
     alignment: HomeAlignment,
     iconSide: IconSide,
     sidePaddingDp: Int,
-    padTop: Int,
-    padBottom: Int,
+    /** The space around the card, which edit layout puts its handles on. */
+    gapAbove: @Composable () -> Unit,
+    gapBelow: @Composable () -> Unit,
     touchPosition: MutableState<Offset>,
     menuExpanded: Boolean,
     menuOffset: DpOffset,
@@ -2365,7 +2479,7 @@ private fun NowPlayingBlock(
     val density = LocalDensity.current
     val context = LocalContext.current
 
-    Spacer(Modifier.height(padTop.dp))
+    gapAbove()
     Box(modifier) {
         NowPlayingWidget(
             heightDp = heightDp,
@@ -2420,7 +2534,7 @@ private fun NowPlayingBlock(
             )
         }
     }
-    Spacer(Modifier.height(padBottom.dp))
+    gapBelow()
 }
 @Composable
 internal fun FolderIcon(

@@ -43,7 +43,7 @@ private const val PANEL_HEIGHT_FRACTION = 0.4f
 
 private val SIDE_PADDING_RANGE = 0..96
 private val OFFSET_RANGE = -200..200
-private val WIDGET_HEIGHT_RANGE = 80..900
+internal val WIDGET_HEIGHT_RANGE = 80..900
 private val NOW_PLAYING_HEIGHT_RANGE = 48..220
 
 /** The panel above the edit bar. Not a modal sheet, which would dim and block the live preview. */
@@ -131,7 +131,8 @@ fun WidgetSizeSettings(
     val context = LocalContext.current
     val clocks = ids.count { isVictoriaClock(context, it) }
     // With every widget here sizing itself, the height would change nothing.
-    Setting(R.string.edit_height, heightDp, WIDGET_HEIGHT_RANGE, !(autoHeight && clocks == ids.size), onHeight)
+    val applies = heightFollowers(ids.size, clocks, autoHeight, stacked = false) > 0
+    Setting(R.string.edit_height, heightDp, WIDGET_HEIGHT_RANGE, applies, onHeight)
     // Only where it can do something: no other widget says how tall its content is.
     if (clocks > 0) {
         CheckRow(

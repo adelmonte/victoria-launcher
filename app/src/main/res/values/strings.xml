@@ -53,6 +53,9 @@
     <string name="edit_now_playing" tools:ignore="MissingTranslation">Now Playing</string>
     <string name="edit_space_above" tools:ignore="MissingTranslation">Space above</string>
     <string name="edit_space_below" tools:ignore="MissingTranslation">Space below</string>
+    <string name="edit_space_above_of" tools:ignore="MissingTranslation">Space above %1$s</string>
+    <string name="edit_space_below_of" tools:ignore="MissingTranslation">Space below %1$s</string>
+    <string name="edit_height_of" tools:ignore="MissingTranslation">Height of %1$s</string>
     <string name="edit_height" tools:ignore="MissingTranslation">Height</string>
     <string name="edit_side_margin" tools:ignore="MissingTranslation">Side margin</string>
     <string name="edit_side_margin_page" tools:ignore="MissingTranslation">Side margin, whole page</string>
