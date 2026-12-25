@@ -66,7 +66,7 @@ fun EditAppDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirmNickname(nickname); onConfirmTags(tags); onConfirmName(text) }) { Text(stringResource(R.string.action_save)) }
+            TextButton(onClick = { onConfirmNickname(nickname); if (currentTags != null) onConfirmTags(tags); onConfirmName(text) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             Row {

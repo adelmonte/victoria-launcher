@@ -241,6 +241,12 @@ private val MAX_EDGE_STRETCH = 40.dp
  */
 private const val COMMIT_FRACTION = 0.4f
 
+/** The search extras that are each switched on in Settings. */
+data class SearchFeatures(
+    val tags: Boolean,
+    val tagSuggestions: Boolean,
+)
+
 /** How long typing has to stop before a typed tag name is applied. */
 private const val TYPED_TAG_DELAY_MS = 600L
 
@@ -275,6 +281,7 @@ fun AppListScreen(
     /** Other names search finds an app by (#206). */
     searchNicknames: Map<String, String> = emptyMap(),
     onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
+    searchFeatures: SearchFeatures,
     /** Comma-separated words search also finds each app by. */
     searchTags: Map<String, String> = emptyMap(),
     /** Other names that resolve to each canonical tag, keyed by tagKey. */
@@ -446,9 +453,10 @@ fun AppListScreen(
     val suggestableKeys = remember(allApps, hiddenApps) { allApps.map { it.key }.toSet() - hiddenApps }
     val matchingTags = remember(
         query, tagOptions, searchTags, tagAliases, suggestableKeys, searchEnabled, selectedTags,
+        searchFeatures,
     ) {
         val term = query.trim()
-        if (!searchEnabled || term.isEmpty()) {
+        if (!searchFeatures.tagSuggestions || !searchEnabled || term.isEmpty()) {
             emptyList()
         } else {
             val stackable = stackableTags(
@@ -1438,6 +1446,7 @@ fun AppListScreen(
                 onGo = onSearchGo,
                 onDismiss = onDismiss,
                 onSpeechRecognizer = onSpeechRecognizer,
+                searchFeatures = searchFeatures,
                 tags = tagOptions,
                 selectedTags = selectedTags,
                 onToggleTag = toggleTag,
@@ -1456,7 +1465,7 @@ fun AppListScreen(
                     .focusRequester(searchFocus),
             )
         }
-        if (!searchEnabled) {
+        if (searchFeatures.tags && !searchEnabled) {
             TagPickerRow(
                 listVisible = visible,
                 tags = tagOptions,
@@ -1801,6 +1810,7 @@ fun AppListScreen(
                 onGo = onSearchGo,
                 onDismiss = onDismiss,
                 onSpeechRecognizer = onSpeechRecognizer,
+                searchFeatures = searchFeatures,
                 atBottom = true,
                 tags = tagOptions,
                 selectedTags = selectedTags,
@@ -1852,7 +1862,7 @@ fun AppListScreen(
                 onDismiss = { editDialogFor = null },
                 currentNickname = searchNicknames[target.key].orEmpty(),
                 onConfirmNickname = { onSetNickname(target, it) },
-                currentTags = searchTags[target.key].orEmpty(),
+                currentTags = searchTags[target.key].orEmpty().takeIf { searchFeatures.tags },
                 onConfirmTags = { onSetTags(target, it) },
             )
         }
@@ -2434,6 +2444,7 @@ private fun SearchField(
     onDismiss: () -> Unit,
     /** The system's recognizer, for a phone without the Google app; false when there is none. */
     onSpeechRecognizer: () -> Boolean,
+    searchFeatures: SearchFeatures,
     tags: List<String> = emptyList(),
     selectedTags: List<String> = emptyList(),
     onToggleTag: (String) -> Unit = {},
@@ -2477,23 +2488,25 @@ private fun SearchField(
                 modifier = Modifier.padding(end = if (query.isEmpty()) trailingInset else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TagMenuButton(
-                    listVisible = listVisible,
-                    tags = tags,
-                    selectedTags = selectedTags,
-                    contentColor = contentColor,
-                    onToggleTag = onToggleTag,
-                    onClearTags = onClearTags,
-                    savedTagFolders = savedTagFolders,
-                    onApplyTags = onApplyTags,
-                    onSaveTagFolder = onSaveTagFolder,
-                    onDeleteTagFolder = onDeleteTagFolder,
-                    allApps = allApps,
-                    appsWithTag = appsWithTag,
-                    nameOverrides = nameOverrides,
-                    iconSizeDp = iconSizeDp,
-                    onSetTagApps = onSetTagApps,
-                )
+                if (searchFeatures.tags) {
+                    TagMenuButton(
+                        listVisible = listVisible,
+                        tags = tags,
+                        selectedTags = selectedTags,
+                        contentColor = contentColor,
+                        onToggleTag = onToggleTag,
+                        onClearTags = onClearTags,
+                        savedTagFolders = savedTagFolders,
+                        onApplyTags = onApplyTags,
+                        onSaveTagFolder = onSaveTagFolder,
+                        onDeleteTagFolder = onDeleteTagFolder,
+                        allApps = allApps,
+                        appsWithTag = appsWithTag,
+                        nameOverrides = nameOverrides,
+                        iconSizeDp = iconSizeDp,
+                        onSetTagApps = onSetTagApps,
+                    )
+                }
                 IconButton(onClick = {
                     if (launchGoogleVoiceSearch(context)) {
                         onDismiss()

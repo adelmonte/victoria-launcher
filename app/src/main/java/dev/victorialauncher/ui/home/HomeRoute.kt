@@ -96,6 +96,7 @@ import dev.victorialauncher.service.VictoriaAccessibilityService
 import dev.victorialauncher.ui.applist.AppListModel
 import dev.victorialauncher.ui.applist.withSettingsMark
 import dev.victorialauncher.ui.applist.AppListScreen
+import dev.victorialauncher.ui.applist.SearchFeatures
 import dev.victorialauncher.ui.applist.BandEditOverlay
 import dev.victorialauncher.ui.applist.EdgeScrubber
 import dev.victorialauncher.ui.applist.EdgeTouchZone
@@ -228,9 +229,15 @@ fun HomeRoute(
     // model of its own for it, as hidden apps do.
     val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
     val separateSearch = includeHiddenInSearch || hideFolderApps
-    val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
-    val installedTagNames = remember(searchTags, appsByKey, hiddenApps) {
-        listedTagNames(searchTags, appsByKey.keys - hiddenApps)
+    val storedTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
+    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
+    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
+    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
+    // Nothing downstream sees a tag while they are off; the stored ones are left alone.
+    val searchTags = if (tagsEnabled) storedTags else emptyMap()
+    // The names that get rows in the A-Z list.
+    val installedTagNames = remember(searchTags, tagRowsEnabled, appsByKey, hiddenApps) {
+        if (tagRowsEnabled) listedTagNames(searchTags, appsByKey.keys - hiddenApps) else emptyList()
     }
 
     // Read from the configuration so a change of language, which recreates this, is picked up.
@@ -1067,7 +1074,7 @@ fun HomeRoute(
                     onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
                     searchNicknames = searchNicknames,
                     onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
-                    searchTags = searchTags,
+                    searchTags = searchTags.takeIf { tagsEnabled },
                     onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
                     onChangeIcon = { appInfo -> onNavigate(iconPickerRoute(appInfo.key)) },
                     onAppInfo = { app.appRepository.openAppInfo(it) },
@@ -1143,6 +1150,7 @@ fun HomeRoute(
                 onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
                 searchNicknames = searchNicknames,
                 onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
+                searchFeatures = SearchFeatures(tags = tagsEnabled, tagSuggestions = tagSuggestionsEnabled),
                 searchTags = searchTags,
                 tagAliases = tagAliases,
                 onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },

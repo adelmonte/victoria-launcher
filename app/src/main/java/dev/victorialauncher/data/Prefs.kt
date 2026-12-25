@@ -176,6 +176,9 @@ class Prefs(private val context: Context) {
         val SEARCH_TAGS = stringPreferencesKey(PREF_SEARCH_TAGS)
         val TAG_FOLDERS = stringPreferencesKey(PREF_TAG_FOLDERS)
         val TAG_ALIASES = stringPreferencesKey(PREF_TAG_ALIASES)
+        val TAGS_ENABLED = booleanPreferencesKey("tags_enabled")
+        val TAG_ROWS_ENABLED = booleanPreferencesKey("tag_rows_enabled")
+        val TAG_SUGGESTIONS_ENABLED = booleanPreferencesKey("tag_suggestions_enabled")
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
@@ -533,6 +536,30 @@ class Prefs(private val context: Context) {
     /** Other names search finds an app by, never shown (#206). */
     val searchNicknames: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.SEARCH_NICKNAMES]) }.distinctUntilChanged()
+
+    /** Off hides every tag control and keeps tags out of search; what is stored stays. */
+    val tagsEnabled: Flow<Boolean> =
+        data.map { it[Keys.TAGS_ENABLED] ?: false }.distinctUntilChanged()
+
+    /** Rows of tags under their letters in the A-Z list. */
+    val tagRowsEnabled: Flow<Boolean> =
+        data.map { it[Keys.TAG_ROWS_ENABLED] ?: false }.distinctUntilChanged()
+
+    /** Tags offered while searching, and applied once typed in full. */
+    val tagSuggestionsEnabled: Flow<Boolean> =
+        data.map { it[Keys.TAG_SUGGESTIONS_ENABLED] ?: false }.distinctUntilChanged()
+
+    suspend fun setTagsEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.TAGS_ENABLED] = v }
+    }
+
+    suspend fun setTagRowsEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.TAG_ROWS_ENABLED] = v }
+    }
+
+    suspend fun setTagSuggestionsEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.TAG_SUGGESTIONS_ENABLED] = v }
+    }
 
     /** Words search finds an app by, comma-separated per app, never shown. */
     val searchTags: Flow<Map<String, String>> =

@@ -339,6 +339,9 @@ fun SettingsScreen(
     val app = context.applicationContext as VictoriaApp
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
+    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
+    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
+    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
     val clipboard = remember(context) {
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
@@ -598,10 +601,43 @@ fun SettingsScreen(
 
         // ---- App list ----
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.applist_tags), "tags labels group apps") {
-            BackupRow(
+            SwitchRowWithDetail(
                 label = stringResource(R.string.applist_tags),
+                detail = stringResource(R.string.settings_tags_enabled_detail),
+                checked = tagsEnabled,
+                onCheckedChange = { scope.launch { app.prefs.setTagsEnabled(it) } },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_manage_tags), "tags labels group apps",
+            visible = tagsEnabled,
+        ) {
+            BackupRow(
+                label = stringResource(R.string.settings_manage_tags),
                 detail = stringResource(R.string.settings_tags_detail),
                 onClick = { onOpenPage("tags") },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_tag_rows), "tags a-z list rows filter",
+            visible = tagsEnabled,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_tag_rows),
+                detail = stringResource(R.string.settings_tag_rows_detail),
+                checked = tagRowsEnabled,
+                onCheckedChange = { scope.launch { app.prefs.setTagRowsEnabled(it) } },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_tag_suggestions), "tags search suggest",
+            visible = tagsEnabled && appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_tag_suggestions),
+                detail = stringResource(R.string.settings_tag_suggestions_detail),
+                checked = tagSuggestionsEnabled,
+                onCheckedChange = { scope.launch { app.prefs.setTagSuggestionsEnabled(it) } },
             )
         },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar), "search") {

@@ -355,7 +355,8 @@ fun HomeScreen(
     /** Other names search finds an app by (#206). */
     searchNicknames: Map<String, String> = emptyMap(),
     onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
-    searchTags: Map<String, String> = emptyMap(),
+    /** Null while tags are off, which leaves the field out of the edit dialog. */
+    searchTags: Map<String, String>? = null,
     onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
@@ -1581,7 +1582,7 @@ fun HomeScreen(
             onDismiss = { renameDialogFor = null },
             currentNickname = searchNicknames[app.key].orEmpty(),
             onConfirmNickname = { onSetNickname(app, it) },
-            currentTags = searchTags[app.key].orEmpty(),
+            currentTags = searchTags?.let { it[app.key].orEmpty() },
             onConfirmTags = { onSetTags(app, it) },
         )
     }
