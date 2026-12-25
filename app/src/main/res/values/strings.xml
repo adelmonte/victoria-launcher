@@ -120,7 +120,6 @@
         <item quantity="other">%1$d apps without a pack icon</item>
     </plurals>
     <string name="settings_icon_assistant_all_covered">Every app has a matching pack icon</string>
-    <string name="settings_icon_assistant_pick">Pick an icon or image</string>
     <string name="settings_theme_preset">Theme preset</string>
     <string name="theme_preset_system">System / Material You</string>
     <string name="theme_preset_ocean">Ocean</string>

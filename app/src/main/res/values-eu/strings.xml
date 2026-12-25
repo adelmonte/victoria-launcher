@@ -511,7 +511,6 @@
     <string name="settings_icon_assistant_no_pack">Hautatu ikono-pakete bat lehenengo</string>
     <string name="settings_icon_assistant_checking">Egiaztatzen…</string>
     <string name="settings_icon_assistant_all_covered">Aplikazio guztiek dute paketeko ikono egokia</string>
-    <string name="settings_icon_assistant_pick">Hautatu ikonoa edo irudia</string>
     <string name="settings_theme_preset">Gai-aurrezarpena</string>
     <string name="theme_preset_system">Sistema / Material You</string>
     <string name="theme_preset_ocean">Ozeanoa</string>

@@ -553,7 +553,6 @@
     <string name="settings_icon_assistant_no_pack">Najpierw wybierz zestaw ikon</string>
     <string name="settings_icon_assistant_checking">Sprawdzanie…</string>
     <string name="settings_icon_assistant_all_covered">Każda aplikacja ma pasującą ikonę z zestawu</string>
-    <string name="settings_icon_assistant_pick">Wybierz ikonę lub obraz</string>
     <string name="settings_theme_preset">Motyw</string>
     <string name="theme_preset_system">System / Material You</string>
     <string name="theme_preset_ocean">Ocean</string>

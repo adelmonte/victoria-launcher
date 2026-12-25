@@ -546,7 +546,6 @@
     <string name="settings_icon_assistant_no_pack">Välj ett ikonpaket först</string>
     <string name="settings_icon_assistant_checking">Kontrollerar…</string>
     <string name="settings_icon_assistant_all_covered">Alla appar har en matchande ikon i paketet</string>
-    <string name="settings_icon_assistant_pick">Välj en ikon eller bild</string>
     <string name="settings_theme_preset">Temapreset</string>
     <string name="theme_preset_system">System / Material You</string>
     <string name="theme_preset_ocean">Hav</string>

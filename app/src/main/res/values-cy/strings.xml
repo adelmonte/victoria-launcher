@@ -562,7 +562,6 @@
     <string name="settings_icon_assistant_no_pack">Dewiswch becyn eiconau yn gyntaf</string>
     <string name="settings_icon_assistant_checking">Yn gwirio…</string>
     <string name="settings_icon_assistant_all_covered">Mae gan bob ap eicon pecyn cyfatebol</string>
-    <string name="settings_icon_assistant_pick">Dewiswch eicon neu ddelwedd</string>
     <string name="settings_theme_preset">Rhagosodiad thema</string>
     <string name="theme_preset_system">System / Material You</string>
     <string name="theme_preset_ocean">Cefnfor</string>

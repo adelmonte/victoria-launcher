@@ -550,7 +550,6 @@
     <string name="settings_icon_assistant_no_pack">Choisissez d\'abord un pack d\'icônes</string>
     <string name="settings_icon_assistant_checking">Vérification…</string>
     <string name="settings_icon_assistant_all_covered">Toutes les applis ont une icône du pack</string>
-    <string name="settings_icon_assistant_pick">Choisir une icône ou une image</string>
     <string name="settings_theme_preset">Thème prédéfini</string>
     <string name="theme_preset_system">Système / Material You</string>
     <string name="theme_preset_ocean">Océan</string>

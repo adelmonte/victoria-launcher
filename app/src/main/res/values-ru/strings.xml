@@ -550,7 +550,6 @@
     <string name="settings_icon_assistant_no_pack">Сначала выберите набор иконок</string>
     <string name="settings_icon_assistant_checking">Проверка…</string>
     <string name="settings_icon_assistant_all_covered">У всех приложений есть подходящая иконка</string>
-    <string name="settings_icon_assistant_pick">Выбрать иконку или изображение</string>
     <string name="settings_theme_preset">Пресет темы</string>
     <string name="theme_preset_system">Система / Material You</string>
     <string name="theme_preset_ocean">Океан</string>

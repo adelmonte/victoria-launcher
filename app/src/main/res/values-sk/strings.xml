@@ -552,7 +552,6 @@
     <string name="settings_icon_assistant_no_pack">Najprv vyberte balík ikon</string>
     <string name="settings_icon_assistant_checking">Kontrola…</string>
     <string name="settings_icon_assistant_all_covered">Každá aplikácia má zodpovedajúcu ikonu balíka</string>
-    <string name="settings_icon_assistant_pick">Vybrať ikonu alebo obrázok</string>
     <string name="settings_theme_preset">Predvoľba motívu</string>
     <string name="theme_preset_system">Systém / Material You</string>
     <string name="theme_preset_ocean">Oceán</string>

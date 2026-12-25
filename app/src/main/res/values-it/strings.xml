@@ -546,7 +546,6 @@
     <string name="settings_icon_assistant_no_pack">Scegli prima un pacchetto di icone</string>
     <string name="settings_icon_assistant_checking">Controllo…</string>
     <string name="settings_icon_assistant_all_covered">Ogni app ha un\'icona del pacchetto</string>
-    <string name="settings_icon_assistant_pick">Scegli un\'icona o un\'immagine</string>
     <string name="settings_theme_preset">Tema predefinito</string>
     <string name="theme_preset_system">Sistema / Material You</string>
     <string name="theme_preset_ocean">Oceano</string>
