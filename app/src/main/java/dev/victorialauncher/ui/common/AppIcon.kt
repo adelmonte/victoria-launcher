@@ -319,13 +319,20 @@ private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
     val context = LocalContext.current
     val config = LocalIconConfig.current
     val override = config.overrides[app.key]
+    val generation by iconCacheGeneration.collectAsState()
+    // Read straight away when it is already known, or a row scrolling into view flashes grey.
+    val cached = remember(app.key, app.componentName.className, config.pack, override, generation) {
+        cachedDotColorArgb(app, config.pack, override)
+    }
     val argb by produceState(
-        initialValue = UNKNOWN_DOT_ARG,
+        initialValue = cached ?: UNKNOWN_DOT_ARG,
         app.key,
+        app.componentName.className,
         config.pack,
         override,
+        generation,
     ) {
-        value = withContext(Dispatchers.Default) {
+        value = cached ?: withContext(Dispatchers.Default) {
             runCatching { dotColorArgb(context, app, config.pack, override) }
                 .getOrDefault(UNKNOWN_DOT_ARG)
         }

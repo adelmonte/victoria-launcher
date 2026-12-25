@@ -52,7 +52,7 @@ suspend fun iconColorKeys(
     val victoriaApp = context.applicationContext as VictoriaApp
     fun keyOf(app: AppInfo): Int {
         val override = overrides[app.key]
-        val cacheKey = "${app.key}|${app.componentName.className}|$iconPack|$override"
+        val cacheKey = colorCacheKey(app, iconPack, override)
         colorCache[cacheKey]?.let { return it }
         val color = runCatching {
             iconColorKey(resolveDrawable(context, victoriaApp, app, iconPack, override))
@@ -147,6 +147,13 @@ internal fun dotColorArgb(key: Int): Int {
     return android.graphics.Color.rgb(grey, grey, grey)
 }
 
+/** [app]'s dot colour if its icon has already been read, without waiting for it. */
+internal fun cachedDotColorArgb(app: AppInfo, iconPack: String?, override: String?): Int? =
+    colorCache[colorCacheKey(app, iconPack, override)]?.let { dotColorArgb(it) }
+
+private fun colorCacheKey(app: AppInfo, iconPack: String?, override: String?) =
+    "${app.key}|${app.componentName.className}|$iconPack|$override"
+
 /**
  * [app]'s dot colour as it is shown: an icon pack's or a chosen override where there is one.
  * Shares [colorCache] with [iconColorKeys], so a dot costs no second look at the icon.
@@ -158,7 +165,7 @@ internal suspend fun dotColorArgb(
     override: String?,
 ): Int {
     val victoriaApp = context.applicationContext as VictoriaApp
-    val cacheKey = "${app.key}|${app.componentName.className}|$iconPack|$override"
+    val cacheKey = colorCacheKey(app, iconPack, override)
     val key = colorCache[cacheKey] ?: runCatching {
         iconColorKey(resolveDrawable(context, victoriaApp, app, iconPack, override))
     }.getOrDefault(UNKNOWN_ICON_COLOR).also { colorCache[cacheKey] = it }
