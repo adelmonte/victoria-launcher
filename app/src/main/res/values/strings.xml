@@ -655,6 +655,12 @@
     <string name="settings_tag_rows_detail" tools:ignore="MissingTranslation">Tags listed under their letter; tap one to filter</string>
     <string name="settings_tag_suggestions" tools:ignore="MissingTranslation">Tag suggestions</string>
     <string name="settings_tag_suggestions_detail" tools:ignore="MissingTranslation">Offer tags while searching, and apply one typed in full</string>
+    <string name="applist_tags_clear" tools:ignore="MissingTranslation">Clear</string>
+    <string name="applist_tags_edit" tools:ignore="MissingTranslation">Edit</string>
+    <string name="applist_tags_close" tools:ignore="MissingTranslation">Close tags</string>
+    <string name="applist_tags_find" tools:ignore="MissingTranslation">Find a tag</string>
+    <string name="applist_tag_chip" tools:ignore="MissingTranslation">%1$s, %2$s</string>
+    <string name="applist_tag_chip_selected" tools:ignore="MissingTranslation">%1$s, %2$s, selected</string>
     <string name="tags_empty">No tags yet. Tap + to create one.</string>
     <string name="tags_delete">Delete</string>
     <string name="tags_delete_confirm">Delete “%1$s” and its sub-tags? It is removed from every app.</string>

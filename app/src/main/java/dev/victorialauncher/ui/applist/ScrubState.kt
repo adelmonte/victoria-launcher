@@ -56,6 +56,9 @@ class ScrubState {
     /** The letters the list is drawing while a tag filter cuts them down, else null. */
     var filteredLetters by mutableStateOf<List<Char>?>(null)
 
+    /** True while the list's tag picker is up, which the edge zones would lie over. */
+    var tagPickerOpen by mutableStateOf(false)
+
     /** True while a finger is down on an edge zone. */
     var active by mutableStateOf(false)
         private set

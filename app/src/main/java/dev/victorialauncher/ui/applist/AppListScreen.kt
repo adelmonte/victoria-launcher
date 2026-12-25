@@ -269,6 +269,9 @@ private const val EDGE_STRETCH_DAMPING = 0.55f
 private const val AUTO_SCROLL_ZONE_DP = 72f
 private const val AUTO_SCROLL_MAX_DP_PER_S = 900f
 
+/** The most of the room above the keyboard the tag picker takes, so results stay in view. */
+private const val TAG_PICKER_HEIGHT = 0.5f
+
 /** How faint a row is while focus hours hold its app back. */
 private const val HELD_APP_ALPHA = 0.4f
 
@@ -367,6 +370,8 @@ fun AppListScreen(
     textShadow: Boolean,
     /** How strong that shadow is. */
     textShadowStrength: Int,
+    /** Whether ticking a tag ticks the phone. */
+    hapticsEnabled: Boolean = false,
     /** Whether a query matching nothing offers the words to the browser. */
     webSearchFallback: Boolean,
     onWebSearch: (String) -> Unit,
@@ -436,6 +441,19 @@ fun AppListScreen(
     var tagChoice by remember { mutableStateOf(emptyList<String>()) }
     var tagGroupChoice by remember { mutableStateOf(emptyList<String>()) }
     var tagPromptedFor by remember { mutableStateOf("") }
+    var tagPickerOpen by remember { mutableStateOf(false) }
+    // The panel is for picking; once words are being typed the room goes to the results.
+    LaunchedEffect(query) { if (query.isNotEmpty()) tagPickerOpen = false }
+    val showTagPicker = tagPickerOpen && searchFeatures.tags
+    // The panel lies where the edge zones do, so they stand aside while it is up.
+    SideEffect { scrub.tagPickerOpen = showTagPicker && visible }
+    val tagCounts = remember(tagOptions, searchTags, allApps, hiddenApps, showTagPicker) {
+        if (!showTagPicker) {
+            emptyMap()
+        } else {
+            tagAppCounts(tagOptions, searchTags, allApps.mapTo(mutableSetOf()) { it.key } - hiddenApps)
+        }
+    }
     val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
     val showingRecents = searchBlank && recentApps.isNotEmpty()
     val recentLabel = stringResource(R.string.applist_recent_search)
@@ -493,6 +511,7 @@ fun AppListScreen(
             tagChoice = emptyList()
             tagGroupChoice = emptyList()
             tagPromptedFor = ""
+            tagPickerOpen = false
         }
     }
     BackHandler(enabled = visible && selectedTags.isNotEmpty()) {
@@ -581,6 +600,9 @@ fun AppListScreen(
         if (listState.canScrollForward) 1f else 0f,
         label = "bottomFade",
     )
+
+    /** Room left above the keyboard, which the tag picker takes only part of. */
+    var columnHeightPx by remember { mutableIntStateOf(0) }
 
     /** Height of the pinned search field, so list-relative offsets can be compared to taps. */
     var searchHeightPx by remember { mutableIntStateOf(0) }
@@ -1371,7 +1393,6 @@ fun AppListScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(listConnection)
             .pointerInput(listState) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -1438,6 +1459,7 @@ fun AppListScreen(
                     }
                 )
                 .imePadding()
+                .onSizeChanged { columnHeightPx = it.height }
         ) {
         val onSpeechRecognizer: () -> Boolean = {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -1456,12 +1478,37 @@ fun AppListScreen(
                     onWebSearch(query.trim())
             }
         }
+        val tagPicker: @Composable () -> Unit = {
+            AnimatedVisibility(visible = showTagPicker, enter = motionExpand, exit = motionShrink) {
+                TagPickerPanel(
+                    maxHeight = with(density) { (columnHeightPx * TAG_PICKER_HEIGHT).toDp() },
+                    tags = tagOptions,
+                    selectedTags = selectedTags,
+                    counts = tagCounts,
+                    aliases = tagAliases,
+                    hapticsEnabled = hapticsEnabled,
+                    onToggleTag = toggleTag,
+                    onClearTags = { selectedTags = emptyList() },
+                    savedTagFolders = savedTagFolders,
+                    onApplyTags = applyTags,
+                    onSaveTagFolder = onSaveTagFolder,
+                    onDeleteTagFolder = onDeleteTagFolder,
+                    allApps = allApps,
+                    appsWithTag = appsWithTag,
+                    nameOverrides = nameOverrides,
+                    iconSizeDp = iconSizeDp,
+                    onSetTagApps = saveTagApps,
+                    onClose = { tagPickerOpen = false },
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+        }
+        val toggleTagPicker: () -> Unit = { tagPickerOpen = !tagPickerOpen }
         if (searchEnabled && !searchAtBottom) {
             // Pinned above the list rather than scrolling with it as a first item: every row
             // index the scrub placement works from would shift by one, and the field would
             // disappear the moment you scrolled.
             SearchField(
-                listVisible = visible,
                 trailingInset = searchTrailingInset,
                 query = query,
                 onQueryChange = onQueryChange,
@@ -1470,19 +1517,8 @@ fun AppListScreen(
                 onDismiss = onDismiss,
                 onSpeechRecognizer = onSpeechRecognizer,
                 searchFeatures = searchFeatures,
-                tags = tagOptions,
                 selectedTags = selectedTags,
-                onToggleTag = toggleTag,
-                onClearTags = { selectedTags = emptyList() },
-                savedTagFolders = savedTagFolders,
-                onApplyTags = applyTags,
-                onSaveTagFolder = onSaveTagFolder,
-                onDeleteTagFolder = onDeleteTagFolder,
-                allApps = allApps,
-                appsWithTag = appsWithTag,
-                nameOverrides = nameOverrides,
-                iconSizeDp = iconSizeDp,
-                onSetTagApps = saveTagApps,
+                onToggleTagPicker = toggleTagPicker,
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
@@ -1490,29 +1526,22 @@ fun AppListScreen(
         }
         if (searchFeatures.tags && !searchEnabled) {
             TagPickerRow(
-                listVisible = visible,
-                tags = tagOptions,
                 selectedTags = selectedTags,
                 contentColor = contentColor,
                 stripSide = stripSide,
                 stripInset = stripInset,
-                onToggleTag = toggleTag,
-                onClearTags = { selectedTags = emptyList() },
-                savedTagFolders = savedTagFolders,
-                onApplyTags = applyTags,
-                onSaveTagFolder = onSaveTagFolder,
-                onDeleteTagFolder = onDeleteTagFolder,
-                allApps = allApps,
-                appsWithTag = appsWithTag,
-                nameOverrides = nameOverrides,
-                iconSizeDp = iconSizeDp,
-                onSetTagApps = saveTagApps,
+                onToggleTagPicker = toggleTagPicker,
             )
         }
+        if (!searchEnabled || !searchAtBottom) tagPicker()
         // The last tags stay in the row while it closes.
         var chipTags by remember { mutableStateOf(selectedTags) }
         if (selectedTags.isNotEmpty()) chipTags = selectedTags
-        AnimatedVisibility(visible = selectedTags.isNotEmpty(), enter = motionExpand, exit = motionShrink) {
+        AnimatedVisibility(
+            visible = selectedTags.isNotEmpty() && !showTagPicker,
+            enter = motionExpand,
+            exit = motionShrink,
+        ) {
             TagChipsRow(
                 tags = chipTags,
                 contentColor = contentColor,
@@ -1522,7 +1551,9 @@ fun AppListScreen(
                 onClear = { selectedTags = emptyList() },
             )
         }
-        Box(modifier = Modifier.weight(1f)) {
+        // The connection is on the list alone: the tag picker scrolls too, and its drags must
+        // not pull the overlay shut.
+        Box(modifier = Modifier.weight(1f).nestedScroll(listConnection)) {
         CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
         LazyColumn(
             state = listState,
@@ -1839,8 +1870,8 @@ fun AppListScreen(
 
         }
         if (searchEnabled && searchAtBottom) {
+            tagPicker()
             SearchField(
-                listVisible = visible,
                 trailingInset = searchTrailingInset,
                 query = query,
                 onQueryChange = onQueryChange,
@@ -1850,25 +1881,14 @@ fun AppListScreen(
                 onSpeechRecognizer = onSpeechRecognizer,
                 searchFeatures = searchFeatures,
                 atBottom = true,
-                tags = tagOptions,
                 selectedTags = selectedTags,
-                onToggleTag = toggleTag,
-                onClearTags = { selectedTags = emptyList() },
-                savedTagFolders = savedTagFolders,
-                onApplyTags = applyTags,
-                onSaveTagFolder = onSaveTagFolder,
-                onDeleteTagFolder = onDeleteTagFolder,
-                allApps = allApps,
-                appsWithTag = appsWithTag,
-                nameOverrides = nameOverrides,
-                iconSizeDp = iconSizeDp,
-                onSetTagApps = saveTagApps,
+                onToggleTagPicker = toggleTagPicker,
                 modifier = Modifier.focusRequester(searchFocus),
             )
         }
         }
 
-        if (showAlphabet && !searching && !searchBlank) {
+        if (showAlphabet && !searching && !searchBlank && !showTagPicker) {
             EdgeScrubber(
                 letters = displayModel.letters,
                 scrubY = scrubY,
@@ -2473,7 +2493,6 @@ private fun launchGoogleSongSearch(context: Context): Boolean = startGoogleInten
 /** The app list's own search box, styled against the wallpaper rather than a surface. */
 @Composable
 private fun SearchField(
-    listVisible: Boolean,
     trailingInset: Dp,
     query: String,
     onQueryChange: (String) -> Unit,
@@ -2483,19 +2502,8 @@ private fun SearchField(
     /** The system's recognizer, for a phone without the Google app; false when there is none. */
     onSpeechRecognizer: () -> Boolean,
     searchFeatures: SearchFeatures,
-    tags: List<String> = emptyList(),
-    selectedTags: List<String> = emptyList(),
-    onToggleTag: (String) -> Unit = {},
-    onClearTags: () -> Unit = {},
-    savedTagFolders: List<TagFolder> = emptyList(),
-    onApplyTags: (List<String>) -> Unit = {},
-    onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
-    onDeleteTagFolder: (String) -> Unit = {},
-    allApps: List<AppInfo> = emptyList(),
-    appsWithTag: (String) -> Set<String> = { emptySet() },
-    nameOverrides: Map<String, String> = emptyMap(),
-    iconSizeDp: Int = 56,
-    onSetTagApps: (String, String, Set<String>) -> Unit = { _, _, _ -> },
+    selectedTags: List<String>,
+    onToggleTagPicker: () -> Unit,
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -2527,23 +2535,13 @@ private fun SearchField(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (searchFeatures.tags) {
-                    TagMenuButton(
-                        listVisible = listVisible,
-                        tags = tags,
-                        selectedTags = selectedTags,
-                        contentColor = contentColor,
-                        onToggleTag = onToggleTag,
-                        onClearTags = onClearTags,
-                        savedTagFolders = savedTagFolders,
-                        onApplyTags = onApplyTags,
-                        onSaveTagFolder = onSaveTagFolder,
-                        onDeleteTagFolder = onDeleteTagFolder,
-                        allApps = allApps,
-                        appsWithTag = appsWithTag,
-                        nameOverrides = nameOverrides,
-                        iconSizeDp = iconSizeDp,
-                        onSetTagApps = onSetTagApps,
-                    )
+                    IconButton(onClick = onToggleTagPicker) {
+                        Icon(
+                            Icons.Filled.Label,
+                            contentDescription = stringResource(R.string.applist_filter_tags),
+                            tint = if (selectedTags.isEmpty()) contentColor.copy(alpha = 0.7f) else contentColor,
+                        )
+                    }
                 }
                 if (searchFeatures.voiceSongButtons) {
                     IconButton(onClick = {
@@ -2621,230 +2619,15 @@ private fun SearchField(
     )
 }
 
-/** Opens the tag picker from the search field, with every tag offered as a checkbox. */
-@Composable
-private fun TagMenuButton(
-    listVisible: Boolean,
-    tags: List<String>,
-    selectedTags: List<String>,
-    contentColor: Color,
-    onToggleTag: (String) -> Unit,
-    onClearTags: () -> Unit,
-    savedTagFolders: List<TagFolder>,
-    onApplyTags: (List<String>) -> Unit,
-    onSaveTagFolder: (String, List<String>) -> Unit,
-    onDeleteTagFolder: (String) -> Unit,
-    allApps: List<AppInfo>,
-    appsWithTag: (String) -> Set<String>,
-    nameOverrides: Map<String, String>,
-    iconSizeDp: Int,
-    onSetTagApps: (String, String, Set<String>) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                Icons.Filled.Label,
-                contentDescription = stringResource(R.string.applist_filter_tags),
-                tint = if (selectedTags.isEmpty()) contentColor.copy(alpha = 0.7f) else contentColor,
-            )
-        }
-        TagPickerMenu(
-            listVisible = listVisible,
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            tags = tags,
-            selectedTags = selectedTags,
-            onToggleTag = onToggleTag,
-            onClearTags = onClearTags,
-            savedTagFolders = savedTagFolders,
-            onApplyTags = onApplyTags,
-            onSaveTagFolder = onSaveTagFolder,
-            onDeleteTagFolder = onDeleteTagFolder,
-            allApps = allApps,
-            appsWithTag = appsWithTag,
-            nameOverrides = nameOverrides,
-            iconSizeDp = iconSizeDp,
-            onSetTagApps = onSetTagApps,
-        )
-    }
-}
-
-/** The tag picker itself. Taps leave it open so several tags can be stacked in one go. */
-@Composable
-private fun TagPickerMenu(
-    listVisible: Boolean,
-    expanded: Boolean,
-    onDismissRequest: () -> Unit,
-    tags: List<String>,
-    selectedTags: List<String>,
-    onToggleTag: (String) -> Unit,
-    onClearTags: () -> Unit,
-    savedTagFolders: List<TagFolder>,
-    onApplyTags: (List<String>) -> Unit,
-    onSaveTagFolder: (String, List<String>) -> Unit,
-    onDeleteTagFolder: (String) -> Unit,
-    allApps: List<AppInfo>,
-    appsWithTag: (String) -> Set<String>,
-    nameOverrides: Map<String, String>,
-    iconSizeDp: Int,
-    onSetTagApps: (String, String, Set<String>) -> Unit,
-) {
-    var showSaveDialog by remember { mutableStateOf(false) }
-    var folderName by remember { mutableStateOf("") }
-    var tagEditorFor by remember { mutableStateOf<String?>(null) }
-    // The closed list stays composed, so its menu and dialogs would otherwise stay up over home.
-    LaunchedEffect(listVisible) {
-        if (!listVisible) {
-            onDismissRequest()
-            showSaveDialog = false
-            tagEditorFor = null
-        }
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.applist_new_tag)) },
-            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            onClick = {
-                tagEditorFor = ""
-                onDismissRequest()
-            },
-        )
-        if (selectedTags.isNotEmpty()) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.applist_clear_tags)) },
-                leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
-                onClick = onClearTags,
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.applist_save_tag_folder)) },
-                leadingIcon = { Icon(Icons.Filled.Save, contentDescription = null) },
-                onClick = {
-                    folderName = ""
-                    showSaveDialog = true
-                    onDismissRequest()
-                },
-            )
-        }
-        if (savedTagFolders.isNotEmpty()) {
-            Text(
-                stringResource(R.string.applist_saved_tag_folders),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            savedTagFolders.forEach { folder ->
-                DropdownMenuItem(
-                    text = { Text(folder.name) },
-                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                    trailingIcon = {
-                        IconButton(onClick = { onDeleteTagFolder(folder.id) }) {
-                            Icon(
-                                Icons.Filled.Delete,
-                                contentDescription = stringResource(R.string.applist_delete_tag_folder),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    onClick = {
-                        onApplyTags(folder.tags)
-                        onDismissRequest()
-                    },
-                )
-            }
-        }
-        tags.forEach { tag ->
-            val selected = selectedTags.any { it.equals(tag, ignoreCase = true) }
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        tag,
-                        modifier = Modifier.padding(start = (tagDepth(tag) * 12).dp),
-                    )
-                },
-                leadingIcon = { Checkbox(checked = selected, onCheckedChange = null) },
-                trailingIcon = {
-                    IconButton(onClick = {
-                        tagEditorFor = tag
-                        onDismissRequest()
-                    }) {
-                        Icon(
-                            Icons.Filled.Edit,
-                            contentDescription = stringResource(R.string.applist_edit_tag_apps, tag),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                onClick = { onToggleTag(tag) },
-            )
-        }
-    }
-    if (showSaveDialog) {
-        AlertDialog(
-            onDismissRequest = { showSaveDialog = false },
-            title = { Text(stringResource(R.string.applist_save_tag_folder)) },
-            text = {
-                OutlinedTextField(
-                    value = folderName,
-                    onValueChange = { folderName = it },
-                    label = { Text(stringResource(R.string.home_folder_name_label)) },
-                    singleLine = true,
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = folderName.isNotBlank(),
-                    onClick = {
-                        onSaveTagFolder(folderName.trim(), selectedTags)
-                        showSaveDialog = false
-                    },
-                ) { Text(stringResource(R.string.action_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showSaveDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-        )
-    }
-    tagEditorFor?.let { initial ->
-        TagAppsDialog(
-            initialTag = initial,
-            allApps = allApps,
-            appsWithTag = appsWithTag,
-            nameOverrides = nameOverrides,
-            iconSizeDp = iconSizeDp,
-            onConfirm = { previous, name, apps, _ ->
-                onSetTagApps(previous, name, apps)
-                tagEditorFor = null
-            },
-            onDismiss = { tagEditorFor = null },
-        )
-    }
-}
-
 /** Shown when search is off, so the tag picker does not depend on there being a search box. */
 @Composable
 private fun TagPickerRow(
-    listVisible: Boolean,
-    tags: List<String>,
     selectedTags: List<String>,
     contentColor: Color,
     stripSide: EdgeSide,
     stripInset: Dp,
-    onToggleTag: (String) -> Unit,
-    onClearTags: () -> Unit,
-    savedTagFolders: List<TagFolder>,
-    onApplyTags: (List<String>) -> Unit,
-    onSaveTagFolder: (String, List<String>) -> Unit,
-    onDeleteTagFolder: (String) -> Unit,
-    allApps: List<AppInfo>,
-    appsWithTag: (String) -> Set<String>,
-    nameOverrides: Map<String, String>,
-    iconSizeDp: Int,
-    onSetTagApps: (String, String, Set<String>) -> Unit,
+    onToggleTagPicker: () -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -2859,7 +2642,7 @@ private fun TagPickerRow(
             Surface(
                 color = contentColor.copy(alpha = 0.14f),
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.clickable { expanded = true },
+                modifier = Modifier.clickable(onClick = onToggleTagPicker),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -2883,24 +2666,6 @@ private fun TagPickerRow(
                     )
                 }
             }
-            TagPickerMenu(
-                listVisible = listVisible,
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                tags = tags,
-                selectedTags = selectedTags,
-                onToggleTag = onToggleTag,
-                onClearTags = onClearTags,
-                savedTagFolders = savedTagFolders,
-                onApplyTags = onApplyTags,
-                onSaveTagFolder = onSaveTagFolder,
-                onDeleteTagFolder = onDeleteTagFolder,
-                allApps = allApps,
-                appsWithTag = appsWithTag,
-                nameOverrides = nameOverrides,
-                iconSizeDp = iconSizeDp,
-                onSetTagApps = onSetTagApps,
-            )
         }
     }
 }

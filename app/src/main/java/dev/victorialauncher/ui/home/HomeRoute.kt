@@ -1329,6 +1329,7 @@ fun HomeRoute(
                 markWorkApps = settings.markWorkApps,
                 textShadow = settings.textShadow,
                 textShadowStrength = settings.textShadowStrength,
+                hapticsEnabled = settings.hapticsEnabled,
                 edgeZoneWidthDp = settings.edgeZoneWidthDp + insetLiveDp,
                 // A full-height zone on the right runs across the search field.
                 searchTrailingInset = if (settings.edgeZoneBandOnly || settings.edgeSide == EdgeSide.LEFT) {
@@ -1551,7 +1552,7 @@ fun HomeRoute(
 
         // Edge zones sit on top of everything, so one unbroken touch opens the list and then
         // scrubs it as the finger moves.
-        if (!homeEditMode && !bandEditMode && appListQuery.isEmpty()) {
+        if (!homeEditMode && !bandEditMode && appListQuery.isEmpty() && !scrub.tagPickerOpen) {
             val sides = remember(settings.edgeSide) {
                 when (settings.edgeSide) {
                     EdgeSide.LEFT -> listOf(EdgeSide.LEFT)
