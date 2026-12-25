@@ -112,6 +112,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.LocalTextStyle
 import dev.victorialauncher.ui.theme.launcherTextShadow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -242,6 +243,7 @@ private val HomeItem.measureKey: String
     }
 
 /** A favorites row is either an app or a folder; both reorder through the same list. */
+@Immutable
 sealed interface FavoriteEntry {
     val token: String
 

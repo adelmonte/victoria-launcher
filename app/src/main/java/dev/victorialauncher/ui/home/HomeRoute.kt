@@ -904,6 +904,7 @@ fun HomeRoute(
                 homeRowKeys = (shownFavorites + suggested).filterIsInstance<FavoriteEntry.App>()
                     .mapTo(HashSet()) { it.app.key }
             }
+            val foldersById = remember(folders) { folders.associateBy { it.id } }
             val favoriteSwipes = rememberFavoriteSwipes(appsByKey, hiddenApps, nameOverrides) { launchEntry(it) }
             CompositionLocalProvider(LocalIconConfig provides homeIconConfig, LocalFavoriteSwipes provides favoriteSwipes) {
                 HomeScreen(
@@ -1007,7 +1008,7 @@ fun HomeRoute(
                         scope.launch { app.prefs.removeAppFromFolder(folder.id, appInfo.key) }
                     },
                     appsByKey = homeApps,
-                    foldersById = folders.associateBy { it.id },
+                    foldersById = foldersById,
                     onMoveFolder = { folderMoveFor = it },
                     onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
                     onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
@@ -1262,7 +1263,7 @@ fun HomeRoute(
                 searchTags = searchTags,
                 tagAliases = tagAliases,
                 onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
-                allApps = appsByKey.values.toList(),
+                allApps = remember(appsByKey) { appsByKey.values.toList() },
                 onSetTagApps = { previous, name, keys ->
                     // Null aliases: the app list's editor has no field for them.
                     scope.launch { app.prefs.saveTag(previous, name, keys, aliases = null) }
