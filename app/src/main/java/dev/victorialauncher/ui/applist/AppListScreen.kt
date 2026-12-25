@@ -1305,6 +1305,12 @@ fun AppListScreen(
     }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var editDialogFor by remember { mutableStateOf<AppInfo?>(null) }
+    LaunchedEffect(visible) {
+        if (!visible) {
+            menuForKey = null
+            editDialogFor = null
+        }
+    }
     val touchPosition = remember { mutableStateOf(Offset.Zero) }
 
     // The vertical span the rows actually occupy. A tap inside it belongs to the list even
@@ -1418,6 +1424,7 @@ fun AppListScreen(
             // index the scrub placement works from would shift by one, and the field would
             // disappear the moment you scrolled.
             SearchField(
+                listVisible = visible,
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
@@ -1444,6 +1451,7 @@ fun AppListScreen(
         }
         if (!searchEnabled) {
             TagPickerRow(
+                listVisible = visible,
                 tags = tagOptions,
                 selectedTags = selectedTags,
                 contentColor = contentColor,
@@ -1778,6 +1786,7 @@ fun AppListScreen(
         }
         if (searchEnabled && searchAtBottom) {
             SearchField(
+                listVisible = visible,
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
@@ -2398,6 +2407,7 @@ private fun launchGoogleSongSearch(context: Context): Boolean = startGoogleInten
 /** The app list's own search box, styled against the wallpaper rather than a surface. */
 @Composable
 private fun SearchField(
+    listVisible: Boolean,
     query: String,
     onQueryChange: (String) -> Unit,
     contentColor: Color,
@@ -2444,6 +2454,7 @@ private fun SearchField(
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TagMenuButton(
+                    listVisible = listVisible,
                     tags = tags,
                     selectedTags = selectedTags,
                     contentColor = contentColor,
@@ -2536,6 +2547,7 @@ private fun SearchField(
 /** Opens the tag picker from the search field, with every tag offered as a checkbox. */
 @Composable
 private fun TagMenuButton(
+    listVisible: Boolean,
     tags: List<String>,
     selectedTags: List<String>,
     contentColor: Color,
@@ -2561,6 +2573,7 @@ private fun TagMenuButton(
             )
         }
         TagPickerMenu(
+            listVisible = listVisible,
             expanded = expanded,
             onDismissRequest = { expanded = false },
             tags = tags,
@@ -2583,6 +2596,7 @@ private fun TagMenuButton(
 /** The tag picker itself. Taps leave it open so several tags can be stacked in one go. */
 @Composable
 private fun TagPickerMenu(
+    listVisible: Boolean,
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     tags: List<String>,
@@ -2602,6 +2616,14 @@ private fun TagPickerMenu(
     var showSaveDialog by remember { mutableStateOf(false) }
     var folderName by remember { mutableStateOf("") }
     var tagEditorFor by remember { mutableStateOf<String?>(null) }
+    // The closed list stays composed, so its menu and dialogs would otherwise stay up over home.
+    LaunchedEffect(listVisible) {
+        if (!listVisible) {
+            onDismissRequest()
+            showSaveDialog = false
+            tagEditorFor = null
+        }
+    }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.applist_new_tag)) },
@@ -2727,6 +2749,7 @@ private fun TagPickerMenu(
 /** Shown when search is off, so the tag picker does not depend on there being a search box. */
 @Composable
 private fun TagPickerRow(
+    listVisible: Boolean,
     tags: List<String>,
     selectedTags: List<String>,
     contentColor: Color,
@@ -2784,6 +2807,7 @@ private fun TagPickerRow(
                 }
             }
             TagPickerMenu(
+                listVisible = listVisible,
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 tags = tags,
