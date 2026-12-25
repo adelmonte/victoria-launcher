@@ -632,13 +632,13 @@ class Prefs(private val context: Context) {
     }.distinctUntilChanged()
 
     val popupShowNotifications: Flow<Boolean> =
-        data.map { it[Keys.POPUP_SHOW_NOTIFICATIONS] ?: true }.distinctUntilChanged()
+        data.map { it[Keys.POPUP_SHOW_NOTIFICATIONS] ?: false }.distinctUntilChanged()
 
     val popupShowShortcuts: Flow<Boolean> =
         data.map { it[Keys.POPUP_SHOW_SHORTCUTS] ?: true }.distinctUntilChanged()
 
     val popupShowActions: Flow<Boolean> =
-        data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: true }.distinctUntilChanged()
+        data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: false }.distinctUntilChanged()
 
     val popupShowFavorite: Flow<Boolean> =
         data.map { it[Keys.POPUP_SHOW_FAVORITE] ?: true }.distinctUntilChanged()

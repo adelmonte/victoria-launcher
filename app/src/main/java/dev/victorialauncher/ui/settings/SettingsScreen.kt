@@ -1819,9 +1819,9 @@ private fun IconAssistantRow() {
 private fun AppPopupRow() {
     val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
     val scope = rememberCoroutineScope()
-    val notifications by prefs.popupShowNotifications.collectAsState(initial = true)
+    val notifications by prefs.popupShowNotifications.collectAsState(initial = false)
     val shortcuts by prefs.popupShowShortcuts.collectAsState(initial = true)
-    val actions by prefs.popupShowActions.collectAsState(initial = true)
+    val actions by prefs.popupShowActions.collectAsState(initial = false)
     val favorite by prefs.popupShowFavorite.collectAsState(initial = true)
     val edit by prefs.popupShowEdit.collectAsState(initial = true)
     val appInfo by prefs.popupShowAppInfo.collectAsState(initial = true)
