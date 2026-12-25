@@ -18,6 +18,7 @@ import dev.victorialauncher.ui.home.HomeLayout
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import dev.victorialauncher.ui.theme.ThemePreset
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -211,6 +212,7 @@ class Prefs(private val context: Context) {
         val USAGE_BREAKER_ENABLED = booleanPreferencesKey("usage_breaker_enabled")
         val USAGE_BREAKER_LIMIT = intPreferencesKey("usage_breaker_limit_min")
         val USAGE_BREAKER_APPS = stringSetPreferencesKey("usage_breaker_apps")
+        val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
         val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
@@ -669,6 +671,10 @@ class Prefs(private val context: Context) {
     /** Package names of the apps the usage breaker watches. */
     val usageBreakerApps: Flow<Set<String>> =
         data.map { it[Keys.USAGE_BREAKER_APPS] ?: emptySet() }.distinctUntilChanged()
+
+    /** The nudges put away, each with the day it was, so they stay away until the next. */
+    val usageNudgeDismissed: Flow<Set<String>> =
+        data.map { it[Keys.USAGE_NUDGE_DISMISSED] ?: emptySet() }.distinctUntilChanged()
 
     /** Surface chosen music apps at the top of the favorites while headphones are connected. */
     val musicSuggestEnabled: Flow<Boolean> =
@@ -1768,6 +1774,13 @@ class Prefs(private val context: Context) {
 
     suspend fun toggleUsageBreakerApp(packageName: String) {
         toggleInSet(Keys.USAGE_BREAKER_APPS, packageName)
+    }
+
+    suspend fun dismissUsageNudge(packageName: String, today: LocalDate) {
+        context.dataStore.edit { pref ->
+            pref[Keys.USAGE_NUDGE_DISMISSED] =
+                withDismissal(pref[Keys.USAGE_NUDGE_DISMISSED] ?: emptySet(), packageName, today)
+        }
     }
 
     suspend fun setMusicSuggestEnabled(v: Boolean) {

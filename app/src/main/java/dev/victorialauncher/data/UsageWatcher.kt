@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import java.time.LocalDate
 import java.util.Calendar
 
 /**
@@ -90,6 +91,14 @@ object UsageWatcher {
         context.packageManager.getApplicationLabel(info).toString()
     }.getOrDefault(packageName)
 }
+
+/** [dismissals] with [packageName]'s nudge put away for [today], and earlier days' dropped. */
+internal fun withDismissal(dismissals: Set<String>, packageName: String, today: LocalDate): Set<String> =
+    dismissals.filterTo(HashSet()) { it.endsWith("|$today") } + "$packageName|$today"
+
+/** Whether [packageName]'s nudge has been put away for [today]. */
+internal fun isDismissed(dismissals: Set<String>, packageName: String, today: LocalDate): Boolean =
+    "$packageName|$today" in dismissals
 
 /** The fields of a [UsageEvents.Event] that foreground time is worked out from. */
 internal data class UsageEvent(val time: Long, val packageName: String, val activity: String, val type: Int)

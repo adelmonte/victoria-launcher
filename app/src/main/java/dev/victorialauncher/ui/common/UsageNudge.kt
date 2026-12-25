@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,8 +30,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.UsageWatcher
+import dev.victorialauncher.data.isDismissed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -49,8 +52,9 @@ fun UsageNudge(app: VictoriaApp, modifier: Modifier = Modifier) {
     val limit by app.prefs.usageBreakerLimit.collectAsState(initial = 30)
     val tracked by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
     var over by remember { mutableStateOf<Map<String, Pair<String, Int>>>(emptyMap()) }
-    // Each dismissal with its date, since it only speaks for the day it was made on.
-    var dismissed by remember { mutableStateOf(emptyMap<String, LocalDate>()) }
+    // Stored, as the activity is recreated and the process dies well within a day. Null until read.
+    val dismissed by app.prefs.usageNudgeDismissed.collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
     var today by remember { mutableStateOf(LocalDate.now()) }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(enabled, limit, tracked, lifecycleOwner) {
@@ -72,7 +76,8 @@ fun UsageNudge(app: VictoriaApp, modifier: Modifier = Modifier) {
             }
         }
     }
-    val shown = over.filterKeys { dismissed[it] != today }
+    val putAway = dismissed ?: return
+    val shown = over.filterKeys { !isDismissed(putAway, it, today) }
     if (shown.isEmpty()) return
     Card(
         modifier = modifier
@@ -90,7 +95,7 @@ fun UsageNudge(app: VictoriaApp, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { dismissed = dismissed + (pkg to today) }) {
+                    TextButton(onClick = { scope.launch { app.prefs.dismissUsageNudge(pkg, today) } }) {
                         Text(stringResource(R.string.usage_breaker_dismiss))
                     }
                 }
