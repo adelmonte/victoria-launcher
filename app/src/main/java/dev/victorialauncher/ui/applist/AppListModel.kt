@@ -591,6 +591,22 @@ fun searchRank(name: String, packageName: String, term: String): Int = when {
 }
 
 /**
+ * Whether an app row's long-press menu has anything in it. The flags are the items that can be
+ * switched off; a row that is not an app always has its own.
+ */
+internal fun hasAppMenuItems(
+    kind: EntryKind,
+    favorite: Boolean,
+    edit: Boolean,
+    appInfo: Boolean,
+    moveToFolder: Boolean,
+    hide: Boolean,
+    removeFromFolder: Boolean,
+): Boolean =
+    kind == EntryKind.SHORTCUT || kind == EntryKind.PRIVATE_SPACE ||
+        favorite || edit || (appInfo && kind == EntryKind.APP) || moveToFolder || hide || removeFromFolder
+
+/**
  * [searchRank] over everything an app is found by. Its tags and their aliases, [tagNames], come
  * after every hit on the app itself: a tag shared by several apps must not put one of them
  * ahead of the app whose name is being typed.

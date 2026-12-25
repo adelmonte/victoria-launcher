@@ -2154,7 +2154,17 @@ private fun AppRow(
 
         AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
 
-        DropdownMenu(expanded = menuExpanded, onDismissRequest = onDismissMenu, offset = menuOffset) {
+        // With every switch off there is nothing to list, and an empty card would still open.
+        val hasItems = hasAppMenuItems(
+            app.kind,
+            favorite = favoritesEditable && popupConfig.popupShowFavorite,
+            edit = popupConfig.popupShowEdit,
+            appInfo = popupConfig.popupShowAppInfo,
+            moveToFolder = popupConfig.popupShowMoveFolder,
+            hide = popupConfig.popupShowHide,
+            removeFromFolder = onRemoveFromFolder != null,
+        )
+        DropdownMenu(expanded = menuExpanded && hasItems, onDismissRequest = onDismissMenu, offset = menuOffset) {
             // Not offered while the favorites keep themselves. Starring an app wrote to a list
             // nothing was drawing, so the app never appeared and there was nothing on screen to
             // say why — which is what #77 reported as favorites being broken.
