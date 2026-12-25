@@ -1200,6 +1200,12 @@ fun HomeRoute(
                 textShadow = settings.textShadow,
                 textShadowStrength = settings.textShadowStrength,
                 edgeZoneWidthDp = settings.edgeZoneWidthDp + insetLiveDp,
+                // A full-height zone on the right runs across the search field.
+                searchTrailingInset = if (settings.edgeZoneBandOnly || settings.edgeSide == EdgeSide.LEFT) {
+                    0.dp
+                } else {
+                    (settings.edgeZoneWidthDp + insetRightDp).dp
+                },
                 // Offered only where something can take it, or the row is a dead end.
                 webSearchFallback = settings.webSearchFallback && webSearchAvailable,
                 onWebSearch = { term ->

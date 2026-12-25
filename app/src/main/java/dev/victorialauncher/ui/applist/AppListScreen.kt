@@ -335,6 +335,8 @@ fun AppListScreen(
     markWorkApps: Boolean,
     /** Width of the live edge zone, which rows have to clear whether or not letters show. */
     edgeZoneWidthDp: Int,
+    /** How far the search field's buttons stand off the right edge to stay clear of its zone. */
+    searchTrailingInset: Dp = 0.dp,
     /** Whether the launcher's own text carries a shadow for legibility. */
     textShadow: Boolean,
     /** How strong that shadow is. */
@@ -1426,6 +1428,7 @@ fun AppListScreen(
             // disappear the moment you scrolled.
             SearchField(
                 listVisible = visible,
+                trailingInset = searchTrailingInset,
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
@@ -1788,6 +1791,7 @@ fun AppListScreen(
         if (searchEnabled && searchAtBottom) {
             SearchField(
                 listVisible = visible,
+                trailingInset = searchTrailingInset,
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
@@ -2419,6 +2423,7 @@ private fun launchGoogleSongSearch(context: Context): Boolean = startGoogleInten
 @Composable
 private fun SearchField(
     listVisible: Boolean,
+    trailingInset: Dp,
     query: String,
     onQueryChange: (String) -> Unit,
     contentColor: Color,
@@ -2463,7 +2468,12 @@ private fun SearchField(
             Icon(Icons.Filled.Search, contentDescription = null, tint = contentColor.copy(alpha = 0.7f))
         },
         trailingIcon = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The edge zone lies over the list while the query is empty, and would take a tap
+            // meant for one of these. Typing removes the zone, and the room goes to the text.
+            Row(
+                modifier = Modifier.padding(end = if (query.isEmpty()) trailingInset else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 TagMenuButton(
                     listVisible = listVisible,
                     tags = tags,
