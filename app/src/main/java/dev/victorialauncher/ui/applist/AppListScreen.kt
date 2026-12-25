@@ -245,6 +245,7 @@ private const val COMMIT_FRACTION = 0.4f
 data class SearchFeatures(
     val tags: Boolean,
     val tagSuggestions: Boolean,
+    val voiceSongButtons: Boolean,
 )
 
 /** How long typing has to stop before a typed tag name is applied. */
@@ -2507,31 +2508,33 @@ private fun SearchField(
                         onSetTagApps = onSetTagApps,
                     )
                 }
-                IconButton(onClick = {
-                    if (launchGoogleVoiceSearch(context)) {
-                        onDismiss()
-                    } else if (!onSpeechRecognizer()) {
-                        Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                if (searchFeatures.voiceSongButtons) {
+                    IconButton(onClick = {
+                        if (launchGoogleVoiceSearch(context)) {
+                            onDismiss()
+                        } else if (!onSpeechRecognizer()) {
+                            Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Icon(
+                            Icons.Filled.Mic,
+                            contentDescription = stringResource(R.string.applist_voice_search),
+                            tint = contentColor.copy(alpha = 0.7f),
+                        )
                     }
-                }) {
-                    Icon(
-                        Icons.Filled.Mic,
-                        contentDescription = stringResource(R.string.applist_voice_search),
-                        tint = contentColor.copy(alpha = 0.7f),
-                    )
-                }
-                IconButton(onClick = {
-                    if (launchGoogleSongSearch(context)) {
-                        onDismiss()
-                    } else {
-                        Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                    IconButton(onClick = {
+                        if (launchGoogleSongSearch(context)) {
+                            onDismiss()
+                        } else {
+                            Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Icon(
+                            Icons.Filled.MusicNote,
+                            contentDescription = stringResource(R.string.applist_song_search),
+                            tint = contentColor.copy(alpha = 0.7f),
+                        )
                     }
-                }) {
-                    Icon(
-                        Icons.Filled.MusicNote,
-                        contentDescription = stringResource(R.string.applist_song_search),
-                        tint = contentColor.copy(alpha = 0.7f),
-                    )
                 }
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }) {

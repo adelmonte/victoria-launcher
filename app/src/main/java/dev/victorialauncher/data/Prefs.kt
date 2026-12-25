@@ -316,6 +316,7 @@ class Prefs(private val context: Context) {
         val WEB_SEARCH_FALLBACK = booleanPreferencesKey("web_search_fallback")
         val SWIPE_UP_OPENS_SEARCH = booleanPreferencesKey("swipe_up_opens_search")
         val SEARCH_BOX_ONLY = booleanPreferencesKey("search_box_only")
+        val VOICE_SONG_BUTTONS = booleanPreferencesKey("voice_song_buttons")
         val HOLD_SCROLL_SPEED = intPreferencesKey("hold_scroll_speed")
         val ALIGNMENT = stringPreferencesKey("alignment")
         val APPLIST_ALIGNMENT = stringPreferencesKey("applist_alignment")
@@ -2203,6 +2204,14 @@ class Prefs(private val context: Context) {
 
     suspend fun setSearchBoxOnly(v: Boolean) {
         context.dataStore.edit { it[Keys.SEARCH_BOX_ONLY] = v }
+    }
+
+    /** Buttons in the search box that hand over to Google's voice or song search. */
+    val voiceSongButtons: Flow<Boolean> =
+        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: false }.distinctUntilChanged()
+
+    suspend fun setVoiceSongButtons(v: Boolean) {
+        context.dataStore.edit { it[Keys.VOICE_SONG_BUTTONS] = v }
     }
 
     suspend fun setSwipeUpOpensSearch(v: Boolean) {

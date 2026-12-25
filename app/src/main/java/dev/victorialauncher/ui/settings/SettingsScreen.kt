@@ -340,6 +340,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
     val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = false)
     val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
     val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
     val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
@@ -663,6 +664,17 @@ fun SettingsScreen(
             visible = appListSearch,
         ) {
             SwitchRow(stringResource(R.string.settings_search_bar_bottom), appListSearchBottom, onSetAppListSearchBottom)
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_voice_song), "search microphone google music speech",
+            visible = appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_voice_song),
+                detail = stringResource(R.string.settings_voice_song_detail),
+                checked = voiceSongButtons,
+                onCheckedChange = { scope.launch { app.prefs.setVoiceSongButtons(it) } },
+            )
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_search_hidden), "search hidden",

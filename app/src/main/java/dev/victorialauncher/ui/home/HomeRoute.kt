@@ -233,6 +233,7 @@ fun HomeRoute(
     val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
     val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
     val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = false)
     // Nothing downstream sees a tag while they are off; the stored ones are left alone.
     val searchTags = if (tagsEnabled) storedTags else emptyMap()
     // The names that get rows in the A-Z list.
@@ -1165,7 +1166,11 @@ fun HomeRoute(
                 onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
                 searchNicknames = searchNicknames,
                 onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
-                searchFeatures = SearchFeatures(tags = tagsEnabled, tagSuggestions = tagSuggestionsEnabled),
+                searchFeatures = SearchFeatures(
+                    tags = tagsEnabled,
+                    tagSuggestions = tagSuggestionsEnabled,
+                    voiceSongButtons = voiceSongButtons,
+                ),
                 searchTags = searchTags,
                 tagAliases = tagAliases,
                 onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
