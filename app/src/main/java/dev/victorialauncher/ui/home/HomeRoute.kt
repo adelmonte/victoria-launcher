@@ -1222,6 +1222,7 @@ fun HomeRoute(
                 enterPullPx = openDistancePx - openAnim.value,
                 query = appListQuery,
                 onQueryChange = { appListQuery = it },
+                onAwaitSpeech = { keepListThroughPause = true },
                 alignment = settings.appListAlignment,
                 iconSide = settings.iconSide,
             )

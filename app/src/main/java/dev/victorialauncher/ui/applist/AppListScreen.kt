@@ -2,6 +2,8 @@
 package dev.victorialauncher.ui.applist
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -343,9 +345,18 @@ fun AppListScreen(
     sectionTopPercent: Int,
     query: String,
     onQueryChange: (String) -> Unit,
+    /** Called as the speech recognizer is put in front, which must not close the list. */
+    onAwaitSpeech: () -> Unit,
     alignment: HomeAlignment,
     iconSide: IconSide,
 ) {
+    val context = LocalContext.current
+    val speechRecognizer = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            ?.let(onQueryChange)
+    }
     // Appended at the point of showing rather than stored in the label, so a rename still
     // wins and turning this off needs no re-reading of every app.
     val workSuffix = stringResource(R.string.app_work_suffix)
@@ -1377,6 +1388,12 @@ fun AppListScreen(
                 )
                 .imePadding()
         ) {
+        val onSpeechRecognizer: () -> Boolean = {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.applist_search))
+            runCatching { speechRecognizer.launch(intent) }.isSuccess.also { if (it) onAwaitSpeech() }
+        }
         val onSearchGo: () -> Unit = {
             val first = displayModel.rows.filterIsInstance<AppListRow.Entry>().firstOrNull()
             val tags = tagsToOffer(matchingTags, anyAppMatches = first != null)
@@ -1398,6 +1415,7 @@ fun AppListScreen(
                 contentColor = contentColor,
                 onGo = onSearchGo,
                 onDismiss = onDismiss,
+                onSpeechRecognizer = onSpeechRecognizer,
                 tags = tagOptions,
                 selectedTags = selectedTags,
                 onToggleTag = toggleTag,
@@ -1757,6 +1775,7 @@ fun AppListScreen(
                 contentColor = contentColor,
                 onGo = onSearchGo,
                 onDismiss = onDismiss,
+                onSpeechRecognizer = onSpeechRecognizer,
                 atBottom = true,
                 tags = tagOptions,
                 selectedTags = selectedTags,
@@ -2356,9 +2375,6 @@ private fun launchGoogleVoiceSearch(context: Context): Boolean = startGoogleInte
     listOf(
         Intent().setClassName(GOOGLE_APP_PACKAGE, "$GOOGLE_APP_PACKAGE.VoiceSearchActivity"),
         Intent("$GOOGLE_APP_PACKAGE.VOICE_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
-        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.applist_search)),
     ),
 )
 
@@ -2379,6 +2395,8 @@ private fun SearchField(
     contentColor: Color,
     onGo: () -> Unit,
     onDismiss: () -> Unit,
+    /** The system's recognizer, for a phone without the Google app; false when there is none. */
+    onSpeechRecognizer: () -> Boolean,
     tags: List<String> = emptyList(),
     selectedTags: List<String> = emptyList(),
     onToggleTag: (String) -> Unit = {},
@@ -2436,7 +2454,7 @@ private fun SearchField(
                 IconButton(onClick = {
                     if (launchGoogleVoiceSearch(context)) {
                         onDismiss()
-                    } else {
+                    } else if (!onSpeechRecognizer()) {
                         Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
                     }
                 }) {
