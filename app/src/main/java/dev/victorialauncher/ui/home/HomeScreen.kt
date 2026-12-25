@@ -1464,29 +1464,34 @@ fun HomeScreen(
                     }
                     .padding(8.dp),
             ) {
-                if (cornerButtonIsSearch) {
-                    Icon(
-                        Icons.Filled.Search,
-                        contentDescription = stringResource(R.string.applist_search),
-                        tint = contentColor,
-                        modifier = Modifier.size(iconSizeDp.dp),
-                    )
-                } else if (cornerButtonIsAssistant) {
-                    Icon(
-                        Icons.Filled.Mic,
-                        contentDescription = stringResource(R.string.settings_corner_assistant),
-                        tint = contentColor,
-                        modifier = Modifier.size(iconSizeDp.dp),
-                    )
-                } else if (cornerButtonFolder != null) {
-                    FolderIcon(
-                        cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
-                        iconSizeDp,
-                        contentColor,
-                        cornerButtonFolder.icon,
-                    )
-                } else {
-                    cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
+                // Drawn whatever the icon settings say: the icon is all there is to this button,
+                // and without it an invisible target is left behind.
+                val iconConfig = remember(baseIconConfig) { baseIconConfig.copy(showIcons = true) }
+                CompositionLocalProvider(LocalIconConfig provides iconConfig) {
+                    if (cornerButtonIsSearch) {
+                        Icon(
+                            Icons.Filled.Search,
+                            contentDescription = stringResource(R.string.applist_search),
+                            tint = contentColor,
+                            modifier = Modifier.size(iconSizeDp.dp),
+                        )
+                    } else if (cornerButtonIsAssistant) {
+                        Icon(
+                            Icons.Filled.Mic,
+                            contentDescription = stringResource(R.string.settings_corner_assistant),
+                            tint = contentColor,
+                            modifier = Modifier.size(iconSizeDp.dp),
+                        )
+                    } else if (cornerButtonFolder != null) {
+                        FolderIcon(
+                            cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
+                            iconSizeDp,
+                            contentColor,
+                            cornerButtonFolder.icon,
+                        )
+                    } else {
+                        cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
+                    }
                 }
                 if (cornerButtonFolder != null) {
                     DropdownMenu(
