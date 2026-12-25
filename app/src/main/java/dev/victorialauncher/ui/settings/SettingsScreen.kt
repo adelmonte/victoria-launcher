@@ -459,6 +459,9 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_usage_breaker), "usage limit screen time distracting breaker") {
             UsageBreakerSection()
         },
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_focus_hours), "focus hours distracting block schedule time wifi wi-fi") {
+            FocusHoursSection()
+        },
         SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_music_suggest), "music headphones bluetooth wired audio suggest") {
             MusicSuggestSection()
         },
@@ -1547,9 +1550,7 @@ private fun UsageBreakerSection() {
     val app = context.applicationContext as VictoriaApp
     val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_ENABLED)
     val limit by app.prefs.usageBreakerLimit.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_LIMIT_MIN)
-    val watched by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
     val scope = rememberCoroutineScope()
-    var picking by remember { mutableStateOf(false) }
     Column {
         SwitchRowWithDetail(
             stringResource(R.string.settings_usage_breaker),
@@ -1569,24 +1570,34 @@ private fun UsageBreakerSection() {
                 valueLabel = "$limit min",
                 onValueChange = { scope.launch { app.prefs.setUsageBreakerLimit(it.toInt()) } },
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { picking = true }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.settings_usage_apps) + " (${watched.size})",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    stringResource(R.string.settings_usage_choose),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            DistractingAppsRow()
         }
+    }
+}
+
+/** The apps the usage breaker watches and focus hours hold back, one list chosen once. */
+@Composable
+internal fun DistractingAppsRow() {
+    val app = LocalContext.current.applicationContext as VictoriaApp
+    val watched by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { picking = true }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.settings_usage_apps) + " (${watched.size})",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            stringResource(R.string.settings_usage_choose),
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
     if (picking) {
         CheckableAppPicker(
@@ -2156,7 +2167,7 @@ private fun ExternalSwitchesRow(onCopy: (String) -> Unit) {
 }
 
 @Composable
-private fun SwitchRowWithDetail(
+internal fun SwitchRowWithDetail(
     label: String,
     detail: String,
     checked: Boolean,

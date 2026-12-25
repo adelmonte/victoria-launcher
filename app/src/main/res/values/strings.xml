@@ -160,6 +160,15 @@
     <string name="settings_usage_loading">Loading apps…</string>
     <string name="usage_breaker_nudge">You\'ve used %1$s for %2$d min today (limit %3$d min).</string>
     <string name="usage_breaker_dismiss">OK</string>
+    <string name="settings_focus_hours" tools:ignore="MissingTranslation">Focus hours</string>
+    <string name="settings_focus_hours_detail" tools:ignore="MissingTranslation">At set times or on set Wi-Fi, hold back the distracting apps (the same list as Usage breaker)</string>
+    <string name="settings_focus_add_time" tools:ignore="MissingTranslation">Add time</string>
+    <string name="settings_focus_edit" tools:ignore="MissingTranslation">Edit</string>
+    <string name="settings_focus_from" tools:ignore="MissingTranslation">From</string>
+    <string name="settings_focus_to" tools:ignore="MissingTranslation">To</string>
+    <string name="settings_focus_remove_time" tools:ignore="MissingTranslation">Remove this time</string>
+    <string name="focus_ask" tools:ignore="MissingTranslation">Focus hours are on — open anyway?</string>
+    <string name="focus_open" tools:ignore="MissingTranslation">Open</string>
     <string name="settings_music_suggest">Music suggestions</string>
     <string name="settings_music_suggest_detail">Show chosen music apps at the top of favorites while headphones are connected</string>
     <string name="settings_music_apps">Music apps</string>

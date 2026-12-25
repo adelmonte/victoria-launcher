@@ -113,6 +113,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -264,6 +265,9 @@ private const val EDGE_STRETCH_DAMPING = 0.55f
 private const val AUTO_SCROLL_ZONE_DP = 72f
 private const val AUTO_SCROLL_MAX_DP_PER_S = 900f
 
+/** How faint a row is while focus hours hold its app back. */
+private const val HELD_APP_ALPHA = 0.4f
+
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun AppListScreen(
@@ -276,6 +280,8 @@ fun AppListScreen(
     viewportHeightPx: Int,
     visible: Boolean,
     favoriteKeys: Set<String>,
+    /** Apps focus hours hold back, drawn faint; [onLaunch] is what asks before opening one. */
+    heldPackages: Set<String> = emptySet(),
     onLaunch: (AppInfo) -> Unit,
     onSetFavorite: (AppInfo, Boolean) -> Unit,
     onSetName: (AppInfo, String?) -> Unit,
@@ -1718,7 +1724,7 @@ fun AppListScreen(
                         Modifier.padding(
                             start = if (row.inFolder && alignment == HomeAlignment.LEFT) FOLDER_INDENT else 0.dp,
                             end = if (row.inFolder && alignment == HomeAlignment.RIGHT) FOLDER_INDENT else 0.dp,
-                        )
+                        ).alpha(if (row.app.packageName in heldPackages) HELD_APP_ALPHA else 1f)
                     ) { AppRow(
                         shortcutSwipe = shortcutSwipe,
                         favoritesEditable = favoritesEditable,

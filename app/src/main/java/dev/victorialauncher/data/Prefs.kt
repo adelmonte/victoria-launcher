@@ -221,6 +221,9 @@ class Prefs(private val context: Context) {
         val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
         val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
+        val FOCUS_HOURS = booleanPreferencesKey("focus_hours_enabled")
+        val FOCUS_WINDOWS = stringPreferencesKey("focus_hours_windows")
+        val FOCUS_WIFI = stringPreferencesKey("focus_hours_wifi")
         val LIMIT_WIDGETS = booleanPreferencesKey("limit_widgets")
         val FOLDER_SWIPE_MENU = booleanPreferencesKey("folder_swipe_menu")
         val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
@@ -714,6 +717,16 @@ class Prefs(private val context: Context) {
     /** The nudges put away, each with the day it was, so they stay away until the next. */
     val usageNudgeDismissed: Flow<Set<String>> =
         data.map { it[Keys.USAGE_NUDGE_DISMISSED] ?: emptySet() }.distinctUntilChanged()
+
+    /** Hold the distracting apps back at chosen times or on chosen Wi-Fi networks. */
+    val focusHours: Flow<Boolean> =
+        data.map { it[Keys.FOCUS_HOURS] ?: FeatureDefaults.FOCUS_HOURS }.distinctUntilChanged()
+
+    val focusWindows: Flow<List<FocusWindow>> =
+        data.map { FocusWindow.parseAll(it[Keys.FOCUS_WINDOWS]) }.distinctUntilChanged()
+
+    val focusWifi: Flow<List<ContextRule.Wifi>> =
+        data.map { ContextRule.parseAll(it[Keys.FOCUS_WIFI]).filterIsInstance<ContextRule.Wifi>() }.distinctUntilChanged()
 
     /** Surface chosen music apps at the top of the favorites while headphones are connected. */
     val musicSuggestEnabled: Flow<Boolean> =
@@ -1888,6 +1901,18 @@ class Prefs(private val context: Context) {
 
     suspend fun setUsageBreakerLimit(minutes: Int) {
         context.dataStore.edit { it[Keys.USAGE_BREAKER_LIMIT] = minutes.coerceIn(1, 1440) }
+    }
+
+    suspend fun setFocusHours(v: Boolean) {
+        context.dataStore.edit { it[Keys.FOCUS_HOURS] = v }
+    }
+
+    suspend fun setFocusWindows(windows: List<FocusWindow>) {
+        context.dataStore.edit { it[Keys.FOCUS_WINDOWS] = FocusWindow.encodeAll(windows) }
+    }
+
+    suspend fun setFocusWifi(networks: List<ContextRule.Wifi>) {
+        context.dataStore.edit { it[Keys.FOCUS_WIFI] = ContextRule.encodeAll(networks) }
     }
 
     suspend fun toggleUsageBreakerApp(packageName: String) {

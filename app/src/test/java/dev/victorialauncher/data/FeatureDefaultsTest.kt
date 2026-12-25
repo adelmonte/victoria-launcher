@@ -27,6 +27,7 @@ class FeatureDefaultsTest {
         assertFalse(FeatureDefaults.MUSIC_SUGGEST_ENABLED)
         assertFalse(FeatureDefaults.USAGE_BREAKER_ENABLED)
         assertFalse(FeatureDefaults.CLOCK_GLANCE_LINE)
+        assertFalse(FeatureDefaults.FOCUS_HOURS)
     }
 
     @Test

@@ -344,6 +344,9 @@ fun HomeRoute(
     val searchModel = hiddenSearchModel ?: listModel
 
     var appListVisible by remember { mutableStateOf(false) }
+    val focusHeld by rememberFocusHeld(app)
+    // The launch waiting on a yes, for an app focus hours hold back.
+    var focusAsk by remember { mutableStateOf<(() -> Unit)?>(null) }
     // The apps with a row of their own on the home screen, which recent apps leave out.
     var homeRowKeys by remember { mutableStateOf(emptySet<String>()) }
     var cornerButtonBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -546,6 +549,7 @@ fun HomeRoute(
         snapHome = snap
         appListVisible = false
         scrub.cancel()
+        focusAsk = null
     }
 
     // Closing the overlay the moment an app is launched puts the home screen on screen for
@@ -566,7 +570,7 @@ fun HomeRoute(
     // The one place a row press is turned into something happening. Every row in the launcher
     // arrives here, so a row that is not an app is recognised once, here, rather than in each
     // of the four places a press is wired up.
-    fun launchEntry(entry: AppInfo): Boolean = when (entry.kind) {
+    fun launchNow(entry: AppInfo): Boolean = when (entry.kind) {
         // Handed off rather than done here: locking or unlocking is several binder calls and
         // possibly the system's own authentication screen, which is not a press's work to do
         // on the main thread. True because the press was acted on — there is simply nothing
@@ -576,6 +580,12 @@ fun HomeRoute(
             true
         }
         else -> app.appRepository.launch(entry)
+    }
+
+    /** [launchNow], asking first for an app focus hours hold back. [after] hears if it acted. */
+    fun launchEntry(entry: AppInfo, after: (Boolean) -> Unit = {}) {
+        val launch = { after(launchNow(entry)) }
+        if (entry.packageName in focusHeld) focusAsk = launch else launch()
     }
 
     /** Swipe up's and swipe down's choices besides their usual jobs (#194, #225). */
@@ -822,17 +832,23 @@ fun HomeRoute(
             val homeIconConfig = remember(iconConfig, homeIconOverrides) {
                 if (homeIconOverrides.isEmpty()) iconConfig else iconConfig.copy(overrides = iconConfig.overrides + homeIconOverrides)
             }
-            val shownFavorites = if (homeEditMode || contextRules.isEmpty()) {
+            // Held apps leave the home screen and its folders; edit layout still shows them.
+            val homeHeld = if (homeEditMode) emptySet() else focusHeld
+            val homeApps = remember(appsByKey, homeHeld) {
+                if (homeHeld.isEmpty()) appsByKey else appsByKey.filterValues { it.packageName !in homeHeld }
+            }
+            val ruledFavorites = if (homeEditMode || contextRules.isEmpty()) {
                 favorites
             } else {
                 // Switches left on stop counting the moment other apps are no longer allowed to flip them.
                 val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
                 favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
             }
+            val shownFavorites = ruledFavorites.filterNot { it is FavoriteEntry.App && it.app.packageName in homeHeld }
             val suggested = surfaceMusicApps(
                 favorites = shownFavorites,
                 musicKeys = musicAppKeys,
-                appsByKey = appsByKey,
+                appsByKey = homeApps,
                 active = musicActive && !homeEditMode,
                 enabled = musicSuggestEnabled,
             )
@@ -936,7 +952,7 @@ fun HomeRoute(
                     onRemoveFromFolder = { folder, appInfo ->
                         scope.launch { app.prefs.removeAppFromFolder(folder.id, appInfo.key) }
                     },
-                    appsByKey = appsByKey,
+                    appsByKey = homeApps,
                     foldersById = folders.associateBy { it.id },
                     onMoveFolder = { folderMoveFor = it },
                     onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
@@ -1161,11 +1177,12 @@ fun HomeRoute(
                             keepListThroughPause = false
                         }
                     }
-                    val acted = launchEntry(appInfo)
-                    when {
-                        stay -> Unit
-                        acted && appInfo.kind == EntryKind.APP -> closeAfterLaunch()
-                        else -> closeAppList()
+                    launchEntry(appInfo) { acted ->
+                        when {
+                            stay -> Unit
+                            acted && appInfo.kind == EntryKind.APP -> closeAfterLaunch()
+                            else -> closeAppList()
+                        }
                     }
                 },
                 onSetFavorite = { appInfo, add ->
@@ -1205,6 +1222,7 @@ fun HomeRoute(
                 onUnpinShortcut = { appInfo -> closeAppList(); app.appRepository.unpin(appInfo) },
                 onHideApp = { appInfo, hide -> scope.launch { app.prefs.setHidden(appInfo.key, hide) } },
                 hiddenApps = hiddenApps,
+                heldPackages = focusHeld,
                 onMoveToFolder = { appInfo -> closeAppList(); folderPickerFrom = null; folderPickerFor = appInfo },
                 onMoveFolderApp = { folder, appInfo ->
                     closeAppList(); folderPickerFrom = folder.id.takeIf { folder.tag == null }; folderPickerFor = appInfo
@@ -1326,6 +1344,13 @@ fun HomeRoute(
                     scope.launch { app.prefs.setContextRules(entry.token, rules) }
                 },
                 onDismiss = { contextRuleFor = null },
+            )
+        }
+
+        focusAsk?.let { launch ->
+            FocusAskDialog(
+                onOpen = { focusAsk = null; launch() },
+                onDismiss = { focusAsk = null },
             )
         }
 
