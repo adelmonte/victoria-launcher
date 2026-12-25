@@ -482,17 +482,15 @@ fun AppListScreen(
             else -> {
                 val terms = term.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
                 val realTags = realTagKeys(searchTags.values)
+                fun tagNamesOf(app: AppInfo): List<String> =
+                    parseSearchTags(searchTags[app.key]).flatMap { tagSearchNames(it, tagAliases) }
                 val filtered = searchModel.filtered { app ->
                     val visible = queryActive || app.key !in hiddenApps
                     val tagsOk = searchTagsMatch(searchTags[app.key], selectedTags, tagAliases, realTags)
                     val queryOk = !queryActive || run {
-                        val tagHit = searchTags[app.key]?.let { tags ->
-                            val names = parseSearchTags(tags)
-                                .flatMap { tagSearchNames(it, tagAliases) }
-                                .joinToString(" ")
-                            names.contains(term, ignoreCase = true) ||
-                                (terms.size > 1 && terms.all { names.contains(it, ignoreCase = true) })
-                        } == true
+                        val names = tagNamesOf(app).joinToString(" ")
+                        val tagHit = names.contains(term, ignoreCase = true) ||
+                            (terms.size > 1 && terms.all { names.contains(it, ignoreCase = true) })
                         appMatchesQuery(
                             displayName(app), app.componentName.packageName, searchNicknames[app.key], term,
                         ) || tagHit
@@ -501,9 +499,9 @@ fun AppListScreen(
                 }
                 if (queryActive) {
                     filtered.rankedBy {
-                        val byNickname = searchNicknames[it.key]?.let { nick -> searchRank(nick, "", term) } ?: 4
-                        val byTag = searchTags[it.key]?.let { tags -> searchRank(tags, "", term) } ?: 4
-                        minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname, byTag)
+                        appSearchRank(
+                            displayName(it), it.componentName.packageName, searchNicknames[it.key], tagNamesOf(it), term,
+                        )
                     }
                 } else {
                     filtered

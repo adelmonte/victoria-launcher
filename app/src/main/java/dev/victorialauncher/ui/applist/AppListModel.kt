@@ -591,6 +591,24 @@ fun searchRank(name: String, packageName: String, term: String): Int = when {
 }
 
 /**
+ * [searchRank] over everything an app is found by. Its tags and their aliases, [tagNames], come
+ * after every hit on the app itself: a tag shared by several apps must not put one of them
+ * ahead of the app whose name is being typed.
+ */
+internal fun appSearchRank(
+    name: String,
+    packageName: String,
+    nickname: String?,
+    tagNames: List<String>,
+    term: String,
+): Int {
+    val noMatch = searchRank("", "", term)
+    val own = minOf(searchRank(name, packageName, term), nickname?.let { searchRank(it, "", term) } ?: noMatch)
+    if (own < noMatch) return own
+    return noMatch + (tagNames.minOfOrNull { searchRank(it, "", term) } ?: noMatch)
+}
+
+/**
  * The same list reordered by [rank], keeping the order it already had within each band and
  * rebuilding the letter index, which is row positions and cannot survive a reorder.
  */

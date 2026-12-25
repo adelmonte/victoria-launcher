@@ -64,4 +64,22 @@ class TagSearchTest {
             withoutRemovedTags(listOf("Work", "Old", "Missing"), setOf("work", "old"), setOf("work")),
         )
     }
+
+    @Test
+    fun `a tag hit ranks below any hit on the app itself`() {
+        val byName = appSearchRank("SoundCloud", "com.soundcloud.android", null, emptyList(), "so")
+        val byPackage = appSearchRank("Player", "com.sonos.app", null, emptyList(), "so")
+        val byTag = appSearchRank("Facebook", "com.facebook.katana", null, listOf("Social"), "so")
+        assertTrue(byName < byPackage)
+        assertTrue(byPackage < byTag)
+        assertTrue(byTag < appSearchRank("Maps", "com.example.maps", null, emptyList(), "so"))
+    }
+
+    @Test
+    fun `each tag name is ranked on its own`() {
+        assertEquals(
+            appSearchRank("Facebook", "com.facebook.katana", null, listOf("Social"), "so"),
+            appSearchRank("Facebook", "com.facebook.katana", null, listOf("Friends", "Social"), "so"),
+        )
+    }
 }
