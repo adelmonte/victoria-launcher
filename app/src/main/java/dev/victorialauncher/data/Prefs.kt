@@ -1271,7 +1271,12 @@ class Prefs(private val context: Context) {
             if (componentKey in nicknames) pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames - componentKey)
 
             val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
-            if (componentKey in tags) pref[Keys.SEARCH_TAGS] = mapToJson(tags - componentKey)
+            if (componentKey in tags) {
+                val remaining = tags - componentKey
+                pref[Keys.SEARCH_TAGS] = mapToJson(remaining)
+                // Or the aliases of a tag that went with it would come back with a new one.
+                writeTagAliases(pref, tagAliasesFromPref(pref), remaining.values)
+            }
 
             val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             if (componentKey in rules) pref[Keys.CONTEXT_RULES] = mapToJson(rules - componentKey)
