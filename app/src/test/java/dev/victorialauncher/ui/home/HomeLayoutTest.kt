@@ -54,4 +54,16 @@ class HomeLayoutTest {
         assertEquals(listOf(7), HomeLayout.loneIds(detached))
         assertEquals(layout, HomeLayout.attach(detached, 7))
     }
+
+    @Test
+    fun `suggested rows sit above the favorites without moving anything among them`() {
+        val layout = listOf("widgets" to 0, "nowplaying" to 1)
+        val shown = setOf("widgets", "nowplaying")
+        val rows = HomeLayout.interleave(listOf("a", "b"), layout, suggested = listOf("s", "t")) { token ->
+            token.takeIf { it in shown }
+        }
+        assertEquals(listOf("widgets", "s", "t", "a", "nowplaying", "b"), rows)
+        val none = HomeLayout.interleave(emptyList(), layout, suggested = listOf("s")) { it }
+        assertEquals(listOf("widgets", "nowplaying", "s"), none)
+    }
 }

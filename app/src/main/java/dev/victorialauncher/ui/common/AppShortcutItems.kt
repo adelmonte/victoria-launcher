@@ -219,13 +219,14 @@ private fun AppNotificationItems(
 ) {
     val context = LocalContext.current
     val previews by NotificationCountBus.previews.collectAsState()
-    val lines = previews[app.packageName].orEmpty().take(MAX_NOTIFICATION_LINES)
+    val all = previews[app.packageName].orEmpty()
+    val lines = all.take(MAX_NOTIFICATION_LINES)
     if (lines.isEmpty()) return
     if (showDigest && lines.size > 1) {
         DropdownMenuItem(
             text = {
                 Text(
-                    pluralStringResource(R.plurals.notification_digest_count, lines.size, lines.size),
+                    pluralStringResource(R.plurals.notification_digest_count, all.size, all.size),
                     fontSize = labelSizeSp.sp,
                 )
             },

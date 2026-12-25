@@ -3,6 +3,7 @@ package dev.victorialauncher.media
 
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -64,6 +65,15 @@ import androidx.compose.ui.res.stringResource
 
 fun isListenerEnabled(context: Context) =
     NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+
+/** The system screen where notification access is granted. */
+fun openListenerSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
 
 /**
  * Brings up whatever is playing, and reports whether anything could be.

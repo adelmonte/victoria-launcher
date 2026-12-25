@@ -172,6 +172,8 @@ import dev.victorialauncher.R
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
+import dev.victorialauncher.media.isListenerEnabled
+import dev.victorialauncher.media.openListenerSettings
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -214,6 +216,7 @@ private fun buildHomeItems(
     showWidgetSlot: Boolean,
     showNowPlaying: Boolean,
     loneIds: Set<Int>,
+    suggested: List<FavoriteEntry.App>,
 ): List<HomeItem> = HomeLayout.interleave(
     favorites.map { entry ->
         when (entry) {
@@ -222,6 +225,7 @@ private fun buildHomeItems(
         }
     },
     layout,
+    suggested = suggested.map { HomeItem.Favorite(it.app) },
 ) { token ->
     when (token) {
         HomeLayout.WIDGETS -> HomeItem.Widget.takeIf { showWidgetSlot }
@@ -263,6 +267,8 @@ fun HomeScreen(
     /** Whether a sideways swipe on a row offers its app's shortcuts. */
     shortcutSwipe: ShortcutSwipe,
     favorites: List<FavoriteEntry>,
+    /** Rows offered above the favorites without being among them, so there is nothing to remove. */
+    suggested: List<FavoriteEntry.App> = emptyList(),
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
     labelSizeSp: Int,
@@ -471,9 +477,10 @@ fun HomeScreen(
     val itemHeights = remember { HashMap<String, Int>() }
     val itemTops = remember { HashMap<String, Float>() }
 
-    val homeItems = remember(favorites, layout, showWidgetSlot, showNowPlaying, loneIds) {
-        buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, loneIds)
+    val homeItems = remember(favorites, suggested, layout, showWidgetSlot, showNowPlaying, loneIds) {
+        buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, loneIds, suggested)
     }
+    val suggestedKeys = remember(suggested) { suggested.mapTo(HashSet()) { it.app.key } }
     val displayItems = dragOrder ?: homeItems
     // Read by the drag handles rather than captured by them. A handle's pointerInput is keyed
     // on its index and the list's size, so a reorder — same size, new order — never restarts
@@ -1328,12 +1335,16 @@ fun HomeScreen(
                             onEditLayout = { menuForKey = null; onEditModeChange(true) },
                             onAppInfo = { menuForKey = null; onAppInfo(item.app) },
                             onUnpin = { menuForKey = null; onUnpinShortcut(item.app) },
-                            onRemove = { menuForKey = null; onRemoveFavorite(item.app) },
+                            onRemove = if (item.app.key in suggestedKeys) {
+                                null
+                            } else {
+                                { menuForKey = null; onRemoveFavorite(item.app) }
+                            },
                             onKeep = onKeepFavorite?.takeIf { item.app.key !in keptFavorites }
                                 ?.let { keep -> { menuForKey = null; keep(item.app) } },
                             onEditIconName = { menuForKey = null; renameDialogFor = item.app },
                             onOpenSettings = { menuForKey = null; onOpenSettings() },
-                            onShowOnlyWhen = onShowOnlyWhen?.let { show ->
+                            onShowOnlyWhen = onShowOnlyWhen?.takeIf { item.app.key !in suggestedKeys }?.let { show ->
                                 { menuForKey = null; show(FavoriteEntry.App(item.app)) }
                             },
                         )
@@ -1592,7 +1603,7 @@ private fun FavoriteRow(
     onEditLayout: () -> Unit,
     onAppInfo: () -> Unit,
     onUnpin: () -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
     onEditIconName: () -> Unit,
     onOpenSettings: () -> Unit,
     onKeep: (() -> Unit)? = null,
@@ -1644,6 +1655,9 @@ private fun FavoriteRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = alignment.arrangement(),
         ) {
+            // Held by the row: the line being answered can drop out of the few listed while typing.
+            var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+            replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
             val preview = notificationPreview(app)
             AlignedIconLabel(
                 alignment = alignment,
@@ -1664,7 +1678,10 @@ private fun FavoriteRow(
                         fontSize = labelSizeSp.sp,
                         textAlign = alignment.textAlign(),
                     )
-                    NotificationLines(preview, alignment, contentColor, interactive = !editMode, onFallback = onLaunch)
+                    NotificationLines(
+                        preview, alignment, contentColor,
+                        interactive = !editMode, onFallback = onLaunch, onReply = { replyingTo = it },
+                    )
                 }
             }
         }
@@ -1689,13 +1706,11 @@ private fun FavoriteRow(
                     onClick = onMoveToFolder,
                 )
             }
-            if (popupConfig.popupShowEdit) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_edit_layout)) },
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                    onClick = onEditLayout,
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_edit_layout)) },
+                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                onClick = onEditLayout,
+            )
             // Only an installed app has a settings screen to open; a row that stands for
             // something else — a shortcut, the private space — would send the system looking
             // for a package that is not there.
@@ -1729,11 +1744,13 @@ private fun FavoriteRow(
                     onClick = show,
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_remove)) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                onClick = onRemove,
-            )
+            onRemove?.let { remove ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_remove)) },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    onClick = remove,
+                )
+            }
             HorizontalDivider()
             if (popupConfig.popupShowEdit) {
                 DropdownMenuItem(
@@ -1919,6 +1936,9 @@ private fun FolderRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = alignment.arrangement(),
             ) {
+                // Held by the row, as for an app's row.
+                var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+                replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
                 val folderPreview = if (expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                 AlignedIconLabel(
                     alignment = alignment,
@@ -1941,7 +1961,7 @@ private fun FolderRow(
                         )
                         NotificationLines(
                             folderPreview, alignment, contentColor,
-                            interactive = !editMode, onFallback = onToggleExpanded,
+                            interactive = !editMode, onFallback = onToggleExpanded, onReply = { replyingTo = it },
                         )
                     }
                 }
@@ -1968,6 +1988,7 @@ private fun FolderRow(
                 onDismiss = { folderSwipeMenu = false },
             )
 
+            val menuContext = LocalContext.current
             TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.home_folder_choose_apps)) },
@@ -1984,7 +2005,12 @@ private fun FolderRow(
                         Text(stringResource(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing))
                     },
                     leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-                    onClick = { onDismissMenu(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying) },
+                    onClick = {
+                        onDismissMenu()
+                        widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying)
+                        // Without access there is never anything to show, so go where it is granted.
+                        if (!folder.nowPlaying && !isListenerEnabled(menuContext)) openListenerSettings(menuContext)
+                    },
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
@@ -2098,6 +2124,9 @@ private fun FolderRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = alignment.arrangement(),
                     ) {
+                        // Held by the row, as for an app's row.
+                        var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+                        replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
                         val memberPreview = notificationPreview(member)
                         AlignedIconLabel(
                             alignment = alignment,
@@ -2116,6 +2145,7 @@ private fun FolderRow(
                                 NotificationLines(
                                     memberPreview, alignment, contentColor,
                                     interactive = true, onFallback = { onOpenApp(member) },
+                                    onReply = { replyingTo = it },
                                 )
                             }
                         }
@@ -2134,7 +2164,8 @@ private fun FolderRow(
                     ) {
                         // A folder member is an app like any other row, so it offers what the
                         // app publishes the same way the rows outside a folder do.
-                        if (member.kind == EntryKind.APP) {
+                        val popupConfig = LocalIconConfig.current
+                        if (member.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_app_info)) },
                                 leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -2148,17 +2179,19 @@ private fun FolderRow(
                                 onClick = { memberMenuFor = null; onMemberUnpin(member) },
                             )
                         }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                            leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                            onClick = { memberMenuFor = null; onMemberEditIconName(member) },
-                        )
+                        if (popupConfig.popupShowEdit) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                                onClick = { memberMenuFor = null; onMemberEditIconName(member) },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.home_folder_choose_apps)) },
                             leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                             onClick = { memberMenuFor = null; onManage() },
                         )
-                        onMoveMember?.let { move ->
+                        onMoveMember?.takeIf { popupConfig.popupShowMoveFolder }?.let { move ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_move_to_folder)) },
                                 leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
@@ -2482,10 +2515,13 @@ private fun NotificationLines(
     contentColor: Color,
     interactive: Boolean,
     onFallback: () -> Unit,
+    onReply: (NotificationLine) -> Unit,
 ) {
     val context = LocalContext.current
     val config = LocalIconConfig.current
     val sizeSp = config.notificationTextSp
+    // The count is of everything there; only the newest few are listed.
+    val listed = lines.take(MAX_NOTIFICATION_LINES)
     if (config.notificationDigest && lines.size > 1) {
         Text(
             pluralStringResource(R.plurals.notification_digest_count, lines.size, lines.size),
@@ -2497,12 +2533,11 @@ private fun NotificationLines(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    lines.forEach { line ->
+    listed.forEach { line ->
         key(line.key) {
             val offset = remember { Animatable(0f) }
             val scope = rememberCoroutineScope()
             var width by remember { mutableStateOf(1) }
-            var replying by remember(line.key) { mutableStateOf(false) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     line.text,
@@ -2535,7 +2570,7 @@ private fun NotificationLines(
                         ),
                 )
                 if (interactive && line.replyLabel != null) {
-                    IconButton(onClick = { replying = true }, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = { onReply(line) }, modifier = Modifier.size(28.dp)) {
                         Icon(
                             Icons.Filled.Send,
                             contentDescription = stringResource(R.string.notification_reply),
@@ -2545,7 +2580,6 @@ private fun NotificationLines(
                     }
                 }
             }
-            if (replying) NotificationReplyDialog(line, onDismiss = { replying = false })
         }
     }
 }
@@ -2574,8 +2608,7 @@ private fun notificationPreview(apps: List<AppInfo>): List<NotificationLine> {
             else -> emptyList()
         }
     }
-    return (if (apps.size > 1) lines.distinctBy { it.key }.sortedByDescending { it.postTime } else lines)
-        .take(MAX_NOTIFICATION_LINES)
+    return if (apps.size > 1) lines.distinctBy { it.key }.sortedByDescending { it.postTime } else lines
 }
 
 private fun HomeAlignment.textAlign() = when (this) {

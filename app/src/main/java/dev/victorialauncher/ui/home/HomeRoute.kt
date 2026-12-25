@@ -89,7 +89,6 @@ import dev.victorialauncher.data.subfolderIds
 import dev.victorialauncher.media.NowPlayingBus
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.conversationKey
-import dev.victorialauncher.media.isListenerEnabled
 import dev.victorialauncher.data.EntryKeys
 import dev.victorialauncher.service.SystemUi
 import dev.victorialauncher.service.VictoriaAccessibilityService
@@ -399,11 +398,10 @@ fun HomeRoute(
     }
 
     val nowPlaying by NowPlayingBus.state.collectAsState()
-    val listenerGranted = remember(homeIntentTick) { isListenerEnabled(context) }
     // Don't reserve the block (or its padding) unless there is something to render:
-    // no live session means the whole thing collapses, padding included. The permission
-    // prompt lives in Settings, so a missing grant no longer leaves an empty card on home.
-    val nowPlayingHasContent = settings.nowPlayingEnabled && listenerGranted && nowPlaying != null
+    // no live session means the whole thing collapses, padding included. A session also implies
+    // notification access: only the listener service publishes one, and it clears it on disconnect.
+    val nowPlayingHasContent = settings.nowPlayingEnabled && nowPlaying != null
     // While the band is being edited the live value wins; otherwise a range the user set by
     // hand wins over the measured favorites, which is what makes it stop following them.
     var bandEditMode by remember { mutableStateOf(false) }
@@ -803,6 +801,13 @@ fun HomeRoute(
             val homeIconConfig = remember(iconConfig, homeIconOverrides) {
                 if (homeIconOverrides.isEmpty()) iconConfig else iconConfig.copy(overrides = iconConfig.overrides + homeIconOverrides)
             }
+            val shownFavorites = if (homeEditMode || contextRules.isEmpty()) {
+                favorites
+            } else {
+                // Switches left on stop counting the moment other apps are no longer allowed to flip them.
+                val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
+                favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
+            }
             CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
                 HomeScreen(
                     stripInsetSide = if (!stripAlwaysVisible) null else stripSide,
@@ -843,14 +848,9 @@ fun HomeRoute(
                     favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                     shortcutSwipe = settings.shortcutSwipe,
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.
-                    favorites = surfaceMusicApps(
-                        favorites = if (homeEditMode || contextRules.isEmpty()) {
-                            favorites
-                        } else {
-                            // Switches left on stop counting the moment other apps are no longer allowed to flip them.
-                            val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
-                            favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
-                        },
+                    favorites = shownFavorites,
+                    suggested = surfaceMusicApps(
+                        favorites = shownFavorites,
                         musicKeys = musicAppKeys,
                         appsByKey = appsByKey,
                         active = musicActive && !homeEditMode,
