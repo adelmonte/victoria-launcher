@@ -120,7 +120,9 @@ internal fun TagPickerPanel(
     var tagToDelete by remember { mutableStateOf<String?>(null) }
     val filterable = tags.size > TAG_FILTER_THRESHOLD
     val ordered = tagPickerOrder(tags, selectedTags, pinned)
-    val shown = if (filterable) tagsNamed(ordered, filter, aliases) else ordered
+    // Deleting a tag can take the field away, and what was typed in it must not linger.
+    val term = if (filterable) filter else ""
+    val shown = tagsNamed(ordered, term, aliases)
 
     BackHandler { if (editing) editing = false else onClose() }
 
@@ -171,7 +173,7 @@ internal fun TagPickerPanel(
                         .verticalScroll(rememberScrollState())
                         .padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
                 ) {
-                    if (filter.isEmpty() && savedTagFolders.isNotEmpty()) {
+                    if (term.isEmpty() && savedTagFolders.isNotEmpty()) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             savedTagFolders.forEach { folder ->
                                 ActionChip(
@@ -363,6 +365,7 @@ private fun TagChip(tag: String, count: Int, selected: Boolean, onClick: () -> U
         tag,
         apps,
     )
+    val editLabel = stringResource(R.string.applist_tags_edit)
     val shape = RoundedCornerShape(10.dp)
     Surface(
         color = fill,
@@ -372,7 +375,7 @@ private fun TagChip(tag: String, count: Int, selected: Boolean, onClick: () -> U
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .clip(shape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(onClick = onClick, onLongClickLabel = editLabel, onLongClick = onLongClick)
             .semantics(mergeDescendants = true) { contentDescription = description },
     ) {
         Row(

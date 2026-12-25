@@ -608,6 +608,9 @@ fun AppListScreen(
     /** Height of the pinned search field, so list-relative offsets can be compared to taps. */
     var searchHeightPx by remember { mutableIntStateOf(0) }
 
+    /** Height of the tag picker, which shifts the list too when it sits above it. */
+    var tagPickerHeightPx by remember { mutableIntStateOf(0) }
+
     // Each query or tag folder is a fresh list, so it starts at the top. Without this the
     // offset from whatever was scrolled before carries over, and a short result lands
     // somewhere past the end of the screen.
@@ -1412,9 +1415,11 @@ fun AppListScreen(
 
                     // A tap no row, letter or scroll claimed, landing clear of the list
                     // itself = a tap on the wallpaper.
-                    // Taps are in overlay space and the list is in its own; only a field above it
-                    // shifts the two apart.
-                    val listOffset = if (searchEnabled && !searchAtBottom) searchHeightPx else 0
+                    // Taps are in overlay space and the list is in its own; only a field or the
+                    // tag picker above it shifts the two apart.
+                    val pickerAbove = tagPickerOpen && !(searchEnabled && searchAtBottom)
+                    val listOffset = (if (searchEnabled && !searchAtBottom) searchHeightPx else 0) +
+                        (if (pickerAbove) tagPickerHeightPx else 0)
                     if (claimed || moved || isOnListContent(start.y - listOffset)) return@awaitEachGesture
 
                     currentDismiss()
@@ -1501,7 +1506,9 @@ fun AppListScreen(
                     onSetTagApps = saveTagApps,
                     onDeleteTag = onDeleteTag,
                     onClose = { tagPickerOpen = false },
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .onSizeChanged { tagPickerHeightPx = it.height }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
         }
