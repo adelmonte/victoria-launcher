@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Wifi
 import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
 import dev.victorialauncher.data.FolderWidget
+import dev.victorialauncher.data.MAX_STACKED_WIDGETS
+import dev.victorialauncher.widget.addWidgetLabel
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1157,6 +1159,7 @@ fun HomeScreen(
                                 // Only out of a slot that would still have one left.
                                 onPlaceAlone = if (slotIds.size > 1) ({ id -> onSetWidgetLone(id, true) }) else null,
                                 reorderable = true,
+                                canAdd = widgetIds.size < MAX_STACKED_WIDGETS,
                             )
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.
@@ -1209,6 +1212,7 @@ fun HomeScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp),
                                 onPlaceWithOthers = { id -> onSetWidgetLone(id, false) },
+                                canAdd = widgetIds.size < MAX_STACKED_WIDGETS,
                             )
                             if (dragHandle != null) {
                                 DragHandle(
@@ -1522,8 +1526,10 @@ fun HomeScreen(
                 leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
                 onClick = { backgroundMenu = false; onEditModeChange(true) },
             )
+            val canAddWidget = widgetIds.size < MAX_STACKED_WIDGETS
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.widget_add)) },
+                text = { Text(addWidgetLabel(canAddWidget, R.string.widget_add)) },
+                enabled = canAddWidget,
                 leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { backgroundMenu = false; widgetActions.onAddWidget() },
             )
@@ -1997,8 +2003,10 @@ private fun FolderRow(
                     leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                     onClick = onManage,
                 )
+                val canAddWidget = folder.widgets.size < MAX_STACKED_WIDGETS
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_add)) },
+                    text = { Text(addWidgetLabel(canAddWidget, R.string.widget_add)) },
+                    enabled = canAddWidget,
                     leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
                     onClick = { onDismissMenu(); widgetActions.onAddWidgetToFolder(folder.id) },
                 )

@@ -501,6 +501,7 @@
     <string name="widget_clock_date_opacity">Date opacity</string>
     <string name="widget_clock_battery_opacity">Battery opacity</string>
     <string name="widget_add_another">Add another widget</string>
+    <string name="widget_limit_reached">Widget limit reached (%1$d)</string>
     <string name="widget_remove_this">Remove this widget</string>
     <string name="widget_unavailable">This widget is no longer available</string>
     <string name="widget_change_settings">Change widget settings</string>
