@@ -1,59 +1,60 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
-import android.bluetooth.BluetoothA2dp
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothHeadset
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import androidx.core.content.ContextCompat
+import android.os.Build
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * Whether audio is currently going to headphones or a Bluetooth audio device (#music suggestion).
  *
- * Read from the live output devices rather than from the last broadcast alone: a broadcast can
- * be missed while the launcher is not running, and the devices list is what the system itself
- * routes to. Wired and Bluetooth both count, since either is a cue that music is about to play.
+ * Read from the live output devices, which is what the system itself routes to, and re-read
+ * whenever a device comes or goes. Not from broadcasts: the Bluetooth ones never reach an
+ * unexported receiver and need a permission this app does not ask for, and "becoming noisy"
+ * arrives while the old device is still listed. Wired and Bluetooth both count, since either is
+ * a cue that music is about to play.
  */
 object MusicSuggestion {
     private val _active = MutableStateFlow(false)
     val active: StateFlow<Boolean> get() = _active
 
-    private val headsetTypes = setOf(
-        AudioDeviceInfo.TYPE_WIRED_HEADSET,
-        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-        AudioDeviceInfo.TYPE_USB_HEADSET,
-    )
+    private val headsetTypes = buildSet {
+        add(AudioDeviceInfo.TYPE_WIRED_HEADSET)
+        add(AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
+        add(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+        add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
+        add(AudioDeviceInfo.TYPE_USB_HEADSET)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(AudioDeviceInfo.TYPE_BLE_HEADSET)
+    }
 
-    /** Registers once from the Application, so the signal is live even before the home screen. */
+    /** Set up once from the Application; the system is only listened to while [active] is collected. */
     fun watch(context: Context) {
-        val app = context.applicationContext
-        refresh(app)
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context?, intent: Intent?) = refresh(app)
+        val manager = context.applicationContext.getSystemService(AudioManager::class.java) ?: return
+        val callback = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = refresh(manager)
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = refresh(manager)
         }
-        val filter = IntentFilter().apply {
-            addAction(AudioManager.ACTION_HEADSET_PLUG)
-            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-            addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
-            addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
-            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-        }
-        runCatching {
-            ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        MainScope().launch {
+            _active.subscriptionCount.map { it > 0 }.distinctUntilChanged().collect { collected ->
+                // Registering reports the devices already there, so the first value needs no read of its own.
+                if (collected) {
+                    manager.registerAudioDeviceCallback(callback, null)
+                } else {
+                    manager.unregisterAudioDeviceCallback(callback)
+                }
+            }
         }
     }
 
-    private fun refresh(context: Context) {
-        val manager = context.getSystemService(AudioManager::class.java) ?: return
+    private fun refresh(manager: AudioManager) {
         val devices = runCatching { manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS) }
             .getOrNull()
             .orEmpty()
