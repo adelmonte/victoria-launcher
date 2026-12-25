@@ -2,6 +2,7 @@
 package dev.victorialauncher.data
 
 import android.app.AppOpsManager
+import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
@@ -58,15 +59,21 @@ object UsageWatcher {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
-        val stats = runCatching {
-            manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, now)
-        }.getOrNull().orEmpty()
-        val millis = mutableMapOf<String, Long>()
-        for (s in stats) {
-            if (s.packageName !in packages) continue
-            millis[s.packageName] = (millis[s.packageName] ?: 0L) + s.totalTimeInForeground
-        }
-        return millis.mapValues { (it.value / 60_000L).toInt() }
+        // Events rather than queryUsageStats: its daily buckets do not start at local midnight, and
+        // a bucket that merely overlaps today brings yesterday evening's use along with it.
+        val events = runCatching {
+            val query = manager.queryEvents(start, now) ?: return@runCatching emptyList()
+            val event = UsageEvents.Event()
+            buildList {
+                while (query.getNextEvent(event)) {
+                    val name = event.packageName
+                    if (name in packages) {
+                        add(UsageEvent(event.timeStamp, name, event.className.orEmpty(), event.eventType))
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+        return foregroundMillis(events, start, now).mapValues { (it.value / 60_000L).toInt() }
     }
 
     /** Watched packages whose usage today has reached [limitMinutes]. */
@@ -80,4 +87,58 @@ object UsageWatcher {
         val info = context.packageManager.getApplicationInfo(packageName, 0)
         context.packageManager.getApplicationLabel(info).toString()
     }.getOrDefault(packageName)
+}
+
+/** The fields of a [UsageEvents.Event] that foreground time is worked out from. */
+internal data class UsageEvent(val time: Long, val packageName: String, val activity: String, val type: Int)
+
+// The values of ACTIVITY_RESUMED, ACTIVITY_PAUSED and ACTIVITY_STOPPED, spelled out because the
+// names arrived in API 29; before it the first two were MOVE_TO_FOREGROUND and MOVE_TO_BACKGROUND.
+private const val RESUMED = 1
+private const val PAUSED = 2
+private const val STOPPED = 23
+
+/**
+ * Time each package spent in front between [start] and [now], from [events] in time order.
+ *
+ * A package is in front while any of its activities is resumed. Activities are told apart
+ * because moving between two of them stops the old one only after the new one has resumed.
+ */
+internal fun foregroundMillis(events: List<UsageEvent>, start: Long, now: Long): Map<String, Long> {
+    val total = HashMap<String, Long>()
+    val resumed = HashMap<String, MutableSet<String>>()
+    val since = HashMap<String, Long>()
+    // The stop that follows a pause says nothing new, and by then the same activity class may
+    // have been resumed again, so it must not end that.
+    val awaitingStop = HashMap<Pair<String, String>, Int>()
+    val seen = HashSet<String>()
+    fun count(packageName: String, millis: Long) {
+        total[packageName] = (total[packageName] ?: 0L) + millis
+    }
+    for (event in events) {
+        if (event.type != RESUMED && event.type != PAUSED && event.type != STOPPED) continue
+        val name = event.packageName
+        val first = seen.add(name)
+        val open = resumed.getOrPut(name) { mutableSetOf() }
+        if (event.type == RESUMED) {
+            if (open.isEmpty()) since[name] = event.time
+            open += event.activity
+            continue
+        }
+        val activity = name to event.activity
+        val pending = awaitingStop[activity] ?: 0
+        if (event.type == STOPPED && pending > 0) {
+            awaitingStop[activity] = pending - 1
+            continue
+        }
+        if (event.type == PAUSED) awaitingStop[activity] = pending + 1
+        if (open.remove(event.activity)) {
+            if (open.isEmpty()) count(name, event.time - since.getValue(name))
+        } else if (first && event.type == PAUSED) {
+            // Already in front when the day began.
+            count(name, event.time - start)
+        }
+    }
+    resumed.forEach { (name, open) -> if (open.isNotEmpty()) count(name, now - since.getValue(name)) }
+    return total
 }
