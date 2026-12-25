@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -118,7 +118,7 @@
     <string name="settings_icon_assistant_detail">Find apps the selected icon pack does not cover and give them an icon</string>
     <string name="settings_icon_assistant_no_pack">Choose an icon pack first</string>
     <string name="settings_icon_assistant_checking">Checking…</string>
-    <string name="settings_icon_assistant_pack_missing">The chosen icon pack is not installed</string>
+    <string name="settings_icon_assistant_pack_missing" tools:ignore="MissingTranslation">The chosen icon pack is not installed</string>
     <plurals name="settings_icon_assistant_missing">
         <item quantity="one">%1$d app without a pack icon</item>
         <item quantity="other">%1$d apps without a pack icon</item>
@@ -501,7 +501,7 @@
     <string name="widget_clock_date_opacity">Date opacity</string>
     <string name="widget_clock_battery_opacity">Battery opacity</string>
     <string name="widget_add_another">Add another widget</string>
-    <string name="widget_limit_reached">Widget limit reached (%1$d)</string>
+    <string name="widget_limit_reached" tools:ignore="MissingTranslation">Widget limit reached (%1$d)</string>
     <string name="widget_remove_this">Remove this widget</string>
     <string name="widget_unavailable">This widget is no longer available</string>
     <string name="widget_change_settings">Change widget settings</string>
