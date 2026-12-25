@@ -489,6 +489,24 @@ internal fun tagsToOffer(matchingTags: List<String>, anyAppMatches: Boolean): Li
     if (anyAppMatches) emptyList() else matchingTags
 
 /**
+ * The tags typing alone may apply, with no Go or tap: only those whose whole name, last part
+ * or alias is what was typed. Someone typing slowly pauses on "p" on the way to "Phone", and a
+ * tag that merely starts that way is offered in the list instead of taking the search over.
+ */
+internal fun tagsToApplyWhileTyping(
+    matchingTags: List<String>,
+    term: String,
+    aliases: Map<String, List<String>>,
+    anyAppMatches: Boolean,
+): List<String> {
+    val typed = term.trim()
+    return tagsToOffer(matchingTags, anyAppMatches).filter { tag ->
+        (tagSearchNames(tag, aliases) + tag.substringAfterLast('/'))
+            .any { it.equals(typed, ignoreCase = true) }
+    }
+}
+
+/**
  * The [tags] worth selecting on top of [selected]: not already chosen, nor a parent of one that
  * is, and carried together with all of them by at least one of the [listed] apps' tag values.
  * Anything else would either change nothing or leave an empty list.

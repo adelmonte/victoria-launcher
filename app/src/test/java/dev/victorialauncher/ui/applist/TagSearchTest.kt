@@ -23,6 +23,24 @@ class TagSearchTest {
     }
 
     @Test
+    fun `typing applies a tag only once its whole name is typed`() {
+        val tags = listOf("Personal")
+        // Pausing on the way to "Phone" must not take the search over.
+        assertEquals(emptyList<String>(), tagsToApplyWhileTyping(tags, "p", emptyMap(), anyAppMatches = false))
+        assertEquals(emptyList<String>(), tagsToApplyWhileTyping(tags, "pers", emptyMap(), anyAppMatches = false))
+        assertEquals(tags, tagsToApplyWhileTyping(tags, "personal ", emptyMap(), anyAppMatches = false))
+        assertEquals(emptyList<String>(), tagsToApplyWhileTyping(tags, "personal", emptyMap(), anyAppMatches = true))
+    }
+
+    @Test
+    fun `a typed alias or last part of a path applies its tag`() {
+        val aliases = mapOf("work/client" to listOf("acme"))
+        assertEquals(listOf("Work/Client"), tagsToApplyWhileTyping(listOf("Work/Client"), "ACME", aliases, false))
+        assertEquals(listOf("Work/Client"), tagsToApplyWhileTyping(listOf("Work/Client"), "client", aliases, false))
+        assertEquals(emptyList<String>(), tagsToApplyWhileTyping(listOf("Work/Client"), "cli", aliases, false))
+    }
+
+    @Test
     fun `an app matches by name package or nickname`() {
         assertTrue(appMatchesQuery("Gallery", "com.example.photos", null, "ga"))
         assertTrue(appMatchesQuery("設定", "com.android.settings", null, "Settings"))

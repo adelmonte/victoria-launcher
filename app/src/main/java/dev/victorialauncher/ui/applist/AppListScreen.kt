@@ -241,6 +241,9 @@ private val MAX_EDGE_STRETCH = 40.dp
  */
 private const val COMMIT_FRACTION = 0.4f
 
+/** How long typing has to stop before a typed tag name is applied. */
+private const val TYPED_TAG_DELAY_MS = 600L
+
 /**
  * Damping for the edge elastic. Under 1 so a fling into an end overshoots and comes back
  * once — a bumper, not a bounce.
@@ -521,20 +524,20 @@ fun AppListScreen(
             )
         }
     }
-    val offeredTags = tagsToOffer(matchingTags, anyAppMatches)
-    LaunchedEffect(query, offeredTags) {
+    val typedTags = tagsToApplyWhileTyping(matchingTags, query, tagAliases, anyAppMatches)
+    LaunchedEffect(query, typedTags) {
         val term = query.trim()
-        if (offeredTags.isEmpty()) {
+        if (typedTags.isEmpty()) {
             tagPromptedFor = ""
             return@LaunchedEffect
         }
         // Let typing finish before turning a tag name into a selection or a chooser.
-        delay(400)
+        delay(TYPED_TAG_DELAY_MS)
         when {
-            offeredTags.size == 1 -> addTagAndClear(offeredTags[0])
+            typedTags.size == 1 -> addTagAndClear(typedTags[0])
             tagPromptedFor != term -> {
                 tagPromptedFor = term
-                tagChoice = offeredTags
+                tagChoice = typedTags
             }
         }
     }
