@@ -30,7 +30,7 @@ class VictoriaApp : Application() {
     val hostedWidgets = HostedWidgets()
 
     /** Outlives any screen, for work that must finish even as the launcher is left behind. */
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()

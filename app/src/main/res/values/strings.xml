@@ -46,7 +46,11 @@
     <string name="handle_widget_height_auto">Auto height (Victoria clock)</string>
     <string name="handle_widget_side_padding">Widget side padding</string>
     <string name="handle_widget_offset_x">Widget left / right</string>
-    <string name="handle_az_range">A-Z strip range</string>
+    <string name="edit_az_range" tools:ignore="MissingTranslation">A-Z range</string>
+    <string name="edit_undo" tools:ignore="MissingTranslation">Undo</string>
+    <string name="edit_discard_title" tools:ignore="MissingTranslation">Discard layout changes?</string>
+    <string name="edit_discard" tools:ignore="MissingTranslation">Discard</string>
+    <string name="edit_keep" tools:ignore="MissingTranslation">Keep editing</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
     <string name="handle_favorites_top">Favorites top</string>
     <string name="handle_favorites_bottom">Favorites bottom</string>

@@ -389,6 +389,15 @@ fun HomeRoute(
         (listModel.letters.size * (if (settings.iconColors != null) MIN_COLOR_STEP_HEIGHT else MIN_LETTER_HEIGHT).toPx())
     }
     var homeEditMode by remember { mutableStateOf(false) }
+    val editActions = rememberEditActions(app, homeEditMode, onExit = { homeEditMode = false })
+    // While editing, a removed widget keeps its id until edit layout closes; see rememberEditActions.
+    val homeWidgetActions = remember(widgetActions) {
+        widgetActions.copy(
+            onRemoveWidget = { id ->
+                if (homeEditMode) scope.launch { app.prefs.removeWidgetId(id) } else widgetActions.onRemoveWidget(id)
+            },
+        )
+    }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     // The folder an app is being moved out of, when it is in one (#218).
     var folderPickerFrom by remember { mutableStateOf<String?>(null) }
@@ -922,7 +931,7 @@ fun HomeRoute(
                     nowPlayingEnabled = settings.nowPlayingEnabled,
                     nowPlayingHeightDp = settings.nowPlayingHeightDp,
                     onResizeNowPlaying = { scope.launch { app.prefs.setNowPlayingHeightDp(it) } },
-                    widgetActions = widgetActions,
+                    widgetActions = homeWidgetActions,
                     onLaunch = { launchEntry(it) },
                     // Remove means the same thing to whoever taps it either way: take this off my
                     // home screen. Which list it writes to depends on which list is being shown —
@@ -975,8 +984,9 @@ fun HomeRoute(
                             // nothing — which is exactly what a locked private space's favorites
                             // do. Whatever drew no row goes back where it was.
                             val drawn = newFavKeys.toSet()
-                            app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
-                            app.prefs.setHomeLayout(newLayout, newWidgetPos)
+                            val order = restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn }
+                                .takeIf { settings.favoritesSource == FavoritesSource.MANUAL }
+                            app.prefs.reorderHome(order, newLayout, newWidgetPos)
                         }
                     },
                     homeLayoutRaw = homeLayoutRaw,
@@ -1013,6 +1023,7 @@ fun HomeRoute(
                     alignment = settings.alignment,
                     iconSide = settings.iconSide,
                     editMode = homeEditMode,
+                    editActions = editActions,
                     onEditModeChange = { homeEditMode = it },
                     onEditScrubBand = { liveBand = band.clearOfGestures(); bandEditMode = true },
                     centerFavorites = settings.centerFavorites,
