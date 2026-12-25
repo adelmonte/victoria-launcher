@@ -96,4 +96,15 @@ class TagSearchTest {
         assertTrue(menu(EntryKind.SHORTCUT))
         assertTrue(menu(EntryKind.PRIVATE_SPACE))
     }
+
+    @Test
+    fun `a short query only matches the start of a tag's words`() {
+        val tags = listOf("Office", "Work/Client", "Card Games")
+        assertEquals(listOf("Card Games"), matchSearchTags("c", tags))
+        assertEquals(listOf("Work/Client"), matchSearchTags("cl", tags))
+        assertEquals(listOf("Card Games"), matchSearchTags("ga", tags))
+        assertEquals(emptyList<String>(), matchSearchTags("ff", tags))
+        assertEquals(listOf("Office"), matchSearchTags("ffi", tags))
+        assertEquals(listOf("Office"), matchSearchTags("jo", tags, mapOf("office" to listOf("Day Job"))))
+    }
 }

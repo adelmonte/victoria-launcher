@@ -435,9 +435,15 @@ internal fun parseSearchTags(raw: String?): List<String> =
         .map { normalizeTagPath(it) }
         .filter { it.isNotEmpty() }
 
+/** The shortest query that may match a tag from the middle of a word. */
+private const val MIN_SUBSTRING_TERM = 3
+
 /**
  * Tags a query names: an exact name or alias wins over longer prefix matches, then prefix
  * matches, then substring matches. Empty input or no match returns nothing.
+ *
+ * A letter or two is inside half the names there are, so a query that short has to start a
+ * word of the tag: "c" is not asking for "Office".
  */
 internal fun matchSearchTags(
     query: String,
@@ -450,7 +456,15 @@ internal fun matchSearchTags(
     if (exact.isNotEmpty()) return exact
     val prefix = tags.filter { tag -> tagSearchNames(tag, aliases).any { it.startsWith(term, ignoreCase = true) } }
     if (prefix.isNotEmpty()) return prefix
-    return tags.filter { tag -> tagSearchNames(tag, aliases).any { it.contains(term, ignoreCase = true) } }
+    return tags.filter { tag ->
+        tagSearchNames(tag, aliases).any { name ->
+            if (term.length < MIN_SUBSTRING_TERM) {
+                name.split('/', ' ').any { it.startsWith(term, ignoreCase = true) }
+            } else {
+                name.contains(term, ignoreCase = true)
+            }
+        }
+    }
 }
 
 /**
