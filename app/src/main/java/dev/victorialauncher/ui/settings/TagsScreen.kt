@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.listedTagNames
 import dev.victorialauncher.data.tagDepth
 import dev.victorialauncher.data.tagKey
 import dev.victorialauncher.data.tagMatchesSelection
@@ -53,18 +54,17 @@ fun TagsScreen(
     searchTags: Map<String, String>,
     tagAliases: Map<String, List<String>>,
     nameOverrides: Map<String, String>,
+    hiddenApps: Set<String>,
     iconSizeDp: Int,
     onSaveTag: (String, String, Set<String>, List<String>) -> Unit,
     onDeleteTag: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     val surface = MaterialTheme.colorScheme.surface
-    val tags = remember(searchTags) {
-        searchTags.values
-            .flatMap { parseSearchTags(it) }
-            .distinctBy { tagKey(it) }
-            .sortedBy { tagKey(it) }
+    val listedKeys = remember(allApps, hiddenApps) {
+        allApps.mapTo(mutableSetOf()) { it.key } - hiddenApps
     }
+    val tags = remember(searchTags, listedKeys) { listedTagNames(searchTags, listedKeys) }
     val appsWithTag: (String) -> Set<String> = { tag ->
         val key = tagKey(tag)
         searchTags.filterValues { value ->
@@ -113,8 +113,8 @@ fun TagsScreen(
                 contentPadding = PaddingValues(vertical = 8.dp),
             ) {
                 items(tags, key = { tagKey(it) }) { tag ->
-                    val count = searchTags.count { (_, value) ->
-                        parseSearchTags(value).any { tagMatchesSelection(it, tag) }
+                    val count = searchTags.count { (key, value) ->
+                        key in listedKeys && parseSearchTags(value).any { tagMatchesSelection(it, tag) }
                     }
                     val aliases = tagAliases[tagKey(tag)].orEmpty()
                     Row(

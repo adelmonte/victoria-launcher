@@ -142,6 +142,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.victorialauncher.data.tagDepth
+import dev.victorialauncher.data.listedTagNames
 import dev.victorialauncher.data.realTagKeys
 import dev.victorialauncher.data.tagKey
 import dev.victorialauncher.data.tagMatchesSelection
@@ -395,11 +396,8 @@ fun AppListScreen(
     // The touch zone is there with the letters hidden, so what has to be cleared is its
     // width, never mind whether anything is drawn in it.
     val stripInset = maxOf(STRIP_INSET, edgeZoneWidthDp.dp)
-    val tagOptions = remember(searchTags) {
-        searchTags.values
-            .flatMap { parseSearchTags(it) }
-            .distinctBy { tagKey(it) }
-            .sortedBy { tagKey(it) }
+    val tagOptions = remember(searchTags, allApps, hiddenApps) {
+        listedTagNames(searchTags, allApps.mapTo(mutableSetOf()) { it.key } - hiddenApps)
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
     var tagChoice by remember { mutableStateOf(emptyList<String>()) }

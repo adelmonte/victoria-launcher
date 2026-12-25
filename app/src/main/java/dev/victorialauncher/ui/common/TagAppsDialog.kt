@@ -72,6 +72,11 @@ fun TagAppsDialog(
     LaunchedEffect(tagName) {
         if (!touched) selected = appsWithTag(tagName)
     }
+    // Tags of apps that are not listed here are kept, but not counted as picked.
+    val listedKeys = remember(allApps) { allApps.mapTo(mutableSetOf()) { it.key } }
+    val pickedCount = selected.count { it in listedKeys }
+    // A parent tag can have no apps of its own, and still needs renaming.
+    val parentOnly = initialTag.isNotBlank() && appsWithTag(initialTag).isEmpty()
     val shownName: (AppInfo) -> String = { nameOverrides[it.key] ?: it.label }
     val filtered = remember(allApps, query, nameOverrides) {
         val term = query.trim()
@@ -104,7 +109,8 @@ fun TagAppsDialog(
                     actions = {
                         TextButton(
                             // A tag exists only on apps, so saving one with none would delete it.
-                            enabled = normalizeTagPath(tagName).isNotEmpty() && selected.isNotEmpty(),
+                            enabled = normalizeTagPath(tagName).isNotEmpty() &&
+                                (pickedCount > 0 || parentOnly),
                             onClick = {
                                 val tag = normalizeTagPath(tagName)
                                 val aliases = cleanTagAliases(
@@ -165,7 +171,7 @@ fun TagAppsDialog(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
                 Text(
-                    pluralStringResource(R.plurals.applist_tag_apps_count, selected.size, selected.size),
+                    pluralStringResource(R.plurals.applist_tag_apps_count, pickedCount, pickedCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),

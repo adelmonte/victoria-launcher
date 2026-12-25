@@ -63,6 +63,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import dev.victorialauncher.ui.common.LocalIconConfig
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.victorialauncher.data.listedTagNames
 import dev.victorialauncher.data.ContextMonitor
 import dev.victorialauncher.data.MusicSuggestion
 import dev.victorialauncher.data.ContextState
@@ -84,7 +85,6 @@ import dev.victorialauncher.data.QuickLaunchSlot
 import dev.victorialauncher.data.PaddingSlot
 import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.data.folderAndDescendants
-import dev.victorialauncher.data.tagKey
 import dev.victorialauncher.data.subfolderIds
 import dev.victorialauncher.media.NowPlayingBus
 import dev.victorialauncher.media.NotificationCountBus
@@ -102,7 +102,6 @@ import dev.victorialauncher.ui.applist.ScrubBand
 import dev.victorialauncher.ui.applist.ScrubberGeometry
 import dev.victorialauncher.ui.applist.ScrubState
 import dev.victorialauncher.ui.applist.buildAppListModel
-import dev.victorialauncher.ui.applist.parseSearchTags
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.ui.common.FolderPickerDialog
 import dev.victorialauncher.widget.WidgetSlotActions
@@ -230,12 +229,7 @@ fun HomeRoute(
     val separateSearch = includeHiddenInSearch || hideFolderApps
     val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
     val installedTagNames = remember(searchTags, appsByKey, hiddenApps) {
-        // A tag only hidden apps carry would get a row that filters to nothing.
-        val installed = appsByKey.keys - hiddenApps
-        searchTags.filterKeys { it in installed }.values
-            .flatMap { parseSearchTags(it) }
-            .distinctBy { tagKey(it) }
-            .sortedBy { tagKey(it) }
+        listedTagNames(searchTags, appsByKey.keys - hiddenApps)
     }
 
     // Read from the configuration so a change of language, which recreates this, is picked up.

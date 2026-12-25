@@ -1120,6 +1120,7 @@ fun VictoriaNavHost(
                 searchTags = searchTags,
                 tagAliases = tagAliases,
                 nameOverrides = nameOverrides,
+                hiddenApps = hiddenApps,
                 iconSizeDp = iconSizeDp,
                 onSaveTag = { previousName, name, keys, aliases ->
                     scope.launch { app.prefs.saveTag(previousName, name, keys, aliases) }

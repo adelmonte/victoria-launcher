@@ -24,6 +24,21 @@ class TagNamesTest {
     }
 
     @Test
+    fun `parents with no apps of their own are listed, directly above their children`() {
+        assertEquals(
+            listOf("Work", "Work/Chat", "Work/Mail", "Work old"),
+            tagPathsOf(listOf("Work/Mail, Work old", "Work/Chat")),
+        )
+        assertEquals(listOf("work", "Work/Mail"), tagPathsOf(listOf("Work/Mail", "work", "work/Mail")))
+    }
+
+    @Test
+    fun `only the tags of listed apps are shown`() {
+        val tags = mapOf("a" to "Work/Mail", "gone" to "Secret, Work")
+        assertEquals(listOf("Work", "Work/Mail"), listedTagNames(tags, setOf("a", "untagged")))
+    }
+
+    @Test
     fun `pruning drops orphaned entries and aliases that name a real tag`() {
         val aliases = mapOf(
             "work" to listOf("Job", "Office"),

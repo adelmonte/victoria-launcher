@@ -64,14 +64,33 @@ fun cleanTagAliases(canonical: String, aliases: Collection<String>): List<String
         .distinctBy { tagKey(it) }
 }
 
+/**
+ * Every tag in the stored values plus each of their parents, which need no app of their own.
+ * Sorted so that a tag's children follow it directly.
+ */
+fun tagPathsOf(tagValues: Collection<String>): List<String> {
+    val tags = tagValues.flatMap { splitTagList(it) }
+    val parents = tags.flatMap { tag ->
+        val segments = tag.split('/')
+        (1 until segments.size).map { segments.take(it).joinToString("/") }
+    }
+    // Carried tags first, so a parent is spelled the way an app that has it spells it.
+    return (tags + parents)
+        .distinctBy { tagKey(it) }
+        // A space sorts before '/', which would put "Work old" between "Work" and "Work/Mail".
+        .sortedBy { tagKey(it).replace('/', '\u0000') }
+}
+
+/**
+ * The tags to show, given the apps that can be: one carried only by uninstalled, hidden or
+ * locked-away apps would filter to nothing, and name what a locked private space holds.
+ */
+fun listedTagNames(searchTags: Map<String, String>, listedKeys: Set<String>): List<String> =
+    tagPathsOf(searchTags.filterKeys { it in listedKeys }.values)
+
 /** Keys of every tag some app carries, parents included: selecting a parent is meaningful too. */
 fun realTagKeys(tagValues: Collection<String>): Set<String> =
-    tagValues.flatMap { splitTagList(it) }
-        .flatMap { tag ->
-            val segments = tagKey(tag).split('/')
-            segments.indices.map { segments.take(it + 1).joinToString("/") }
-        }
-        .toSet()
+    tagPathsOf(tagValues).mapTo(mutableSetOf()) { tagKey(it) }
 
 /**
  * Drops the aliases of tags that no longer exist, so they cannot reattach to a later tag of
