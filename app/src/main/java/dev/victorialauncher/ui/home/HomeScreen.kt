@@ -343,7 +343,7 @@ fun HomeScreen(
     swipeUpOpensAppList: Boolean,
     /** Total distance dragged up past the end, and this frame's share of it. */
     onSwipeUpDrag: (total: Float, delta: Float) -> Unit,
-    onSwipeUpEnd: (velocity: Float) -> Unit,
+    onSwipeUpEnd: (velocity: Float, draggedBack: Float) -> Unit,
     /** What a push up past the end does when it is not the app list (#194); null for nothing. */
     onSwipeUpAction: (() -> Unit)? = null,
     quickLaunchEnabled: Boolean,
@@ -597,6 +597,8 @@ fun HomeScreen(
     val quickLaunchPx = with(density) { 80.dp.toPx() }
     var rawPullDown by remember { mutableFloatStateOf(0f) }
     var rawPullUp by remember { mutableFloatStateOf(0f) }
+    // How much of that the finger has since taken back, for a swipe that changes its mind.
+    var pulledBack by remember { mutableFloatStateOf(0f) }
     var pullActionFired by remember { mutableStateOf(false) }
     var peekFired by remember { mutableStateOf(false) }
 
@@ -763,6 +765,7 @@ fun HomeScreen(
                 onDragStarted = {
                     rawPullDown = 0f
                     rawPullUp = 0f
+                    pulledBack = 0f
                     pullActionFired = false
                     peekFired = false
                 },
@@ -779,6 +782,7 @@ fun HomeScreen(
                             onPeekStatusBar()
                         }
                     }
+                    if (delta > 0f) pulledBack = (pulledBack + delta).coerceAtMost(rawPullUp)
                     // The mirror of the pull-down, measured from the bottom of the stack.
                     // Reported as it happens rather than fired once at a threshold, so the
                     // list can come in under the finger instead of appearing fully formed.
@@ -799,11 +803,12 @@ fun HomeScreen(
                     if (!pullActionFired && rawPullDown > peekPullPx && velocity > 2200f) {
                         onExpandShade()
                     }
-                    if (swipeUpOpensAppList && rawPullUp > 0f) onSwipeUpEnd(velocity)
+                    if (swipeUpOpensAppList && rawPullUp > 0f) onSwipeUpEnd(velocity, pulledBack)
                     // Fired on release, once: an app or the recents screen has nothing to show
                     // part of the way in, the way the list does.
+                    val netPullUp = rawPullUp - pulledBack
                     if (!swipeUpOpensAppList && onSwipeUpAction != null &&
-                        (rawPullUp > swipeUpActionPx || (rawPullUp > peekPullPx && velocity < -1200f))
+                        (netPullUp > swipeUpActionPx || (netPullUp > peekPullPx && velocity < -1200f))
                     ) {
                         onSwipeUpAction()
                     }
