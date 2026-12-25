@@ -1495,10 +1495,11 @@ private fun UsageBreakerSection() {
         CheckableAppPicker(
             title = stringResource(R.string.settings_usage_apps),
             isChecked = { it.packageName in watched },
+            // Stored as bare package names, which an export cannot tell apart, so a private
+            // app must never get into the set.
+            include = { !it.privateProfile },
             onAppClick = { item ->
-                val pkg = item.packageName
-                val next = if (pkg in watched) watched - pkg else watched + pkg
-                scope.launch { app.prefs.setUsageBreakerApps(next) }
+                scope.launch { app.prefs.toggleUsageBreakerApp(item.packageName) }
             },
             onDismiss = { picking = false },
         )
@@ -1512,6 +1513,7 @@ private fun CheckableAppPicker(
     isChecked: (AppInfo) -> Boolean,
     onAppClick: (AppInfo) -> Unit,
     onDismiss: () -> Unit,
+    include: (AppInfo) -> Boolean = { true },
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as VictoriaApp
@@ -1519,7 +1521,7 @@ private fun CheckableAppPicker(
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
             app.appRepository.queryAllApps()
-                .filter { it.kind == EntryKind.APP }
+                .filter { it.kind == EntryKind.APP && include(it) }
                 .distinctBy { it.packageName }
                 .sortedBy { it.label.lowercase() }
         }
@@ -1599,10 +1601,7 @@ private fun MusicSuggestSection() {
         CheckableAppPicker(
             title = stringResource(R.string.settings_music_apps),
             isChecked = { it.key in chosen },
-            onAppClick = { item ->
-                val next = if (item.key in chosen) chosen - item.key else chosen + item.key
-                scope.launch { app.prefs.setMusicApps(next) }
-            },
+            onAppClick = { item -> scope.launch { app.prefs.toggleMusicApp(item.key) } },
             onDismiss = { picking = false },
         )
     }

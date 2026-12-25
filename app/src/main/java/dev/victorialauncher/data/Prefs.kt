@@ -212,7 +212,7 @@ class Prefs(private val context: Context) {
         val USAGE_BREAKER_LIMIT = intPreferencesKey("usage_breaker_limit_min")
         val USAGE_BREAKER_APPS = stringSetPreferencesKey("usage_breaker_apps")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
-        val MUSIC_APPS = stringSetPreferencesKey("music_apps")
+        val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
         val HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
         val HIDE_NAV_BAR = booleanPreferencesKey("hide_nav_bar")
@@ -1316,9 +1316,10 @@ class Prefs(private val context: Context) {
             val homeIcons = jsonToMap(pref[Keys.HOME_ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
+            val music = pref[Keys.MUSIC_APPS] ?: emptySet()
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
             val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + tags.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
-                counts.keys + slots.mapNotNull { pref[it] }
+                counts.keys + music + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
             fun moved(key: String) = moves[key] ?: key
@@ -1336,6 +1337,7 @@ class Prefs(private val context: Context) {
             pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(homeIcons.toMutableMap().apply { follow() })
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
+            pref[Keys.MUSIC_APPS] = music.map(::moved).toSet()
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }
         }
     }
@@ -1807,16 +1809,25 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { it[Keys.USAGE_BREAKER_LIMIT] = minutes.coerceIn(1, 1440) }
     }
 
-    suspend fun setUsageBreakerApps(packages: Set<String>) {
-        context.dataStore.edit { it[Keys.USAGE_BREAKER_APPS] = packages }
+    suspend fun toggleUsageBreakerApp(packageName: String) {
+        toggleInSet(Keys.USAGE_BREAKER_APPS, packageName)
     }
 
     suspend fun setMusicSuggestEnabled(v: Boolean) {
         context.dataStore.edit { it[Keys.MUSIC_SUGGEST_ENABLED] = v }
     }
 
-    suspend fun setMusicApps(keys: Set<String>) {
-        context.dataStore.edit { it[Keys.MUSIC_APPS] = keys }
+    suspend fun toggleMusicApp(appKey: String) {
+        toggleInSet(Keys.MUSIC_APPS, appKey)
+    }
+
+    // Read and written inside one edit: a set built from what the screen last collected loses
+    // the first of two quick ticks.
+    private suspend fun toggleInSet(key: Preferences.Key<Set<String>>, value: String) {
+        context.dataStore.edit { pref ->
+            val current = pref[key] ?: emptySet()
+            pref[key] = if (value in current) current - value else current + value
+        }
     }
 
     suspend fun setIconShape(v: IconShape) {

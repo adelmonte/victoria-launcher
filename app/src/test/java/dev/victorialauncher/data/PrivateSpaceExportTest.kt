@@ -62,6 +62,12 @@ class PrivateSpaceExportTest {
         assertSame(raw, stripPrivateSpaceFromExport("hidden_apps", raw, strip))
     }
 
+    @Test
+    fun `a private music app is removed from the chosen set`() {
+        val raw = setOf(a, bPrivate)
+        assertEquals(setOf(a), stripPrivateSpaceFromExport(PREF_MUSIC_APPS, raw, strip))
+    }
+
     // --- name_overrides_json / icon_overrides_json / launch_counts_json (key -> value JSON) --
 
     @Test
