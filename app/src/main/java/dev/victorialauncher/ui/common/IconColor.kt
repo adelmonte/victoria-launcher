@@ -9,6 +9,7 @@ import dev.victorialauncher.data.AppInfo
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -145,6 +146,17 @@ internal fun dotColorArgb(key: Int): Int {
     val darkness = ((key - ACHROMATIC_BASE) / 1000f).coerceIn(0f, 1f)
     val grey = ((1f - darkness) * 200f).toInt().coerceIn(60, 200)
     return android.graphics.Color.rgb(grey, grey, grey)
+}
+
+/** A dot for an app that cannot be opened: greyed and faded as its full icon would be. */
+internal fun unavailableDotArgb(argb: Int): Int {
+    val r = (argb shr 16) and 0xFF
+    val g = (argb shr 8) and 0xFF
+    val b = argb and 0xFF
+    // The weights a saturation of zero uses, so dots and icons grey alike.
+    val grey = (0.213f * r + 0.715f * g + 0.072f * b).roundToInt().coerceIn(0, 255)
+    val alpha = ((argb ushr 24) * 0.6f).roundToInt()
+    return (alpha shl 24) or (grey shl 16) or (grey shl 8) or grey
 }
 
 /** [app]'s dot colour if its icon has already been read, without waiting for it. */

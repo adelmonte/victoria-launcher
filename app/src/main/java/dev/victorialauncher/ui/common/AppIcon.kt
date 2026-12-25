@@ -346,7 +346,7 @@ private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
                 .size((sizeDp * 0.52f).dp)
                 // Named as the icon it stands in for, or with labels off it is announced as nothing.
                 .semantics { contentDescription = app.label }
-                .background(Color(argb), CircleShape)
+                .background(Color(if (app.unavailable) unavailableDotArgb(argb) else argb), CircleShape)
         )
         if (badge > 0) NotificationBadge(badge, sizeDp, Modifier.align(Alignment.TopEnd))
     }
