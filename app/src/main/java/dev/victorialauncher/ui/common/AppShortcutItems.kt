@@ -283,7 +283,8 @@ private fun AppNotificationItems(
                 }
             },
             onClick = {
-                NotificationCountBus.open(context, line)
+                // As the line under the row does: with nothing to open, the app itself.
+                if (!NotificationCountBus.open(context, line)) victoriaApp.appRepository.launch(app)
                 onStarted()
             },
         )
