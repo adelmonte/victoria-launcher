@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Height
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ fun EditBar(
     actions: EditActions,
     onDone: () -> Unit,
     onEditScrubBand: () -> Unit,
+    onLook: () -> Unit,
     /** Whether to say that parts of the screen can be tapped. */
     hint: Boolean,
     modifier: Modifier = Modifier,
@@ -70,6 +72,7 @@ fun EditBar(
                 onClick = actions.onUndo,
             )
             BarAction(Icons.Filled.Height, stringResource(R.string.edit_az_range), onClick = onEditScrubBand)
+            BarAction(Icons.Filled.Tune, stringResource(R.string.edit_look), onClick = onLook)
             BarAction(Icons.Filled.Done, stringResource(R.string.action_done), onClick = onDone)
         }
         }

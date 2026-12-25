@@ -25,6 +25,7 @@ sealed interface EditSection {
     data class LoneWidget(val id: Int) : EditSection
     data object Favorites : EditSection
     data object NowPlaying : EditSection
+    data object Look : EditSection
 }
 
 /**

@@ -1412,6 +1412,7 @@ fun HomeScreen(
                         is EditSection.LoneWidget -> section.id in loneIds
                         EditSection.NowPlaying -> showNowPlaying
                         EditSection.Favorites -> firstRowIndex >= 0
+                        EditSection.Look -> true
                     }
                 }
                 if (shown != null) {
@@ -1497,6 +1498,12 @@ fun HomeScreen(
                                 )
                                 SideMarginSetting(sidePaddingDp, onSetSidePadding)
                             }
+
+                            EditSection.Look -> {
+                                // Here too, so it is still reachable with no favorites to tap.
+                                SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                                LookSettings(iconSizeDp, labelSizeSp, itemSpacingDp, alignment, widgetsStacked)
+                            }
                         }
                     }
                 }
@@ -1504,6 +1511,10 @@ fun HomeScreen(
                     actions = editActions,
                     onDone = { onEditModeChange(false) },
                     onEditScrubBand = onEditScrubBand,
+                    onLook = {
+                        openSection = EditSection.Look
+                        tappedKey = null
+                    },
                     hint = shown == null,
                 )
             }
@@ -2483,6 +2494,7 @@ private fun sectionTitle(section: EditSection): String = when (section) {
     is EditSection.LoneWidget -> widgetLabel(LocalContext.current, section.id)
     EditSection.NowPlaying -> stringResource(R.string.edit_now_playing)
     EditSection.Favorites -> stringResource(R.string.edit_favorites)
+    EditSection.Look -> stringResource(R.string.edit_look)
 }
 
 /** The grab handle that reorders a row in edit mode. */
