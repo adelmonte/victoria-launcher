@@ -60,6 +60,8 @@ fun AppShortcutItems(
     app: AppInfo,
     expanded: Boolean,
     labelSizeSp: Int,
+    /** Told whether there turned out to be any, once they have been read. */
+    onLoaded: (Boolean) -> Unit = {},
     onStarted: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -72,6 +74,7 @@ fun AppShortcutItems(
         shortcuts = withContext(Dispatchers.IO) {
             victoriaApp.appRepository.appShortcuts(app).take(MAX_SHORTCUTS)
         }
+        onLoaded(shortcuts.isNotEmpty())
     }
 
     if (shortcuts.isEmpty()) return
@@ -178,10 +181,22 @@ private const val SWIPE_THRESHOLD_PX = 90f
 fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss: () -> Unit) {
     var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
     val config = LocalIconConfig.current
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        if (expanded && config.popupShowNotifications) {
+    // With both kinds switched off there is nothing to show, so a swipe opens nothing.
+    val nothingOn = !config.popupShowNotifications && !config.popupShowShortcuts
+    val lines = if (expanded && config.popupShowNotifications) popupLines(app) else emptyList()
+    var hasShortcuts by remember(app.key) { mutableStateOf(false) }
+    var hadLines by remember { mutableStateOf(false) }
+    // Dismissing the last notification with no shortcuts below it would leave a blank popup.
+    LaunchedEffect(expanded, nothingOn, lines.isEmpty()) {
+        val emptied = hadLines && lines.isEmpty() && !hasShortcuts
+        hadLines = expanded && lines.isNotEmpty()
+        if (expanded && (nothingOn || emptied)) onDismiss()
+    }
+    DropdownMenu(expanded = expanded && !nothingOn, onDismissRequest = onDismiss) {
+        if (lines.isNotEmpty()) {
             AppNotificationItems(
                 app = app,
+                all = lines,
                 labelSizeSp = labelSizeSp,
                 showActions = config.popupShowActions,
                 showDigest = config.notificationDigest,
@@ -193,12 +208,20 @@ fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss
             )
         }
         if (config.popupShowShortcuts) {
-            AppShortcutItems(app, expanded, labelSizeSp) { onDismiss() }
+            AppShortcutItems(app, expanded, labelSizeSp, onLoaded = { hasShortcuts = it }) { onDismiss() }
         }
     }
     replyingTo?.let { line ->
         NotificationReplyDialog(line, onDismiss = { replyingTo = null })
     }
+}
+
+/** The app's notifications as its popup lists them: the same ones as under its row. */
+@Composable
+private fun popupLines(app: AppInfo): List<NotificationLine> {
+    val previews by NotificationCountBus.previews.collectAsState()
+    val pinned by NotificationCountBus.pinnedConversations.collectAsState()
+    return appLines(previews[app.packageName].orEmpty(), app.userSerial, pinned)
 }
 
 /**
@@ -212,6 +235,7 @@ fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss
 @Composable
 private fun AppNotificationItems(
     app: AppInfo,
+    all: List<NotificationLine>,
     labelSizeSp: Int,
     showActions: Boolean,
     showDigest: Boolean,
@@ -219,11 +243,8 @@ private fun AppNotificationItems(
     onStarted: () -> Unit,
 ) {
     val context = LocalContext.current
-    val previews by NotificationCountBus.previews.collectAsState()
-    val pinned by NotificationCountBus.pinnedConversations.collectAsState()
-    val all = appLines(previews[app.packageName].orEmpty(), app.userSerial, pinned)
+    val victoriaApp = context.applicationContext as VictoriaApp
     val lines = all.take(MAX_NOTIFICATION_LINES)
-    if (lines.isEmpty()) return
     if (showDigest && lines.size > 1) {
         DropdownMenuItem(
             text = {
