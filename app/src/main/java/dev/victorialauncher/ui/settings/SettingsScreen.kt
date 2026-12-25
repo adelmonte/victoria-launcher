@@ -1831,6 +1831,8 @@ private fun AppPopupRow() {
             stringResource(R.string.settings_popup_actions),
             actions,
             { v -> scope.launch { prefs.setPopupShowActions(v) } },
+            // They sit under the notifications, so without those there is nothing to set.
+            enabled = notifications,
         )
         Text(
             stringResource(R.string.settings_popup_long_press),
@@ -1880,21 +1882,32 @@ private fun NotificationDigestRow() {
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            modifier = Modifier.weight(1f),
+        )
         // The row is the target, so the switch itself is not one. With both taking a tap, a
         // press on the switch toggled it and then the row toggled it back, which read as a
         // switch that would not stay where it was put.
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
         )
     }
