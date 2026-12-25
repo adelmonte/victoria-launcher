@@ -17,7 +17,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
@@ -37,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -722,7 +722,7 @@ fun HomeRoute(
         // the way back the list's faded out with the list while the home screen's was still
         // faded in, so a home dim of 80% and a list dim of 25% went 25 to nothing to 80. One
         // layer moving between the two values has nothing to hand over.
-        val wallpaperDim by animateFloatAsState(
+        val wallpaperDim = animateFloatAsState(
             targetValue = when {
                 // The range is set against the wallpaper itself.
                 bandEditMode -> 0f
@@ -736,13 +736,17 @@ fun HomeRoute(
             },
             label = "wallpaperDim",
         )
-        if (wallpaperDim > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(settings.dimColor).copy(alpha = wallpaperDim)),
-            )
-        }
+        // Read while drawing: in composition, each frame of the fade back from the list
+        // recomposed this whole destination.
+        val dimColor = Color(settings.dimColor)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val dim = wallpaperDim.value
+                    if (dim > 0f) drawRect(dimColor.copy(alpha = dim))
+                },
+        )
         Box(
             modifier = Modifier
                 .graphicsLayer { alpha = homeAlpha }
