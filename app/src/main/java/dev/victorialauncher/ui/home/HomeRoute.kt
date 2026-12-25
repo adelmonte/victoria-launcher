@@ -1342,7 +1342,7 @@ fun HomeRoute(
                 listState = appListState,
                 // Distance still to travel, which is exactly what the collapse transform
                 // takes: the list arrives scaled down and faded, and grows into place.
-                enterPullPx = openDistancePx - openAnim.value,
+                enterPullPx = { openDistancePx - openAnim.value },
                 query = appListQuery,
                 onQueryChange = { appListQuery = it },
                 onAwaitSpeech = { keepListThroughPause = true },
