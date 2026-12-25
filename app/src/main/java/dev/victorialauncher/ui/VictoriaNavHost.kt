@@ -322,7 +322,7 @@ fun VictoriaNavHost(
     val edgeZoneBandOnly by app.prefs.edgeZoneBandOnly.collectAsState(initial = false)
     val holdScroll by app.prefs.holdScroll.collectAsState(initial = false)
     val stripFollowsPastEnds by app.prefs.stripFollowsPastEnds.collectAsState(initial = false)
-    val releaseToLaunch by app.prefs.releaseToLaunch.collectAsState(initial = false)
+    val releaseToLaunch by app.prefs.releaseToLaunch.collectAsState(initial = true)
     val dimOthersScrubbing by app.prefs.dimOthersScrubbing.collectAsState(initial = true)
     val markWorkApps by app.prefs.markWorkApps.collectAsState(initial = true)
     val textShadow by app.prefs.textShadow.collectAsState(initial = false)
