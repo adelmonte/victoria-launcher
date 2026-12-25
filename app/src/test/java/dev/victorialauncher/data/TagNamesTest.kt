@@ -39,6 +39,14 @@ class TagNamesTest {
     }
 
     @Test
+    fun `a new tag pre-ticked from an existing one is saved as an edit of it`() {
+        assertEquals("Work", previousNameForSave("", "Work", "work"))
+        assertEquals("", previousNameForSave("", "Work", ""))
+        assertEquals("", previousNameForSave("", "Play", "work"))
+        assertEquals("Work", previousNameForSave("Work", "Office", "work"))
+    }
+
+    @Test
     fun `pruning drops orphaned entries and aliases that name a real tag`() {
         val aliases = mapOf(
             "work" to listOf("Job", "Office"),

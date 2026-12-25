@@ -107,6 +107,14 @@ fun pruneTagAliases(
         .filterValues { it.isNotEmpty() }
 
 /**
+ * The previous name a tag editor saves under. One opened on no tag still counts as an edit of
+ * [name] when it was pre-ticked from it ([seededKey]): an app unticked there has to lose the
+ * tag, where members never shown are merged in.
+ */
+fun previousNameForSave(openedOn: String, name: String, seededKey: String): String =
+    openedOn.ifBlank { if (tagKey(name) == seededKey) name else "" }
+
+/**
  * The alias table after a tag is saved as [name], having been [previousName] before (blank for
  * a new one). [aliases] is what the editor holds, or null when it does not edit aliases.
  *

@@ -44,6 +44,8 @@ import dev.victorialauncher.R
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.cleanTagAliases
 import dev.victorialauncher.data.normalizeTagPath
+import dev.victorialauncher.data.previousNameForSave
+import dev.victorialauncher.data.tagKey
 import java.util.Locale
 
 /**
@@ -57,7 +59,8 @@ fun TagAppsDialog(
     appsWithTag: (String) -> Set<String>,
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
-    onConfirm: (String, Set<String>, List<String>) -> Unit,
+    /** Previous name (see previousNameForSave), name, apps and aliases. */
+    onConfirm: (String, String, Set<String>, List<String>) -> Unit,
     onDismiss: () -> Unit,
     initialAliases: List<String> = emptyList(),
     showAliases: Boolean = false,
@@ -69,8 +72,13 @@ fun TagAppsDialog(
     var selected by remember(initialTag) {
         mutableStateOf(if (initialTag.isNotBlank()) appsWithTag(initialTag) else emptySet())
     }
+    // The tag whose members the ticks started from.
+    var seededKey by remember(initialTag) { mutableStateOf(tagKey(initialTag)) }
     LaunchedEffect(tagName) {
-        if (!touched) selected = appsWithTag(tagName)
+        if (!touched) {
+            selected = appsWithTag(tagName)
+            seededKey = tagKey(tagName)
+        }
     }
     // Tags of apps that are not listed here are kept, but not counted as picked.
     val listedKeys = remember(allApps) { allApps.mapTo(mutableSetOf()) { it.key } }
@@ -117,7 +125,8 @@ fun TagAppsDialog(
                                     tag,
                                     aliasText.split(',', ';', '\n'),
                                 )
-                                onConfirm(tag, selected, aliases)
+                                val previous = previousNameForSave(initialTag, tag, seededKey)
+                                onConfirm(previous, tag, selected, aliases)
                             },
                         ) { Text(stringResource(R.string.action_save)) }
                     },

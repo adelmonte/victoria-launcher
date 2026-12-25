@@ -2707,8 +2707,8 @@ private fun TagPickerMenu(
             appsWithTag = appsWithTag,
             nameOverrides = nameOverrides,
             iconSizeDp = iconSizeDp,
-            onConfirm = { name, apps, _ ->
-                onSetTagApps(initial, name, apps)
+            onConfirm = { previous, name, apps, _ ->
+                onSetTagApps(previous, name, apps)
                 tagEditorFor = null
             },
             onDismiss = { tagEditorFor = null },

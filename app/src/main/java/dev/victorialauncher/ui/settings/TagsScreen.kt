@@ -196,8 +196,10 @@ fun TagsScreen(
             iconSizeDp = iconSizeDp,
             initialAliases = tagAliases[tagKey(initial)].orEmpty(),
             showAliases = true,
-            onConfirm = { name, apps, aliases ->
-                onSaveTag(initial, name, apps, aliases)
+            onConfirm = { previous, name, apps, aliases ->
+                // "New tag" with an existing name never showed that tag's aliases: keep them.
+                val unseen = if (initial.isBlank()) tagAliases[tagKey(name)].orEmpty() else emptyList()
+                onSaveTag(previous, name, apps, unseen + aliases)
                 editorTag = null
             },
             onDismiss = { editorTag = null },
