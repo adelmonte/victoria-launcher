@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -100,6 +101,17 @@ class PrivateSpaceExportTest {
             """{"$a":"4","$c":"1"}""",
             stripPrivateSpaceFromExport("launch_counts_json", raw, strip),
         )
+    }
+
+    @Test
+    fun `a swipe action on or opening a private app is removed`() {
+        val raw = JSONObject()
+            .put(a, "app:$bPrivate")
+            .put(bPrivate, "shortcut:compose")
+            .put(c, "app:$a")
+            .toString()
+        val stripped = JSONObject(stripPrivateSpaceFromExport(PREF_FAVORITE_SWIPES, raw, strip) as String)
+        assertEquals(setOf(c), stripped.keys().asSequence().toSet())
     }
 
     @Test

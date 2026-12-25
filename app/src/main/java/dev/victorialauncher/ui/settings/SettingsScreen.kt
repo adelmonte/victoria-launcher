@@ -1064,6 +1064,11 @@ fun SettingsScreen(
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },
         SettingsEntry(
+            SettingsSection.GESTURES, stringResource(R.string.settings_favorite_swipe), "swipe favorite action shortcut app",
+        ) {
+            PrefSwitchRow(R.string.settings_favorite_swipe, R.string.settings_favorite_swipe_detail, FeatureDefaults.FAVORITE_SWIPE_ACTIONS, { favoriteSwipeActions }, { setFavoriteSwipeActions(it) })
+        },
+        SettingsEntry(
             SettingsSection.GESTURES, stringResource(R.string.settings_folder_swipe_menu), "swipe folder popup",
         ) {
             PrefSwitchRow(R.string.settings_folder_swipe_menu, R.string.settings_folder_swipe_menu_detail, FeatureDefaults.FOLDER_SWIPE_MENU, { folderSwipeMenu }, { setFolderSwipeMenu(it) })

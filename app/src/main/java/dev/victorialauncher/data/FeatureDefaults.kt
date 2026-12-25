@@ -59,6 +59,9 @@ object FeatureDefaults {
     /** "Swipe a folder for its apps" */
     const val FOLDER_SWIPE_MENU = false
 
+    /** "Swipe actions for favorites" */
+    const val FAVORITE_SWIPE_ACTIONS = false
+
     /** "Limit widgets to 4" */
     const val LIMIT_WIDGETS = false
 

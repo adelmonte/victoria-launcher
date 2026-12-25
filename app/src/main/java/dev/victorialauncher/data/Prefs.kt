@@ -273,6 +273,8 @@ class Prefs(private val context: Context) {
         val SORT_BY_USAGE = booleanPreferencesKey("sort_by_usage")
         val SORT_BY_ICON_COLOR = booleanPreferencesKey("sort_by_icon_color")
         val LAUNCH_COUNTS = stringPreferencesKey(PREF_LAUNCH_COUNTS)
+        val FAVORITE_SWIPE_ACTIONS = booleanPreferencesKey("favorite_swipe_actions")
+        val FAVORITE_SWIPES = stringPreferencesKey(PREF_FAVORITE_SWIPES)
         val EDGE_ZONE_WIDTH_DP = intPreferencesKey("edge_zone_width_dp")
         val EDGE_ZONE_INSET_DP = intPreferencesKey("edge_zone_inset_dp")
         val EDGE_ZONE_INSET_AUTO = booleanPreferencesKey("edge_zone_inset_auto")
@@ -747,6 +749,27 @@ class Prefs(private val context: Context) {
     /** Swiping a folder row lists its apps, in the app shortcuts' direction. */
     val folderSwipeMenu: Flow<Boolean> =
         data.map { it[Keys.FOLDER_SWIPE_MENU] ?: FeatureDefaults.FOLDER_SWIPE_MENU }.distinctUntilChanged()
+
+    /** Whether a favorite can be given a swipe action of its own. */
+    val favoriteSwipeActions: Flow<Boolean> =
+        data.map { it[Keys.FAVORITE_SWIPE_ACTIONS] ?: FeatureDefaults.FAVORITE_SWIPE_ACTIONS }.distinctUntilChanged()
+
+    /** Favorites whose swipe does something of its own, app key to [SwipeAction.encode]. */
+    val favoriteSwipes: Flow<Map<String, String>> =
+        data.map { pref -> jsonToMap(pref[Keys.FAVORITE_SWIPES]) }.distinctUntilChanged()
+
+    suspend fun setFavoriteSwipeActions(v: Boolean) {
+        context.dataStore.edit { it[Keys.FAVORITE_SWIPE_ACTIONS] = v }
+    }
+
+    /** A null [action] puts the popup back. */
+    suspend fun setFavoriteSwipe(componentKey: String, action: SwipeAction?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.FAVORITE_SWIPES]).toMutableMap()
+            if (action == null) map.remove(componentKey) else map[componentKey] = action.encode()
+            pref[Keys.FAVORITE_SWIPES] = mapToJson(map)
+        }
+    }
 
     /** Cap the home screen, and each folder, at [MAX_STACKED_WIDGETS] widgets. */
     val limitWidgets: Flow<Boolean> =
@@ -1394,6 +1417,10 @@ class Prefs(private val context: Context) {
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             if (componentKey in counts) pref[Keys.LAUNCH_COUNTS] = mapToJson(counts - componentKey)
 
+            val swipes = jsonToMap(pref[Keys.FAVORITE_SWIPES])
+            val keptSwipes = forgetSwipeActions(swipes, componentKey)
+            if (keptSwipes.size != swipes.size) pref[Keys.FAVORITE_SWIPES] = mapToJson(keptSwipes)
+
             val recent = readRecentLaunches(pref)
             if (componentKey in recent) pref[Keys.RECENT_LAUNCHES] = (recent - componentKey).joinToString("\n")
 
@@ -1426,10 +1453,11 @@ class Prefs(private val context: Context) {
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val music = pref[Keys.MUSIC_APPS] ?: emptySet()
+            val swipes = jsonToMap(pref[Keys.FAVORITE_SWIPES])
             val recent = readRecentLaunches(pref)
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
             val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + tags.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
-                counts.keys + music + recent + slots.mapNotNull { pref[it] }
+                counts.keys + music + swipeActionKeys(swipes) + recent + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
             fun moved(key: String) = moves[key] ?: key
@@ -1448,6 +1476,7 @@ class Prefs(private val context: Context) {
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
             pref[Keys.MUSIC_APPS] = music.map(::moved).toSet()
+            pref[Keys.FAVORITE_SWIPES] = mapToJson(followSwipeActions(swipes, moves))
             pref[Keys.RECENT_LAUNCHES] = recent.map(::moved).distinct().joinToString("\n")
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }
         }

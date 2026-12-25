@@ -64,6 +64,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.ui.common.LocalIconConfig
+import dev.victorialauncher.ui.common.LocalFavoriteSwipes
+import dev.victorialauncher.ui.common.rememberFavoriteSwipes
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.data.listedTagNames
 import dev.victorialauncher.data.ContextMonitor
@@ -856,7 +858,8 @@ fun HomeRoute(
                 homeRowKeys = (shownFavorites + suggested).filterIsInstance<FavoriteEntry.App>()
                     .mapTo(HashSet()) { it.app.key }
             }
-            CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
+            val favoriteSwipes = rememberFavoriteSwipes(appsByKey, hiddenApps, nameOverrides) { launchEntry(it) }
+            CompositionLocalProvider(LocalIconConfig provides homeIconConfig, LocalFavoriteSwipes provides favoriteSwipes) {
                 HomeScreen(
                     stripInsetSide = if (!stripAlwaysVisible) null else stripSide,
                     edgeZoneSide = settings.edgeSide,

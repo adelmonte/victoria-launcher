@@ -23,6 +23,7 @@ class FeatureDefaultsTest {
         assertFalse(FeatureDefaults.NOTIFICATION_LINE_REPLY)
         assertFalse(FeatureDefaults.NOW_PLAYING_ONLY_LIVE)
         assertFalse(FeatureDefaults.FOLDER_SWIPE_MENU)
+        assertFalse(FeatureDefaults.FAVORITE_SWIPE_ACTIONS)
         assertFalse(FeatureDefaults.LIMIT_WIDGETS)
         assertFalse(FeatureDefaults.MUSIC_SUGGEST_ENABLED)
         assertFalse(FeatureDefaults.USAGE_BREAKER_ENABLED)

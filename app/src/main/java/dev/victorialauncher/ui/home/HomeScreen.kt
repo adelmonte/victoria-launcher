@@ -158,6 +158,8 @@ import dev.victorialauncher.ui.common.NotificationReplyDialog
 import dev.victorialauncher.ui.common.badgeFill
 import dev.victorialauncher.ui.common.notificationBadgeCount
 import dev.victorialauncher.ui.common.swipeForShortcuts
+import dev.victorialauncher.ui.common.FavoriteSwipeMenuItem
+import dev.victorialauncher.ui.common.favoriteSwipeHandler
 import dev.victorialauncher.ui.common.AppShortcutMenu
 import dev.victorialauncher.ui.common.FolderSwipeMenu
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
@@ -1691,6 +1693,7 @@ private fun FavoriteRow(
     val density = LocalDensity.current
     var shortcutMenu by remember { mutableStateOf(false) }
     val popupConfig = LocalIconConfig.current
+    val onSwipe = favoriteSwipeHandler(app) { shortcutMenu = true }
 
     Box(Modifier.fillMaxWidth()) {
         Row(
@@ -1711,9 +1714,7 @@ private fun FavoriteRow(
                     } else {
                         Modifier
                             .recordTouchPosition(touchPosition)
-                            .swipeForShortcuts(shortcutSwipe, app.kind == EntryKind.APP) {
-                                shortcutMenu = true
-                            }
+                            .swipeForShortcuts(shortcutSwipe, app.kind == EntryKind.APP, onSwipe)
                             .combinedClickable(
                                 interactionSource = interaction,
                                 indication = null,
@@ -1783,6 +1784,7 @@ private fun FavoriteRow(
                     onClick = onMoveToFolder,
                 )
             }
+            FavoriteSwipeMenuItem(app, shortcutSwipe, onDismissMenu)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_edit_layout)) },
                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },

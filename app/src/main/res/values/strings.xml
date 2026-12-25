@@ -654,6 +654,16 @@
     <string name="settings_notification_line_reply_detail" tools:ignore="MissingTranslation">Adds a reply button beside notification text on the home screen</string>
     <string name="settings_folder_swipe_menu" tools:ignore="MissingTranslation">Swipe a folder for its apps</string>
     <string name="settings_folder_swipe_menu_detail" tools:ignore="MissingTranslation">Swipe in the app shortcuts direction to open an app without opening the folder</string>
+    <string name="settings_favorite_swipe" tools:ignore="MissingTranslation">Swipe actions for favorites</string>
+    <string name="settings_favorite_swipe_detail" tools:ignore="MissingTranslation">Long-press a favorite to choose what swiping it does, in the app shortcuts direction</string>
+    <string name="action_swipe_action" tools:ignore="MissingTranslation">Swipe action…</string>
+    <string name="swipe_action_title" tools:ignore="MissingTranslation">Swipe action</string>
+    <string name="swipe_action_popup" tools:ignore="MissingTranslation">Show the popup</string>
+    <string name="swipe_action_other_app" tools:ignore="MissingTranslation">Open another app…</string>
+    <string name="swipe_action_open" tools:ignore="MissingTranslation">Open %1$s</string>
+    <string name="swipe_action_missing" tools:ignore="MissingTranslation">Action missing, shows the popup</string>
+    <string name="swipe_action_off" tools:ignore="MissingTranslation">Off: app swiping is turned off in Settings</string>
+    <string name="swipe_action_no_shortcuts" tools:ignore="MissingTranslation">No shortcuts available for this app</string>
     <string name="settings_limit_widgets" tools:ignore="MissingTranslation">Limit widgets to 4</string>
     <string name="settings_limit_widgets_detail" tools:ignore="MissingTranslation">At most four on the home screen, and four in each folder</string>
 </resources>

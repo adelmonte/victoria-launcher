@@ -33,6 +33,7 @@ internal const val PREF_ICON_OVERRIDES = "icon_overrides_json"
 internal const val PREF_HOME_ICON_OVERRIDES = "home_icon_overrides_json"
 internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
 internal const val PREF_RECENT_LAUNCHES = "recent_launches"
+internal const val PREF_FAVORITE_SWIPES = "favorite_swipe_actions_json"
 internal const val PREF_CONTEXT_RULES = "context_rules_json"
 internal const val PREF_QUICK_LAUNCH_LEFT = "quick_launch_left_key"
 internal const val PREF_QUICK_LAUNCH_RIGHT = "quick_launch_right_key"
@@ -90,6 +91,7 @@ fun stripPrivateSpaceFromExport(
         } ?: value
         PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_SEARCH_TAGS, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
+        PREF_FAVORITE_SWIPES -> (value as? String)?.let { stripSwipeActionsJson(it, isPrivate) } ?: value
         PREF_TAG_ALIASES -> (value as? String)?.let { raw ->
             val lost = tagsLostToExport(storedTags, isPrivate)
             stripJsonMap(raw) { it in lost }
@@ -159,6 +161,18 @@ private fun stripFoldersJson(raw: String, isPrivate: (String) -> Boolean, lostTa
 private fun stripJsonMap(raw: String, isPrivate: (String) -> Boolean): String {
     val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return raw
     val toDrop = obj.keys().asSequence().filter(isPrivate).toList()
+    if (toDrop.isEmpty()) return raw
+    toDrop.forEach { obj.remove(it) }
+    return obj.toString()
+}
+
+/** A swipe action names an app twice over: the favorite swiped, and the app it opens. */
+private fun stripSwipeActionsJson(raw: String, isPrivate: (String) -> Boolean): String {
+    val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return raw
+    val toDrop = obj.keys().asSequence().filter { key ->
+        val target = SwipeAction.decode(obj.optString(key)) as? SwipeAction.OpenApp
+        isPrivate(key) || target != null && isPrivate(target.key)
+    }.toList()
     if (toDrop.isEmpty()) return raw
     toDrop.forEach { obj.remove(it) }
     return obj.toString()
