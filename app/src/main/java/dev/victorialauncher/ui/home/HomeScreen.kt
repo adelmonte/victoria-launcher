@@ -231,6 +231,16 @@ private val HomeItem.layoutToken: String?
         is HomeItem.Favorite, is HomeItem.FolderItem -> null
     }
 
+/** What a row is called in the measurement maps, the widget slot included. */
+private val HomeItem.measureKey: String
+    get() = when (this) {
+        is HomeItem.Favorite -> app.key
+        is HomeItem.FolderItem -> folderToken(folder.id)
+        HomeItem.Widget -> "widget"
+        HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
+        is HomeItem.LoneWidget -> HomeLayout.lone(id)
+    }
+
 /** A favorites row is either an app or a folder; both reorder through the same list. */
 sealed interface FavoriteEntry {
     val token: String
@@ -304,6 +314,8 @@ fun HomeScreen(
     favorites: List<FavoriteEntry>,
     /** Rows offered above the favorites without being among them, so there is nothing to remove. */
     suggested: List<FavoriteEntry.App> = emptyList(),
+    /** Favorites left out of [favorites] for now by focus hours. */
+    heldKeys: Set<String> = emptySet(),
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
     labelSizeSp: Int,
@@ -580,7 +592,15 @@ fun HomeScreen(
         buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, loneIds, suggested)
     }
     val suggestedKeys = remember(suggested) { suggested.mapTo(HashSet()) { it.app.key } }
-    val displayItems = dragOrder ?: homeItems
+    // Suggestions and rows focus hours hold back come and go by themselves. Not in edit layout,
+    // where a row on its way out could be dragged and saved as a favorite.
+    val passing = rememberPassingRows(
+        current = homeItems,
+        key = { it.measureKey },
+        passing = suggestedKeys + heldKeys,
+        animate = !editMode,
+    )
+    val displayItems = dragOrder ?: passing.rows
     // Read by the drag handles rather than captured by them. A handle's pointerInput is keyed
     // on its index and the list's size, so a reorder — same size, new order — never restarts
     // it, and the block went on holding the list as it was when the handle was last built.
@@ -591,15 +611,6 @@ fun HomeScreen(
     // Folders sit alongside apps in the favorites block, so both bound its padding.
     val firstRowIndex = displayItems.indexOfFirst { it.layoutToken == null }
     val lastRowIndex = displayItems.indexOfLast { it.layoutToken == null }
-
-    /** What a row is called in the measurement maps, the widget slot included. */
-    fun measureKey(item: HomeItem): String = when (item) {
-        is HomeItem.Favorite -> item.app.key
-        is HomeItem.FolderItem -> folderToken(item.folder.id)
-        HomeItem.Widget -> "widget"
-        HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
-        is HomeItem.LoneWidget -> HomeLayout.lone(item.id)
-    }
 
     fun tokensOf(items: List<HomeItem>) = items.mapNotNull {
         when (it) {
@@ -630,7 +641,7 @@ fun HomeScreen(
     /** One place up or down, for a screen reader, which cannot drag. */
     fun moveRow(key: String, by: Int): Boolean {
         val items = currentItems.value
-        val from = items.indexOfFirst { measureKey(it) == key }
+        val from = items.indexOfFirst { it.measureKey == key }
         if (from < 0 || from + by !in items.indices) return false
         dragOrder = items.toMutableList().apply { add(from + by, removeAt(from)) }
         commitDragOrder()
@@ -643,14 +654,14 @@ fun HomeScreen(
         val from = draggingIndex ?: return
         dragOffset += amount
 
-        val below = order.getOrNull(from + 1)?.let { itemHeights[measureKey(it)] }
+        val below = order.getOrNull(from + 1)?.let { itemHeights[it.measureKey] }
         if (below != null && from + 1 <= order.lastIndex && dragOffset > below / 2f) {
             dragOrder = order.toMutableList().apply { add(from + 1, removeAt(from)) }
             draggingIndex = from + 1
             dragOffset -= below
             return
         }
-        val above = order.getOrNull(from - 1)?.let { itemHeights[measureKey(it)] }
+        val above = order.getOrNull(from - 1)?.let { itemHeights[it.measureKey] }
         if (above != null && from - 1 >= 0 && dragOffset < -above / 2f) {
             dragOrder = order.toMutableList().apply { add(from - 1, removeAt(from)) }
             draggingIndex = from - 1
@@ -662,7 +673,7 @@ fun HomeScreen(
     // exists is a lie about a row that is gone. Removing a widget is exactly that: every row
     // below it shifts up a place and the list ends one place shorter.
     LaunchedEffect(displayItems) {
-        val present = displayItems.map { measureKey(it) }.toSet()
+        val present = displayItems.map { it.measureKey }.toSet()
         itemHeights.keys.retainAll { it in present }
         itemTops.keys.retainAll { it in present }
     }
@@ -679,16 +690,18 @@ fun HomeScreen(
 
     fun refreshFavBounds() {
         val blocks = displayItems.filter { it.layoutToken != null }.mapNotNull { item ->
-            val top = itemTops[measureKey(item)] ?: return@mapNotNull null
-            val height = itemHeights[measureKey(item)] ?: return@mapNotNull null
+            val top = itemTops[item.measureKey] ?: return@mapNotNull null
+            val height = itemHeights[item.measureKey] ?: return@mapNotNull null
             top to top + height
         }
         if (blocks != widgetBlocks) widgetBlocks = blocks
-        val first = displayItems.firstOrNull { it.layoutToken == null } ?: return
-        val last = displayItems.lastOrNull { it.layoutToken == null } ?: return
-        val top = itemTops[measureKey(first)] ?: return
-        val bottom = (itemTops[measureKey(last)] ?: return) +
-            (itemHeights[measureKey(last)] ?: return)
+        // A row folding away still reports its full height, so the span leaves it out.
+        val rows = displayItems.filter { it.layoutToken == null && it.measureKey !in passing.leaving }
+        val first = rows.firstOrNull() ?: return
+        val last = rows.lastOrNull() ?: return
+        val top = itemTops[first.measureKey] ?: return
+        val bottom = (itemTops[last.measureKey] ?: return) +
+            (itemHeights[last.measureKey] ?: return)
         if (bottom <= top) return
         val current = favBounds
         if (current == null || abs(current.first - top) > 0.5f || abs(current.second - bottom) > 0.5f) {
@@ -1081,14 +1094,14 @@ fun HomeScreen(
                 // folder and an app swapping reuses each other's node, and the row keeps the
                 // size its previous occupant had, which draws the icon clear of the slot its
                 // own handle is still sitting in.
-                key(measureKey(item)) {
+                key(item.measureKey) {
                 // Reordering hangs off a visible grab handle now. It used to be a long press
                 // anywhere on the row, which nothing on screen advertised and which fought
                 // every other thing a long press could mean.
                 // No handle on a computed list's own rows: their order is the count of openings, and
                 // one dragged somewhere would be back where it was the next time anything launched.
                 // The widgets and Now Playing are placed by hand whatever the favorites are.
-                val itemKey = measureKey(item)
+                val itemKey = item.measureKey
                 val itemName = when (item) {
                     is HomeItem.Favorite -> displayName(item.app)
                     is HomeItem.FolderItem -> item.folder.name
@@ -1119,7 +1132,7 @@ fun HomeScreen(
                                 // Where this row is now, rather than where it was when the
                                 // handle was built, for the same reason.
                                 val items = currentItems.value
-                                val at = items.indexOfFirst { measureKey(it) == itemKey }
+                                val at = items.indexOfFirst { it.measureKey == itemKey }
                                 if (at >= 0) {
                                     // The handle is small and the row does not move until the
                                     // finger does, so a tick is the only confirmation that the
@@ -1144,7 +1157,7 @@ fun HomeScreen(
                             // and offset outlive the drag that set them. Put back to what was
                             // saved rather than kept, since nobody let go of it there.
                             val held = draggingIndex?.let { dragOrder?.getOrNull(it) }
-                            if (held != null && measureKey(held) == itemKey) {
+                            if (held != null && held.measureKey == itemKey) {
                                 dragOrder = null
                                 draggingIndex = null
                                 dragOffset = 0f
@@ -1209,9 +1222,12 @@ fun HomeScreen(
                     }
                 }
 
+                val presence = with(passing) { Modifier.presence(itemKey) }
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .then(presence)
                         // Not the widget: it has a side padding of its own that someone has
                         // already set to taste, and moving it would be answering a complaint
                         // about the favorites by shifting something else.
@@ -1219,7 +1235,7 @@ fun HomeScreen(
                         .bringIntoViewRequester(inView)
                         .then(if (item.layoutToken != null) Modifier else sectionModifier)
                         .onGloballyPositioned { coords ->
-                            val measured = measureKey(item)
+                            val measured = item.measureKey
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
                             // Edit layout scrolls, so every row moves every frame; working the
@@ -1510,7 +1526,7 @@ fun HomeScreen(
                         animate = editMode,
                     )
                 } else {
-                    Spacer(Modifier.height(itemSpacingDp.dp))
+                    Spacer(presence.height(itemSpacingDp.dp))
                 }
                 }
             }

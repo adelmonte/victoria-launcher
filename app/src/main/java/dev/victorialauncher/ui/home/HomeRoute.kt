@@ -947,6 +947,11 @@ fun HomeRoute(
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.
                     favorites = shownFavorites,
                     suggested = suggested,
+                    heldKeys = if (homeHeld.isEmpty()) {
+                        emptySet()
+                    } else {
+                        (ruledFavorites - shownFavorites.toSet()).mapTo(HashSet()) { it.token }
+                    },
                     onShowOnlyWhen = { contextRuleFor = it },
                     nameOverrides = nameOverrides,
                     iconSizeDp = settings.iconSizeDp,
