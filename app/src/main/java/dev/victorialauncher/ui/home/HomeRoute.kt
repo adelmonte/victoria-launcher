@@ -1271,6 +1271,13 @@ fun HomeRoute(
                 savedTagFolders = tagFolders,
                 onSaveTagFolder = { name, tags -> scope.launch { app.prefs.saveTagFolder(name, tags) } },
                 onDeleteTagFolder = { id -> scope.launch { app.prefs.deleteTagFolder(id) } },
+                onDeleteTag = { name ->
+                    // Alphabetical, the order a linked folder keeps what it held in.
+                    val orderedKeys = appsByKey.values
+                        .sortedBy { (nameOverrides[it.key] ?: it.label).lowercase() }
+                        .map { it.key }
+                    scope.launch { app.prefs.deleteTag(name, orderedKeys) }
+                },
                 onChangeIcon = { appInfo ->
                     closeAppList()
                     onNavigate(iconPickerRoute(appInfo.key))

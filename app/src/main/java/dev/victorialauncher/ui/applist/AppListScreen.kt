@@ -306,6 +306,7 @@ fun AppListScreen(
     savedTagFolders: List<TagFolder> = emptyList(),
     onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
     onDeleteTagFolder: (String) -> Unit = {},
+    onDeleteTag: (String) -> Unit = {},
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onUnpinShortcut: (AppInfo) -> Unit,
@@ -1498,6 +1499,7 @@ fun AppListScreen(
                     nameOverrides = nameOverrides,
                     iconSizeDp = iconSizeDp,
                     onSetTagApps = saveTagApps,
+                    onDeleteTag = onDeleteTag,
                     onClose = { tagPickerOpen = false },
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )

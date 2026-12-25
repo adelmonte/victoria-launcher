@@ -661,6 +661,7 @@
     <string name="applist_tags_find" tools:ignore="MissingTranslation">Find a tag</string>
     <string name="applist_tag_chip" tools:ignore="MissingTranslation">%1$s, %2$s</string>
     <string name="applist_tag_chip_selected" tools:ignore="MissingTranslation">%1$s, %2$s, selected</string>
+    <string name="applist_delete_tag" tools:ignore="MissingTranslation">Delete tag %1$s</string>
     <string name="tags_empty">No tags yet. Tap + to create one.</string>
     <string name="tags_delete">Delete</string>
     <string name="tags_delete_confirm">Delete “%1$s” and its sub-tags? It is removed from every app.</string>

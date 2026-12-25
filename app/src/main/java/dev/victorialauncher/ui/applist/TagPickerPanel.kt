@@ -107,6 +107,7 @@ internal fun TagPickerPanel(
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
     onSetTagApps: (String, String, Set<String>) -> Unit,
+    onDeleteTag: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,6 +117,7 @@ internal fun TagPickerPanel(
     val pinned = remember { selectedTags }
     var showSaveDialog by remember { mutableStateOf(false) }
     var tagEditorFor by remember { mutableStateOf<String?>(null) }
+    var tagToDelete by remember { mutableStateOf<String?>(null) }
     val filterable = tags.size > TAG_FILTER_THRESHOLD
     val ordered = tagPickerOrder(tags, selectedTags, pinned)
     val shown = if (filterable) tagsNamed(ordered, filter, aliases) else ordered
@@ -196,6 +198,8 @@ internal fun TagPickerPanel(
                                     icon = Icons.Filled.Edit,
                                     onClick = { tagEditorFor = tag },
                                     description = stringResource(R.string.applist_edit_tag_apps, tag),
+                                    onDelete = { tagToDelete = tag },
+                                    deleteDescription = stringResource(R.string.applist_delete_tag, tag),
                                 )
                             } else {
                                 TagChip(
@@ -253,6 +257,25 @@ internal fun TagPickerPanel(
             },
             dismissButton = {
                 TextButton(onClick = { showSaveDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+    tagToDelete?.let { tag ->
+        AlertDialog(
+            onDismissRequest = { tagToDelete = null },
+            text = { Text(stringResource(R.string.tags_delete_confirm, tag)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteTag(tag)
+                        tagToDelete = null
+                    },
+                ) { Text(stringResource(R.string.tags_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { tagToDelete = null }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
