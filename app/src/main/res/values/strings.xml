@@ -414,7 +414,7 @@
     <string name="folder_picker_app_count">%1$d apps</string>
     <string name="folder_picker_new">New folder</string>
     <string name="folder_picker_new_detail">The app moves into the new folder on your home screen.</string>
-    <string name="folder_new_tag" tools:ignore="MissingTranslation">New tag folder</string>
+    <string name="folder_new_tag" tools:ignore="MissingTranslation">New folder from a tag</string>
     <string name="folder_new_tag_detail" tools:ignore="MissingTranslation">A home screen folder of the apps with a tag</string>
     <string name="folder_fill_from_tag" tools:ignore="MissingTranslation">Fill from tag</string>
     <string name="folder_fill_replaces" tools:ignore="MissingTranslation">Replaces the apps now in the folder</string>
