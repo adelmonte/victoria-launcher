@@ -591,12 +591,18 @@ fun HomeScreen(
         }
     }
 
+    // A handle's gesture keeps the commit it was built with, so what that reads has to be live:
+    // an old layout put a widget placed back with the others out on its own again.
+    val latestLayout by rememberUpdatedState(layout)
+    val latestWidgetPosition by rememberUpdatedState(widgetPosition)
+    val latestOnReorderHome by rememberUpdatedState(onReorderHome)
+
     fun commitDragOrder() {
         val order = dragOrder
         if (order != null) {
-            val newLayout = HomeLayout.fromOrder(order, { it.layoutToken }, layout)
-            val widgetPos = newLayout.firstOrNull { it.first == HomeLayout.WIDGETS }?.second ?: widgetPosition
-            onReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
+            val newLayout = HomeLayout.fromOrder(order, { it.layoutToken }, latestLayout)
+            val widgetPos = newLayout.firstOrNull { it.first == HomeLayout.WIDGETS }?.second ?: latestWidgetPosition
+            latestOnReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
         }
         dragOrder = null
         draggingIndex = null
