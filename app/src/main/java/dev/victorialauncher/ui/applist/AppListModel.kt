@@ -366,7 +366,7 @@ fun buildAppListModel(
         tagNames
             .filter { it.isNotBlank() }
             .distinctBy { tagKey(it) }
-            .groupBy { indexLetter(it) }
+            .groupBy { filingLetter(it, renamed = true, japanese) { null } }
             .mapValues { (_, tags) -> tags.sortedBy { it.lowercase() } }
     }
 
