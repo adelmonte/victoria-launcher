@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import android.graphics.Typeface
 import androidx.compose.ui.text.font.FontFamily
@@ -136,6 +137,23 @@ private fun presetColors(preset: ThemePreset, dark: Boolean): ColorScheme? = whe
     )
 }
 
+/**
+ * Menus and dialogs are drawn with the container roles, which a preset would otherwise leave at
+ * Material's own purple-grays. They are stepped from surface to surfaceVariant; [flat] keeps
+ * them on the surface itself, so that on AMOLED they are black too.
+ */
+private fun ColorScheme.withContainers(flat: Boolean): ColorScheme {
+    fun step(fraction: Float) = if (flat) surface else lerp(surface, surfaceVariant, fraction)
+    return copy(
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = step(0.25f),
+        surfaceContainer = step(0.5f),
+        surfaceContainerHigh = step(0.75f),
+        surfaceContainerHighest = surfaceVariant,
+        surfaceTint = if (flat) surface else surfaceTint,
+    )
+}
+
 private val DarkColors = darkColorScheme(
     primary = Color(0xFF7FD1E0),
     onPrimary = Color(0xFF00363F),
@@ -177,7 +195,9 @@ fun VictoriaTheme(
     // wallpaper) so Settings/dialogs feel like stock Android instead of a bespoke skin;
     // background stays transparent regardless, since the home screen relies on it to let
     // the real wallpaper show through.
-    val baseColors = presetColors(preset, darkTheme) ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val presetScheme = presetColors(preset, darkTheme)
+        ?.withContainers(flat = preset == ThemePreset.AMOLED && darkTheme)
+    val baseColors = presetScheme ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         if (darkTheme) DarkColors else LightColors
