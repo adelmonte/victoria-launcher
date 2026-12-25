@@ -1797,7 +1797,7 @@ private fun FavoriteRow(
                     onClick = onUnpin,
                 )
             }
-            onKeep?.let { keep ->
+            onKeep?.takeIf { popupConfig.popupShowFavorite }?.let { keep ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_keep_on_home)) },
                     leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
@@ -1811,7 +1811,7 @@ private fun FavoriteRow(
                     onClick = show,
                 )
             }
-            onRemove?.let { remove ->
+            onRemove?.takeIf { popupConfig.popupShowFavorite }?.let { remove ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_remove)) },
                     leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
