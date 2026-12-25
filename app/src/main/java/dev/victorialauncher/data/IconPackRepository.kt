@@ -63,8 +63,14 @@ class IconPackRepository(private val context: Context) {
     fun isInstalled(packPackage: String): Boolean =
         runCatching { context.packageManager.getResourcesForApplication(packPackage) }.isSuccess
 
-    private fun load(packPackage: String): PackCache {
-        cache?.takeIf { it.packPackage == packPackage }?.let { return it }
+    private fun cached(packPackage: String): PackCache? = cache?.takeIf { it.packPackage == packPackage }
+
+    // One parse however many ask at once: the warm pass runs a thread per core, and each of
+    // them used to read the pack's whole appfilter.xml for itself before any had finished.
+    private fun load(packPackage: String): PackCache =
+        cached(packPackage) ?: synchronized(this) { cached(packPackage) ?: parse(packPackage) }
+
+    private fun parse(packPackage: String): PackCache {
         val pm = context.packageManager
         val map = mutableMapOf<String, String>()
         var res: Resources? = null
