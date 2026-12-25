@@ -101,7 +101,9 @@ fun rememberFavoriteSwipes(
                             is SwipeAction.OpenApp -> launchApp(appsByKey.getValue(usable.key))
                             is SwipeAction.Shortcut -> {
                                 val shortcut = shortcuts.first { it.id == usable.id }
-                                if (!victoriaApp.appRepository.startAppShortcut(shortcut)) showPopup()
+                                FocusGate.ask(app.packageName) {
+                                    if (!victoriaApp.appRepository.startAppShortcut(shortcut)) showPopup()
+                                }
                             }
                         }
                     }

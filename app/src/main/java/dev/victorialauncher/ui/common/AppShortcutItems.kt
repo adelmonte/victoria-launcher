@@ -105,7 +105,7 @@ fun AppShortcutItems(
                 }
             },
             onClick = {
-                victoriaApp.appRepository.startAppShortcut(shortcut)
+                FocusGate.ask(app.packageName) { victoriaApp.appRepository.startAppShortcut(shortcut) }
                 onStarted()
             },
         )
@@ -284,7 +284,9 @@ private fun AppNotificationItems(
             },
             onClick = {
                 // As the line under the row does: with nothing to open, the app itself.
-                if (!NotificationCountBus.open(context, line)) victoriaApp.appRepository.launch(app)
+                FocusGate.ask(app.packageName) {
+                    if (!NotificationCountBus.open(context, line)) victoriaApp.appRepository.launch(app)
+                }
                 onStarted()
             },
         )

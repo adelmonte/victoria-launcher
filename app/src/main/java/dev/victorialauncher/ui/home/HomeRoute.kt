@@ -110,6 +110,7 @@ import dev.victorialauncher.ui.applist.ScrubState
 import dev.victorialauncher.ui.applist.rememberRecentSearchApps
 import dev.victorialauncher.ui.applist.buildAppListModel
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
+import dev.victorialauncher.ui.common.FocusGate
 import dev.victorialauncher.ui.common.FolderPickerDialog
 import dev.victorialauncher.ui.common.createTagFolder
 import dev.victorialauncher.widget.WidgetSlotActions
@@ -602,10 +603,18 @@ fun HomeRoute(
         else -> app.appRepository.launch(entry)
     }
 
-    /** [launchNow], asking first for an app focus hours hold back. [after] hears if it acted. */
+    /** Runs [open], asking first for an app focus hours hold back. */
+    fun askIfHeld(packageName: String, open: () -> Unit) {
+        if (packageName in focusHeld) focusAsk = open else open()
+    }
+    DisposableEffect(Unit) {
+        FocusGate.ask = ::askIfHeld
+        onDispose { FocusGate.reset() }
+    }
+
+    /** [launchNow], by way of [askIfHeld]. [after] hears if it acted. */
     fun launchEntry(entry: AppInfo, after: (Boolean) -> Unit = {}) {
-        val launch = { after(launchNow(entry)) }
-        if (entry.packageName in focusHeld) focusAsk = launch else launch()
+        askIfHeld(entry.packageName) { after(launchNow(entry)) }
     }
 
     /** Swipe up's and swipe down's choices besides their usual jobs (#194, #225). */
