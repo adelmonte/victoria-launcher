@@ -431,20 +431,20 @@ fun AppListScreen(
     // A tag only hidden apps carry would be suggested and then filter to nothing.
     val suggestableKeys = remember(allApps, hiddenApps) { allApps.map { it.key }.toSet() - hiddenApps }
     val matchingTags = remember(
-        query, tagOptions, searchTags, tagAliases, suggestableKeys, searchEnabled,
+        query, tagOptions, searchTags, tagAliases, suggestableKeys, searchEnabled, selectedTags,
     ) {
         val term = query.trim()
         if (!searchEnabled || term.isEmpty()) {
             emptyList()
         } else {
-            val nonEmpty = tagOptions.filter { tag ->
-                val key = tagKey(tag)
-                searchTags.any { (appKey, value) ->
-                    appKey in suggestableKeys &&
-                        parseSearchTags(value).any { tagMatchesSelection(it, key) }
-                }
-            }
-            matchSearchTags(term, nonEmpty, tagAliases)
+            val stackable = stackableTags(
+                tagOptions,
+                selectedTags,
+                searchTags.filterKeys { it in suggestableKeys }.values,
+                tagAliases,
+                realTagKeys(searchTags.values),
+            )
+            matchSearchTags(term, stackable, tagAliases)
         }
     }
     LaunchedEffect(visible) {

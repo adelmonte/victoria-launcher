@@ -475,6 +475,25 @@ internal fun tagsToOffer(matchingTags: List<String>, anyAppMatches: Boolean): Li
     if (anyAppMatches) emptyList() else matchingTags
 
 /**
+ * The [tags] worth selecting on top of [selected]: not already chosen, nor a parent of one that
+ * is, and carried together with all of them by at least one of the [listed] apps' tag values.
+ * Anything else would either change nothing or leave an empty list.
+ */
+internal fun stackableTags(
+    tags: List<String>,
+    selected: Collection<String>,
+    listed: Collection<String?>,
+    aliases: Map<String, List<String>> = emptyMap(),
+    realTags: Set<String> = emptySet(),
+): List<String> {
+    val chosen = selected.map { resolveTagKey(it, aliases, realTags) }
+    return tags.filter { tag ->
+        chosen.none { tagMatchesSelection(it, tag) } &&
+            listed.any { searchTagsMatch(it, selected + tag, aliases, realTags) }
+    }
+}
+
+/**
  * The keys of every tag that can be selected: each assigned tag and each of its parents, since
  * selecting a parent matches what is below it even when nothing carries the parent itself.
  */

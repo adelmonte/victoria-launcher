@@ -37,4 +37,23 @@ class TagSearchTest {
         )
         assertEquals(emptySet<String>(), selectableTagKeys(listOf("", " / ")))
     }
+
+    @Test
+    fun `only tags that narrow to something are stacked`() {
+        val apps = listOf("Office, Mail", "Office/Remote", "Games Fun")
+        val tags = listOf("Games Fun", "Mail", "Office", "Office/Remote")
+        assertEquals(tags, stackableTags(tags, emptyList(), apps))
+        assertEquals(listOf("Mail", "Office/Remote"), stackableTags(tags, listOf("office"), apps))
+        // The parent of a chosen tag adds nothing.
+        assertEquals(emptyList<String>(), stackableTags(tags, listOf("Office/Remote"), apps))
+    }
+
+    @Test
+    fun `a tag chosen by its alias is not offered again`() {
+        val aliases = mapOf("office" to listOf("Job"))
+        assertEquals(
+            emptyList<String>(),
+            stackableTags(listOf("Office"), listOf("Job"), listOf("Office"), aliases, setOf("office")),
+        )
+    }
 }
