@@ -157,6 +157,7 @@ class MainActivity : ComponentActivity() {
             val popupShowMoveFolder by app.prefs.popupShowMoveFolder.collectAsState(initial = true)
             val popupShowHide by app.prefs.popupShowHide.collectAsState(initial = true)
             val notificationDigest by app.prefs.notificationDigest.collectAsState(initial = false)
+            val nowPlayingOnlyLive by app.prefs.nowPlayingOnlyLive.collectAsState(initial = false)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
@@ -177,6 +178,7 @@ class MainActivity : ComponentActivity() {
                 popupShowMoveFolder,
                 popupShowHide,
                 notificationDigest,
+                nowPlayingOnlyLive,
             ) {
                 IconConfig(
                     pack = iconPackPackage,
@@ -198,6 +200,7 @@ class MainActivity : ComponentActivity() {
                     popupShowMoveFolder = popupShowMoveFolder,
                     popupShowHide = popupShowHide,
                     notificationDigest = notificationDigest,
+                    nowPlayingOnlyLive = nowPlayingOnlyLive,
                 )
             }
 

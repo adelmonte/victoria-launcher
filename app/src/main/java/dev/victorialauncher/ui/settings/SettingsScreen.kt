@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.settings
 
+import kotlinx.coroutines.flow.Flow
+import dev.victorialauncher.data.Prefs
 import dev.victorialauncher.ui.applist.scrubEdgeInsetDp
 import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
@@ -1088,6 +1090,11 @@ fun SettingsScreen(
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
         },
         SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_only_live), "media music hide empty prompt",
+        ) {
+            PrefSwitchRow(R.string.settings_now_playing_only_live, R.string.settings_now_playing_only_live_detail, { nowPlayingOnlyLive }, { setNowPlayingOnlyLive(it) })
+        },
+        SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
             visible = nowPlayingEnabled || notificationBadges || notificationPreviews,
         ) {
@@ -1876,6 +1883,25 @@ private fun AppPopupRow() {
             { v -> scope.launch { prefs.setPopupShowHide(v) } },
         )
     }
+}
+
+/** A switch that reads and writes its own setting, so it need not be threaded through the screen. */
+@Composable
+private fun PrefSwitchRow(
+    @StringRes label: Int,
+    @StringRes detail: Int,
+    value: Prefs.() -> Flow<Boolean>,
+    set: suspend Prefs.(Boolean) -> Unit,
+) {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.value().collectAsState(initial = false)
+    SwitchRowWithDetail(
+        label = stringResource(label),
+        detail = stringResource(detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.set(v) } },
+    )
 }
 
 @Composable

@@ -215,6 +215,7 @@ class Prefs(private val context: Context) {
         val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
         val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
+        val NOW_PLAYING_ONLY_LIVE = booleanPreferencesKey("now_playing_only_live")
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
         val HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
         val HIDE_NAV_BAR = booleanPreferencesKey("hide_nav_bar")
@@ -683,6 +684,10 @@ class Prefs(private val context: Context) {
     /** App keys of the music apps to surface when audio connects. */
     val musicApps: Flow<Set<String>> =
         data.map { it[Keys.MUSIC_APPS] ?: emptySet() }.distinctUntilChanged()
+
+    /** Drop the Now Playing card, access prompt included, whenever nothing is playing. */
+    val nowPlayingOnlyLive: Flow<Boolean> =
+        data.map { it[Keys.NOW_PLAYING_ONLY_LIVE] ?: false }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -1798,6 +1803,10 @@ class Prefs(private val context: Context) {
             val current = pref[key] ?: emptySet()
             pref[key] = if (value in current) current - value else current + value
         }
+    }
+
+    suspend fun setNowPlayingOnlyLive(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOW_PLAYING_ONLY_LIVE] = v }
     }
 
     suspend fun setIconShape(v: IconShape) {

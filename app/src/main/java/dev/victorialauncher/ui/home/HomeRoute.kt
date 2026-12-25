@@ -89,6 +89,7 @@ import dev.victorialauncher.data.subfolderIds
 import dev.victorialauncher.media.NowPlayingBus
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.conversationKey
+import dev.victorialauncher.media.isListenerEnabled
 import dev.victorialauncher.data.EntryKeys
 import dev.victorialauncher.service.SystemUi
 import dev.victorialauncher.service.VictoriaAccessibilityService
@@ -393,10 +394,14 @@ fun HomeRoute(
     }
 
     val nowPlaying by NowPlayingBus.state.collectAsState()
-    // Don't reserve the block (or its padding) unless there is something to render:
-    // no live session means the whole thing collapses, padding included. A session also implies
-    // notification access: only the listener service publishes one, and it clears it on disconnect.
-    val nowPlayingHasContent = settings.nowPlayingEnabled && nowPlaying != null
+    val listenerGranted = remember(homeIntentTick) { isListenerEnabled(context) }
+    // Don't reserve the block (or its padding) unless there is something to render.
+    val nowPlayingHasContent = nowPlayingHasContent(
+        enabled = settings.nowPlayingEnabled,
+        live = nowPlaying != null,
+        listenerGranted = listenerGranted,
+        onlyLive = LocalIconConfig.current.nowPlayingOnlyLive,
+    )
     // While the band is being edited the live value wins; otherwise a range the user set by
     // hand wins over the measured favorites, which is what makes it stop following them.
     var bandEditMode by remember { mutableStateOf(false) }

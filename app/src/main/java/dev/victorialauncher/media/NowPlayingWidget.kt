@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.media
 
+import dev.victorialauncher.ui.common.LocalIconConfig
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.DisposableEffect
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -119,6 +127,54 @@ fun NowPlayingWidget(
     showPlaceholder: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var listenerEnabled by remember { mutableStateOf(isListenerEnabled(context)) }
+
+    // The permission is granted in a separate system Settings screen, so re-check whenever
+    // this screen comes back into the foreground instead of only once at first composition.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                listenerEnabled = isListenerEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    if (!listenerEnabled && !LocalIconConfig.current.nowPlayingOnlyLive) {
+        Surface(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(heightDp.dp),
+            color = contentColor.copy(alpha = 0.08f),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.now_playing_enable_access),
+                    color = contentColor,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                IconButton(onClick = { openListenerSettings(context) }) {
+                    Icon(
+                        Icons.Filled.MusicNote,
+                        contentDescription = stringResource(R.string.settings_open_settings),
+                        tint = contentColor,
+                    )
+                }
+            }
+        }
+        return
+    }
+
     // Null unless something is actually playing, paused or buffering — see the listener
     // service. Nothing to show means nothing is drawn and no space is taken.
     val nowPlaying by NowPlayingBus.state.collectAsState()

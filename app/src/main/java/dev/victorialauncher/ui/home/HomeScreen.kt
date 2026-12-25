@@ -2061,6 +2061,7 @@ private fun FolderRow(
             )
 
             val menuContext = LocalContext.current
+            val onlyLive = LocalIconConfig.current.nowPlayingOnlyLive
             TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.home_folder_choose_apps)) },
@@ -2083,7 +2084,7 @@ private fun FolderRow(
                         onDismissMenu()
                         widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying)
                         // Without access there is never anything to show, so go where it is granted.
-                        if (!folder.nowPlaying && !isListenerEnabled(menuContext)) openListenerSettings(menuContext)
+                        if (onlyLive && !folder.nowPlaying && !isListenerEnabled(menuContext)) openListenerSettings(menuContext)
                     },
                 )
                 DropdownMenuItem(
@@ -2141,12 +2142,13 @@ private fun FolderRow(
                     key(widget.id) { FolderWidgetBlock(folder.id, widget, widgetActions, controlsInset) }
                 }
                 if (folder.nowPlaying) {
-                    // Only while a live session exists; stopping it through the card or from
-                    // the player collapses it away instead of leaving an empty placeholder.
+                    // Shown even when silent: it was put here on purpose, and an Audio folder
+                    // that opens without it looks like it lost it.
                     val context = LocalContext.current
                     NowPlayingWidget(
                         contentColor = contentColor,
                         alignment = alignment,
+                        showPlaceholder = !LocalIconConfig.current.nowPlayingOnlyLive,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(controlsInset)

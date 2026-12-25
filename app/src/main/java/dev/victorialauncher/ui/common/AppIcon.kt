@@ -215,6 +215,8 @@ data class IconConfig(
     val popupShowMoveFolder: Boolean = true,
     val popupShowHide: Boolean = true,
     val notificationDigest: Boolean = false,
+    /** Draw Now Playing only while something is playing. */
+    val nowPlayingOnlyLive: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -238,6 +240,7 @@ val LocalIconConfig = staticCompositionLocalOf {
         popupShowMoveFolder = true,
         popupShowHide = true,
         notificationDigest = false,
+        nowPlayingOnlyLive = false,
     )
 }
 
