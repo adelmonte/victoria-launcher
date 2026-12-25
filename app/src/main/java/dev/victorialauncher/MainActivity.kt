@@ -21,8 +21,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.victorialauncher.data.AppFont
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.data.IconShape
-import dev.victorialauncher.ui.theme.ThemePreset
 import dev.victorialauncher.media.NowPlayingListenerService
 import dev.victorialauncher.service.StatusBarFader
 import dev.victorialauncher.widget.ClockWidgetProvider
@@ -140,27 +140,27 @@ class MainActivity : ComponentActivity() {
             val iconPackPackage by app.prefs.iconPackPackage.collectAsState(initial = null)
             val iconOverrides by app.prefs.iconOverrides.collectAsState(initial = emptyMap())
             val showAppIcons by app.prefs.showAppIcons.collectAsState(initial = true)
-            val dotsMode by app.prefs.dotsMode.collectAsState(initial = false)
+            val dotsMode by app.prefs.dotsMode.collectAsState(initial = FeatureDefaults.DOTS_MODE)
             val themedIcons by app.prefs.themedIcons.collectAsState(initial = false)
             val notificationBadges by app.prefs.notificationBadges.collectAsState(initial = false)
             val notificationPreviews by app.prefs.notificationPreviews.collectAsState(initial = false)
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
-            val themePreset by app.prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
-            val popupShowNotifications by app.prefs.popupShowNotifications.collectAsState(initial = false)
+            val themePreset by app.prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
+            val popupShowNotifications by app.prefs.popupShowNotifications.collectAsState(initial = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS)
             val popupShowShortcuts by app.prefs.popupShowShortcuts.collectAsState(initial = true)
-            val popupShowActions by app.prefs.popupShowActions.collectAsState(initial = false)
+            val popupShowActions by app.prefs.popupShowActions.collectAsState(initial = FeatureDefaults.POPUP_SHOW_ACTIONS)
             val popupShowFavorite by app.prefs.popupShowFavorite.collectAsState(initial = true)
             val popupShowEdit by app.prefs.popupShowEdit.collectAsState(initial = true)
             val popupShowAppInfo by app.prefs.popupShowAppInfo.collectAsState(initial = true)
             val popupShowMoveFolder by app.prefs.popupShowMoveFolder.collectAsState(initial = true)
             val popupShowHide by app.prefs.popupShowHide.collectAsState(initial = true)
-            val notificationDigest by app.prefs.notificationDigest.collectAsState(initial = false)
-            val nowPlayingOnlyLive by app.prefs.nowPlayingOnlyLive.collectAsState(initial = false)
-            val notificationLineReply by app.prefs.notificationLineReply.collectAsState(initial = false)
-            val folderSwipeMenu by app.prefs.folderSwipeMenu.collectAsState(initial = false)
-            val limitWidgets by app.prefs.limitWidgets.collectAsState(initial = false)
+            val notificationDigest by app.prefs.notificationDigest.collectAsState(initial = FeatureDefaults.NOTIFICATION_DIGEST)
+            val nowPlayingOnlyLive by app.prefs.nowPlayingOnlyLive.collectAsState(initial = FeatureDefaults.NOW_PLAYING_ONLY_LIVE)
+            val notificationLineReply by app.prefs.notificationLineReply.collectAsState(initial = FeatureDefaults.NOTIFICATION_LINE_REPLY)
+            val folderSwipeMenu by app.prefs.folderSwipeMenu.collectAsState(initial = FeatureDefaults.FOLDER_SWIPE_MENU)
+            val limitWidgets by app.prefs.limitWidgets.collectAsState(initial = FeatureDefaults.LIMIT_WIDGETS)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,

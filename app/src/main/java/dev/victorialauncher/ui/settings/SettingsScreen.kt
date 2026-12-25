@@ -2,6 +2,7 @@
 package dev.victorialauncher.ui.settings
 
 import kotlinx.coroutines.flow.Flow
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.data.Prefs
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -344,11 +345,11 @@ fun SettingsScreen(
     val app = context.applicationContext as VictoriaApp
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
-    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
-    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = false)
-    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
-    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
-    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = FeatureDefaults.SEARCH_BOX_ONLY)
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = FeatureDefaults.VOICE_SONG_BUTTONS)
+    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = FeatureDefaults.TAGS_ENABLED)
+    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = FeatureDefaults.TAG_ROWS_ENABLED)
+    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = FeatureDefaults.TAG_SUGGESTIONS_ENABLED)
     val clipboard = remember(context) {
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
@@ -560,7 +561,7 @@ fun SettingsScreen(
         SettingsEntry(
             SettingsSection.HOME, stringResource(R.string.settings_limit_widgets), "widgets maximum cap four",
         ) {
-            PrefSwitchRow(R.string.settings_limit_widgets, R.string.settings_limit_widgets_detail, { limitWidgets }, { setLimitWidgets(it) })
+            PrefSwitchRow(R.string.settings_limit_widgets, R.string.settings_limit_widgets_detail, FeatureDefaults.LIMIT_WIDGETS, { limitWidgets }, { setLimitWidgets(it) })
         },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_status_bar), "status bar") {
             SwitchRow(stringResource(R.string.settings_hide_status_bar), hideStatusBar, onSetHideStatusBar)
@@ -1062,7 +1063,7 @@ fun SettingsScreen(
         SettingsEntry(
             SettingsSection.GESTURES, stringResource(R.string.settings_folder_swipe_menu), "swipe folder popup",
         ) {
-            PrefSwitchRow(R.string.settings_folder_swipe_menu, R.string.settings_folder_swipe_menu_detail, { folderSwipeMenu }, { setFolderSwipeMenu(it) })
+            PrefSwitchRow(R.string.settings_folder_swipe_menu, R.string.settings_folder_swipe_menu_detail, FeatureDefaults.FOLDER_SWIPE_MENU, { folderSwipeMenu }, { setFolderSwipeMenu(it) })
         },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
             QuickLaunchRow(
@@ -1159,7 +1160,7 @@ fun SettingsScreen(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_line_reply), "reply send message",
             visible = notificationPreviews,
         ) {
-            PrefSwitchRow(R.string.settings_notification_line_reply, R.string.settings_notification_line_reply_detail, { notificationLineReply }, { setNotificationLineReply(it) })
+            PrefSwitchRow(R.string.settings_notification_line_reply, R.string.settings_notification_line_reply_detail, FeatureDefaults.NOTIFICATION_LINE_REPLY, { notificationLineReply }, { setNotificationLineReply(it) })
         },
         SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_digest), "summary count digest") {
             NotificationDigestRow()
@@ -1181,7 +1182,7 @@ fun SettingsScreen(
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_only_live), "media music hide empty prompt",
         ) {
-            PrefSwitchRow(R.string.settings_now_playing_only_live, R.string.settings_now_playing_only_live_detail, { nowPlayingOnlyLive }, { setNowPlayingOnlyLive(it) })
+            PrefSwitchRow(R.string.settings_now_playing_only_live, R.string.settings_now_playing_only_live_detail, FeatureDefaults.NOW_PLAYING_ONLY_LIVE, { nowPlayingOnlyLive }, { setNowPlayingOnlyLive(it) })
         },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
@@ -1544,8 +1545,8 @@ private fun RowDivider() {
 private fun UsageBreakerSection() {
     val context = LocalContext.current
     val app = context.applicationContext as VictoriaApp
-    val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = false)
-    val limit by app.prefs.usageBreakerLimit.collectAsState(initial = 30)
+    val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_ENABLED)
+    val limit by app.prefs.usageBreakerLimit.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_LIMIT_MIN)
     val watched by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
@@ -1610,8 +1611,8 @@ private fun RecentsInSearchRow() {
     val context = LocalContext.current
     val prefs = (context.applicationContext as VictoriaApp).prefs
     val scope = rememberCoroutineScope()
-    val enabled by prefs.recentsInSearch.collectAsState(initial = false)
-    val source by prefs.recentsInSearchSource.collectAsState(initial = RecentAppsSource.ANYWHERE)
+    val enabled by prefs.recentsInSearch.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH)
+    val source by prefs.recentsInSearchSource.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH_SOURCE)
     var hasAccess by remember { mutableStateOf(UsageWatcher.hasPermission(context)) }
     // Granted on a system screen, so asked again on the way back from it.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1735,7 +1736,7 @@ private fun CheckableAppPicker(
 private fun MusicSuggestSection() {
     val context = LocalContext.current
     val app = context.applicationContext as VictoriaApp
-    val enabled by app.prefs.musicSuggestEnabled.collectAsState(initial = false)
+    val enabled by app.prefs.musicSuggestEnabled.collectAsState(initial = FeatureDefaults.MUSIC_SUGGEST_ENABLED)
     val chosen by app.prefs.musicApps.collectAsState(initial = emptySet())
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
@@ -1785,7 +1786,7 @@ private fun MusicSuggestSection() {
 @Composable
 private fun DotsModeRow() {
     val app = LocalContext.current.applicationContext as VictoriaApp
-    val dots by app.prefs.dotsMode.collectAsState(initial = false)
+    val dots by app.prefs.dotsMode.collectAsState(initial = FeatureDefaults.DOTS_MODE)
     val scope = rememberCoroutineScope()
     SwitchRowWithDetail(
         stringResource(R.string.settings_dots_mode),
@@ -1799,7 +1800,7 @@ private fun DotsModeRow() {
 private fun ThemePresetRow() {
     val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
     val scope = rememberCoroutineScope()
-    val preset by prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+    val preset by prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
     var open by remember { mutableStateOf(false) }
     fun labelOf(p: ThemePreset) = when (p) {
         ThemePreset.SYSTEM -> R.string.theme_preset_system
@@ -1972,9 +1973,9 @@ private fun IconAssistantRow() {
 private fun AppPopupRow() {
     val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
     val scope = rememberCoroutineScope()
-    val notifications by prefs.popupShowNotifications.collectAsState(initial = false)
+    val notifications by prefs.popupShowNotifications.collectAsState(initial = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS)
     val shortcuts by prefs.popupShowShortcuts.collectAsState(initial = true)
-    val actions by prefs.popupShowActions.collectAsState(initial = false)
+    val actions by prefs.popupShowActions.collectAsState(initial = FeatureDefaults.POPUP_SHOW_ACTIONS)
     val favorite by prefs.popupShowFavorite.collectAsState(initial = true)
     val edit by prefs.popupShowEdit.collectAsState(initial = true)
     val appInfo by prefs.popupShowAppInfo.collectAsState(initial = true)
@@ -2043,12 +2044,13 @@ private fun AppPopupRow() {
 private fun PrefSwitchRow(
     @StringRes label: Int,
     @StringRes detail: Int,
+    initial: Boolean,
     value: Prefs.() -> Flow<Boolean>,
     set: suspend Prefs.(Boolean) -> Unit,
 ) {
     val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
     val scope = rememberCoroutineScope()
-    val on by prefs.value().collectAsState(initial = false)
+    val on by prefs.value().collectAsState(initial = initial)
     SwitchRowWithDetail(
         label = stringResource(label),
         detail = stringResource(detail),
@@ -2061,7 +2063,7 @@ private fun PrefSwitchRow(
 private fun NotificationDigestRow() {
     val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
     val scope = rememberCoroutineScope()
-    val on by prefs.notificationDigest.collectAsState(initial = false)
+    val on by prefs.notificationDigest.collectAsState(initial = FeatureDefaults.NOTIFICATION_DIGEST)
     SwitchRowWithDetail(
         label = stringResource(R.string.settings_notification_digest),
         detail = stringResource(R.string.settings_notification_digest_detail),

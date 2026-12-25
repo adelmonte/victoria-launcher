@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.conversationKey
 import dev.victorialauncher.VictoriaApp
@@ -206,23 +207,23 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
-    val popupShowNotifications: Boolean = false,
+    val popupShowNotifications: Boolean = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS,
     val popupShowShortcuts: Boolean = true,
-    val popupShowActions: Boolean = false,
+    val popupShowActions: Boolean = FeatureDefaults.POPUP_SHOW_ACTIONS,
     val popupShowFavorite: Boolean = true,
     val popupShowEdit: Boolean = true,
     val popupShowAppInfo: Boolean = true,
     val popupShowMoveFolder: Boolean = true,
     val popupShowHide: Boolean = true,
-    val notificationDigest: Boolean = false,
+    val notificationDigest: Boolean = FeatureDefaults.NOTIFICATION_DIGEST,
     /** Draw Now Playing only while something is playing. */
-    val nowPlayingOnlyLive: Boolean = false,
+    val nowPlayingOnlyLive: Boolean = FeatureDefaults.NOW_PLAYING_ONLY_LIVE,
     /** A reply button beside notification text that accepts one. */
-    val notificationLineReply: Boolean = false,
+    val notificationLineReply: Boolean = FeatureDefaults.NOTIFICATION_LINE_REPLY,
     /** Swiping a folder lists its apps. */
-    val folderSwipeMenu: Boolean = false,
+    val folderSwipeMenu: Boolean = FeatureDefaults.FOLDER_SWIPE_MENU,
     /** No more than [dev.victorialauncher.data.MAX_STACKED_WIDGETS] widgets a stack. */
-    val limitWidgets: Boolean = false,
+    val limitWidgets: Boolean = FeatureDefaults.LIMIT_WIDGETS,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -230,26 +231,26 @@ val LocalIconConfig = staticCompositionLocalOf {
         pack = null,
         overrides = emptyMap(),
         showIcons = true,
-        dots = false,
+        dots = FeatureDefaults.DOTS_MODE,
         themed = false,
         notificationBadges = false,
         notificationPreviews = false,
         notificationTextSp = 12,
         badgeColor = null,
         shape = IconShape.SYSTEM,
-        popupShowNotifications = false,
+        popupShowNotifications = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS,
         popupShowShortcuts = true,
-        popupShowActions = false,
+        popupShowActions = FeatureDefaults.POPUP_SHOW_ACTIONS,
         popupShowFavorite = true,
         popupShowEdit = true,
         popupShowAppInfo = true,
         popupShowMoveFolder = true,
         popupShowHide = true,
-        notificationDigest = false,
-        nowPlayingOnlyLive = false,
-        notificationLineReply = false,
-        folderSwipeMenu = false,
-        limitWidgets = false,
+        notificationDigest = FeatureDefaults.NOTIFICATION_DIGEST,
+        nowPlayingOnlyLive = FeatureDefaults.NOW_PLAYING_ONLY_LIVE,
+        notificationLineReply = FeatureDefaults.NOTIFICATION_LINE_REPLY,
+        folderSwipeMenu = FeatureDefaults.FOLDER_SWIPE_MENU,
+        limitWidgets = FeatureDefaults.LIMIT_WIDGETS,
     )
 }
 

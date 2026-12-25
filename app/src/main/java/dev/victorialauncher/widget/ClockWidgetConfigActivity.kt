@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import dev.victorialauncher.R
 import androidx.compose.foundation.shape.CircleShape
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.ui.settings.ColorPickerDialog
 import dev.victorialauncher.ui.settings.FilledChip
 import android.Manifest
@@ -68,7 +69,6 @@ import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.ui.settings.SliderRow
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import java.util.Date
-import dev.victorialauncher.ui.theme.ThemePreset
 import androidx.compose.runtime.collectAsState
 
 /**
@@ -96,7 +96,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
         setResult(Activity.RESULT_CANCELED, resultIntent())
 
         setContent {
-            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
             VictoriaTheme(preset = preset) {
                 var config by remember { mutableStateOf(ClockWidgetConfig.read(this, widgetId)) }
                 var pickingWeatherApp by remember { mutableStateOf(false) }

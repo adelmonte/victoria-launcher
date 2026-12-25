@@ -32,10 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import dev.victorialauncher.R
 import androidx.compose.ui.res.stringResource
-import dev.victorialauncher.ui.theme.ThemePreset
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 
@@ -68,7 +68,7 @@ class WidgetPickerActivity : ComponentActivity() {
         pendingWidgetId = savedInstanceState?.getInt(STATE_PENDING_ID, -1) ?: -1
 
         setContent {
-            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
             VictoriaTheme(preset = preset) {
                 val providers = remember { appWidgetManager.installedProviders }
                 val groups = remember(providers) {

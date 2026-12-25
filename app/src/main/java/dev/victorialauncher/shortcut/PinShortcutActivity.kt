@@ -24,8 +24,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.EntryKeys
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.ui.theme.VictoriaTheme
-import dev.victorialauncher.ui.theme.ThemePreset
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 
@@ -103,7 +103,7 @@ class PinShortcutActivity : ComponentActivity() {
         }.getOrNull() ?: shortcut.`package`
 
         setContent {
-            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
             VictoriaTheme(preset = preset) {
                 AlertDialog(
                     // Tapping away is a decision too, and the same one Cancel is.

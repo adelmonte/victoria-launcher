@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.data.RecentAppsSource
 import dev.victorialauncher.data.UsageWatcher
 import dev.victorialauncher.data.packageEntryKeys
@@ -34,7 +35,7 @@ internal fun rememberRecentSearchApps(
     hiddenApps: Set<String>,
     homeKeys: Set<String>,
 ): List<AppInfo> {
-    val enabled by app.prefs.recentsInSearch.collectAsState(initial = false)
+    val enabled by app.prefs.recentsInSearch.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH)
     val currentApps by rememberUpdatedState(appsByKey)
     val recent by produceState(emptyList<String>(), open, enabled) {
         // Dropped on close, or the last opening's apps would show until this one's are read.

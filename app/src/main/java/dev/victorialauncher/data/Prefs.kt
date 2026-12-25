@@ -544,15 +544,15 @@ class Prefs(private val context: Context) {
 
     /** Off hides every tag control and keeps tags out of search; what is stored stays. */
     val tagsEnabled: Flow<Boolean> =
-        data.map { it[Keys.TAGS_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.TAGS_ENABLED] ?: FeatureDefaults.TAGS_ENABLED }.distinctUntilChanged()
 
     /** Rows of tags under their letters in the A-Z list. */
     val tagRowsEnabled: Flow<Boolean> =
-        data.map { it[Keys.TAG_ROWS_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.TAG_ROWS_ENABLED] ?: FeatureDefaults.TAG_ROWS_ENABLED }.distinctUntilChanged()
 
     /** Tags offered while searching, and applied once typed in full. */
     val tagSuggestionsEnabled: Flow<Boolean> =
-        data.map { it[Keys.TAG_SUGGESTIONS_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.TAG_SUGGESTIONS_ENABLED] ?: FeatureDefaults.TAG_SUGGESTIONS_ENABLED }.distinctUntilChanged()
 
     suspend fun setTagsEnabled(v: Boolean) {
         context.dataStore.edit { it[Keys.TAGS_ENABLED] = v }
@@ -666,17 +666,17 @@ class Prefs(private val context: Context) {
 
     val themePreset: Flow<ThemePreset> = data.map { prefs ->
         prefs[Keys.THEME_PRESET]?.let { name -> runCatching { ThemePreset.valueOf(name) }.getOrNull() }
-            ?: ThemePreset.SYSTEM
+            ?: FeatureDefaults.THEME_PRESET
     }.distinctUntilChanged()
 
     val popupShowNotifications: Flow<Boolean> =
-        data.map { it[Keys.POPUP_SHOW_NOTIFICATIONS] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.POPUP_SHOW_NOTIFICATIONS] ?: FeatureDefaults.POPUP_SHOW_NOTIFICATIONS }.distinctUntilChanged()
 
     val popupShowShortcuts: Flow<Boolean> =
         data.map { it[Keys.POPUP_SHOW_SHORTCUTS] ?: true }.distinctUntilChanged()
 
     val popupShowActions: Flow<Boolean> =
-        data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: FeatureDefaults.POPUP_SHOW_ACTIONS }.distinctUntilChanged()
 
     val popupShowFavorite: Flow<Boolean> =
         data.map { it[Keys.POPUP_SHOW_FAVORITE] ?: true }.distinctUntilChanged()
@@ -694,18 +694,18 @@ class Prefs(private val context: Context) {
         data.map { it[Keys.POPUP_SHOW_HIDE] ?: true }.distinctUntilChanged()
 
     val notificationDigest: Flow<Boolean> =
-        data.map { it[Keys.NOTIFICATION_DIGEST] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.NOTIFICATION_DIGEST] ?: FeatureDefaults.NOTIFICATION_DIGEST }.distinctUntilChanged()
 
     /** Draw each app as a dot in its icon's dominant colour instead of the icon itself. */
-    val dotsMode: Flow<Boolean> = data.map { it[Keys.DOTS_MODE] ?: false }.distinctUntilChanged()
+    val dotsMode: Flow<Boolean> = data.map { it[Keys.DOTS_MODE] ?: FeatureDefaults.DOTS_MODE }.distinctUntilChanged()
 
     /** Gentle daily-limit reminder for chosen distracting apps. */
     val usageBreakerEnabled: Flow<Boolean> =
-        data.map { it[Keys.USAGE_BREAKER_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.USAGE_BREAKER_ENABLED] ?: FeatureDefaults.USAGE_BREAKER_ENABLED }.distinctUntilChanged()
 
     /** Daily limit in minutes, shared by every tracked app. */
     val usageBreakerLimit: Flow<Int> =
-        data.map { it[Keys.USAGE_BREAKER_LIMIT] ?: 30 }.distinctUntilChanged()
+        data.map { it[Keys.USAGE_BREAKER_LIMIT] ?: FeatureDefaults.USAGE_BREAKER_LIMIT_MIN }.distinctUntilChanged()
 
     /** Package names of the apps the usage breaker watches. */
     val usageBreakerApps: Flow<Set<String>> =
@@ -717,7 +717,7 @@ class Prefs(private val context: Context) {
 
     /** Surface chosen music apps at the top of the favorites while headphones are connected. */
     val musicSuggestEnabled: Flow<Boolean> =
-        data.map { it[Keys.MUSIC_SUGGEST_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.MUSIC_SUGGEST_ENABLED] ?: FeatureDefaults.MUSIC_SUGGEST_ENABLED }.distinctUntilChanged()
 
     /** App keys of the music apps to surface when audio connects. */
     val musicApps: Flow<Set<String>> =
@@ -725,19 +725,19 @@ class Prefs(private val context: Context) {
 
     /** Drop the Now Playing card, access prompt included, whenever nothing is playing. */
     val nowPlayingOnlyLive: Flow<Boolean> =
-        data.map { it[Keys.NOW_PLAYING_ONLY_LIVE] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.NOW_PLAYING_ONLY_LIVE] ?: FeatureDefaults.NOW_PLAYING_ONLY_LIVE }.distinctUntilChanged()
 
     /** A reply button beside the notification text on the home screen. */
     val notificationLineReply: Flow<Boolean> =
-        data.map { it[Keys.NOTIFICATION_LINE_REPLY] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.NOTIFICATION_LINE_REPLY] ?: FeatureDefaults.NOTIFICATION_LINE_REPLY }.distinctUntilChanged()
 
     /** Swiping a folder row lists its apps, in the app shortcuts' direction. */
     val folderSwipeMenu: Flow<Boolean> =
-        data.map { it[Keys.FOLDER_SWIPE_MENU] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.FOLDER_SWIPE_MENU] ?: FeatureDefaults.FOLDER_SWIPE_MENU }.distinctUntilChanged()
 
     /** Cap the home screen, and each folder, at [MAX_STACKED_WIDGETS] widgets. */
     val limitWidgets: Flow<Boolean> =
-        data.map { it[Keys.LIMIT_WIDGETS] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.LIMIT_WIDGETS] ?: FeatureDefaults.LIMIT_WIDGETS }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -837,7 +837,7 @@ class Prefs(private val context: Context) {
 
     val iconPackPackage: Flow<String?> = data.map { it[Keys.ICON_PACK_PACKAGE] }.distinctUntilChanged()
 
-    val nowPlayingEnabled: Flow<Boolean> = data.map { it[Keys.NOW_PLAYING_ENABLED] ?: false }.distinctUntilChanged()
+    val nowPlayingEnabled: Flow<Boolean> = data.map { it[Keys.NOW_PLAYING_ENABLED] ?: FeatureDefaults.NOW_PLAYING_ENABLED }.distinctUntilChanged()
 
     val widgetId: Flow<Int> = data.map { it[Keys.WIDGET_ID] ?: -1 }.distinctUntilChanged()
     /** Index into the merged (favorites + widget) home list where the widget sits. 0 = top. */
@@ -923,10 +923,10 @@ class Prefs(private val context: Context) {
 
     /** Opening the app list by swiping up from the home screen. */
     val swipeUpOpensList: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: FeatureDefaults.SWIPE_UP_OPENS_LIST }.distinctUntilChanged()
 
     val appListSearchEnabled: Flow<Boolean> =
-        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: FeatureDefaults.APPLIST_SEARCH_ENABLED }.distinctUntilChanged()
 
     /** Within thumb reach on a tall phone, rather than up by the status bar. */
     val appListSearchBottom: Flow<Boolean> =
@@ -1103,16 +1103,16 @@ class Prefs(private val context: Context) {
 
     /** Whether swiping up puts the cursor in the search box rather than only opening the list. */
     val swipeUpOpensSearch: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: FeatureDefaults.SWIPE_UP_OPENS_SEARCH }.distinctUntilChanged()
 
     /** Whether a search opened with nothing typed lists the apps used last. */
     val recentsInSearch: Flow<Boolean> =
-        data.map { it[Keys.RECENTS_IN_SEARCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.RECENTS_IN_SEARCH] ?: FeatureDefaults.RECENTS_IN_SEARCH }.distinctUntilChanged()
 
     /** Where those come from. */
     val recentsInSearchSource: Flow<RecentAppsSource> = data.map { pref ->
         RecentAppsSource.entries.firstOrNull { it.name == pref[Keys.RECENTS_IN_SEARCH_SOURCE] }
-            ?: RecentAppsSource.ANYWHERE
+            ?: FeatureDefaults.RECENTS_IN_SEARCH_SOURCE
     }.distinctUntilChanged()
 
     /** Keys of what this launcher started last, newest first. */
@@ -1225,7 +1225,7 @@ class Prefs(private val context: Context) {
      * letting go anywhere else closes the list.
      */
     val releaseToLaunch: Flow<Boolean> =
-        data.map { it[Keys.RELEASE_TO_LAUNCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.RELEASE_TO_LAUNCH] ?: FeatureDefaults.RELEASE_TO_LAUNCH }.distinctUntilChanged()
 
     /** Whether resting a finger on a letter walks the list on through that letter's apps. */
     val holdScroll: Flow<Boolean> =
@@ -1549,7 +1549,7 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { pref ->
             val updated = foldersFromJson(pref[Keys.FOLDERS]).map { folder ->
                 if (folder.id != folderId) return@map folder
-                if (!canAddWidget(folder.widgets.size, pref[Keys.LIMIT_WIDGETS] ?: false) || folder.widgets.any { it.id == widgetId }) {
+                if (!canAddWidget(folder.widgets.size, pref[Keys.LIMIT_WIDGETS] ?: FeatureDefaults.LIMIT_WIDGETS) || folder.widgets.any { it.id == widgetId }) {
                     folder
                 } else {
                     added = true
@@ -2019,7 +2019,7 @@ class Prefs(private val context: Context) {
         var added = false
         context.dataStore.edit { pref ->
             val current = readWidgetIds(pref)
-            if (id in current || !canAddWidget(current.size, pref[Keys.LIMIT_WIDGETS] ?: false)) return@edit
+            if (id in current || !canAddWidget(current.size, pref[Keys.LIMIT_WIDGETS] ?: FeatureDefaults.LIMIT_WIDGETS)) return@edit
             pref.writeWidgetIds(current + id)
             added = true
         }
@@ -2095,7 +2095,7 @@ class Prefs(private val context: Context) {
      * it always was, so a stored choice from before this means the same thing it did.
      */
     val swipeUpAction: Flow<String?> = data.map { pref ->
-        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] == true }
+        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] ?: FeatureDefaults.SWIPE_UP_OPENS_LIST }
     }.distinctUntilChanged()
 
     /** What pulling down on the home screen does (#225): the notifications unless told otherwise, or null for nothing. */
@@ -2235,7 +2235,7 @@ class Prefs(private val context: Context) {
 
     /** A swipe up to search, or the search button, shows only the box until something is typed. */
     val searchBoxOnly: Flow<Boolean> =
-        data.map { it[Keys.SEARCH_BOX_ONLY] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SEARCH_BOX_ONLY] ?: FeatureDefaults.SEARCH_BOX_ONLY }.distinctUntilChanged()
 
     suspend fun setSearchBoxOnly(v: Boolean) {
         context.dataStore.edit { it[Keys.SEARCH_BOX_ONLY] = v }
@@ -2243,7 +2243,7 @@ class Prefs(private val context: Context) {
 
     /** Buttons in the search box that hand over to Google's voice or song search. */
     val voiceSongButtons: Flow<Boolean> =
-        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: FeatureDefaults.VOICE_SONG_BUTTONS }.distinctUntilChanged()
 
     suspend fun setVoiceSongButtons(v: Boolean) {
         context.dataStore.edit { it[Keys.VOICE_SONG_BUTTONS] = v }

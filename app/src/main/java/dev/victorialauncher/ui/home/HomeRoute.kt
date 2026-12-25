@@ -62,6 +62,7 @@ import dev.victorialauncher.TypedKey
 import dev.victorialauncher.VictoriaApp
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.ui.common.LocalIconConfig
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.data.listedTagNames
@@ -232,10 +233,10 @@ fun HomeRoute(
     val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
     val separateSearch = includeHiddenInSearch || hideFolderApps
     val storedTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
-    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = false)
-    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = false)
-    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = false)
-    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = false)
+    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = FeatureDefaults.TAGS_ENABLED)
+    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = FeatureDefaults.TAG_ROWS_ENABLED)
+    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = FeatureDefaults.TAG_SUGGESTIONS_ENABLED)
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = FeatureDefaults.VOICE_SONG_BUTTONS)
     // Nothing downstream sees a tag while they are off; the stored ones are left alone.
     val searchTags = if (tagsEnabled) storedTags else emptyMap()
     // The names that get rows in the A-Z list.
@@ -354,7 +355,7 @@ fun HomeRoute(
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
     val switchesEnabled by app.prefs.externalSwitchesEnabled.collectAsState(initial = false)
-    val musicSuggestEnabled by app.prefs.musicSuggestEnabled.collectAsState(initial = false)
+    val musicSuggestEnabled by app.prefs.musicSuggestEnabled.collectAsState(initial = FeatureDefaults.MUSIC_SUGGEST_ENABLED)
     val musicAppKeys by app.prefs.musicApps.collectAsState(initial = emptySet())
     val musicActive by MusicSuggestion.active.collectAsState()
     var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
@@ -508,7 +509,7 @@ fun HomeRoute(
     var directSearch by remember { mutableStateOf(false) }
     // Distance pulled during a swipe that goes straight to search rather than dragging the list.
     var swipeUpPull by remember { mutableStateOf(0f) }
-    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = FeatureDefaults.SEARCH_BOX_ONLY)
     // Only then does a swipe up skip the list following the finger.
     val swipeUpToSearchBox = searchBoxOnly && settings.swipeUpOpensSearch && settings.appListSearch
 

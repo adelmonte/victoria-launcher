@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import dev.victorialauncher.data.EdgeSide
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.service.HapticUtil
 import dev.victorialauncher.widget.HostedWidgets
 import kotlinx.coroutines.Job
@@ -88,7 +89,7 @@ fun EdgeTouchZone(
     /** Whether dragging off an end keeps the end letter rather than arming the close (#169). */
     followPastEnds: Boolean = false,
     /** Whether the finger can carry on from the strip onto the apps and open one by letting go. */
-    releaseToLaunch: Boolean = false,
+    releaseToLaunch: Boolean = FeatureDefaults.RELEASE_TO_LAUNCH,
     /** How much of the very edge is left to the system's own gestures. */
     insetDp: Dp,
     /** How far up from the bottom the strip stops, to leave the corner button its taps. */

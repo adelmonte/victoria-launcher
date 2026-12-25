@@ -23,6 +23,7 @@ import android.graphics.Typeface
 import androidx.compose.ui.text.font.FontFamily
 import java.io.File
 import dev.victorialauncher.data.AppFont
+import dev.victorialauncher.data.FeatureDefaults
 
 fun AppFont.toFontFamily(): FontFamily = when (this) {
     AppFont.SYSTEM -> FontFamily.Default
@@ -186,7 +187,7 @@ private val VictoriaShapes = Shapes(
 fun VictoriaTheme(
     font: AppFont = AppFont.SYSTEM,
     fontFile: String? = null,
-    preset: ThemePreset = ThemePreset.SYSTEM,
+    preset: ThemePreset = FeatureDefaults.THEME_PRESET,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()

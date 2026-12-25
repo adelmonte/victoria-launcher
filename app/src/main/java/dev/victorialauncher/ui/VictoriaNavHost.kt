@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.service.HapticUtil
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -322,7 +323,7 @@ fun VictoriaNavHost(
     val edgeZoneBandOnly by app.prefs.edgeZoneBandOnly.collectAsState(initial = false)
     val holdScroll by app.prefs.holdScroll.collectAsState(initial = false)
     val stripFollowsPastEnds by app.prefs.stripFollowsPastEnds.collectAsState(initial = false)
-    val releaseToLaunch by app.prefs.releaseToLaunch.collectAsState(initial = false)
+    val releaseToLaunch by app.prefs.releaseToLaunch.collectAsState(initial = FeatureDefaults.RELEASE_TO_LAUNCH)
     val dimOthersScrubbing by app.prefs.dimOthersScrubbing.collectAsState(initial = true)
     val markWorkApps by app.prefs.markWorkApps.collectAsState(initial = true)
     val textShadow by app.prefs.textShadow.collectAsState(initial = false)
@@ -339,7 +340,7 @@ fun VictoriaNavHost(
     val edgeZoneInsetDp by app.prefs.edgeZoneInsetDp.collectAsState(initial = 0)
     val edgeZoneInsetAuto by app.prefs.edgeZoneInsetAuto.collectAsState(initial = true)
     val webSearchFallback by app.prefs.webSearchFallback.collectAsState(initial = false)
-    val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = false)
+    val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = FeatureDefaults.SWIPE_UP_OPENS_SEARCH)
     val holdScrollSpeed by app.prefs.holdScrollSpeed.collectAsState(initial = 4)
     // Noted the first time there is one, and never unset. Whether the hint is still wanted is a
     // question about whether someone has done this before, not about the list being empty now.
@@ -377,15 +378,17 @@ fun VictoriaNavHost(
     val widgetHeightDp by app.prefs.widgetHeightDp.collectAsState(initial = 180)
     val widgetsStacked by app.prefs.widgetsStacked.collectAsState(initial = false)
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
-    val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = false)
+    val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = FeatureDefaults.NOW_PLAYING_ENABLED)
     val folders by app.prefs.folders.collectAsState(initial = emptyList())
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
-    val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = false)
-    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(initial = null)
+    val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = FeatureDefaults.SWIPE_UP_OPENS_LIST)
+    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(
+        initial = EntryKeys.APP_LIST.takeIf { FeatureDefaults.SWIPE_UP_OPENS_LIST },
+    )
     val swipeDownAction by app.prefs.swipeDownAction.collectAsState(initial = EntryKeys.NOTIFICATIONS)
-    val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = false)
+    val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = FeatureDefaults.APPLIST_SEARCH_ENABLED)
     val appListSearchBottom by app.prefs.appListSearchBottom.collectAsState(initial = false)
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)
     val closeFolderOnLaunch by app.prefs.closeFolderOnLaunch.collectAsState(initial = false)

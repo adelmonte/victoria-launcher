@@ -29,6 +29,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.data.UsageWatcher
 import dev.victorialauncher.data.isDismissed
 import kotlinx.coroutines.Dispatchers
@@ -48,8 +49,8 @@ import java.time.LocalDate
 @Composable
 fun UsageNudge(app: VictoriaApp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = false)
-    val limit by app.prefs.usageBreakerLimit.collectAsState(initial = 30)
+    val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_ENABLED)
+    val limit by app.prefs.usageBreakerLimit.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_LIMIT_MIN)
     val tracked by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
     var over by remember { mutableStateOf<Map<String, Pair<String, Int>>>(emptyMap()) }
     // Stored, as the activity is recreated and the process dies well within a day. Null until read.
