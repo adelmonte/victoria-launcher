@@ -215,6 +215,7 @@ class Prefs(private val context: Context) {
         val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
         val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
+        val FOLDER_SWIPE_MENU = booleanPreferencesKey("folder_swipe_menu")
         val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
         val NOW_PLAYING_ONLY_LIVE = booleanPreferencesKey("now_playing_only_live")
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
@@ -693,6 +694,10 @@ class Prefs(private val context: Context) {
     /** A reply button beside the notification text on the home screen. */
     val notificationLineReply: Flow<Boolean> =
         data.map { it[Keys.NOTIFICATION_LINE_REPLY] ?: false }.distinctUntilChanged()
+
+    /** Swiping a folder row lists its apps, in the app shortcuts' direction. */
+    val folderSwipeMenu: Flow<Boolean> =
+        data.map { it[Keys.FOLDER_SWIPE_MENU] ?: false }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -1816,6 +1821,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setNotificationLineReply(v: Boolean) {
         context.dataStore.edit { it[Keys.NOTIFICATION_LINE_REPLY] = v }
+    }
+
+    suspend fun setFolderSwipeMenu(v: Boolean) {
+        context.dataStore.edit { it[Keys.FOLDER_SWIPE_MENU] = v }
     }
 
     suspend fun setIconShape(v: IconShape) {

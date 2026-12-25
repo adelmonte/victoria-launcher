@@ -219,6 +219,8 @@ data class IconConfig(
     val nowPlayingOnlyLive: Boolean = false,
     /** A reply button beside notification text that accepts one. */
     val notificationLineReply: Boolean = false,
+    /** Swiping a folder lists its apps. */
+    val folderSwipeMenu: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -244,6 +246,7 @@ val LocalIconConfig = staticCompositionLocalOf {
         notificationDigest = false,
         nowPlayingOnlyLive = false,
         notificationLineReply = false,
+        folderSwipeMenu = false,
     )
 }
 

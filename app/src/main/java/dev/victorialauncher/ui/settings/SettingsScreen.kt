@@ -981,6 +981,11 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },
+        SettingsEntry(
+            SettingsSection.GESTURES, stringResource(R.string.settings_folder_swipe_menu), "swipe folder popup",
+        ) {
+            PrefSwitchRow(R.string.settings_folder_swipe_menu, R.string.settings_folder_swipe_menu_detail, { folderSwipeMenu }, { setFolderSwipeMenu(it) })
+        },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_quick_launch_left),

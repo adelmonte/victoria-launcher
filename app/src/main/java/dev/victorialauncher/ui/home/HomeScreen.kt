@@ -1987,7 +1987,7 @@ private fun FolderRow(
                         } else {
                             Modifier
                                 .recordTouchPosition(touchPosition)
-                                .swipeForShortcuts(shortcutSwipe, members.isNotEmpty()) {
+                                .swipeForShortcuts(shortcutSwipe, members.isNotEmpty() && LocalIconConfig.current.folderSwipeMenu) {
                                     folderSwipeMenu = true
                                 }
                                 .combinedClickable(
