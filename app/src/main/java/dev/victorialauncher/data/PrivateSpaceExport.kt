@@ -27,6 +27,8 @@ internal const val PREF_FREQUENT_PINNED = "frequent_pinned"
 internal const val PREF_NAME_OVERRIDES = "name_overrides_json"
 internal const val PREF_SEARCH_NICKNAMES = "search_nicknames_json"
 internal const val PREF_SEARCH_TAGS = "search_tags_json"
+internal const val PREF_TAG_ALIASES = "tag_aliases_json"
+internal const val PREF_TAG_FOLDERS = "saved_tag_folders_json"
 internal const val PREF_ICON_OVERRIDES = "icon_overrides_json"
 internal const val PREF_HOME_ICON_OVERRIDES = "home_icon_overrides_json"
 internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
@@ -62,8 +64,16 @@ internal const val PREF_SWIPE_DOWN_ACTION = "swipe_down_action"
  * A preference name this doesn't recognize, and a value with no second profile's key in it,
  * comes back as exactly the object it was handed — never a rebuilt copy — so an export from a
  * device with no private space is byte-for-byte what it always was.
+ *
+ * Tag aliases and saved tag folders name tags rather than apps, so they need [storedTags], the
+ * unstripped app tags, to tell which names leave the file with a second profile's apps.
  */
-fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Boolean): Any? {
+fun stripPrivateSpaceFromExport(
+    name: String,
+    value: Any,
+    stripOtherProfiles: Boolean,
+    storedTags: String? = null,
+): Any? {
     if (!stripOtherProfiles) return value
     // The main profile's keys have never carried a suffix, so this is every key that belongs
     // to any other profile — which is what a backup has to leave behind, and all of it.
@@ -76,6 +86,13 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
         PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_SEARCH_TAGS, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
+        PREF_TAG_ALIASES -> (value as? String)?.let { raw ->
+            val lost = tagsLostToExport(storedTags, isPrivate)
+            stripJsonMap(raw) { it in lost }
+        } ?: value
+        PREF_TAG_FOLDERS -> (value as? String)?.let {
+            stripTagFoldersJson(it, tagsLostToExport(storedTags, isPrivate))
+        } ?: value
         PREF_QUICK_LAUNCH_LEFT, PREF_QUICK_LAUNCH_RIGHT, PREF_SWIPE_UP_ACTION, PREF_SWIPE_DOWN_ACTION -> {
             // Not `?.let { ... } ?: value`: that Elvis would mistake the deliberate null this
             // branch can return (drop the slot) for the cast having failed, and hand the
@@ -136,6 +153,26 @@ private fun stripJsonMap(raw: String, isPrivate: (String) -> Boolean): String {
     if (toDrop.isEmpty()) return raw
     toDrop.forEach { obj.remove(it) }
     return obj.toString()
+}
+
+/** Keys of the tags, parents included, that only a second profile's apps carry. */
+private fun tagsLostToExport(storedTags: String?, isPrivate: (String) -> Boolean): Set<String> {
+    val obj = storedTags?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return emptySet()
+    val apps = obj.keys().asSequence().toList()
+    val tagsOf = { keys: List<String> -> realTagKeys(keys.map { obj.optString(it) }) }
+    return tagsOf(apps) - tagsOf(apps.filterNot(isPrivate))
+}
+
+/** A saved folder loses the tags in [lost], and goes altogether when that leaves it none. */
+private fun stripTagFoldersJson(raw: String, lost: Set<String>): String {
+    if (lost.isEmpty()) return raw
+    val folders = tagFoldersFromJson(raw)
+    val kept = folders.mapNotNull { folder ->
+        val tags = folder.tags.filterNot { tagKey(it) in lost }
+        if (tags.size == folder.tags.size) folder
+        else folder.copy(tags = tags).takeIf { tags.isNotEmpty() }
+    }
+    return if (kept == folders) raw else tagFoldersToJson(kept)
 }
 
 /**

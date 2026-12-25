@@ -170,8 +170,8 @@ class Prefs(private val context: Context) {
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
         val SEARCH_TAGS = stringPreferencesKey(PREF_SEARCH_TAGS)
-        val TAG_FOLDERS = stringPreferencesKey("saved_tag_folders_json")
-        val TAG_ALIASES = stringPreferencesKey("tag_aliases_json")
+        val TAG_FOLDERS = stringPreferencesKey(PREF_TAG_FOLDERS)
+        val TAG_ALIASES = stringPreferencesKey(PREF_TAG_ALIASES)
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
@@ -346,7 +346,9 @@ class Prefs(private val context: Context) {
         val values = JSONObject()
         var omittedPrivateSpace = false
         stored.asMap().forEach { (key, rawValue) ->
-            val value = stripPrivateSpaceFromExport(key.name, rawValue, stripOtherProfiles)
+            val value = stripPrivateSpaceFromExport(
+                key.name, rawValue, stripOtherProfiles, stored[Keys.SEARCH_TAGS],
+            )
             if (value == null) {
                 omittedPrivateSpace = true
                 return@forEach
