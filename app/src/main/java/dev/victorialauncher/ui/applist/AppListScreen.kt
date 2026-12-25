@@ -1752,6 +1752,7 @@ fun AppListScreen(
                         onRemoveFromFolder = row.section?.removePrefix("folder:")
                             ?.takeIf { row.inFolder }
                             ?.let { id -> folderById[id] }
+                            ?.takeIf { it.tag == null }
                             ?.let { folder -> { onRemoveFromFolder(folder, row.app) } },
                     ) }
                 }

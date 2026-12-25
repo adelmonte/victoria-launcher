@@ -109,6 +109,7 @@ import dev.victorialauncher.ui.applist.rememberRecentSearchApps
 import dev.victorialauncher.ui.applist.buildAppListModel
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.ui.common.FolderPickerDialog
+import dev.victorialauncher.ui.common.createTagFolder
 import dev.victorialauncher.widget.WidgetSlotActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -239,6 +240,10 @@ fun HomeRoute(
     val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = FeatureDefaults.VOICE_SONG_BUTTONS)
     // Nothing downstream sees a tag while they are off; the stored ones are left alone.
     val searchTags = if (tagsEnabled) storedTags else emptyMap()
+    // What a folder can be linked to; none while tags are off.
+    val folderTags = remember(searchTags, appsByKey, hiddenApps) {
+        listedTagNames(searchTags, appsByKey.keys - hiddenApps)
+    }
     // The names that get rows in the A-Z list.
     val installedTagNames = remember(searchTags, tagRowsEnabled, appsByKey, hiddenApps) {
         if (tagRowsEnabled) listedTagNames(searchTags, appsByKey.keys - hiddenApps) else emptyList()
@@ -919,7 +924,7 @@ fun HomeRoute(
                     },
                     onOpenFolderApp = { launchEntry(it) },
                     onRenameFolder = { folder, name ->
-                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
+                        scope.launch { app.prefs.renameFolder(folder.id, name) }
                     },
                     onDeleteFolder = { folderToDelete = it },
                     onChangeFolderIcon = { folder -> onNavigate(iconPickerRoute(folderToken(folder.id))) },
@@ -936,7 +941,7 @@ fun HomeRoute(
                     onMoveFolder = { folderMoveFor = it },
                     onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
                     onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
-                    onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id; folderPickerFor = appInfo },
+                    onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id.takeIf { folder.tag == null }; folderPickerFor = appInfo },
                     keptFavorites = frequentPinned,
                     onKeepFavorite = if (settings.favoritesSource == FavoritesSource.FREQUENT) {
                         { appInfo -> scope.launch { app.prefs.setFrequentPinned(appInfo.key, true) } }
@@ -1202,7 +1207,7 @@ fun HomeRoute(
                 hiddenApps = hiddenApps,
                 onMoveToFolder = { appInfo -> closeAppList(); folderPickerFrom = null; folderPickerFor = appInfo },
                 onMoveFolderApp = { folder, appInfo ->
-                    closeAppList(); folderPickerFrom = folder.id; folderPickerFor = appInfo
+                    closeAppList(); folderPickerFrom = folder.id.takeIf { folder.tag == null }; folderPickerFor = appInfo
                 },
                 onEditFolder = { folder -> closeAppList(); folderEditFor = folder },
                 onToggleFolder = { folder ->
@@ -1350,7 +1355,8 @@ fun HomeRoute(
         folderPickerFor?.let { target ->
             FolderPickerDialog(
                 appLabel = nameOverrides[target.key] ?: target.label,
-                folders = folders.filter { it.id != folderPickerFrom },
+                // A linked folder's apps are chosen by its tag, not from here.
+                folders = folders.filter { it.id != folderPickerFrom && it.tag == null },
                 // The rows this launcher can actually draw, which is what the home screen's
                 // own badge counts. A folder's stored keys include whatever a locked private
                 // space is hiding.
@@ -1379,6 +1385,11 @@ fun HomeRoute(
                     }
                     folderPickerFor = null
                 },
+                tags = folderTags,
+                onCreateTagFolder = { tag ->
+                    scope.launch { createTagFolder(app.prefs, tag) }
+                    folderPickerFor = null
+                },
                 onDismiss = { folderPickerFor = null },
             )
         }
@@ -1388,12 +1399,12 @@ fun HomeRoute(
                 currentName = folder.name,
                 hasCustomIcon = folder.icon != null,
                 onConfirm = { name ->
-                    scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
+                    scope.launch { app.prefs.renameFolder(folder.id, name) }
                     folderEditFor = null
                 },
                 onChangeIcon = { name ->
                     if (name.isNotBlank() && name.trim() != folder.name) {
-                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name.trim())) }
+                        scope.launch { app.prefs.renameFolder(folder.id, name.trim()) }
                     }
                     folderEditFor = null
                     onNavigate(iconPickerRoute(folderToken(folder.id)))
@@ -1423,6 +1434,14 @@ fun HomeRoute(
                         app.prefs.upsertFolder(folder)
                         app.prefs.addFavorite(folderToken(folder.id))
                         app.prefs.moveFolder(target.id, folder.id)
+                    }
+                    folderMoveFor = null
+                },
+                tags = folderTags,
+                onCreateTagFolder = { tag ->
+                    scope.launch {
+                        val id = createTagFolder(app.prefs, tag)
+                        app.prefs.moveFolder(target.id, id)
                     }
                     folderMoveFor = null
                 },

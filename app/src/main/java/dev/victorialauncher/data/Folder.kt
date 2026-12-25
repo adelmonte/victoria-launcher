@@ -21,6 +21,8 @@ data class Folder(
     val widgets: List<FolderWidget> = emptyList(),
     /** Whether the Now Playing card opens with the folder too (#130). */
     val nowPlaying: Boolean = false,
+    /** Set when the members are the apps carrying this tag; see [resolveLinkedFolder]. */
+    val tag: String? = null,
 )
 
 /** A widget kept in a folder, and how tall it is drawn there. */
@@ -69,6 +71,7 @@ internal fun foldersToJson(folders: List<Folder>): String {
                     })
                 }
                 if (folder.nowPlaying) put("nowPlaying", true)
+                folder.tag?.let { put("tag", it) }
             }
         )
     }
@@ -96,6 +99,7 @@ internal fun foldersFromJson(json: String?): List<Folder> {
                     }
                 }.orEmpty(),
                 nowPlaying = obj.optBoolean("nowPlaying", false),
+                tag = obj.optString("tag").takeIf { it.isNotBlank() },
             )
         }
     }.getOrDefault(emptyList())

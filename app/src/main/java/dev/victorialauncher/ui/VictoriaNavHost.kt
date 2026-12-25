@@ -74,6 +74,8 @@ import dev.victorialauncher.data.TextColorMode
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.R
 import dev.victorialauncher.data.folderIdFromToken
+import dev.victorialauncher.data.listedTagNames
+import dev.victorialauncher.data.resolveLinkedFolder
 import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.data.stripsOtherProfiles
 import dev.victorialauncher.media.isListenerEnabled
@@ -379,7 +381,15 @@ fun VictoriaNavHost(
     val widgetsStacked by app.prefs.widgetsStacked.collectAsState(initial = false)
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
     val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = FeatureDefaults.NOW_PLAYING_ENABLED)
-    val folders by app.prefs.folders.collectAsState(initial = emptyList())
+    val storedFolders by app.prefs.folders.collectAsState(initial = emptyList())
+    val alphabeticalKeys = remember(allApps, nameOverrides) {
+        allApps.sortedBy { (nameOverrides[it.key] ?: it.label).lowercase() }.map { it.key }
+    }
+    // Linked folders get their members here, so everything that draws a folder sees them. The
+    // stored tags, not the gated ones: switching tags off does not empty a folder.
+    val folders = remember(storedFolders, searchTags, alphabeticalKeys, hiddenApps) {
+        storedFolders.map { resolveLinkedFolder(it, searchTags, alphabeticalKeys, hiddenApps) }
+    }
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
@@ -1140,7 +1150,7 @@ fun VictoriaNavHost(
                 onSaveTag = { previousName, name, keys, aliases ->
                     scope.launch { app.prefs.saveTag(previousName, name, keys, aliases) }
                 },
-                onDeleteTag = { name -> scope.launch { app.prefs.deleteTag(name) } },
+                onDeleteTag = { name -> scope.launch { app.prefs.deleteTag(name, alphabeticalKeys) } },
                 onBack = { navController.popBackStack() },
             )
         }
@@ -1171,6 +1181,7 @@ fun VictoriaNavHost(
 
         composable("folder/{id}") { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
+            val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = FeatureDefaults.TAGS_ENABLED)
             FolderAppsScreen(
                 folder = foldersById[id],
                 allApps = allApps,
@@ -1191,6 +1202,9 @@ fun VictoriaNavHost(
                 onBack = { navController.popBackStack() },
                 foldersById = foldersById,
                 onMoveFolderOut = { sub -> scope.launch { app.prefs.moveFolder(sub, null) } },
+                tags = if (tagsEnabled) listedTagNames(searchTags, appsByKey.keys - hiddenApps) else emptyList(),
+                onLinkTag = { tag -> scope.launch { app.prefs.linkFolderTag(id, tag) } },
+                onUnlinkTag = { scope.launch { app.prefs.unlinkFolderTag(id, alphabeticalKeys) } },
             )
         }
 

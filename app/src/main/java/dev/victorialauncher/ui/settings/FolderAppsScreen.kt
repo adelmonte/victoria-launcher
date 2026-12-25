@@ -3,6 +3,8 @@ package dev.victorialauncher.ui.settings
 
 import dev.victorialauncher.ui.common.topBarInsets
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -25,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -45,6 +49,7 @@ import dev.victorialauncher.data.PrivateSpace
 import dev.victorialauncher.data.concealsStored
 import dev.victorialauncher.data.restoreConcealed
 import dev.victorialauncher.ui.common.AppIcon
+import dev.victorialauncher.ui.common.TagChoices
 
 /**
  * Tick the apps that belong in a folder, and drag the ones already in it into the order they
@@ -70,6 +75,10 @@ fun FolderAppsScreen(
     foldersById: Map<String, Folder> = emptyMap(),
     /** Takes a folder out of this one and back onto the home screen. */
     onMoveFolderOut: (String) -> Unit = {},
+    /** Tags the folder can be filled from; empty while tags are off. */
+    tags: List<String> = emptyList(),
+    onLinkTag: (String) -> Unit = {},
+    onUnlinkTag: () -> Unit = {},
 ) {
     val surface = MaterialTheme.colorScheme.surface
     // Apps and the folders kept inside this one (#188), in one order to drag them in.
@@ -89,6 +98,7 @@ fun FolderAppsScreen(
     }
     val shownMembers = remember(members, conceal) { members.filterNot(conceal) }
     var query by remember { mutableStateOf("") }
+    var choosingTag by remember { mutableStateOf(false) }
     val filteredApps = remember(allApps, query, nameOverrides) {
         val term = query.trim()
         if (term.isEmpty()) {
@@ -123,8 +133,37 @@ fun FolderAppsScreen(
             return@Scaffold
         }
 
+        if (choosingTag) {
+            FillFromTagDialog(
+                tags = tags,
+                replacesApps = members.any { folderIdFromToken(it) == null },
+                onPick = { choosingTag = false; query = ""; onLinkTag(it) },
+                onDismiss = { choosingTag = false },
+            )
+        }
+
+        // Linked, the members are the tag's: nothing here adds, removes or reorders an app.
+        val linkedTag = folder.tag
         Column(Modifier.padding(padding).fillMaxSize()) {
-            OutlinedTextField(
+            if (linkedTag != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.folder_linked_to_tag, linkedTag),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onUnlinkTag) { Text(stringResource(R.string.folder_unlink_tag)) }
+                }
+            } else if (tags.isNotEmpty()) {
+                TextButton(
+                    onClick = { choosingTag = true },
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) { Text(stringResource(R.string.folder_fill_from_tag)) }
+            }
+            if (linkedTag == null) OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
@@ -148,7 +187,30 @@ fun FolderAppsScreen(
                 contentPadding = PaddingValues(vertical = 8.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                if (query.isNotBlank()) {
+                if (linkedTag != null) {
+                    items(shownMembers, key = { it }) { key ->
+                        val app = appsByKey[key]
+                        val sub = folderIdFromToken(key)?.let { foldersById[it] }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (sub != null) {
+                                FolderIcon(
+                                    sub.apps.mapNotNull { appsByKey[it] }, minOf(iconSizeDp, 44),
+                                    MaterialTheme.colorScheme.onSurface, sub.icon,
+                                )
+                                Spacer(Modifier.width(16.dp))
+                                Text(sub.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                                Checkbox(checked = true, onCheckedChange = { onMoveFolderOut(sub.id) })
+                            } else if (app != null) {
+                                AppIcon(app = app, sizeDp = minOf(iconSizeDp, 44))
+                                Spacer(Modifier.width(16.dp))
+                                Text(nameOverrides[app.key] ?: app.label, style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
+                    }
+                } else if (query.isNotBlank()) {
                     items(filteredApps, key = { it.key }) { app ->
                         val checked = app.key in memberSet
                         Row(
@@ -252,5 +314,33 @@ internal fun ListSectionLabel(text: String) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+private fun FillFromTagDialog(
+    tags: List<String>,
+    /** Whether apps ticked in by hand are about to be replaced, which the dialog then says. */
+    replacesApps: Boolean,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.folder_fill_from_tag)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (replacesApps) {
+                    Text(
+                        stringResource(R.string.folder_fill_replaces),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    )
+                }
+                TagChoices(tags, onPick)
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

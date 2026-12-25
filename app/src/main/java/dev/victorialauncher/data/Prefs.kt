@@ -1453,6 +1453,26 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /** Not [upsertFolder]: what a screen holds for a linked folder has its members filled in. */
+    suspend fun renameFolder(folderId: String, name: String) = updateFolder(folderId) { it.copy(name = name) }
+
+    /** Makes the folder's apps those carrying [tag]; the ones ticked into it by hand are dropped. */
+    suspend fun linkFolderTag(folderId: String, tag: String) = updateFolder(folderId) {
+        it.copy(tag = normalizeTagPath(tag), apps = it.subfolderIds.map(::folderToken))
+    }
+
+    /** Back to a normal folder with the apps it was showing, in [orderedKeys]'s order. */
+    suspend fun unlinkFolderTag(folderId: String, orderedKeys: List<String>) {
+        context.dataStore.edit { pref ->
+            val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
+            val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
+            val updated = foldersFromJson(pref[Keys.FOLDERS]).map {
+                if (it.id == folderId) unlinkFolder(it, tags, orderedKeys, hidden) else it
+            }
+            pref[Keys.FOLDERS] = foldersToJson(updated)
+        }
+    }
+
     /**
      * Removes the folder and its row; the apps themselves are untouched. Folders that were
      * inside it go to the home screen rather than out of reach.
@@ -1665,17 +1685,30 @@ class Prefs(private val context: Context) {
                     )
                 }
                 pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+                pref[Keys.FOLDERS] = foldersToJson(
+                    foldersAfterTagRename(foldersFromJson(pref[Keys.FOLDERS]), renamedFrom, tag),
+                )
             }
         }
     }
 
-    /** Removes a tag, its descendants, and its aliases from every app and saved tag folder. */
-    suspend fun deleteTag(name: String) {
+    /**
+     * Removes a tag, its descendants, and its aliases from every app and saved tag folder.
+     * Folders linked to it keep their apps, ordered by [orderedKeys].
+     */
+    suspend fun deleteTag(name: String, orderedKeys: List<String>) {
         val tag = normalizeTagPath(name)
         if (tag.isEmpty()) return
         val key = tagKey(tag)
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            // Before the tags go, while they still say what each linked folder holds.
+            pref[Keys.FOLDERS] = foldersToJson(
+                foldersAfterTagDelete(
+                    foldersFromJson(pref[Keys.FOLDERS]), tag, map,
+                    orderedKeys, pref[Keys.HIDDEN_APPS] ?: emptySet(),
+                ),
+            )
             map.keys.toList().forEach { appKey ->
                 val updated = splitTagList(map[appKey]).filterNot { current ->
                     tagMatchesSelection(current, tag)

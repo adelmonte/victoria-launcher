@@ -66,7 +66,8 @@ internal const val PREF_SWIPE_DOWN_ACTION = "swipe_down_action"
  * comes back as exactly the object it was handed — never a rebuilt copy — so an export from a
  * device with no private space is byte-for-byte what it always was.
  *
- * Tag aliases and saved tag folders name tags rather than apps, so they need [storedTags], the
+ * Tag aliases, saved tag folders and folders linked to a tag name tags rather than apps, so
+ * they need [storedTags], the
  * unstripped app tags, to tell which names leave the file with a second profile's apps.
  */
 fun stripPrivateSpaceFromExport(
@@ -84,7 +85,9 @@ fun stripPrivateSpaceFromExport(
         PREF_FAVORITES, PREF_RECENT_LAUNCHES -> (value as? String)?.let { stripNewlineList(it, isPrivate) } ?: value
         PREF_HIDDEN_APPS, PREF_FREQUENT_EXCLUDED, PREF_FREQUENT_PINNED, PREF_MUSIC_APPS ->
             (value as? Set<*>)?.let { stripStringSet(it, isPrivate) } ?: value
-        PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value
+        PREF_FOLDERS -> (value as? String)?.let {
+            stripFoldersJson(it, isPrivate, tagsLostToExport(storedTags, isPrivate))
+        } ?: value
         PREF_NAME_OVERRIDES, PREF_SEARCH_NICKNAMES, PREF_SEARCH_TAGS, PREF_ICON_OVERRIDES, PREF_HOME_ICON_OVERRIDES, PREF_LAUNCH_COUNTS, PREF_CONTEXT_RULES ->
             (value as? String)?.let { stripJsonMap(it, isPrivate) } ?: value
         PREF_TAG_ALIASES -> (value as? String)?.let { raw ->
@@ -120,15 +123,20 @@ private fun stripStringSet(raw: Set<*>, isPrivate: (String) -> Boolean): Set<*> 
 
 /**
  * Each folder keeps its id, name and icon untouched; only its `apps` array loses private
- * members, and an array that loses every member is left in place as an empty one. Malformed
+ * members, and an array that loses every member is left in place as an empty one. A folder
+ * linked to a tag in [lostTags] loses the link, which would otherwise name it. Malformed
  * JSON, or a folder entry with no `apps` array, is left exactly as found rather than crashing —
  * [Prefs.importJson] is what validates a file on the way back in, not this.
  */
-private fun stripFoldersJson(raw: String, isPrivate: (String) -> Boolean): String {
+private fun stripFoldersJson(raw: String, isPrivate: (String) -> Boolean, lostTags: Set<String>): String {
     val array = runCatching { JSONArray(raw) }.getOrNull() ?: return raw
     var changed = false
     for (i in 0 until array.length()) {
         val folder = array.optJSONObject(i) ?: continue
+        if (folder.has("tag") && tagKey(folder.optString("tag")) in lostTags) {
+            folder.remove("tag")
+            changed = true
+        }
         val apps = folder.optJSONArray("apps") ?: continue
         val kept = JSONArray()
         var droppedAny = false

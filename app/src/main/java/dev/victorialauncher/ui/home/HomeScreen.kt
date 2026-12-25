@@ -1299,7 +1299,7 @@ fun HomeScreen(
                                     }
                                     onOpenFolderApp(member)
                                 },
-                                onRemoveApp = { member -> onRemoveFromFolder(folder, member) },
+                                onRemoveApp = if (folder.tag != null) null else { member -> onRemoveFromFolder(folder, member) },
                                 onMoveMember = { member -> onMoveFolderApp(folder, member) },
                                 onMemberAppInfo = onAppInfo,
                                 onMemberUnpin = onUnpinShortcut,
@@ -1589,6 +1589,10 @@ fun HomeScreen(
     }
 }
 
+/** What an open folder with nothing in it says. */
+private val Folder.emptyText: Int
+    get() = if (tag == null) R.string.home_folder_empty else R.string.folder_tag_empty
+
 /**
  * The corner folder's menu entries in the folder's own order. A folder inside opens in place,
  * as on the home row; [path] is the way down to this one, so a loop that got stored still ends.
@@ -1613,7 +1617,7 @@ private fun CornerFolderItems(
     }
     if (entries.isEmpty()) {
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.home_folder_empty)) },
+            text = { Text(stringResource(folder.emptyText)) },
             onClick = onDismiss,
             modifier = indent,
         )
@@ -1944,7 +1948,8 @@ private fun FolderRow(
     onRemoveFromHome: (() -> Unit)?,
     widgetActions: WidgetSlotActions,
     onOpenApp: (AppInfo) -> Unit,
-    onRemoveApp: (AppInfo) -> Unit,
+    /** Null where the folder's tag decides what is in it. */
+    onRemoveApp: ((AppInfo) -> Unit)?,
     onMemberAppInfo: (AppInfo) -> Unit,
     onMemberUnpin: (AppInfo) -> Unit,
     onMemberEditIconName: (AppInfo) -> Unit,
@@ -2275,12 +2280,14 @@ private fun FolderRow(
                                 onClick = { memberMenuFor = null; move(member) },
                             )
                         }
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.home_folder_remove_app)) },
-                            leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                            onClick = { memberMenuFor = null; onRemoveApp(member) },
-                        )
+                        onRemoveApp?.let { remove ->
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_folder_remove_app)) },
+                                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                                onClick = { memberMenuFor = null; remove(member) },
+                            )
+                        }
                         HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_open_settings)) },
@@ -2293,7 +2300,7 @@ private fun FolderRow(
                 }
                 if (members.isEmpty() && !hasSubfolders) {
                     Text(
-                        stringResource(R.string.home_folder_empty),
+                        stringResource(folder.emptyText),
                         color = contentColor.copy(alpha = 0.6f),
                         fontSize = (labelSizeSp - 3).coerceAtLeast(10).sp,
                         modifier = Modifier.padding(start = (sidePaddingDp + 24).dp, top = 4.dp, bottom = 4.dp),
