@@ -118,6 +118,7 @@
     <string name="settings_icon_assistant_detail">Find apps the selected icon pack does not cover and give them an icon</string>
     <string name="settings_icon_assistant_no_pack">Choose an icon pack first</string>
     <string name="settings_icon_assistant_checking">Checking…</string>
+    <string name="settings_icon_assistant_pack_missing">The chosen icon pack is not installed</string>
     <plurals name="settings_icon_assistant_missing">
         <item quantity="one">%1$d app without a pack icon</item>
         <item quantity="other">%1$d apps without a pack icon</item>

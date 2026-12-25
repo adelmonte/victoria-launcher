@@ -1717,6 +1717,12 @@ private fun IconAssistantRow() {
         }
         checking = true
         scope.launch {
+            // Otherwise every app would be reported as one the pack does not cover.
+            if (!withContext(Dispatchers.IO) { app.iconPackRepository.isInstalled(chosen) }) {
+                checking = false
+                Toast.makeText(context, R.string.settings_icon_assistant_pack_missing, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             val list = withContext(Dispatchers.IO) {
                 app.appRepository.queryAllApps().filter { info ->
                     info.kind == EntryKind.APP &&

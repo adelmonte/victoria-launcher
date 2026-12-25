@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import org.xmlpull.v1.XmlPullParser
+import java.util.concurrent.ConcurrentHashMap
 
 class IconPackRepository(private val context: Context) {
 
@@ -53,6 +54,15 @@ class IconPackRepository(private val context: Context) {
     @Volatile
     private var cache: PackCache? = null
 
+    /** Forgets what was read from [packPackage], for when it is installed, updated or removed. */
+    fun invalidate(packPackage: String) {
+        if (cache?.packPackage == packPackage) cache = null
+        packIconNames.remove(packPackage)
+    }
+
+    fun isInstalled(packPackage: String): Boolean =
+        runCatching { context.packageManager.getResourcesForApplication(packPackage) }.isSuccess
+
     private fun load(packPackage: String): PackCache {
         cache?.takeIf { it.packPackage == packPackage }?.let { return it }
         val pm = context.packageManager
@@ -81,7 +91,8 @@ class IconPackRepository(private val context: Context) {
         } catch (e: Exception) {
             // Malformed or unreadable icon pack; fall back to default icons for everything.
         }
-        return PackCache(packPackage, map, res).also { cache = it }
+        // A pack that could not be read is asked again next time rather than remembered as empty.
+        return PackCache(packPackage, map, res).also { if (map.isNotEmpty()) cache = it }
     }
 
     /**
@@ -92,11 +103,10 @@ class IconPackRepository(private val context: Context) {
      * Parsed once per pack and kept: a pack ships thousands of names and reading the index is
      * long enough to stall a frame every time the grid was reopened.
      */
-    private val packIconNames = mutableMapOf<String, List<String>>()
+    private val packIconNames = ConcurrentHashMap<String, List<String>>()
 
-    fun getPackIcons(packPackage: String): List<String> = packIconNames.getOrPut(packPackage) {
-        readPackIcons(packPackage)
-    }
+    fun getPackIcons(packPackage: String): List<String> = packIconNames[packPackage]
+        ?: readPackIcons(packPackage).also { if (it.isNotEmpty()) packIconNames[packPackage] = it }
 
     private fun readPackIcons(packPackage: String): List<String> {
         val names = LinkedHashSet<String>()
