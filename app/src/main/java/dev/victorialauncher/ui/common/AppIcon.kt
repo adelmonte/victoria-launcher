@@ -221,6 +221,8 @@ data class IconConfig(
     val notificationLineReply: Boolean = false,
     /** Swiping a folder lists its apps. */
     val folderSwipeMenu: Boolean = false,
+    /** No more than [dev.victorialauncher.data.MAX_STACKED_WIDGETS] widgets a stack. */
+    val limitWidgets: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -247,6 +249,7 @@ val LocalIconConfig = staticCompositionLocalOf {
         nowPlayingOnlyLive = false,
         notificationLineReply = false,
         folderSwipeMenu = false,
+        limitWidgets = false,
     )
 }
 

@@ -160,6 +160,7 @@ class MainActivity : ComponentActivity() {
             val nowPlayingOnlyLive by app.prefs.nowPlayingOnlyLive.collectAsState(initial = false)
             val notificationLineReply by app.prefs.notificationLineReply.collectAsState(initial = false)
             val folderSwipeMenu by app.prefs.folderSwipeMenu.collectAsState(initial = false)
+            val limitWidgets by app.prefs.limitWidgets.collectAsState(initial = false)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
@@ -183,6 +184,7 @@ class MainActivity : ComponentActivity() {
                 nowPlayingOnlyLive,
                 notificationLineReply,
                 folderSwipeMenu,
+                limitWidgets,
             ) {
                 IconConfig(
                     pack = iconPackPackage,
@@ -207,6 +209,7 @@ class MainActivity : ComponentActivity() {
                     nowPlayingOnlyLive = nowPlayingOnlyLive,
                     notificationLineReply = notificationLineReply,
                     folderSwipeMenu = folderSwipeMenu,
+                    limitWidgets = limitWidgets,
                 )
             }
 

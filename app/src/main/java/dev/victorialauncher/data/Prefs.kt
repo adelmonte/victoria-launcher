@@ -151,8 +151,11 @@ private val Context.dataStore: DataStore<Preferences>
 /** Bumped only if the shape of an exported file changes, so an old one can be refused. */
 private const val EXPORT_FORMAT = 1
 
-/** Most widgets one stack (the home slot or a folder) may hold in its paged container. */
+/** Most widgets one stack (the home slot or a folder) may hold while the limit is switched on. */
 const val MAX_STACKED_WIDGETS = 4
+
+/** Whether a stack already holding [count] widgets takes another. */
+fun canAddWidget(count: Int, limited: Boolean): Boolean = !limited || count < MAX_STACKED_WIDGETS
 
 /** [json] to write out, and whether anything belonging to the private space was left out of it. */
 data class ExportResult(val json: String, val omittedPrivateSpace: Boolean)
@@ -215,6 +218,7 @@ class Prefs(private val context: Context) {
         val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
         val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
+        val LIMIT_WIDGETS = booleanPreferencesKey("limit_widgets")
         val FOLDER_SWIPE_MENU = booleanPreferencesKey("folder_swipe_menu")
         val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
         val NOW_PLAYING_ONLY_LIVE = booleanPreferencesKey("now_playing_only_live")
@@ -698,6 +702,10 @@ class Prefs(private val context: Context) {
     /** Swiping a folder row lists its apps, in the app shortcuts' direction. */
     val folderSwipeMenu: Flow<Boolean> =
         data.map { it[Keys.FOLDER_SWIPE_MENU] ?: false }.distinctUntilChanged()
+
+    /** Cap the home screen, and each folder, at [MAX_STACKED_WIDGETS] widgets. */
+    val limitWidgets: Flow<Boolean> =
+        data.map { it[Keys.LIMIT_WIDGETS] ?: false }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -1479,7 +1487,7 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { pref ->
             val updated = foldersFromJson(pref[Keys.FOLDERS]).map { folder ->
                 if (folder.id != folderId) return@map folder
-                if (folder.widgets.size >= MAX_STACKED_WIDGETS || folder.widgets.any { it.id == widgetId }) {
+                if (!canAddWidget(folder.widgets.size, pref[Keys.LIMIT_WIDGETS] ?: false) || folder.widgets.any { it.id == widgetId }) {
                     folder
                 } else {
                     added = true
@@ -1827,6 +1835,10 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { it[Keys.FOLDER_SWIPE_MENU] = v }
     }
 
+    suspend fun setLimitWidgets(v: Boolean) {
+        context.dataStore.edit { it[Keys.LIMIT_WIDGETS] = v }
+    }
+
     suspend fun setIconShape(v: IconShape) {
         context.dataStore.edit { it[Keys.ICON_SHAPE] = v.name }
     }
@@ -1945,7 +1957,7 @@ class Prefs(private val context: Context) {
         var added = false
         context.dataStore.edit { pref ->
             val current = readWidgetIds(pref)
-            if (id in current || current.size >= MAX_STACKED_WIDGETS) return@edit
+            if (id in current || !canAddWidget(current.size, pref[Keys.LIMIT_WIDGETS] ?: false)) return@edit
             pref.writeWidgetIds(current + id)
             added = true
         }

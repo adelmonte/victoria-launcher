@@ -547,6 +547,11 @@ fun SettingsScreen(
                 checked = widgetsStacked, onCheckedChange = onSetWidgetsStacked,
             )
         },
+        SettingsEntry(
+            SettingsSection.HOME, stringResource(R.string.settings_limit_widgets), "widgets maximum cap four",
+        ) {
+            PrefSwitchRow(R.string.settings_limit_widgets, R.string.settings_limit_widgets_detail, { limitWidgets }, { setLimitWidgets(it) })
+        },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_status_bar), "status bar") {
             SwitchRow(stringResource(R.string.settings_hide_status_bar), hideStatusBar, onSetHideStatusBar)
         },
