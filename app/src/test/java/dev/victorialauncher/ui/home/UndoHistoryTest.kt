@@ -63,4 +63,13 @@ class UndoHistoryTest {
         assertFalse(history.canUndo)
         assertTrue(history.start == history.current)
     }
+
+    @Test
+    fun `a change right after a run returned can still be undone`() {
+        val history = history()
+        history.record(mapOf("a" to 1, "b" to 0), 1_000)
+        history.record(mapOf("a" to 0, "b" to 0), 1_100)
+        history.record(mapOf("a" to 1, "b" to 0), 1_200)
+        assertEquals(mapOf("a" to 0, "b" to 0), history.undo())
+    }
 }

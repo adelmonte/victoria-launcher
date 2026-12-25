@@ -30,7 +30,11 @@ class UndoHistory<K, V>(val start: Map<K, V>) {
         lastChanged = changed
         lastAtMs = nowMs
         // A merged run that ended where it began leaves nothing to take back.
-        if (merge && steps.lastOrNull() == next) steps.removeAt(steps.lastIndex)
+        if (merge && steps.lastOrNull() == next) {
+            steps.removeAt(steps.lastIndex)
+            // With its step gone there is nothing for the next change to merge into.
+            lastChanged = emptySet()
+        }
     }
 
     /** The state to write back, or null when there is nothing to undo. */
