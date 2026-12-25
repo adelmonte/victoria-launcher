@@ -390,14 +390,22 @@ fun HomeRoute(
     }
     var homeEditMode by remember { mutableStateOf(false) }
     val editActions = rememberEditActions(app, homeEditMode, onExit = { homeEditMode = false })
+    // The removal waiting to be confirmed.
+    var widgetRemoval by remember { mutableStateOf<(() -> Unit)?>(null) }
     // While editing, a removed widget keeps its id until edit layout closes; see rememberEditActions.
     val homeWidgetActions = remember(widgetActions) {
         widgetActions.copy(
             onRemoveWidget = { id ->
-                if (homeEditMode) scope.launch { app.prefs.removeWidgetId(id) } else widgetActions.onRemoveWidget(id)
+                widgetRemoval = {
+                    if (homeEditMode) scope.launch { app.prefs.removeWidgetId(id) } else widgetActions.onRemoveWidget(id)
+                }
+            },
+            onRemoveFolderWidget = { folderId, id ->
+                widgetRemoval = { widgetActions.onRemoveFolderWidget(folderId, id) }
             },
         )
     }
+    widgetRemoval?.let { remove -> RemoveWidgetDialog(onConfirm = remove, onDismiss = { widgetRemoval = null }) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     // The folder an app is being moved out of, when it is in one (#218).
     var folderPickerFrom by remember { mutableStateOf<String?>(null) }
@@ -686,7 +694,13 @@ fun HomeRoute(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(homeIntentTick) {
-        if (homeIntentTick > 0) closeAppList(snap = true)
+        if (homeIntentTick > 0) {
+            closeAppList(snap = true)
+            // Leaves edit layout as Done does, keeping what was changed.
+            if (bandEditMode) commitBand()
+            homeEditMode = false
+            widgetRemoval = null
+        }
     }
 
     // The gap left for the back gesture, per side. Followed from the system when automatic,

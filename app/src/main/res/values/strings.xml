@@ -58,6 +58,8 @@
     <string name="edit_side_margin_page" tools:ignore="MissingTranslation">Side margin, whole page</string>
     <string name="edit_shift" tools:ignore="MissingTranslation">Shift sideways</string>
     <string name="edit_look" tools:ignore="MissingTranslation">Look</string>
+    <string name="widget_remove_title" tools:ignore="MissingTranslation">Remove this widget?</string>
+    <string name="widget_remove_confirm" tools:ignore="MissingTranslation">Remove</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
 
     <!-- App list -->

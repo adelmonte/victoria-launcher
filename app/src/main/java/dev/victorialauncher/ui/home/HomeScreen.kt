@@ -971,10 +971,11 @@ fun HomeScreen(
                 // Reordering hangs off a visible grab handle now. It used to be a long press
                 // anywhere on the row, which nothing on screen advertised and which fought
                 // every other thing a long press could mean.
-                // No handle on a computed list: its order is the count of openings, and a row
-                // dragged somewhere would be back where it was the next time anything launched.
+                // No handle on a computed list's own rows: their order is the count of openings, and
+                // one dragged somewhere would be back where it was the next time anything launched.
+                // The widgets and Now Playing are placed by hand whatever the favorites are.
                 val itemKey = measureKey(item)
-                val dragHandle = if (editMode && favoritesReorderable) {
+                val dragHandle = if (editMode && (favoritesReorderable || item.layoutToken != null)) {
                     // Keyed by which row this is, never by where it sits. Now that the rows
                     // are identified, a row that moves takes its node with it — so a key of
                     // the position restarts this the moment the held row swaps with its
