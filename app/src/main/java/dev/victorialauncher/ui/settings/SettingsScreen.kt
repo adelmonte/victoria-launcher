@@ -1695,6 +1695,7 @@ private fun IconAssistantRow() {
     val scope = rememberCoroutineScope()
     val pack by prefs.iconPackPackage.collectAsState(initial = null)
     val overrides by prefs.iconOverrides.collectAsState(initial = emptyMap())
+    val nameOverrides by prefs.nameOverrides.collectAsState(initial = emptyMap())
     var checking by remember { mutableStateOf(false) }
     var missing by remember { mutableStateOf<List<AppInfo>?>(null) }
     var selected by remember { mutableStateOf<AppInfo?>(null) }
@@ -1736,7 +1737,10 @@ private fun IconAssistantRow() {
         },
         onClick = { scan() },
     )
-    missing?.let { list ->
+    // Kept while the picker is open and shown again after it, so fixing many apps takes one
+    // scan. An app drops off as soon as it has an icon of its own.
+    missing?.takeIf { selected == null }?.let { scanned ->
+        val list = scanned.filterNot { it.key in overrides }
         AlertDialog(
             onDismissRequest = { missing = null },
             title = {
@@ -1754,14 +1758,14 @@ private fun IconAssistantRow() {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { missing = null; selected = info }
+                                    .clickable { selected = info }
                                     .padding(vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 AppIcon(app = info, sizeDp = 36)
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    overrides[info.key]?.let { info.label } ?: info.label,
+                                    nameOverrides[info.key] ?: info.label,
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -1781,7 +1785,7 @@ private fun IconAssistantRow() {
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
             IconPickerScreen(
-                appLabel = target.label,
+                appLabel = nameOverrides[target.key] ?: target.label,
                 onPickPackIcon = { packPkg, drawableName ->
                     scope.launch { prefs.setIconOverride(target.key, encodePackOverride(packPkg, drawableName)) }
                     selected = null
