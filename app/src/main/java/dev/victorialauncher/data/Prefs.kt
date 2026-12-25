@@ -1499,46 +1499,24 @@ class Prefs(private val context: Context) {
     suspend fun setSearchTags(componentKey: String, tags: String?) {
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
-            val cleaned = tags?.split(',', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()?.joinToString(", ")
-            if (cleaned.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = cleaned
+            val cleaned = splitTagList(tags).distinctBy { tagKey(it) }.joinToString(", ")
+            if (cleaned.isEmpty()) map.remove(componentKey) else map[componentKey] = cleaned
             pref[Keys.SEARCH_TAGS] = mapToJson(map)
-        }
-    }
-
-    /** Replaces the membership of one tag across the whole app list in a single write. */
-    suspend fun setTagApps(name: String, appKeys: Set<String>) {
-        val tag = normalizeTagPath(name)
-        if (tag.isEmpty()) return
-        val key = tagKey(tag)
-        context.dataStore.edit { pref ->
-            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
-            val selected = appKeys.toSet()
-            val keys = map.keys + selected
-            keys.forEach { appKey ->
-                val existing = splitTags(map[appKey])
-                val rest = existing.filterNot { tagKey(it) == key }
-                val updated = if (appKey in selected) rest + tag else rest
-                if (updated.isEmpty()) {
-                    map.remove(appKey)
-                } else {
-                    map[appKey] = updated.joinToString(", ")
-                }
-            }
-            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+            writeTagAliases(pref, tagAliasesFromPref(pref), map.values)
         }
     }
 
     /**
-     * Creates or edits a tag from the Tags settings screen. When [previousName] is a different
+     * Creates or edits a tag from either tag editor. When [previousName] is a different
      * tag, the old tag and its descendants are renamed away from every app, saved tag folder,
      * and alias table; when the target name already exists its apps are merged in rather than
-     * dropped.
+     * dropped. [aliases] is null from an editor that does not show them.
      */
     suspend fun saveTag(
         previousName: String,
         name: String,
         appKeys: Set<String>,
-        aliases: List<String> = emptyList(),
+        aliases: List<String>?,
     ) {
         val tag = normalizeTagPath(name)
         if (tag.isEmpty()) return
@@ -1548,7 +1526,7 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
             val existingWithTarget = map.filterValues { value ->
-                splitTags(value).any { tagKey(it) == targetKey }
+                splitTagList(value).any { tagKey(it) == targetKey }
             }.keys
             val replaceExisting = previousName.isNotBlank() && renamedFrom == null
             val selected = if (replaceExisting) {
@@ -1558,7 +1536,7 @@ class Prefs(private val context: Context) {
             }
             val keys = map.keys + selected + existingWithTarget
             keys.forEach { appKey ->
-                val existing = splitTags(map[appKey])
+                val existing = splitTagList(map[appKey])
                 val rest = existing.mapNotNull { current ->
                     val renamed = if (renamedFrom != null) {
                         renameTagPath(current, renamedFrom, tag)
@@ -1577,36 +1555,8 @@ class Prefs(private val context: Context) {
             }
             pref[Keys.SEARCH_TAGS] = mapToJson(map)
 
-            var aliasMap = tagAliasesFromPref(pref).toMutableMap()
-            if (renamedFrom != null) {
-                val renamedMap = mutableMapOf<String, List<String>>()
-                aliasMap.forEach { (canonicalKey, list) ->
-                    val renamedCanonical = renameTagPath(canonicalKey, renamedFrom, tag).lowercase(Locale.ROOT)
-                    val renamedAliases = list.map { renameTagPath(it, renamedFrom, tag) }
-                    renamedMap[renamedCanonical] = cleanTagAliases(
-                        renamedCanonical,
-                        renamedMap[renamedCanonical].orEmpty() + renamedAliases,
-                    )
-                }
-                aliasMap = renamedMap.filterValues { it.isNotEmpty() }.toMutableMap()
-            }
-            val incoming = cleanTagAliases(tag, aliases)
-            val existingAliases = aliasMap[targetKey].orEmpty()
-            val mergedAliases = when {
-                previousName.isBlank() || renamedFrom != null ->
-                    cleanTagAliases(tag, existingAliases + incoming)
-                else -> incoming
-            }
-            if (mergedAliases.isEmpty()) {
-                aliasMap.remove(targetKey)
-            } else {
-                aliasMap[targetKey] = mergedAliases
-            }
-            val canonicalKeys = map.values.flatMap { splitTags(it) }.map { tagKey(it) }.toSet()
-            aliasMap = aliasMap.mapValues { (canonicalKey, list) ->
-                cleanTagAliases(canonicalKey, list).filter { tagKey(it) !in canonicalKeys }
-            }.filterValues { it.isNotEmpty() }.toMutableMap()
-            pref[Keys.TAG_ALIASES] = aliasMapToJson(aliasMap)
+            val aliasMap = aliasesAfterSave(tagAliasesFromPref(pref), previousName, tag, aliases)
+            writeTagAliases(pref, aliasMap, map.values)
 
             if (renamedFrom != null) {
                 val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS]).map { folder ->
@@ -1629,7 +1579,7 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { pref ->
             val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
             map.keys.toList().forEach { appKey ->
-                val updated = splitTags(map[appKey]).filterNot { current ->
+                val updated = splitTagList(map[appKey]).filterNot { current ->
                     tagMatchesSelection(current, tag)
                 }
                 if (updated.isEmpty()) {
@@ -2345,16 +2295,19 @@ class Prefs(private val context: Context) {
         }
     }
 
-    private fun splitTags(raw: String?): List<String> =
-        raw.orEmpty()
-            .split(',', ';', '\n')
-            .map { normalizeTagPath(it) }
-            .filter { it.isNotEmpty() }
-
     private fun tagAliasesFromPref(pref: Preferences): Map<String, List<String>> =
         jsonToMap(pref[Keys.TAG_ALIASES]).mapValues { (canonicalKey, raw) ->
             cleanTagAliases(canonicalKey, raw.split('\n'))
         }.filterValues { it.isNotEmpty() }
+
+    /** Every write that adds tags to apps goes through this, with the tags as they now are. */
+    private fun writeTagAliases(
+        pref: MutablePreferences,
+        aliases: Map<String, List<String>>,
+        tagValues: Collection<String>,
+    ) {
+        pref[Keys.TAG_ALIASES] = aliasMapToJson(pruneTagAliases(aliases, realTagKeys(tagValues)))
+    }
 
     private fun aliasMapToJson(map: Map<String, List<String>>): String =
         mapToJson(map.mapValues { (_, list) -> list.joinToString("\n") })

@@ -1148,7 +1148,10 @@ fun HomeRoute(
                 tagAliases = tagAliases,
                 onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
                 allApps = appsByKey.values.toList(),
-                onSetTagApps = { name, keys -> scope.launch { app.prefs.setTagApps(name, keys) } },
+                onSetTagApps = { previous, name, keys ->
+                    // Null aliases: the app list's editor has no field for them.
+                    scope.launch { app.prefs.saveTag(previous, name, keys, aliases = null) }
+                },
                 savedTagFolders = tagFolders,
                 onSaveTagFolder = { name, tags -> scope.launch { app.prefs.saveTagFolder(name, tags) } },
                 onDeleteTagFolder = { id -> scope.launch { app.prefs.deleteTagFolder(id) } },

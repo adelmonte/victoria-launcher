@@ -492,11 +492,12 @@ internal fun searchTagsMatch(
     raw: String?,
     selected: Collection<String>,
     aliases: Map<String, List<String>> = emptyMap(),
+    realTags: Set<String> = emptySet(),
 ): Boolean {
     if (selected.isEmpty()) return true
     val own = parseSearchTags(raw).map { tagKey(it) }
     return selected.all { selectedTag ->
-        val canonical = resolveTagKey(selectedTag, aliases)
+        val canonical = resolveTagKey(selectedTag, aliases, realTags)
         own.any { tagMatchesSelection(it, canonical) }
     }
 }

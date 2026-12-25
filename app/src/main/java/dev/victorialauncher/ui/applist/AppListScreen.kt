@@ -142,6 +142,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.victorialauncher.data.tagDepth
+import dev.victorialauncher.data.realTagKeys
 import dev.victorialauncher.data.tagKey
 import dev.victorialauncher.data.tagMatchesSelection
 import dev.victorialauncher.data.tagSearchNames
@@ -274,7 +275,7 @@ fun AppListScreen(
     tagAliases: Map<String, List<String>> = emptyMap(),
     onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
     allApps: List<AppInfo> = emptyList(),
-    onSetTagApps: (String, Set<String>) -> Unit = { _, _ -> },
+    onSetTagApps: (String, String, Set<String>) -> Unit = { _, _, _ -> },
     savedTagFolders: List<TagFolder> = emptyList(),
     onSaveTagFolder: (String, List<String>) -> Unit = { _, _ -> },
     onDeleteTagFolder: (String) -> Unit = {},
@@ -474,9 +475,10 @@ fun AppListScreen(
             !queryActive && !tagActive -> if (searchBlank) AppListModel(emptyList(), emptyList()) else model
             else -> {
                 val terms = term.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
+                val realTags = realTagKeys(searchTags.values)
                 val filtered = searchModel.filtered { app ->
                     val visible = queryActive || app.key !in hiddenApps
-                    val tagsOk = searchTagsMatch(searchTags[app.key], selectedTags, tagAliases)
+                    val tagsOk = searchTagsMatch(searchTags[app.key], selectedTags, tagAliases, realTags)
                     val queryOk = !queryActive || run {
                         val tagHit = searchTags[app.key]?.let { tags ->
                             val names = parseSearchTags(tags)
@@ -2409,7 +2411,7 @@ private fun SearchField(
     appsWithTag: (String) -> Set<String> = { emptySet() },
     nameOverrides: Map<String, String> = emptyMap(),
     iconSizeDp: Int = 56,
-    onSetTagApps: (String, Set<String>) -> Unit = { _, _ -> },
+    onSetTagApps: (String, String, Set<String>) -> Unit = { _, _, _ -> },
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -2541,7 +2543,7 @@ private fun TagMenuButton(
     appsWithTag: (String) -> Set<String>,
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
-    onSetTagApps: (String, Set<String>) -> Unit,
+    onSetTagApps: (String, String, Set<String>) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -2589,7 +2591,7 @@ private fun TagPickerMenu(
     appsWithTag: (String) -> Set<String>,
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
-    onSetTagApps: (String, Set<String>) -> Unit,
+    onSetTagApps: (String, String, Set<String>) -> Unit,
 ) {
     var showSaveDialog by remember { mutableStateOf(false) }
     var folderName by remember { mutableStateOf("") }
@@ -2708,7 +2710,7 @@ private fun TagPickerMenu(
             nameOverrides = nameOverrides,
             iconSizeDp = iconSizeDp,
             onConfirm = { name, apps, _ ->
-                onSetTagApps(name, apps)
+                onSetTagApps(initial, name, apps)
                 tagEditorFor = null
             },
             onDismiss = { tagEditorFor = null },
@@ -2734,7 +2736,7 @@ private fun TagPickerRow(
     appsWithTag: (String) -> Set<String>,
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
-    onSetTagApps: (String, Set<String>) -> Unit,
+    onSetTagApps: (String, String, Set<String>) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
