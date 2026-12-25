@@ -240,8 +240,6 @@
     <string name="settings_hidden_none">Nessuna app nascosta</string>
     <string name="settings_hidden_count">Nascoste: %1$d</string>
     <string name="settings_version">Versione %1$s</string>
-    <string name="settings_less">Mostra meno</string>
-    <string name="settings_more">Mostra altro</string>
 
     <!-- Font choices -->
     <string name="font_system">Di sistema</string>

@@ -136,8 +136,6 @@
     <string name="settings_hidden_none">Нет скрытых приложений</string>
     <string name="settings_hidden_count">Скрыто: %1$d шт.</string>
     <string name="settings_version">Версия: %1$s</string>
-    <string name="settings_less">Меньше</string>
-    <string name="settings_more">Больше</string>
 
     <!-- Шрифт -->
     <string name="font_system">Системный</string>

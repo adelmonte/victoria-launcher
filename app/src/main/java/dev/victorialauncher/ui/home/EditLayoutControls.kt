@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,7 +76,10 @@ private val STEPPER_TRAILING_GAP = 4.dp
 val EDIT_CONTROL_END_INSET = STEPPER_ROW_INSET + STEPPER_TRAILING_GAP
 
 /** Touch target of an edit-mode control, shared for the same reason as [EDIT_CONTROL_END_INSET]. */
-val EDIT_CONTROL_SIZE = 36.dp
+val EDIT_CONTROL_SIZE = 48.dp
+
+/** The section whose settings are on screen, which a screen reader hears after each one's name. */
+val LocalSettingSection = compositionLocalOf<String?> { null }
 
 /**
  * One adjustable value in edit mode: a label, the value, and a pair of steppers.
@@ -107,6 +117,9 @@ fun StepperRow(
     val canDecrease = enabled && value > range.first
     val canIncrease = enabled && value < range.last
 
+    val spoken = LocalSettingSection.current?.let { stringResource(R.string.edit_setting_of, label, it) } ?: label
+    val valueSpoken = stringResource(R.string.edit_value_of, spoken, value)
+
     fun nudge(by: Int) = onChange((value + by).coerceIn(range.first, range.last))
 
     Row(
@@ -124,7 +137,7 @@ fun StepperRow(
         )
         StepButton(
             icon = Icons.Filled.Remove,
-            description = stringResource(R.string.settings_less),
+            description = stringResource(R.string.edit_decrease, spoken),
             enabled = canDecrease,
             contentColor = onSurface,
         ) { multiplier -> nudge(-step * multiplier) }
@@ -133,12 +146,13 @@ fun StepperRow(
             color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
             fontSize = 14.sp,
             modifier = Modifier
-                .clickable(enabled = enabled) { typing = true }
+                .clickable(enabled = enabled, onClickLabel = stringResource(R.string.edit_type_value)) { typing = true }
+                .semantics { contentDescription = valueSpoken }
                 .padding(horizontal = 6.dp, vertical = 4.dp),
         )
         StepButton(
             icon = Icons.Filled.Add,
-            description = stringResource(R.string.settings_more),
+            description = stringResource(R.string.edit_increase, spoken),
             enabled = canIncrease,
             contentColor = onSurface,
         ) { multiplier -> nudge(step * multiplier) }
@@ -196,6 +210,16 @@ private fun StepButton(
     Box(
         modifier = Modifier
             .size(EDIT_CONTROL_SIZE)
+            // The gesture below is invisible to a screen reader, which gets a button of its own.
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+                if (!enabled) disabled()
+                onClick {
+                    if (enabled) step(1)
+                    enabled
+                }
+            }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
@@ -224,7 +248,7 @@ private fun StepButton(
     ) {
         Icon(
             icon,
-            contentDescription = description,
+            contentDescription = null,
             tint = contentColor.copy(alpha = if (enabled) 1f else 0.3f),
         )
     }

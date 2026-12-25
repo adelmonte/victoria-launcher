@@ -227,8 +227,6 @@
     <string name="settings_hidden_none">Bat ere ez ezkutatuta</string>
     <string name="settings_hidden_count">%1$d ezkutatuta</string>
     <string name="settings_version">%1$s bertsioa</string>
-    <string name="settings_less">Gutxiago</string>
-    <string name="settings_more">Gehiago</string>
     <string name="font_system">Sistema</string>
     <string name="font_sans_serif">Sans serif</string>
     <string name="font_serif">Serif</string>

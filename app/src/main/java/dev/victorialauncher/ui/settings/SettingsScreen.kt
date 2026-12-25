@@ -2224,7 +2224,7 @@ internal fun SliderRow(
                 onClick = { onValueChange((value - step).coerceIn(range)) },
                 enabled = value > range.start,
             ) {
-                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.settings_less))
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.edit_decrease, label))
             }
             Text(
                 valueLabel,
@@ -2235,7 +2235,7 @@ internal fun SliderRow(
                 onClick = { onValueChange((value + step).coerceIn(range)) },
                 enabled = value < range.endInclusive,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.settings_more))
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.edit_increase, label))
             }
         }
         Slider(

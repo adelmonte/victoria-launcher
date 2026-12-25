@@ -58,6 +58,12 @@
     <string name="edit_side_margin_page" tools:ignore="MissingTranslation">Side margin, whole page</string>
     <string name="edit_shift" tools:ignore="MissingTranslation">Shift sideways</string>
     <string name="edit_look" tools:ignore="MissingTranslation">Look</string>
+    <string name="edit_decrease" tools:ignore="MissingTranslation">Decrease %1$s</string>
+    <string name="edit_increase" tools:ignore="MissingTranslation">Increase %1$s</string>
+    <string name="edit_setting_of" tools:ignore="MissingTranslation">%1$s, %2$s</string>
+    <string name="edit_value_of" tools:ignore="MissingTranslation">%1$s: %2$d dp</string>
+    <string name="edit_type_value" tools:ignore="MissingTranslation">Type a value</string>
+    <string name="edit_move_item" tools:ignore="MissingTranslation">Move %1$s</string>
     <string name="widget_remove_title" tools:ignore="MissingTranslation">Remove this widget?</string>
     <string name="widget_remove_confirm" tools:ignore="MissingTranslation">Remove</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
@@ -352,8 +358,6 @@
     <string name="settings_hidden_none">None hidden</string>
     <string name="settings_hidden_count">%1$d hidden</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_less">Less</string>
-    <string name="settings_more">More</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>

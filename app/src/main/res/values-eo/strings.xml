@@ -239,8 +239,6 @@
     <string name="settings_hidden_none">Neniu kaŝita</string>
     <string name="settings_hidden_count">%1$d kaŝita</string>
     <string name="settings_version">Versio %1$s</string>
-    <string name="settings_less">Malpli</string>
-    <string name="settings_more">Pli</string>
 
     <!-- Font choices -->
     <string name="font_system">Sistemo</string>

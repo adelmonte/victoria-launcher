@@ -136,8 +136,6 @@
     <string name="settings_hidden_none">Ninguna oculta</string>
     <string name="settings_hidden_count">%1$d ocultas</string>
     <string name="settings_version">Versión %1$s</string>
-    <string name="settings_less">Menos</string>
-    <string name="settings_more">Más</string>
 
     <!-- Font choices -->
     <string name="font_system">Sistema</string>

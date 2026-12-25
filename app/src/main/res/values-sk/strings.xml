@@ -240,8 +240,6 @@
     <string name="settings_hidden_none">Žiadne skryté</string>
     <string name="settings_hidden_count">%1$d skryté</string>
     <string name="settings_version">Verzia %1$s</string>
-    <string name="settings_less">Menej</string>
-    <string name="settings_more">Viac</string>
 
     <!-- Font choices -->
     <string name="font_system">Systém</string>

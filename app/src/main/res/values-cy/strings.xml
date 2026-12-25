@@ -240,8 +240,6 @@
     <string name="settings_hidden_none">Dim cudd</string>
     <string name="settings_hidden_count">%1$d wedi\'i guddio</string>
     <string name="settings_version">Fersiwn %1$s</string>
-    <string name="settings_less">Llai</string>
-    <string name="settings_more">Mwy</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>

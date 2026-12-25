@@ -128,8 +128,6 @@
     <string name="settings_hidden_none">Keine ausgeblendet</string>
     <string name="settings_hidden_count">%1$d ausgeblendet</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_less">Weniger</string>
-    <string name="settings_more">Mehr</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>

@@ -240,8 +240,6 @@
     <string name="settings_hidden_none">Aucune masquée</string>
     <string name="settings_hidden_count">%1$d masquées</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_less">Moins</string>
-    <string name="settings_more">Plus</string>
 
     <!-- Font choices -->
     <string name="font_system">Système</string>

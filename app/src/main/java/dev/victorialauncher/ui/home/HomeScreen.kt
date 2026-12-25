@@ -183,6 +183,10 @@ import dev.victorialauncher.media.openListenerSettings
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 
 private sealed interface HomeItem {
     data object Widget : HomeItem
@@ -537,6 +541,16 @@ fun HomeScreen(
         dragOrder = null
         draggingIndex = null
         dragOffset = 0f
+    }
+
+    /** One place up or down, for a screen reader, which cannot drag. */
+    fun moveRow(key: String, by: Int): Boolean {
+        val items = currentItems.value
+        val from = items.indexOfFirst { measureKey(it) == key }
+        if (from < 0 || from + by !in items.indices) return false
+        dragOrder = items.toMutableList().apply { add(from + by, removeAt(from)) }
+        commitDragOrder()
+        return true
     }
 
     /** Swap with the neighbor once the held row has traveled past its midpoint. */
@@ -975,6 +989,16 @@ fun HomeScreen(
                 // one dragged somewhere would be back where it was the next time anything launched.
                 // The widgets and Now Playing are placed by hand whatever the favorites are.
                 val itemKey = measureKey(item)
+                val itemName = when (item) {
+                    is HomeItem.Favorite -> displayName(item.app)
+                    is HomeItem.FolderItem -> item.folder.name
+                    HomeItem.Widget -> sectionTitle(EditSection.Widgets)
+                    HomeItem.NowPlaying -> sectionTitle(EditSection.NowPlaying)
+                    is HomeItem.LoneWidget -> sectionTitle(EditSection.LoneWidget(item.id))
+                }
+                val moveLabel = stringResource(R.string.edit_move_item, itemName)
+                val moveUp = stringResource(R.string.widget_move_up)
+                val moveDown = stringResource(R.string.widget_move_down)
                 val dragHandle = if (editMode && (favoritesReorderable || item.layoutToken != null)) {
                     // Keyed by which row this is, never by where it sits. Now that the rows
                     // are identified, a row that moves takes its node with it — so a key of
@@ -982,7 +1006,13 @@ fun HomeScreen(
                     // neighbor, which tears down the gesture half way through: the order is
                     // left shown but never committed, and the row keeps the offset it had
                     // when the finger was taken away from it.
-                    Modifier.pointerInput(itemKey) {
+                    Modifier.semantics {
+                        contentDescription = moveLabel
+                        customActions = listOf(
+                            CustomAccessibilityAction(moveUp) { moveRow(itemKey, -1) },
+                            CustomAccessibilityAction(moveDown) { moveRow(itemKey, 1) },
+                        )
+                    }.pointerInput(itemKey) {
                         try {
                         detectDragGestures(
                             onDragStart = {
@@ -2503,10 +2533,10 @@ private fun sectionTitle(section: EditSection): String = when (section) {
 private fun DragHandle(contentColor: Color, modifier: Modifier = Modifier) {
     Icon(
         Icons.Filled.Menu,
-        contentDescription = stringResource(R.string.home_drag_handle),
+        // Named by the modifier, which knows which row it moves.
+        contentDescription = null,
         tint = contentColor.copy(alpha = 0.6f),
-        // Same box and same glyph inset as a stepper button, so the two line up.
-        modifier = modifier.size(EDIT_CONTROL_SIZE).padding(6.dp),
+        modifier = modifier.size(EDIT_CONTROL_SIZE).padding(12.dp),
     )
 }
 

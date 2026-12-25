@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -65,10 +66,13 @@ fun EditPanel(title: String, onClose: () -> Unit, content: @Composable ColumnSco
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.edit_close))
                 }
             }
-            Column(
-                modifier = Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
-                content = content,
-            )
+            CompositionLocalProvider(LocalSettingSection provides title) {
+                Column(
+                    modifier = Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState())
+                        .padding(bottom = 8.dp),
+                    content = content,
+                )
+            }
         }
     }
 }

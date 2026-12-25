@@ -240,8 +240,6 @@
     <string name="settings_hidden_none">Inga dolda</string>
     <string name="settings_hidden_count">%1$d dolda</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_less">Mindre</string>
-    <string name="settings_more">Mer</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>
