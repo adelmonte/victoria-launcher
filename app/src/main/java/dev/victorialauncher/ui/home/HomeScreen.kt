@@ -2645,7 +2645,7 @@ private fun NotificationLines(
                                 )
                         ),
                 )
-                if (interactive && line.replyLabel != null) {
+                if (interactive && config.notificationLineReply && line.replyLabel != null) {
                     IconButton(onClick = { onReply(line) }, modifier = Modifier.size(28.dp)) {
                         Icon(
                             Icons.Filled.Send,

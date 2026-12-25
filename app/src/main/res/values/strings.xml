@@ -614,4 +614,6 @@
     <string name="tags_aliases_summary">Also: %1$s</string>
     <string name="settings_now_playing_only_live" tools:ignore="MissingTranslation">Now Playing only while playing</string>
     <string name="settings_now_playing_only_live_detail" tools:ignore="MissingTranslation">No empty card or access prompt, on home or in folders</string>
+    <string name="settings_notification_line_reply" tools:ignore="MissingTranslation">Reply from notification text</string>
+    <string name="settings_notification_line_reply_detail" tools:ignore="MissingTranslation">Adds a reply button beside notification text on the home screen</string>
 </resources>

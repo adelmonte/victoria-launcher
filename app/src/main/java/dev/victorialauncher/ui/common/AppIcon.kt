@@ -217,6 +217,8 @@ data class IconConfig(
     val notificationDigest: Boolean = false,
     /** Draw Now Playing only while something is playing. */
     val nowPlayingOnlyLive: Boolean = false,
+    /** A reply button beside notification text that accepts one. */
+    val notificationLineReply: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -241,6 +243,7 @@ val LocalIconConfig = staticCompositionLocalOf {
         popupShowHide = true,
         notificationDigest = false,
         nowPlayingOnlyLive = false,
+        notificationLineReply = false,
     )
 }
 

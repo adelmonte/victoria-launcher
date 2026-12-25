@@ -1072,6 +1072,12 @@ fun SettingsScreen(
                 checked = notificationPreviews, onCheckedChange = onSetNotificationPreviews,
             )
         },
+        SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_line_reply), "reply send message",
+            visible = notificationPreviews,
+        ) {
+            PrefSwitchRow(R.string.settings_notification_line_reply, R.string.settings_notification_line_reply_detail, { notificationLineReply }, { setNotificationLineReply(it) })
+        },
         SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_digest), "summary count digest") {
             NotificationDigestRow()
         },

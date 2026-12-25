@@ -215,6 +215,7 @@ class Prefs(private val context: Context) {
         val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
         val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
         val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
+        val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
         val NOW_PLAYING_ONLY_LIVE = booleanPreferencesKey("now_playing_only_live")
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
         val HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
@@ -688,6 +689,10 @@ class Prefs(private val context: Context) {
     /** Drop the Now Playing card, access prompt included, whenever nothing is playing. */
     val nowPlayingOnlyLive: Flow<Boolean> =
         data.map { it[Keys.NOW_PLAYING_ONLY_LIVE] ?: false }.distinctUntilChanged()
+
+    /** A reply button beside the notification text on the home screen. */
+    val notificationLineReply: Flow<Boolean> =
+        data.map { it[Keys.NOTIFICATION_LINE_REPLY] ?: false }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -1807,6 +1812,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setNowPlayingOnlyLive(v: Boolean) {
         context.dataStore.edit { it[Keys.NOW_PLAYING_ONLY_LIVE] = v }
+    }
+
+    suspend fun setNotificationLineReply(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_LINE_REPLY] = v }
     }
 
     suspend fun setIconShape(v: IconShape) {
