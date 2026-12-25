@@ -79,6 +79,7 @@ object FeatureDefaults {
 
     /** "At a glance", in the clock widget's own settings */
     const val CLOCK_GLANCE_LINE = false
+
     /** "Focus hours" */
     const val FOCUS_HOURS = false
 
