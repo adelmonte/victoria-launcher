@@ -540,6 +540,12 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_favorites_source), "frequent most used manual") {
             FavoritesSourceRow(favoritesSource, frequentCount, onSetFavoritesSource, onSetFrequentCount)
         },
+        SettingsEntry(
+            SettingsSection.HOME, stringResource(R.string.settings_suggested_apps),
+            "suggest suggestions predict time of day usual usage access",
+        ) {
+            SuggestedAppsRow()
+        },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_close_folder), "folder") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_close_folder),
@@ -1620,15 +1626,10 @@ internal fun DistractingAppsRow() {
     }
 }
 
-/** Recent apps in an empty search, and where they come from. Self-contained like [DotsModeRow]. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Whether usage access is granted. */
 @Composable
-private fun RecentsInSearchRow() {
+private fun rememberUsageAccess(): Boolean {
     val context = LocalContext.current
-    val prefs = (context.applicationContext as VictoriaApp).prefs
-    val scope = rememberCoroutineScope()
-    val enabled by prefs.recentsInSearch.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH)
-    val source by prefs.recentsInSearchSource.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH_SOURCE)
     var hasAccess by remember { mutableStateOf(UsageWatcher.hasPermission(context)) }
     // Granted on a system screen, so asked again on the way back from it.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1639,6 +1640,51 @@ private fun RecentsInSearchRow() {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    return hasAccess
+}
+
+/** The apps usually opened at this time, above the favorites. Self-contained like [DotsModeRow]. */
+@Composable
+private fun SuggestedAppsRow() {
+    val context = LocalContext.current
+    val prefs = (context.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val enabled by prefs.suggestedApps.collectAsState(initial = FeatureDefaults.SUGGESTED_APPS)
+    val hasAccess = rememberUsageAccess()
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_suggested_apps),
+            stringResource(R.string.settings_suggested_apps_detail),
+            enabled,
+            { on ->
+                scope.launch { prefs.setSuggestedApps(on) }
+                if (on && !hasAccess) UsageWatcher.openAccessSettings(context)
+            },
+        )
+        if (enabled && !hasAccess) {
+            Text(
+                stringResource(R.string.settings_suggested_apps_needs_access),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { UsageWatcher.openAccessSettings(context) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
+/** Recent apps in an empty search, and where they come from. Self-contained like [DotsModeRow]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecentsInSearchRow() {
+    val context = LocalContext.current
+    val prefs = (context.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val enabled by prefs.recentsInSearch.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH)
+    val source by prefs.recentsInSearchSource.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH_SOURCE)
+    val hasAccess = rememberUsageAccess()
     fun askForAccess(wanted: RecentAppsSource) {
         if (wanted == RecentAppsSource.ANYWHERE && !hasAccess) UsageWatcher.openAccessSettings(context)
     }

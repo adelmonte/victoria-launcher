@@ -368,6 +368,7 @@ fun HomeRoute(
     val musicSuggestEnabled by app.prefs.musicSuggestEnabled.collectAsState(initial = FeatureDefaults.MUSIC_SUGGEST_ENABLED)
     val musicAppKeys by app.prefs.musicApps.collectAsState(initial = emptySet())
     val musicActive by MusicSuggestion.active.collectAsState()
+    val usualAppKeys = rememberUsualAppKeys(app, appsByKey)
     var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
     // Asked again on every return, since a permission can be taken away in system settings.
     var contextPermissionTick by remember { mutableIntStateOf(0) }
@@ -870,12 +871,21 @@ fun HomeRoute(
                 favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
             }
             val shownFavorites = ruledFavorites.filterNot { it is FavoriteEntry.App && it.app.packageName in homeHeld }
-            val suggested = surfaceMusicApps(
+            val musicRows = surfaceMusicApps(
                 favorites = shownFavorites,
                 musicKeys = musicAppKeys,
                 appsByKey = homeApps,
                 active = musicActive && !homeEditMode,
                 enabled = musicSuggestEnabled,
+            )
+            val suggested = withUsualApps(
+                music = musicRows,
+                usualKeys = if (homeEditMode) emptyList() else usualAppKeys,
+                favorites = shownFavorites,
+                // Apps held back by focus hours are not suggested either.
+                appsByKey = homeApps,
+                hiddenApps = hiddenApps,
+                ownPackage = context.packageName,
             )
             SideEffect {
                 homeRowKeys = (shownFavorites + suggested).filterIsInstance<FavoriteEntry.App>()

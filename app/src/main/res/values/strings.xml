@@ -276,6 +276,9 @@
     <string name="settings_recents_anywhere" tools:ignore="MissingTranslation">Opened anywhere</string>
     <string name="settings_recents_launcher" tools:ignore="MissingTranslation">Opened from the launcher</string>
     <string name="settings_recents_needs_access" tools:ignore="MissingTranslation">Tap to allow usage access. Until then only apps opened from the launcher are listed.</string>
+    <string name="settings_suggested_apps" tools:ignore="MissingTranslation">Suggested apps</string>
+    <string name="settings_suggested_apps_detail" tools:ignore="MissingTranslation">Show apps you usually open at this time above favorites</string>
+    <string name="settings_suggested_apps_needs_access" tools:ignore="MissingTranslation">Tap to allow usage access. Until then nothing is suggested.</string>
     <string name="applist_recent_search" tools:ignore="MissingTranslation">Recent</string>
     <string name="app_work_suffix"> (Work)</string>
     <string name="settings_edge_inset_auto">Make room for the back gesture automatically</string>

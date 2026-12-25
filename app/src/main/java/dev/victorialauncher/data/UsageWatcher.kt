@@ -80,19 +80,22 @@ object UsageWatcher {
     }
 
     /** Packages brought to the front since [since], the latest first. Empty without access. */
-    fun recentPackages(context: Context, since: Long): List<String> {
+    fun recentPackages(context: Context, since: Long): List<String> =
+        packagesByLastResume(resumes(context, since, System.currentTimeMillis()))
+
+    /** Every activity resume between [since] and [until], in time order. Empty without access. */
+    internal fun resumes(context: Context, since: Long, until: Long): List<UsageEvent> {
         if (!hasPermission(context)) return emptyList()
         val manager = context.getSystemService(UsageStatsManager::class.java) ?: return emptyList()
         return runCatching {
-            val query = manager.queryEvents(since, System.currentTimeMillis()) ?: return emptyList()
+            val query = manager.queryEvents(since, until) ?: return emptyList()
             val event = UsageEvents.Event()
-            val resumed = buildList {
+            buildList {
                 while (query.getNextEvent(event)) {
                     if (event.eventType != ACTIVITY_RESUMED) continue
                     add(UsageEvent(event.timeStamp, event.packageName, "", event.eventType))
                 }
             }
-            packagesByLastResume(resumed)
         }.getOrDefault(emptyList())
     }
 

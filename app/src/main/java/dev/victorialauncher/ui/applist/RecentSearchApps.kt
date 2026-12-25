@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,11 +58,16 @@ private suspend fun readRecentKeys(app: VictoriaApp, appsByKey: Map<String, AppI
     val source = recentSource(app.prefs.recentsInSearchSource.first(), UsageWatcher.hasPermission(app))
     if (source == RecentAppsSource.LAUNCHER) return app.prefs.recentLaunches.first()
     val packages = UsageWatcher.recentPackages(app, System.currentTimeMillis() - RECENT_WINDOW_MILLIS)
+    return mainProfileKeys(app, packages, appsByKey)
+}
+
+/** The row of each of [packages] in the main profile, for those that have one. */
+internal fun mainProfileKeys(context: Context, packages: List<String>, appsByKey: Map<String, AppInfo>): List<String> {
     // The history is this profile's alone, so its packages name this profile's rows.
     val keysByPackage = appsByKey.values
         .filter { it.kind == EntryKind.APP && it.userSerial == 0L }
         .groupBy({ it.packageName }, { it.key })
     return packageEntryKeys(packages, keysByPackage) { name ->
-        app.packageManager.getLaunchIntentForPackage(name)?.component?.flattenToString()
+        context.packageManager.getLaunchIntentForPackage(name)?.component?.flattenToString()
     }
 }

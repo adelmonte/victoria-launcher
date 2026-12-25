@@ -224,6 +224,7 @@ class Prefs(private val context: Context) {
         val FOCUS_HOURS = booleanPreferencesKey("focus_hours_enabled")
         val FOCUS_WINDOWS = stringPreferencesKey("focus_hours_windows")
         val FOCUS_WIFI = stringPreferencesKey("focus_hours_wifi")
+        val SUGGESTED_APPS = booleanPreferencesKey("suggested_apps")
         val LIMIT_WIDGETS = booleanPreferencesKey("limit_widgets")
         val FOLDER_SWIPE_MENU = booleanPreferencesKey("folder_swipe_menu")
         val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
@@ -758,6 +759,9 @@ class Prefs(private val context: Context) {
 
     val focusWifi: Flow<List<ContextRule.Wifi>> =
         data.map { ContextRule.parseAll(it[Keys.FOCUS_WIFI]).filterIsInstance<ContextRule.Wifi>() }.distinctUntilChanged()
+    /** Offer the apps usually opened around this time above the favorites. */
+    val suggestedApps: Flow<Boolean> =
+        data.map { it[Keys.SUGGESTED_APPS] ?: FeatureDefaults.SUGGESTED_APPS }.distinctUntilChanged()
 
     /** Surface chosen music apps at the top of the favorites while headphones are connected. */
     val musicSuggestEnabled: Flow<Boolean> =
@@ -1986,6 +1990,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setMusicSuggestEnabled(v: Boolean) {
         context.dataStore.edit { it[Keys.MUSIC_SUGGEST_ENABLED] = v }
+    }
+
+    suspend fun setSuggestedApps(v: Boolean) {
+        context.dataStore.edit { it[Keys.SUGGESTED_APPS] = v }
     }
 
     suspend fun toggleMusicApp(appKey: String) {

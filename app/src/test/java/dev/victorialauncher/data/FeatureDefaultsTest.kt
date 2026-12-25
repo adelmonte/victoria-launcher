@@ -26,6 +26,7 @@ class FeatureDefaultsTest {
         assertFalse(FeatureDefaults.FAVORITE_SWIPE_ACTIONS)
         assertFalse(FeatureDefaults.LIMIT_WIDGETS)
         assertFalse(FeatureDefaults.MUSIC_SUGGEST_ENABLED)
+        assertFalse(FeatureDefaults.SUGGESTED_APPS)
         assertFalse(FeatureDefaults.USAGE_BREAKER_ENABLED)
         assertFalse(FeatureDefaults.CLOCK_GLANCE_LINE)
         assertFalse(FeatureDefaults.FOCUS_HOURS)

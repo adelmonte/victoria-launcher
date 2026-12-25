@@ -65,6 +65,9 @@ object FeatureDefaults {
     /** "Limit widgets to 4" */
     const val LIMIT_WIDGETS = false
 
+    /** "Suggested apps" */
+    const val SUGGESTED_APPS = false
+
     /** "Music suggestions" */
     const val MUSIC_SUGGEST_ENABLED = false
 
