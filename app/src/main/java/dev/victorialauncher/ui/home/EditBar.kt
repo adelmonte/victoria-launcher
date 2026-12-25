@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,6 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.victorialauncher.R
+import dev.victorialauncher.ui.common.motionExpand
+import dev.victorialauncher.ui.common.motionShrink
 
 /** Edit layout's own actions, fixed at the bottom so no amount of scrolling loses them. */
 @Composable
@@ -54,7 +57,7 @@ fun EditBar(
         tonalElevation = 3.dp,
     ) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp)) {
-        if (hint) {
+        AnimatedVisibility(visible = hint, enter = motionExpand, exit = motionShrink) {
             Text(
                 stringResource(R.string.edit_hint),
                 style = MaterialTheme.typography.bodySmall,

@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.offset
 import androidx.core.content.ContextCompat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -10,6 +22,7 @@ import android.content.IntentFilter
 import android.content.Intent
 import android.content.Context
 import android.content.BroadcastReceiver
+import dev.victorialauncher.ui.common.MOTION_MS
 import dev.victorialauncher.ui.common.topBarInsets
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -172,6 +185,7 @@ import dev.victorialauncher.ui.common.FolderIconImage
 import dev.victorialauncher.ui.common.recordTouchPosition
 import dev.victorialauncher.widget.WidgetSlot
 import dev.victorialauncher.widget.WidgetSlotActions
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
@@ -1005,7 +1019,15 @@ fun HomeScreen(
                     if (editMode) {
                         Modifier
                             .windowInsetsPadding(topBarInsets.only(WindowInsetsSides.Top))
-                            .padding(bottom = with(density) { editBarHeightPx.toDp() })
+                            // As bottom padding, but read at layout: the bar's height moves
+                            // for several frames while a panel opens.
+                            .layout { measurable, constraints ->
+                                val bar = editBarHeightPx
+                                val stack = measurable.measure(constraints.offset(vertical = -bar))
+                                layout(stack.width, constraints.constrainHeight(stack.height + bar)) {
+                                    stack.place(0, 0)
+                                }
+                            }
                     } else {
                         Modifier
                     }
@@ -1142,6 +1164,7 @@ fun HomeScreen(
                             target = gapTarget(PaddingSlot.WIDGET_TOP, EditSection.Widgets, above = true),
                             hapticsEnabled = hapticsEnabled,
                             atTop = index == 0,
+                            animate = editMode,
                         )
                     }
                 } else if (index == firstRowIndex) {
@@ -1150,6 +1173,7 @@ fun HomeScreen(
                         target = gapTarget(PaddingSlot.FAVORITES_TOP, EditSection.Favorites, above = true),
                         hapticsEnabled = hapticsEnabled,
                         atTop = index == 0,
+                        animate = editMode,
                     )
                 }
 
@@ -1175,8 +1199,14 @@ fun HomeScreen(
                 }
                 // The panel takes the bottom of the screen, so what was tapped moves up clear of it.
                 val inView = remember { BringIntoViewRequester() }
-                LaunchedEffect(openSection, editBarHeightPx) {
-                    if (openSection != null && tappedKey == itemKey) inView.bringIntoView()
+                val tapped = openSection != null && tappedKey == itemKey
+                LaunchedEffect(openSection, tapped) {
+                    if (!tapped) return@LaunchedEffect
+                    snapshotFlow { editBarHeightPx }.collectLatest {
+                        // Once the new height has been laid out.
+                        withFrameNanos { }
+                        inView.bringIntoView()
+                    }
                 }
 
                 Box(
@@ -1270,6 +1300,7 @@ fun HomeScreen(
                                         target = gapTarget(PaddingSlot.NOW_PLAYING_TOP, EditSection.NowPlaying, above = true),
                                         hapticsEnabled = hapticsEnabled,
                                         atTop = index == 0,
+                                        animate = editMode,
                                     )
                                 },
                                 gapBelow = {
@@ -1278,6 +1309,7 @@ fun HomeScreen(
                                         target = gapTarget(PaddingSlot.NOW_PLAYING_BOTTOM, EditSection.NowPlaying, above = false),
                                         hapticsEnabled = hapticsEnabled,
                                         atBottom = index == displayItems.lastIndex,
+                                        animate = editMode,
                                     )
                                 },
                                 touchPosition = touchPosition,
@@ -1463,6 +1495,7 @@ fun HomeScreen(
                         target = gapTarget(PaddingSlot.WIDGET_BOTTOM, EditSection.Widgets, above = false),
                         hapticsEnabled = hapticsEnabled,
                         atBottom = index == displayItems.lastIndex,
+                        animate = editMode,
                     )
                 } else if (item is HomeItem.NowPlaying) {
                     // Its own paddings are inside the block.
@@ -1474,6 +1507,7 @@ fun HomeScreen(
                         target = gapTarget(PaddingSlot.FAVORITES_BOTTOM, EditSection.Favorites, above = false),
                         hapticsEnabled = hapticsEnabled,
                         atBottom = index == displayItems.lastIndex,
+                        animate = editMode,
                     )
                 } else {
                     Spacer(Modifier.height(itemSpacingDp.dp))
@@ -1560,15 +1594,15 @@ fun HomeScreen(
             }
         }
 
-        if (editMode) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .widthIn(max = MAX_CONTENT_WIDTH)
-                    .onSizeChanged { editBarHeightPx = it.height },
-            ) {
+        AnimatedVisibility(
+            visible = editMode,
+            enter = slideInVertically(tween(MOTION_MS)) { it } + fadeIn(tween(MOTION_MS)),
+            exit = slideOutVertically(tween(MOTION_MS)) { it } + fadeOut(tween(MOTION_MS)),
+            modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = MAX_CONTENT_WIDTH),
+        ) {
+            Column(Modifier.onSizeChanged { editBarHeightPx = it.height }) {
                 // A section can go while its panel is open, by removing it or by undoing.
-                val shown = openSection?.takeIf { section ->
+                val current = openSection?.takeIf { section ->
                     when (section) {
                         EditSection.Widgets -> hasWidget
                         is EditSection.LoneWidget -> section.id in loneIds
@@ -1578,8 +1612,19 @@ fun HomeScreen(
                     }
                 }
                 // Only for a panel on screen: one whose section has gone must not eat a Back.
-                BackHandler(enabled = shown != null) { openSection = null }
-                if (shown != null) {
+                // Nor while the bar is on its way out, with edit layout already closed.
+                BackHandler(enabled = editMode && current != null) { openSection = null }
+                // Grows out of the bar, and cross-fades from one section's settings to another's.
+                AnimatedContent(
+                    targetState = current,
+                    transitionSpec = {
+                        (fadeIn(tween(MOTION_MS)) togetherWith fadeOut(tween(MOTION_MS)))
+                            .using(SizeTransform { _, _ -> tween(MOTION_MS) })
+                    },
+                    contentAlignment = Alignment.BottomCenter,
+                    label = "editPanel",
+                ) { shown ->
+                    if (shown == null) return@AnimatedContent
                     val canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets)
                     EditPanel(title = sectionTitle(shown), onClose = { openSection = null }) {
                         when (shown) {
@@ -1684,7 +1729,7 @@ fun HomeScreen(
                         openSection = EditSection.Look
                         tappedKey = null
                     },
-                    hint = shown == null,
+                    hint = current == null,
                 )
             }
         }

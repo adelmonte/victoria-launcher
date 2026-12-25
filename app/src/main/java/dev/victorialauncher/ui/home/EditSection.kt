@@ -1,23 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import dev.victorialauncher.ui.common.MOTION_MS
 
 /** A part of the home screen edit layout has settings for, and the Look panel, which is all of it. */
 sealed interface EditSection {
@@ -45,13 +52,23 @@ fun Modifier.editSection(
     onSelect: () -> Unit,
 ): Modifier {
     val select by rememberUpdatedState(onSelect)
-    val shape = RoundedCornerShape(16.dp)
-    val outline = when {
-        selected -> Modifier
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), shape)
-            .border(2.dp, MaterialTheme.colorScheme.primary, shape)
-        hinted -> Modifier.border(1.dp, contentColor.copy(alpha = 0.25f), shape)
-        else -> Modifier
+    val primary = MaterialTheme.colorScheme.primary
+    val resting = if (hinted) contentColor.copy(alpha = 0.25f) else primary.copy(alpha = 0f)
+    // Read while drawing, so fading in and out recomposes none of the rows.
+    val chosen = animateFloatAsState(if (selected) 1f else 0f, tween(MOTION_MS), label = "editSection")
+    val outline = Modifier.drawWithContent {
+        val amount = chosen.value
+        val corner = CornerRadius(16.dp.toPx())
+        if (amount > 0f) drawRoundRect(primary.copy(alpha = 0.18f * amount), cornerRadius = corner)
+        drawContent()
+        val width = lerp(1.dp, 2.dp, amount).toPx()
+        drawRoundRect(
+            color = lerp(resting, primary, amount),
+            topLeft = Offset(width / 2, width / 2),
+            size = Size(size.width - width, size.height - width),
+            cornerRadius = CornerRadius(corner.x - width / 2),
+            style = Stroke(width),
+        )
     }
     return then(outline)
         .semantics {

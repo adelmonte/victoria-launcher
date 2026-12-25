@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -19,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +34,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -41,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.victorialauncher.R
 import dev.victorialauncher.service.HapticUtil
+import dev.victorialauncher.ui.common.MOTION_MS
 import kotlin.math.abs
 
 /** A value edit layout lets be dragged, and where it goes. */
@@ -74,21 +84,34 @@ fun EditGap(
     /** At an end of the column, where anything reaching past it would be cut off. */
     atTop: Boolean = false,
     atBottom: Boolean = false,
+    /** Whether a stepper, Undo or Cancel moves the gap over rather than jumping it. */
+    animate: Boolean = false,
 ) {
+    // Never while the handle is dragged: the gap has to stay under the finger.
+    var dragged by remember { mutableStateOf(false) }
+    val height by animateDpAsState(
+        targetValue = heightDp.dp,
+        animationSpec = if (animate && !dragged) tween(MOTION_MS) else snap(),
+        label = "editGap",
+    )
     if (target == null) {
-        Spacer(Modifier.height(heightDp.dp))
+        Spacer(Modifier.height(height))
         return
     }
-    val overhang = ((EDIT_CONTROL_SIZE - heightDp.dp) / 2).coerceAtLeast(0.dp)
+    val overhang = ((EDIT_CONTROL_SIZE - height) / 2).coerceAtLeast(0.dp)
     val inward = when {
         atTop -> overhang
         atBottom -> -overhang
         else -> 0.dp
     }
     // Above the rows either side, which the touch target overlaps.
-    Box(Modifier.fillMaxWidth().height(heightDp.dp).zIndex(2f), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(height).zIndex(2f), contentAlignment = Alignment.Center) {
         EditDragHandle(
-            target = target,
+            target = target.copy(
+                onDrag = { dragged = true; target.onDrag(it) },
+                onCommit = { dragged = false; target.onCommit(it) },
+                onRevert = { dragged = false; target.onRevert() },
+            ),
             hapticsEnabled = hapticsEnabled,
             // Beside the finger rather than over it, where the top of the screen cannot cut it off.
             bubbleOffset = DpOffset(HANDLE_WIDTH, 0.dp),
@@ -114,6 +137,8 @@ fun EditDragHandle(
     val view = LocalView.current
     var dragging by remember { mutableStateOf(false) }
     val coordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, tween(MOTION_MS)) }
 
     val name = stringResource(target.label, target.section)
     val increase = stringResource(R.string.edit_increase, name)
@@ -182,14 +207,19 @@ fun EditDragHandle(
     ) {
         Box(
             Modifier
+                .graphicsLayer { alpha = appear.value }
                 .size(width = 36.dp, height = 6.dp)
                 .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(3.dp))
                 // An edge of its own, for a wallpaper the color of the bar.
                 .border(1.dp, MaterialTheme.colorScheme.surface, RoundedCornerShape(3.dp)),
         )
-        if (dragging) {
+        AnimatedVisibility(
+            visible = dragging,
+            enter = fadeIn(tween(MOTION_MS)),
+            exit = fadeOut(tween(MOTION_MS)),
+            modifier = Modifier.offset(bubbleOffset.x, bubbleOffset.y).wrapContentSize(unbounded = true),
+        ) {
             Surface(
-                modifier = Modifier.offset(bubbleOffset.x, bubbleOffset.y).wrapContentSize(unbounded = true),
                 color = MaterialTheme.colorScheme.inverseSurface,
                 shape = RoundedCornerShape(8.dp),
             ) {
