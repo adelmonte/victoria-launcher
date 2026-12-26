@@ -8,6 +8,7 @@ import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.offset
+import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.topBarInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1049,8 +1050,13 @@ fun SettingsScreen(
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
         },
         SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_only_live), "media music hide empty prompt",
+        ) { NowPlayingOnlyLiveRow() },
+        SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
-            visible = nowPlayingEnabled || notificationBadges || notificationPreviews,
+            // With only-while-playing on, a folder has no card to ask for access from.
+            visible = nowPlayingEnabled || notificationBadges || notificationPreviews ||
+                LocalIconConfig.current.nowPlayingOnlyLive,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1431,6 +1437,19 @@ private fun ScrollTopOnLockRow() {
         detail = stringResource(R.string.settings_scroll_top_on_lock_detail),
         checked = on,
         onCheckedChange = { v -> scope.launch { prefs.setScrollTopOnLock(v) } },
+    )
+}
+
+@Composable
+private fun NowPlayingOnlyLiveRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.nowPlayingOnlyLive.collectAsState(initial = false)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_now_playing_only_live),
+        detail = stringResource(R.string.settings_now_playing_only_live_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setNowPlayingOnlyLive(v) } },
     )
 }
 

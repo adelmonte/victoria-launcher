@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -208,6 +208,8 @@
     <string name="settings_enable">Enable</string>
     <string name="settings_app_info">App info</string>
     <string name="settings_now_playing_show">Show Now Playing widget</string>
+    <string name="settings_now_playing_only_live" tools:ignore="MissingTranslation">Now Playing only while playing</string>
+    <string name="settings_now_playing_only_live_detail" tools:ignore="MissingTranslation">No empty card or access prompt, on home or in folders</string>
     <string name="settings_notification_access_granted">Notification access granted</string>
     <string name="settings_notification_access_missing">Notification access not granted</string>
     <string name="settings_notification_access_detail">Needed to show the currently playing track</string>

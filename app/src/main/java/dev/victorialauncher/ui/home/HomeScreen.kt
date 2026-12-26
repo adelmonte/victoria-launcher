@@ -143,6 +143,8 @@ import dev.victorialauncher.data.IconSide
 import dev.victorialauncher.data.HomePaddings
 import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.data.PaddingSlot
+import dev.victorialauncher.media.openListenerSettings
+import dev.victorialauncher.media.isListenerEnabled
 import dev.victorialauncher.media.NowPlayingWidget
 import dev.victorialauncher.media.openNowPlayingApp
 import dev.victorialauncher.service.HapticUtil
@@ -1899,6 +1901,8 @@ private fun FolderRow(
             )
             }
 
+            val menuContext = LocalContext.current
+            val onlyLive = LocalIconConfig.current.nowPlayingOnlyLive
             TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.home_folder_choose_apps)) },
@@ -1915,7 +1919,12 @@ private fun FolderRow(
                         Text(stringResource(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing))
                     },
                     leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-                    onClick = { onDismissMenu(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying) },
+                    onClick = {
+                        onDismissMenu()
+                        widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying)
+                        // Without access there is never anything to show, so go where it is granted.
+                        if (onlyLive && !folder.nowPlaying && !isListenerEnabled(menuContext)) openListenerSettings(menuContext)
+                    },
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
@@ -1973,12 +1982,12 @@ private fun FolderRow(
                 }
                 if (folder.nowPlaying) {
                     // Shown even when silent: it was put here on purpose, and an Audio folder
-                    // that opens without it looks like it lost it.
+                    // that opens without it looks like it lost it. Unless silence is to be hidden.
                     val context = LocalContext.current
                     NowPlayingWidget(
                         contentColor = contentColor,
                         alignment = alignment,
-                        showPlaceholder = true,
+                        showPlaceholder = !LocalIconConfig.current.nowPlayingOnlyLive,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(controlsInset)
