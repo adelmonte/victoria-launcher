@@ -1829,6 +1829,8 @@ private fun FolderRow(
     val memberTouch = remember { mutableStateOf(Offset.Zero) }
     var memberShortcutFor by remember { mutableStateOf<String?>(null) }
     var folderSwipeMenu by remember { mutableStateOf(false) }
+    // The folders inside it too, or a folder that only holds folders would have nothing to list.
+    val swipeMembers = notifyMembers.distinctBy { it.key }
 
     Column {
         Box(Modifier.fillMaxWidth()) {
@@ -1846,7 +1848,7 @@ private fun FolderRow(
                         } else {
                             Modifier
                                 .recordTouchPosition(touchPosition)
-                                .swipeForShortcuts(shortcutSwipe, members.isNotEmpty() && LocalIconConfig.current.folderSwipeMenu) {
+                                .swipeForShortcuts(shortcutSwipe, swipeMembers.isNotEmpty() && LocalIconConfig.current.folderSwipeMenu) {
                                     folderSwipeMenu = true
                                 }
                                 .combinedClickable(
@@ -1905,7 +1907,7 @@ private fun FolderRow(
             }
 
             FolderSwipeMenu(
-                members = members,
+                members = swipeMembers,
                 expanded = folderSwipeMenu,
                 labelSizeSp = labelSizeSp,
                 labelOf = { displayName(it) },
