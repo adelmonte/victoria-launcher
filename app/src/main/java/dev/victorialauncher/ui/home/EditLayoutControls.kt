@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -28,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,7 +55,7 @@ const val PADDING_STEP_DP = 1
 const val HEIGHT_STEP_DP = 1
 
 /** Widest a padding can be pushed; roughly a phone screen. */
-private val PADDING_RANGE = 0..400
+val PADDING_RANGE = 0..400
 
 /** How long a press waits before it starts repeating, then how fast it repeats. */
 private const val REPEAT_DELAY_MS = 450L
@@ -70,7 +76,10 @@ private val STEPPER_TRAILING_GAP = 4.dp
 val EDIT_CONTROL_END_INSET = STEPPER_ROW_INSET + STEPPER_TRAILING_GAP
 
 /** Touch target of an edit-mode control, shared for the same reason as [EDIT_CONTROL_END_INSET]. */
-val EDIT_CONTROL_SIZE = 36.dp
+val EDIT_CONTROL_SIZE = 48.dp
+
+/** The section whose settings are on screen, which a screen reader hears after each one's name. */
+val LocalSettingSection = compositionLocalOf<String?> { null }
 
 /**
  * One adjustable value in edit mode: a label, the value, and a pair of steppers.
@@ -94,6 +103,8 @@ fun StepperRow(
      *  surface of its own. */
     contentColor: Color,
     modifier: Modifier = Modifier,
+    /** False where the value has no effect, which greys the whole row out. */
+    enabled: Boolean = true,
 ) {
     // Drawn on a surface of its own rather than in the text color picked for the wallpaper.
     // That color is one flat answer for the whole screen, and a wallpaper that is dark down one
@@ -103,8 +114,11 @@ fun StepperRow(
     val surface = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
     var typing by remember { mutableStateOf(false) }
-    val canDecrease = value > range.first
-    val canIncrease = value < range.last
+    val canDecrease = enabled && value > range.first
+    val canIncrease = enabled && value < range.last
+
+    val spoken = LocalSettingSection.current?.let { stringResource(R.string.edit_setting_of, label, it) } ?: label
+    val valueSpoken = stringResource(R.string.edit_value_of, spoken, value)
 
     fun nudge(by: Int) = onChange((value + by).coerceIn(range.first, range.last))
 
@@ -117,27 +131,28 @@ fun StepperRow(
     ) {
         Text(
             label,
-            color = onSurface,
-            fontSize = 11.sp,
+            color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+            fontSize = 14.sp,
             modifier = Modifier.weight(1f).padding(start = 12.dp),
         )
         StepButton(
             icon = Icons.Filled.Remove,
-            description = stringResource(R.string.settings_less),
+            description = stringResource(R.string.edit_decrease, spoken),
             enabled = canDecrease,
             contentColor = onSurface,
         ) { multiplier -> nudge(-step * multiplier) }
         Text(
             "${value}dp",
-            color = onSurface,
-            fontSize = 12.sp,
+            color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+            fontSize = 14.sp,
             modifier = Modifier
-                .clickable { typing = true }
+                .clickable(enabled = enabled, onClickLabel = stringResource(R.string.edit_type_value)) { typing = true }
+                .semantics { contentDescription = valueSpoken }
                 .padding(horizontal = 6.dp, vertical = 4.dp),
         )
         StepButton(
             icon = Icons.Filled.Add,
-            description = stringResource(R.string.settings_more),
+            description = stringResource(R.string.edit_increase, spoken),
             enabled = canIncrease,
             contentColor = onSurface,
         ) { multiplier -> nudge(step * multiplier) }
@@ -171,7 +186,7 @@ fun CheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit
         Text(
             label,
             color = onSurface,
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             modifier = Modifier.weight(1f).padding(start = 12.dp),
         )
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
@@ -195,6 +210,16 @@ private fun StepButton(
     Box(
         modifier = Modifier
             .size(EDIT_CONTROL_SIZE)
+            // The gesture below is invisible to a screen reader, which gets a button of its own.
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+                if (!enabled) disabled()
+                onClick {
+                    if (enabled) step(1)
+                    enabled
+                }
+            }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
@@ -223,7 +248,7 @@ private fun StepButton(
     ) {
         Icon(
             icon,
-            contentDescription = description,
+            contentDescription = null,
             tint = contentColor.copy(alpha = if (enabled) 1f else 0.3f),
         )
     }
@@ -268,35 +293,4 @@ private fun ValueEntryDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
-}
-
-/**
- * The gap above or below a home block. Out of edit mode it is only that gap; in edit mode the
- * gap doubles as the control that sets it, so the stepper sits exactly where its effect shows.
- */
-@Composable
-fun PaddingHandle(
-    editMode: Boolean,
-    @StringRes label: Int,
-    value: Int,
-    onChange: (Int) -> Unit,
-    contentColor: Color,
-) {
-    if (!editMode) {
-        Spacer(Modifier.height(value.dp))
-        return
-    }
-    Box(
-        modifier = Modifier.fillMaxWidth().height(maxOf(value, 40).dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        StepperRow(
-            label = stringResource(label),
-            value = value,
-            range = PADDING_RANGE,
-            step = PADDING_STEP_DP,
-            onChange = onChange,
-            contentColor = contentColor,
-        )
-    }
 }

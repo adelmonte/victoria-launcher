@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -35,22 +35,41 @@
     <string name="home_display_name_label">Display name</string>
     <string name="search_nickname_label">Search nicknames</string>
     <string name="search_nickname_hint">Other names search finds it by, never shown</string>
+    <string name="search_tags_label">Tags</string>
+    <string name="search_tags_hint">Comma-separated tags search finds it by, never shown</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Side padding</string>
-    <string name="handle_widget_top">Widget top</string>
-    <string name="handle_widget_bottom">Widget bottom</string>
     <string name="handle_widget_height">Widget height</string>
     <string name="handle_widget_height_auto">Auto height (Victoria clock)</string>
-    <string name="handle_widget_side_padding">Widget side padding</string>
-    <string name="handle_widget_offset_x">Widget left / right</string>
-    <string name="handle_az_range">A-Z strip range</string>
+    <string name="edit_az_range" tools:ignore="MissingTranslation">A-Z range</string>
+    <string name="edit_undo" tools:ignore="MissingTranslation">Undo</string>
+    <string name="edit_discard_title" tools:ignore="MissingTranslation">Discard layout changes?</string>
+    <string name="edit_discard" tools:ignore="MissingTranslation">Discard</string>
+    <string name="edit_keep" tools:ignore="MissingTranslation">Keep editing</string>
+    <string name="edit_hint" tools:ignore="MissingTranslation">Tap something to adjust it</string>
+    <string name="edit_close" tools:ignore="MissingTranslation">Close</string>
+    <string name="edit_widgets" tools:ignore="MissingTranslation">Widgets</string>
+    <string name="edit_favorites" tools:ignore="MissingTranslation">Favorites</string>
+    <string name="edit_now_playing" tools:ignore="MissingTranslation">Now Playing</string>
+    <string name="edit_space_above" tools:ignore="MissingTranslation">Space above</string>
+    <string name="edit_space_below" tools:ignore="MissingTranslation">Space below</string>
+    <string name="edit_space_above_of" tools:ignore="MissingTranslation">Space above %1$s</string>
+    <string name="edit_space_below_of" tools:ignore="MissingTranslation">Space below %1$s</string>
+    <string name="edit_height_of" tools:ignore="MissingTranslation">Height of %1$s</string>
+    <string name="edit_height" tools:ignore="MissingTranslation">Height</string>
+    <string name="edit_side_margin" tools:ignore="MissingTranslation">Side margin</string>
+    <string name="edit_side_margin_page" tools:ignore="MissingTranslation">Side margin, whole page</string>
+    <string name="edit_shift" tools:ignore="MissingTranslation">Shift sideways</string>
+    <string name="edit_look" tools:ignore="MissingTranslation">Look</string>
+    <string name="edit_decrease" tools:ignore="MissingTranslation">Decrease %1$s</string>
+    <string name="edit_increase" tools:ignore="MissingTranslation">Increase %1$s</string>
+    <string name="edit_setting_of" tools:ignore="MissingTranslation">%1$s, %2$s</string>
+    <string name="edit_value_of" tools:ignore="MissingTranslation">%1$s: %2$d dp</string>
+    <string name="edit_type_value" tools:ignore="MissingTranslation">Type a value</string>
+    <string name="edit_move_item" tools:ignore="MissingTranslation">Move %1$s</string>
+    <string name="widget_remove_title" tools:ignore="MissingTranslation">Remove this widget?</string>
+    <string name="widget_remove_confirm" tools:ignore="MissingTranslation">Remove</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
-    <string name="handle_favorites_top">Favorites top</string>
-    <string name="handle_favorites_bottom">Favorites bottom</string>
-    <string name="handle_now_playing_top">Now Playing top</string>
-    <string name="handle_now_playing_bottom">Now Playing bottom</string>
-    <string name="handle_now_playing_height">Now Playing height</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Add to favorites</string>
@@ -63,6 +82,23 @@
     <string name="applist_band_bottom">Bottom of the A-Z strip</string>
 
     <string name="applist_search">Search apps</string>
+    <string name="applist_filter_tags">Filter by tags</string>
+    <string name="applist_tags">Tags</string>
+    <string name="applist_tags_selected">Tags (%1$d)</string>
+    <string name="applist_clear_tags">Clear tags</string>
+    <string name="applist_remove_tag">Remove tag %1$s</string>
+    <string name="applist_no_tag_matches">No apps match these tags</string>
+    <string name="applist_save_tag_folder">Save current tags…</string>
+    <string name="applist_saved_tag_folders">Saved tag folders</string>
+    <string name="applist_delete_tag_folder">Delete saved tag folder</string>
+    <string name="applist_new_tag">New tag…</string>
+    <string name="applist_tag_name">Tag name</string>
+    <string name="applist_tag_apps_title">Apps for tag</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d app selected</item>
+        <item quantity="other">%1$d apps selected</item>
+    </plurals>
+    <string name="applist_edit_tag_apps">Edit apps for tag %1$s</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Enable Victoria Launcher in Settings → Accessibility to open notifications</string>
@@ -95,6 +131,70 @@
     <string name="settings_icon_pack_default">Default</string>
     <string name="settings_icons_favorites">Icons on favorites</string>
     <string name="settings_icons_app_list">Icons in the app list</string>
+    <string name="settings_icon_assistant">Icon assistant</string>
+    <string name="settings_icon_assistant_detail">Find apps the selected icon pack does not cover and give them an icon</string>
+    <string name="settings_icon_assistant_no_pack">Choose an icon pack first</string>
+    <string name="settings_icon_assistant_checking">Checking…</string>
+    <string name="settings_icon_assistant_pack_missing" tools:ignore="MissingTranslation">The chosen icon pack is not installed</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d app without a pack icon</item>
+        <item quantity="other">%1$d apps without a pack icon</item>
+    </plurals>
+    <string name="settings_icon_assistant_all_covered">Every app has a matching pack icon</string>
+    <string name="settings_theme_preset">Theme preset</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Ocean</string>
+    <string name="theme_preset_forest">Forest</string>
+    <string name="theme_preset_sunset">Sunset</string>
+    <string name="theme_preset_lavender">Lavender</string>
+    <string name="theme_preset_monochrome">Monochrome</string>
+    <string name="theme_preset_amoled">AMOLED</string>
+    <string name="settings_app_popup">App popup</string>
+    <string name="settings_app_popup_detail">Choose what appears when you swipe an app</string>
+    <string name="settings_popup_notifications">Notifications</string>
+    <string name="settings_popup_shortcuts">App shortcuts</string>
+    <string name="settings_popup_actions">Reply and notification actions</string>
+    <string name="settings_popup_long_press">Long-press app menu</string>
+    <string name="settings_popup_favorite">Add / remove favorite</string>
+    <string name="settings_popup_edit">Edit icon and name</string>
+    <string name="settings_popup_app_info">App info</string>
+    <string name="settings_popup_move_folder">Move to folder</string>
+    <string name="settings_popup_hide">Hide / unhide app</string>
+    <string name="settings_notification_digest">Notification digest</string>
+    <string name="settings_notification_digest_detail">Show a count above apps with several notifications</string>
+    <plurals name="notification_digest_count">
+        <item quantity="one">%1$d notification</item>
+        <item quantity="other">%1$d notifications</item>
+    </plurals>
+    <string name="settings_dots_mode">Dots instead of icons</string>
+    <string name="settings_dots_mode_detail">Show each app as a dot in its icon\'s main colour</string>
+    <string name="settings_usage_breaker">Usage breaker</string>
+    <string name="settings_usage_breaker_detail">Gentle daily reminder when a chosen app passes its limit</string>
+    <string name="settings_usage_limit">Daily limit</string>
+    <string name="settings_usage_apps">Distracting apps</string>
+    <string name="settings_usage_choose">Choose</string>
+    <string name="settings_usage_done">Done</string>
+    <string name="settings_usage_loading">Loading apps…</string>
+    <string name="usage_breaker_nudge">You\'ve used %1$s for %2$d min today (limit %3$d min).</string>
+    <string name="usage_breaker_dismiss">OK</string>
+    <string name="settings_focus_hours" tools:ignore="MissingTranslation">Focus hours</string>
+    <string name="settings_focus_hours_detail" tools:ignore="MissingTranslation">At set times or on set Wi-Fi, hold back the distracting apps (the same list as Usage breaker)</string>
+    <string name="settings_focus_add_time" tools:ignore="MissingTranslation">Add time</string>
+    <string name="settings_focus_edit" tools:ignore="MissingTranslation">Edit</string>
+    <string name="settings_focus_from" tools:ignore="MissingTranslation">From</string>
+    <string name="settings_focus_to" tools:ignore="MissingTranslation">To</string>
+    <string name="settings_focus_remove_time" tools:ignore="MissingTranslation">Remove this time</string>
+    <string name="focus_ask" tools:ignore="MissingTranslation">Focus hours are on — open anyway?</string>
+    <string name="focus_open" tools:ignore="MissingTranslation">Open</string>
+    <string name="settings_music_suggest">Music suggestions</string>
+    <string name="settings_music_suggest_detail">Show chosen music apps at the top of favorites while headphones are connected</string>
+    <string name="settings_music_apps">Music apps</string>
+    <string name="notification_reply">Reply</string>
+    <string name="notification_reply_title">Reply to notification</string>
+    <string name="notification_reply_hint">Write a reply</string>
+    <string name="notification_send">Send</string>
+    <string name="notification_reply_failed">Couldn\'t send that reply</string>
+    <string name="popup_dismiss_notification">Dismiss notification</string>
     <string name="settings_list_headers">Letter headings</string>
     <string name="settings_list_headers_detail">Off gives one continuous list. The A-Z strip still jumps to the letter</string>
     <string name="settings_notification_badges">Notification count on icons</string>
@@ -167,10 +267,22 @@
     <string name="settings_always_show_az">Always show A-Z</string>
     <string name="settings_show_alphabet">Show A-Z in app list</string>
     <string name="applist_search_web">Search the web for \"%1$s\"</string>
+    <string name="applist_voice_search">Google voice search</string>
+    <string name="applist_song_search">Search a song</string>
+    <string name="applist_google_unavailable">Google app not available</string>
     <string name="settings_web_search">Offer a web search</string>
     <string name="settings_web_search_detail">When nothing in the list matches what you typed, a row offers the words to your browser. Nothing is sent anywhere unless you tap it</string>
     <string name="settings_swipe_up_search">Swipe up opens the search</string>
     <string name="settings_swipe_up_search_detail">Swiping up opens the app list with the cursor already in the search box</string>
+    <string name="settings_recents_in_search" tools:ignore="MissingTranslation">Recent apps in search</string>
+    <string name="settings_recents_in_search_detail" tools:ignore="MissingTranslation">A search with nothing typed lists the apps you used last</string>
+    <string name="settings_recents_anywhere" tools:ignore="MissingTranslation">Opened anywhere</string>
+    <string name="settings_recents_launcher" tools:ignore="MissingTranslation">Opened from the launcher</string>
+    <string name="settings_recents_needs_access" tools:ignore="MissingTranslation">Tap to allow usage access. Until then only apps opened from the launcher are listed.</string>
+    <string name="settings_suggested_apps" tools:ignore="MissingTranslation">Suggested apps</string>
+    <string name="settings_suggested_apps_detail" tools:ignore="MissingTranslation">Show apps you usually open at this time above favorites</string>
+    <string name="settings_suggested_apps_needs_access" tools:ignore="MissingTranslation">Tap to allow usage access. Until then nothing is suggested.</string>
+    <string name="applist_recent_search" tools:ignore="MissingTranslation">Recent</string>
     <string name="app_work_suffix"> (Work)</string>
     <string name="settings_edge_inset_auto">Make room for the back gesture automatically</string>
     <string name="settings_edge_inset_auto_detail">Keeps the A-Z strip clear of the edge Android uses for its back swipe. Changes nothing with button navigation</string>
@@ -252,8 +364,6 @@
     <string name="settings_hidden_none">None hidden</string>
     <string name="settings_hidden_count">%1$d hidden</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_less">Less</string>
-    <string name="settings_more">More</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>
@@ -331,6 +441,13 @@
     <string name="folder_picker_app_count">%1$d apps</string>
     <string name="folder_picker_new">New folder</string>
     <string name="folder_picker_new_detail">The app moves into the new folder on your home screen.</string>
+    <string name="folder_new_tag" tools:ignore="MissingTranslation">New folder from a tag</string>
+    <string name="folder_new_tag_detail" tools:ignore="MissingTranslation">A home screen folder of the apps with a tag</string>
+    <string name="folder_fill_from_tag" tools:ignore="MissingTranslation">Fill from tag</string>
+    <string name="folder_fill_replaces" tools:ignore="MissingTranslation">Replaces the apps now in the folder</string>
+    <string name="folder_linked_to_tag" tools:ignore="MissingTranslation">Apps come from the tag %1$s</string>
+    <string name="folder_unlink_tag" tools:ignore="MissingTranslation">Unlink</string>
+    <string name="folder_tag_empty" tools:ignore="MissingTranslation">No apps have this folder’s tag</string>
 
     <!-- Icon picker -->
     <string name="icon_picker_title">Icon for %1$s</string>
@@ -392,6 +509,10 @@
     <string name="widget_clock_event_all_day">%1$s  today</string>
     <string name="widget_clock_event_now">%1$s  now</string>
     <string name="widget_clock_alarm_at">Alarm %1$s</string>
+    <string name="widget_clock_glance" tools:ignore="MissingTranslation">At a glance</string>
+    <string name="widget_clock_glance_detail" tools:ignore="MissingTranslation">A line with the next alarm, charging or low battery, and your next event</string>
+    <string name="widget_clock_glance_charging" tools:ignore="MissingTranslation">Charging · %1$d%%</string>
+    <string name="widget_clock_glance_low" tools:ignore="MissingTranslation">Battery low · %1$d%%</string>
     <string name="widget_clock_agenda_show">Coming up</string>
     <string name="widget_clock_agenda_hide">Nothing</string>
     <string name="widget_clock_agenda_size">Coming up size</string>
@@ -424,6 +545,7 @@
     <string name="widget_clock_date_opacity">Date opacity</string>
     <string name="widget_clock_battery_opacity">Battery opacity</string>
     <string name="widget_add_another">Add another widget</string>
+    <string name="widget_limit_reached" tools:ignore="MissingTranslation">Widget limit reached (%1$d)</string>
     <string name="widget_remove_this">Remove this widget</string>
     <string name="widget_unavailable">This widget is no longer available</string>
     <string name="widget_change_settings">Change widget settings</string>
@@ -522,4 +644,51 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="settings_tags_detail">Create tags and choose which apps they show</string>
+    <string name="settings_tags_enabled_detail" tools:ignore="MissingTranslation">Label apps, then filter and search the list by tag</string>
+    <string name="settings_search_box_only" tools:ignore="MissingTranslation">Search without the list</string>
+    <string name="settings_search_box_only_detail" tools:ignore="MissingTranslation">Swiping up to search, or the search button, shows only the box until you type</string>
+    <string name="settings_voice_song" tools:ignore="MissingTranslation">Voice and song search buttons</string>
+    <string name="settings_voice_song_detail" tools:ignore="MissingTranslation">Buttons in the search box for Google voice search and Search a song</string>
+    <string name="settings_manage_tags" tools:ignore="MissingTranslation">Manage tags</string>
+    <string name="settings_tag_rows" tools:ignore="MissingTranslation">Tag rows in the A-Z list</string>
+    <string name="settings_tag_rows_detail" tools:ignore="MissingTranslation">Tags listed under their letter; tap one to filter</string>
+    <string name="settings_tag_suggestions" tools:ignore="MissingTranslation">Tag suggestions</string>
+    <string name="settings_tag_suggestions_detail" tools:ignore="MissingTranslation">Offer tags while searching, and apply one typed in full</string>
+    <string name="applist_tags_clear" tools:ignore="MissingTranslation">Clear</string>
+    <string name="applist_tags_edit" tools:ignore="MissingTranslation">Edit</string>
+    <string name="applist_tags_close" tools:ignore="MissingTranslation">Close tags</string>
+    <string name="applist_tags_find" tools:ignore="MissingTranslation">Find a tag</string>
+    <string name="applist_tag_chip" tools:ignore="MissingTranslation">%1$s, %2$s</string>
+    <string name="applist_tag_chip_selected" tools:ignore="MissingTranslation">%1$s, %2$s, selected</string>
+    <string name="applist_delete_tag" tools:ignore="MissingTranslation">Delete tag %1$s</string>
+    <string name="tags_empty">No tags yet. Tap + to create one.</string>
+    <string name="tags_delete">Delete</string>
+    <string name="tags_delete_confirm">Delete “%1$s” and its sub-tags? It is removed from every app.</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="tag_name_hint">Use / for subcategories, e.g. Work/Client</string>
+    <string name="tag_aliases_label">Other names</string>
+    <string name="tag_aliases_hint">Separate aliases with commas. Search finds this tag by any name</string>
+    <string name="tags_aliases_summary">Also: %1$s</string>
+    <string name="settings_now_playing_only_live" tools:ignore="MissingTranslation">Now Playing only while playing</string>
+    <string name="settings_now_playing_only_live_detail" tools:ignore="MissingTranslation">No empty card or access prompt, on home or in folders</string>
+    <string name="settings_notification_line_reply" tools:ignore="MissingTranslation">Reply from notification text</string>
+    <string name="settings_notification_line_reply_detail" tools:ignore="MissingTranslation">Adds a reply button beside notification text on the home screen</string>
+    <string name="settings_folder_swipe_menu" tools:ignore="MissingTranslation">Swipe a folder for its apps</string>
+    <string name="settings_folder_swipe_menu_detail" tools:ignore="MissingTranslation">Swipe in the app shortcuts direction to open an app without opening the folder</string>
+    <string name="settings_favorite_swipe" tools:ignore="MissingTranslation">Swipe actions for favorites</string>
+    <string name="settings_favorite_swipe_detail" tools:ignore="MissingTranslation">Long-press a favorite to choose what swiping it does, in the app shortcuts direction</string>
+    <string name="action_swipe_action" tools:ignore="MissingTranslation">Swipe action…</string>
+    <string name="swipe_action_title" tools:ignore="MissingTranslation">Swipe action</string>
+    <string name="swipe_action_popup" tools:ignore="MissingTranslation">Show the popup</string>
+    <string name="swipe_action_other_app" tools:ignore="MissingTranslation">Open another app…</string>
+    <string name="swipe_action_open" tools:ignore="MissingTranslation">Open %1$s</string>
+    <string name="swipe_action_missing" tools:ignore="MissingTranslation">Action missing, shows the popup</string>
+    <string name="swipe_action_off" tools:ignore="MissingTranslation">Off: app swiping is turned off in Settings</string>
+    <string name="swipe_action_no_shortcuts" tools:ignore="MissingTranslation">No shortcuts available for this app</string>
+    <string name="settings_limit_widgets" tools:ignore="MissingTranslation">Limit widgets to 4</string>
+    <string name="settings_limit_widgets_detail" tools:ignore="MissingTranslation">At most four on the home screen, and four in each folder</string>
 </resources>

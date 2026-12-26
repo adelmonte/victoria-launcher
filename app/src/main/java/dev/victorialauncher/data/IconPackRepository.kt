@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import org.xmlpull.v1.XmlPullParser
+import java.util.concurrent.ConcurrentHashMap
 
 class IconPackRepository(private val context: Context) {
 
@@ -53,8 +54,23 @@ class IconPackRepository(private val context: Context) {
     @Volatile
     private var cache: PackCache? = null
 
-    private fun load(packPackage: String): PackCache {
-        cache?.takeIf { it.packPackage == packPackage }?.let { return it }
+    /** Forgets what was read from [packPackage], for when it is installed, updated or removed. */
+    fun invalidate(packPackage: String) {
+        if (cache?.packPackage == packPackage) cache = null
+        packIconNames.remove(packPackage)
+    }
+
+    fun isInstalled(packPackage: String): Boolean =
+        runCatching { context.packageManager.getResourcesForApplication(packPackage) }.isSuccess
+
+    private fun cached(packPackage: String): PackCache? = cache?.takeIf { it.packPackage == packPackage }
+
+    // One parse however many ask at once: the warm pass runs a thread per core, and each of
+    // them used to read the pack's whole appfilter.xml for itself before any had finished.
+    private fun load(packPackage: String): PackCache =
+        cached(packPackage) ?: synchronized(this) { cached(packPackage) ?: parse(packPackage) }
+
+    private fun parse(packPackage: String): PackCache {
         val pm = context.packageManager
         val map = mutableMapOf<String, String>()
         var res: Resources? = null
@@ -81,7 +97,9 @@ class IconPackRepository(private val context: Context) {
         } catch (e: Exception) {
             // Malformed or unreadable icon pack; fall back to default icons for everything.
         }
-        return PackCache(packPackage, map, res).also { cache = it }
+        // A pack that is not there is asked for again next time rather than remembered as empty.
+        // One that is there but names no apps is kept, or every icon would read it again.
+        return PackCache(packPackage, map, res).also { if (res != null) cache = it }
     }
 
     /**
@@ -92,11 +110,10 @@ class IconPackRepository(private val context: Context) {
      * Parsed once per pack and kept: a pack ships thousands of names and reading the index is
      * long enough to stall a frame every time the grid was reopened.
      */
-    private val packIconNames = mutableMapOf<String, List<String>>()
+    private val packIconNames = ConcurrentHashMap<String, List<String>>()
 
-    fun getPackIcons(packPackage: String): List<String> = packIconNames.getOrPut(packPackage) {
-        readPackIcons(packPackage)
-    }
+    fun getPackIcons(packPackage: String): List<String> = packIconNames[packPackage]
+        ?: readPackIcons(packPackage).also { if (it.isNotEmpty()) packIconNames[packPackage] = it }
 
     private fun readPackIcons(packPackage: String): List<String> {
         val names = LinkedHashSet<String>()
@@ -129,6 +146,19 @@ class IconPackRepository(private val context: Context) {
             if (resId == 0) null else res.getDrawable(resId, null)
         } catch (e: Exception) {
             null
+        }
+    }
+
+    /** Whether [packPackage] actually maps this component to a drawable it can load. */
+    fun hasIcon(packPackage: String?, componentName: ComponentName): Boolean {
+        if (packPackage.isNullOrEmpty()) return false
+        return try {
+            val pack = load(packPackage)
+            val drawableName = pack.map[componentName.flattenToString()] ?: return false
+            val res = pack.resources ?: return false
+            res.getIdentifier(drawableName, "drawable", packPackage) != 0
+        } catch (e: Exception) {
+            false
         }
     }
 

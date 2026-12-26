@@ -17,7 +17,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -61,9 +62,14 @@ import dev.victorialauncher.TypedKey
 import dev.victorialauncher.VictoriaApp
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.ui.common.LocalIconConfig
+import dev.victorialauncher.ui.common.LocalFavoriteSwipes
+import dev.victorialauncher.ui.common.rememberFavoriteSwipes
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.victorialauncher.data.listedTagNames
 import dev.victorialauncher.data.ContextMonitor
+import dev.victorialauncher.data.MusicSuggestion
 import dev.victorialauncher.data.ContextState
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
@@ -94,15 +100,19 @@ import dev.victorialauncher.service.VictoriaAccessibilityService
 import dev.victorialauncher.ui.applist.AppListModel
 import dev.victorialauncher.ui.applist.withSettingsMark
 import dev.victorialauncher.ui.applist.AppListScreen
+import dev.victorialauncher.ui.applist.SearchFeatures
 import dev.victorialauncher.ui.applist.BandEditOverlay
 import dev.victorialauncher.ui.applist.EdgeScrubber
 import dev.victorialauncher.ui.applist.EdgeTouchZone
 import dev.victorialauncher.ui.applist.ScrubBand
 import dev.victorialauncher.ui.applist.ScrubberGeometry
 import dev.victorialauncher.ui.applist.ScrubState
+import dev.victorialauncher.ui.applist.rememberRecentSearchApps
 import dev.victorialauncher.ui.applist.buildAppListModel
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
+import dev.victorialauncher.ui.common.FocusGate
 import dev.victorialauncher.ui.common.FolderPickerDialog
+import dev.victorialauncher.ui.common.createTagFolder
 import dev.victorialauncher.widget.WidgetSlotActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -158,6 +168,8 @@ fun HomeRoute(
     cornerButtonIsSearch: Boolean,
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean,
+    /** A folder chosen for the corner button. */
+    cornerButtonFolder: Folder? = null,
     /** Whether opening the app list puts the cursor in its search box. */
     autoKeyboard: Boolean,
     /** Whether the last letters reach the same line as the first. */
@@ -224,6 +236,21 @@ fun HomeRoute(
     // model of its own for it, as hidden apps do.
     val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
     val separateSearch = includeHiddenInSearch || hideFolderApps
+    val storedTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
+    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = FeatureDefaults.TAGS_ENABLED)
+    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = FeatureDefaults.TAG_ROWS_ENABLED)
+    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = FeatureDefaults.TAG_SUGGESTIONS_ENABLED)
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = FeatureDefaults.VOICE_SONG_BUTTONS)
+    // Nothing downstream sees a tag while they are off; the stored ones are left alone.
+    val searchTags = if (tagsEnabled) storedTags else emptyMap()
+    // What a folder can be linked to; none while tags are off.
+    val folderTags = remember(searchTags, appsByKey, hiddenApps) {
+        listedTagNames(searchTags, appsByKey.keys - hiddenApps)
+    }
+    // The names that get rows in the A-Z list.
+    val installedTagNames = remember(searchTags, tagRowsEnabled, appsByKey, hiddenApps) {
+        if (tagRowsEnabled) listedTagNames(searchTags, appsByKey.keys - hiddenApps) else emptyList()
+    }
 
     // Read from the configuration so a change of language, which recreates this, is picked up.
     val japanese = LocalConfiguration.current.locales[0].language == "ja"
@@ -247,6 +274,7 @@ fun HomeRoute(
         foldersSection,
         hideFolderApps,
         settings.iconColors,
+        installedTagNames,
     ) {
         val apps = appsByKey.values.toList()
         val counts = if (settings.sortByUsage) launchCounts else emptyMap()
@@ -267,6 +295,7 @@ fun HomeRoute(
                 foldersSection = foldersSection,
                 hideFolderApps = hideFolderApps,
                 iconColors = settings.iconColors,
+                tagNames = installedTagNames,
             )
         }
     }
@@ -283,6 +312,7 @@ fun HomeRoute(
         listFolders,
         listOpenFolders,
         settings.iconColors,
+        installedTagNames,
     ) {
         val apps = appsByKey.values.toList()
         val counts = if (settings.sortByUsage) launchCounts else emptyMap()
@@ -304,6 +334,7 @@ fun HomeRoute(
                     folders = listFolders,
                     expandedFolders = listOpenFolders,
                     iconColors = settings.iconColors,
+                    tagNames = installedTagNames,
                 )
             }
         }
@@ -316,6 +347,11 @@ fun HomeRoute(
     val searchModel = hiddenSearchModel ?: listModel
 
     var appListVisible by remember { mutableStateOf(false) }
+    val focusHeld by rememberFocusHeld(app)
+    // The launch waiting on a yes, for an app focus hours hold back.
+    var focusAsk by remember { mutableStateOf<(() -> Unit)?>(null) }
+    // The apps with a row of their own on the home screen, which recent apps leave out.
+    var homeRowKeys by remember { mutableStateOf(emptySet<String>()) }
     var cornerButtonBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val scrub = remember { ScrubState() }
     var viewportHeightPx by remember { mutableIntStateOf(0) }
@@ -330,6 +366,10 @@ fun HomeRoute(
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
     val switchesEnabled by app.prefs.externalSwitchesEnabled.collectAsState(initial = false)
+    val musicSuggestEnabled by app.prefs.musicSuggestEnabled.collectAsState(initial = FeatureDefaults.MUSIC_SUGGEST_ENABLED)
+    val musicAppKeys by app.prefs.musicApps.collectAsState(initial = emptySet())
+    val musicActive by MusicSuggestion.active.collectAsState()
+    val usualAppKeys = rememberUsualAppKeys(app, appsByKey)
     var contextRuleFor by remember { mutableStateOf<FavoriteEntry?>(null) }
     // Asked again on every return, since a permission can be taken away in system settings.
     var contextPermissionTick by remember { mutableIntStateOf(0) }
@@ -351,12 +391,31 @@ fun HomeRoute(
         (listModel.letters.size * (if (settings.iconColors != null) MIN_COLOR_STEP_HEIGHT else MIN_LETTER_HEIGHT).toPx())
     }
     var homeEditMode by remember { mutableStateOf(false) }
+    val editActions = rememberEditActions(app, homeEditMode, onExit = { homeEditMode = false })
+    // The removal waiting to be confirmed.
+    var widgetRemoval by remember { mutableStateOf<(() -> Unit)?>(null) }
+    // While editing, a removed widget keeps its id until edit layout closes; see rememberEditActions.
+    val homeWidgetActions = remember(widgetActions) {
+        widgetActions.copy(
+            onRemoveWidget = { id ->
+                widgetRemoval = {
+                    if (homeEditMode) scope.launch { app.prefs.removeWidgetId(id) } else widgetActions.onRemoveWidget(id)
+                }
+            },
+            onRemoveFolderWidget = { folderId, id ->
+                widgetRemoval = { widgetActions.onRemoveFolderWidget(folderId, id) }
+            },
+        )
+    }
+    widgetRemoval?.let { remove -> RemoveWidgetDialog(onConfirm = remove, onDismiss = { widgetRemoval = null }) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     // The folder an app is being moved out of, when it is in one (#218).
     var folderPickerFrom by remember { mutableStateOf<String?>(null) }
     var folderEditFor by remember { mutableStateOf<Folder?>(null) }
     var folderMoveFor by remember { mutableStateOf<Folder?>(null) }
     val searchNicknames by app.prefs.searchNicknames.collectAsState(initial = emptyMap())
+    val tagAliases by app.prefs.tagAliases.collectAsState(initial = emptyMap())
+    val tagFolders by app.prefs.tagFolders.collectAsState(initial = emptyList())
     // Asked first: it sits at the bottom of the menu where the other menus keep settings, and
     // a folder's arrangement and widgets cannot be had back.
     var folderToDelete by remember { mutableStateOf<Folder?>(null) }
@@ -378,9 +437,13 @@ fun HomeRoute(
 
     val nowPlaying by NowPlayingBus.state.collectAsState()
     val listenerGranted = remember(homeIntentTick) { isListenerEnabled(context) }
-    // Don't reserve the block (or its padding) unless there is something to render:
-    // no live session means the whole thing collapses, padding included.
-    val nowPlayingHasContent = settings.nowPlayingEnabled && (!listenerGranted || nowPlaying != null)
+    // Don't reserve the block (or its padding) unless there is something to render.
+    val nowPlayingHasContent = nowPlayingHasContent(
+        enabled = settings.nowPlayingEnabled,
+        live = nowPlaying != null,
+        listenerGranted = listenerGranted,
+        onlyLive = LocalIconConfig.current.nowPlayingOnlyLive,
+    )
     // While the band is being edited the live value wins; otherwise a range the user set by
     // hand wins over the measured favorites, which is what makes it stop following them.
     var bandEditMode by remember { mutableStateOf(false) }
@@ -471,6 +534,13 @@ fun HomeRoute(
     // Bumped to ask the list for the cursor, for the openings that are a search rather than
     // a look — the corner button set to it. A count because the same request can come twice.
     var searchFocusTick by remember { mutableIntStateOf(0) }
+    // Set when the overlay should be just the search box until something is typed.
+    var directSearch by remember { mutableStateOf(false) }
+    // Distance pulled during a swipe that goes straight to search rather than dragging the list.
+    var swipeUpPull by remember { mutableStateOf(0f) }
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = FeatureDefaults.SEARCH_BOX_ONLY)
+    // Only then does a swipe up skip the list following the finger.
+    val swipeUpToSearchBox = searchBoxOnly && settings.swipeUpOpensSearch && settings.appListSearch
 
     // A keystroke on the home screen opens the list already searching for it. Only when there
     // is a search field to type into: without one the query filters a list showing no sign of
@@ -481,6 +551,7 @@ fun HomeRoute(
         onTypedToSearchHandled(taken)
         if (!settings.appListSearch || homeEditMode || bandEditMode) return@LaunchedEffect
         if (!appListVisible) {
+            directSearch = false
             appListVisible = true
             openAnim.snapTo(openDistancePx)
         }
@@ -491,12 +562,15 @@ fun HomeRoute(
 
     fun closeAppList(snap: Boolean = false) {
         appListQuery = ""
+        directSearch = false
+        swipeUpPull = 0f
         scope.launch { openAnim.snapTo(0f) }
         launchClose?.cancel()
         launchClose = null
         snapHome = snap
         appListVisible = false
         scrub.cancel()
+        focusAsk = null
     }
 
     // Closing the overlay the moment an app is launched puts the home screen on screen for
@@ -517,7 +591,7 @@ fun HomeRoute(
     // The one place a row press is turned into something happening. Every row in the launcher
     // arrives here, so a row that is not an app is recognised once, here, rather than in each
     // of the four places a press is wired up.
-    fun launchEntry(entry: AppInfo): Boolean = when (entry.kind) {
+    fun launchNow(entry: AppInfo): Boolean = when (entry.kind) {
         // Handed off rather than done here: locking or unlocking is several binder calls and
         // possibly the system's own authentication screen, which is not a press's work to do
         // on the main thread. True because the press was acted on — there is simply nothing
@@ -527,6 +601,20 @@ fun HomeRoute(
             true
         }
         else -> app.appRepository.launch(entry)
+    }
+
+    /** Runs [open], asking first for an app focus hours hold back. */
+    fun askIfHeld(packageName: String, open: () -> Unit) {
+        if (packageName in focusHeld) focusAsk = open else open()
+    }
+    DisposableEffect(Unit) {
+        FocusGate.ask = ::askIfHeld
+        onDispose { FocusGate.reset() }
+    }
+
+    /** [launchNow], by way of [askIfHeld]. [after] hears if it acted. */
+    fun launchEntry(entry: AppInfo, after: (Boolean) -> Unit = {}) {
+        askIfHeld(entry.packageName) { after(launchNow(entry)) }
     }
 
     /** Swipe up's and swipe down's choices besides their usual jobs (#194, #225). */
@@ -616,7 +704,13 @@ fun HomeRoute(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(homeIntentTick) {
-        if (homeIntentTick > 0) closeAppList(snap = true)
+        if (homeIntentTick > 0) {
+            closeAppList(snap = true)
+            // Leaves edit layout as Done does, keeping what was changed.
+            if (bandEditMode) commitBand()
+            homeEditMode = false
+            widgetRemoval = null
+        }
     }
 
     // The gap left for the back gesture, per side. Followed from the system when automatic,
@@ -722,7 +816,7 @@ fun HomeRoute(
         // the way back the list's faded out with the list while the home screen's was still
         // faded in, so a home dim of 80% and a list dim of 25% went 25 to nothing to 80. One
         // layer moving between the two values has nothing to hand over.
-        val wallpaperDim by animateFloatAsState(
+        val wallpaperDim = animateFloatAsState(
             targetValue = when {
                 // The range is set against the wallpaper itself.
                 bandEditMode -> 0f
@@ -736,13 +830,17 @@ fun HomeRoute(
             },
             label = "wallpaperDim",
         )
-        if (wallpaperDim > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(settings.dimColor).copy(alpha = wallpaperDim)),
-            )
-        }
+        // Read while drawing: in composition, each frame of the fade back from the list
+        // recomposed this whole destination.
+        val dimColor = Color(settings.dimColor)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val dim = wallpaperDim.value
+                    if (dim > 0f) drawRect(dimColor.copy(alpha = dim))
+                },
+        )
         Box(
             modifier = Modifier
                 .graphicsLayer { alpha = homeAlpha }
@@ -773,7 +871,42 @@ fun HomeRoute(
             val homeIconConfig = remember(iconConfig, homeIconOverrides) {
                 if (homeIconOverrides.isEmpty()) iconConfig else iconConfig.copy(overrides = iconConfig.overrides + homeIconOverrides)
             }
-            CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
+            // Held apps leave the home screen and its folders; edit layout still shows them.
+            val homeHeld = if (homeEditMode) emptySet() else focusHeld
+            val homeApps = remember(appsByKey, homeHeld) {
+                if (homeHeld.isEmpty()) appsByKey else appsByKey.filterValues { it.packageName !in homeHeld }
+            }
+            val ruledFavorites = if (homeEditMode || contextRules.isEmpty()) {
+                favorites
+            } else {
+                // Switches left on stop counting the moment other apps are no longer allowed to flip them.
+                val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
+                favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
+            }
+            val shownFavorites = ruledFavorites.filterNot { it is FavoriteEntry.App && it.app.packageName in homeHeld }
+            val musicRows = surfaceMusicApps(
+                favorites = shownFavorites,
+                musicKeys = musicAppKeys,
+                appsByKey = homeApps,
+                active = musicActive && !homeEditMode,
+                enabled = musicSuggestEnabled,
+            )
+            val suggested = withUsualApps(
+                music = musicRows,
+                usualKeys = if (homeEditMode) emptyList() else usualAppKeys,
+                favorites = shownFavorites,
+                // Apps held back by focus hours are not suggested either.
+                appsByKey = homeApps,
+                hiddenApps = hiddenApps,
+                ownPackage = context.packageName,
+            )
+            SideEffect {
+                homeRowKeys = (shownFavorites + suggested).filterIsInstance<FavoriteEntry.App>()
+                    .mapTo(HashSet()) { it.app.key }
+            }
+            val foldersById = remember(folders) { folders.associateBy { it.id } }
+            val favoriteSwipes = rememberFavoriteSwipes(appsByKey, hiddenApps, nameOverrides) { launchEntry(it) }
+            CompositionLocalProvider(LocalIconConfig provides homeIconConfig, LocalFavoriteSwipes provides favoriteSwipes) {
                 HomeScreen(
                     stripInsetSide = if (!stripAlwaysVisible) null else stripSide,
                     edgeZoneSide = settings.edgeSide,
@@ -793,12 +926,14 @@ fun HomeRoute(
                     onOpenCornerApp = { launchEntry(it) },
                     cornerButtonIsSearch = cornerButtonIsSearch,
                     cornerButtonIsAssistant = cornerButtonIsAssistant,
+                    cornerButtonFolder = cornerButtonFolder,
                     onOpenCornerAssistant = {
                         if (!SystemUi.startVoiceAssistant(context)) {
                             Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
                         }
                     },
                     onOpenCornerSearch = {
+                        directSearch = searchBoxOnly && settings.appListSearch
                         appListVisible = true
                         appListQuery = ""
                         // Opened the whole way, as tapping the edge does. Marking it visible is
@@ -811,12 +946,12 @@ fun HomeRoute(
                     favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                     shortcutSwipe = settings.shortcutSwipe,
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.
-                    favorites = if (homeEditMode || contextRules.isEmpty()) {
-                        favorites
+                    favorites = shownFavorites,
+                    suggested = suggested,
+                    heldKeys = if (homeHeld.isEmpty()) {
+                        emptySet()
                     } else {
-                        // Switches left on stop counting the moment other apps are no longer allowed to flip them.
-                        val state = contextState.copy(switches = if (switchesEnabled) switchesOn else emptySet())
-                        favorites.filter { entry -> contextRules[entry.token]?.any { it.holds(state) } ?: true }
+                        (ruledFavorites - shownFavorites.toSet()).mapTo(HashSet()) { it.token }
                     },
                     onShowOnlyWhen = { contextRuleFor = it },
                     nameOverrides = nameOverrides,
@@ -839,7 +974,7 @@ fun HomeRoute(
                     nowPlayingEnabled = settings.nowPlayingEnabled,
                     nowPlayingHeightDp = settings.nowPlayingHeightDp,
                     onResizeNowPlaying = { scope.launch { app.prefs.setNowPlayingHeightDp(it) } },
-                    widgetActions = widgetActions,
+                    widgetActions = homeWidgetActions,
                     onLaunch = { launchEntry(it) },
                     // Remove means the same thing to whoever taps it either way: take this off my
                     // home screen. Which list it writes to depends on which list is being shown —
@@ -860,7 +995,7 @@ fun HomeRoute(
                     },
                     onOpenFolderApp = { launchEntry(it) },
                     onRenameFolder = { folder, name ->
-                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
+                        scope.launch { app.prefs.renameFolder(folder.id, name) }
                     },
                     onDeleteFolder = { folderToDelete = it },
                     onChangeFolderIcon = { folder -> onNavigate(iconPickerRoute(folderToken(folder.id))) },
@@ -872,12 +1007,12 @@ fun HomeRoute(
                     onRemoveFromFolder = { folder, appInfo ->
                         scope.launch { app.prefs.removeAppFromFolder(folder.id, appInfo.key) }
                     },
-                    appsByKey = appsByKey,
-                    foldersById = folders.associateBy { it.id },
+                    appsByKey = homeApps,
+                    foldersById = foldersById,
                     onMoveFolder = { folderMoveFor = it },
                     onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
                     onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
-                    onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id; folderPickerFor = appInfo },
+                    onMoveFolderApp = { folder, appInfo -> folderPickerFrom = folder.id.takeIf { folder.tag == null }; folderPickerFor = appInfo },
                     keptFavorites = frequentPinned,
                     onKeepFavorite = if (settings.favoritesSource == FavoritesSource.FREQUENT) {
                         { appInfo -> scope.launch { app.prefs.setFrequentPinned(appInfo.key, true) } }
@@ -892,8 +1027,9 @@ fun HomeRoute(
                             // nothing — which is exactly what a locked private space's favorites
                             // do. Whatever drew no row goes back where it was.
                             val drawn = newFavKeys.toSet()
-                            app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
-                            app.prefs.setHomeLayout(newLayout, newWidgetPos)
+                            val order = restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn }
+                                .takeIf { settings.favoritesSource == FavoritesSource.MANUAL }
+                            app.prefs.reorderHome(order, newLayout, newWidgetPos)
                         }
                     },
                     homeLayoutRaw = homeLayoutRaw,
@@ -930,6 +1066,7 @@ fun HomeRoute(
                     alignment = settings.alignment,
                     iconSide = settings.iconSide,
                     editMode = homeEditMode,
+                    editActions = editActions,
                     onEditModeChange = { homeEditMode = it },
                     onEditScrubBand = { liveBand = band.clearOfGestures(); bandEditMode = true },
                     centerFavorites = settings.centerFavorites,
@@ -939,60 +1076,77 @@ fun HomeRoute(
                         else -> { { runGestureAction(action) } }
                     },
                     onSwipeUpDrag = { total, delta ->
-                        appListVisible = true
-                        scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
-                        // Once it is all the way in the finger is usually still moving, so the
-                        // rest of the drag goes to the list rather than stopping dead against it.
-                        if (total > openDistancePx) {
-                            swipeScrolledList = true
-                            appListState.dispatchRawDelta(delta)
+                        if (swipeUpToSearchBox) {
+                            swipeUpPull = total
+                        } else {
+                            directSearch = false
+                            appListVisible = true
+                            scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
+                            // Once it is all the way in the finger is usually still moving, so the
+                            // rest of the drag goes to the list rather than stopping dead against it.
+                            if (total > openDistancePx) {
+                                swipeScrolledList = true
+                                appListState.dispatchRawDelta(delta)
+                            }
                         }
                     },
                     onSwipeUpEnd = { velocity ->
-                        scope.launch {
-                            val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
-                            if (settled) {
-                                // Asked for once the list is nearly there, not on the way: a keyboard
-                                // arriving mid-animation fights the list for the same space. Nearly
-                                // rather than fully, because the spring's last few pixels take most
-                                // of a second, and that was the keyboard's delay (#151).
-                                val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
-                                var asked = false
-                                openAnim.animateTo(
-                                    targetValue = openDistancePx,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                                ) {
-                                    if (wantsSearch && !asked && value >= openDistancePx * 0.9f) {
-                                        asked = true
-                                        searchFocusTick++
+                        if (swipeUpToSearchBox) {
+                            val pulled = swipeUpPull
+                            swipeUpPull = 0f
+                            if (swipeUpOpensSearch(pulled, velocity, openDistancePx)) {
+                                directSearch = true
+                                swipeScrolledList = false
+                                appListVisible = true
+                                searchFocusTick++
+                                scope.launch { openAnim.snapTo(openDistancePx) }
+                            }
+                        } else {
+                            scope.launch {
+                                val settled = openAnim.value > openDistancePx * 0.4f || velocity < -1200f
+                                if (settled) {
+                                    // Asked for once the list is nearly there, not on the way: a keyboard
+                                    // arriving mid-animation fights the list for the same space. Nearly
+                                    // rather than fully, because the spring's last few pixels take most
+                                    // of a second, and that was the keyboard's delay (#151).
+                                    val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
+                                    var asked = false
+                                    openAnim.animateTo(
+                                        targetValue = openDistancePx,
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioNoBouncy,
+                                            stiffness = Spring.StiffnessMediumLow,
+                                        ),
+                                    ) {
+                                        if (wantsSearch && !asked && value >= openDistancePx * 0.9f) {
+                                            asked = true
+                                            searchFocusTick++
+                                        }
+                                    }
+                                    if (wantsSearch && !asked) searchFocusTick++
+                                } else {
+                                    openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
+                                    closeAppList()
+                                }
+                            }
+                            // The scrolling half of this gesture was fed the drag raw, which carries
+                            // no momentum of its own — so a flick that starts after the list is
+                            // already moving has to have its velocity handed over explicitly, or the
+                            // list stops the instant the finger leaves.
+                            if (swipeScrolledList && velocity < 0f) {
+                                scope.launch {
+                                    appListState.scroll {
+                                        var travelled = 0f
+                                        AnimationState(initialValue = 0f, initialVelocity = -velocity)
+                                            .animateDecay(flingDecay) {
+                                                scrollBy(value - travelled)
+                                                travelled = value
+                                            }
                                     }
                                 }
-                                if (wantsSearch && !asked) searchFocusTick++
-                            } else {
-                                openAnim.animateTo(0f, tween(160, easing = FastOutLinearInEasing))
-                                closeAppList()
                             }
+                            swipeScrolledList = false
                         }
-                        // The scrolling half of this gesture was fed the drag raw, which carries
-                        // no momentum of its own — so a flick that starts after the list is
-                        // already moving has to have its velocity handed over explicitly, or the
-                        // list stops the instant the finger leaves.
-                        if (swipeScrolledList && velocity < 0f) {
-                            scope.launch {
-                                appListState.scroll {
-                                    var travelled = 0f
-                                    AnimationState(initialValue = 0f, initialVelocity = -velocity)
-                                        .animateDecay(flingDecay) {
-                                            scrollBy(value - travelled)
-                                            travelled = value
-                                        }
-                                }
-                            }
-                        }
-                        swipeScrolledList = false
                     },
                     quickLaunchEnabled = settings.quickLaunchLeft != null || settings.quickLaunchRight != null,
                     onQuickLaunch = { slot ->
@@ -1024,6 +1178,8 @@ fun HomeRoute(
                     onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
                     searchNicknames = searchNicknames,
                     onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
+                    searchTags = searchTags.takeIf { tagsEnabled },
+                    onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
                     onChangeIcon = { appInfo -> onNavigate(iconPickerRoute(appInfo.key)) },
                     onAppInfo = { app.appRepository.openAppInfo(it) },
                     onUnpinShortcut = { app.appRepository.unpin(it) },
@@ -1078,11 +1234,12 @@ fun HomeRoute(
                             keepListThroughPause = false
                         }
                     }
-                    val acted = launchEntry(appInfo)
-                    when {
-                        stay -> Unit
-                        acted && appInfo.kind == EntryKind.APP -> closeAfterLaunch()
-                        else -> closeAppList()
+                    launchEntry(appInfo) { acted ->
+                        when {
+                            stay -> Unit
+                            acted && appInfo.kind == EntryKind.APP -> closeAfterLaunch()
+                            else -> closeAppList()
+                        }
                     }
                 },
                 onSetFavorite = { appInfo, add ->
@@ -1098,6 +1255,29 @@ fun HomeRoute(
                 onSetName = { appInfo, name -> scope.launch { app.prefs.setNameOverride(appInfo.key, name) } },
                 searchNicknames = searchNicknames,
                 onSetNickname = { appInfo, nick -> scope.launch { app.prefs.setSearchNickname(appInfo.key, nick) } },
+                searchFeatures = SearchFeatures(
+                    tags = tagsEnabled,
+                    tagSuggestions = tagSuggestionsEnabled,
+                    voiceSongButtons = voiceSongButtons,
+                ),
+                searchTags = searchTags,
+                tagAliases = tagAliases,
+                onSetTags = { appInfo, tags -> scope.launch { app.prefs.setSearchTags(appInfo.key, tags) } },
+                allApps = remember(appsByKey) { appsByKey.values.toList() },
+                onSetTagApps = { previous, name, keys ->
+                    // Null aliases: the app list's editor has no field for them.
+                    scope.launch { app.prefs.saveTag(previous, name, keys, aliases = null) }
+                },
+                savedTagFolders = tagFolders,
+                onSaveTagFolder = { name, tags -> scope.launch { app.prefs.saveTagFolder(name, tags) } },
+                onDeleteTagFolder = { id -> scope.launch { app.prefs.deleteTagFolder(id) } },
+                onDeleteTag = { name ->
+                    // Alphabetical, the order a linked folder keeps what it held in.
+                    val orderedKeys = appsByKey.values
+                        .sortedBy { (nameOverrides[it.key] ?: it.label).lowercase() }
+                        .map { it.key }
+                    scope.launch { app.prefs.deleteTag(name, orderedKeys) }
+                },
                 onChangeIcon = { appInfo ->
                     closeAppList()
                     onNavigate(iconPickerRoute(appInfo.key))
@@ -1106,9 +1286,10 @@ fun HomeRoute(
                 onUnpinShortcut = { appInfo -> closeAppList(); app.appRepository.unpin(appInfo) },
                 onHideApp = { appInfo, hide -> scope.launch { app.prefs.setHidden(appInfo.key, hide) } },
                 hiddenApps = hiddenApps,
+                heldPackages = focusHeld,
                 onMoveToFolder = { appInfo -> closeAppList(); folderPickerFrom = null; folderPickerFor = appInfo },
                 onMoveFolderApp = { folder, appInfo ->
-                    closeAppList(); folderPickerFrom = folder.id; folderPickerFor = appInfo
+                    closeAppList(); folderPickerFrom = folder.id.takeIf { folder.tag == null }; folderPickerFor = appInfo
                 },
                 onEditFolder = { folder -> closeAppList(); folderEditFor = folder },
                 onToggleFolder = { folder ->
@@ -1142,12 +1323,27 @@ fun HomeRoute(
                 showSettingsRow = settings.showSettingsRow,
                 autoKeyboard = autoKeyboard,
                 searchFocusTick = searchFocusTick,
+                searchOnly = directSearch,
+                recentApps = rememberRecentSearchApps(
+                    app = app,
+                    open = appListVisible && directSearch,
+                    appsByKey = appsByKey,
+                    hiddenApps = hiddenApps,
+                    homeKeys = homeRowKeys,
+                ),
                 holdScrollSpeed = settings.holdScrollSpeed,
                 dimOthers = settings.dimOthersScrubbing,
                 markWorkApps = settings.markWorkApps,
                 textShadow = settings.textShadow,
                 textShadowStrength = settings.textShadowStrength,
+                hapticsEnabled = settings.hapticsEnabled,
                 edgeZoneWidthDp = settings.edgeZoneWidthDp + insetLiveDp,
+                // A full-height zone on the right runs across the search field.
+                searchTrailingInset = if (settings.edgeZoneBandOnly || settings.edgeSide == EdgeSide.LEFT) {
+                    0.dp
+                } else {
+                    (settings.edgeZoneWidthDp + insetRightDp).dp
+                },
                 // Offered only where something can take it, or the row is a dead end.
                 webSearchFallback = settings.webSearchFallback && webSearchAvailable,
                 onWebSearch = { term ->
@@ -1164,9 +1360,10 @@ fun HomeRoute(
                 listState = appListState,
                 // Distance still to travel, which is exactly what the collapse transform
                 // takes: the list arrives scaled down and faded, and grows into place.
-                enterPullPx = openDistancePx - openAnim.value,
+                enterPullPx = { openDistancePx - openAnim.value },
                 query = appListQuery,
                 onQueryChange = { appListQuery = it },
+                onAwaitSpeech = { keepListThroughPause = true },
                 alignment = settings.appListAlignment,
                 iconSide = settings.iconSide,
             )
@@ -1215,6 +1412,13 @@ fun HomeRoute(
             )
         }
 
+        focusAsk?.let { launch ->
+            FocusAskDialog(
+                onOpen = { focusAsk = null; launch() },
+                onDismiss = { focusAsk = null },
+            )
+        }
+
         if (showWelcome) {
             WelcomeDialog(onDismiss = onWelcomeDismissed)
         }
@@ -1241,7 +1445,8 @@ fun HomeRoute(
         folderPickerFor?.let { target ->
             FolderPickerDialog(
                 appLabel = nameOverrides[target.key] ?: target.label,
-                folders = folders.filter { it.id != folderPickerFrom },
+                // A linked folder's apps are chosen by its tag, not from here.
+                folders = folders.filter { it.id != folderPickerFrom && it.tag == null },
                 // The rows this launcher can actually draw, which is what the home screen's
                 // own badge counts. A folder's stored keys include whatever a locked private
                 // space is hiding.
@@ -1270,6 +1475,11 @@ fun HomeRoute(
                     }
                     folderPickerFor = null
                 },
+                tags = folderTags,
+                onCreateTagFolder = { tag ->
+                    scope.launch { createTagFolder(app.prefs, tag) }
+                    folderPickerFor = null
+                },
                 onDismiss = { folderPickerFor = null },
             )
         }
@@ -1279,12 +1489,12 @@ fun HomeRoute(
                 currentName = folder.name,
                 hasCustomIcon = folder.icon != null,
                 onConfirm = { name ->
-                    scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
+                    scope.launch { app.prefs.renameFolder(folder.id, name) }
                     folderEditFor = null
                 },
                 onChangeIcon = { name ->
                     if (name.isNotBlank() && name.trim() != folder.name) {
-                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name.trim())) }
+                        scope.launch { app.prefs.renameFolder(folder.id, name.trim()) }
                     }
                     folderEditFor = null
                     onNavigate(iconPickerRoute(folderToken(folder.id)))
@@ -1317,6 +1527,14 @@ fun HomeRoute(
                     }
                     folderMoveFor = null
                 },
+                tags = folderTags,
+                onCreateTagFolder = { tag ->
+                    scope.launch {
+                        val id = createTagFolder(app.prefs, tag)
+                        app.prefs.moveFolder(target.id, id)
+                    }
+                    folderMoveFor = null
+                },
                 onDismiss = { folderMoveFor = null },
             )
         }
@@ -1341,7 +1559,7 @@ fun HomeRoute(
 
         // Edge zones sit on top of everything, so one unbroken touch opens the list and then
         // scrubs it as the finger moves.
-        if (!homeEditMode && !bandEditMode && appListQuery.isEmpty()) {
+        if (!homeEditMode && !bandEditMode && appListQuery.isEmpty() && !scrub.tagPickerOpen) {
             val sides = remember(settings.edgeSide) {
                 when (settings.edgeSide) {
                     EdgeSide.LEFT -> listOf(EdgeSide.LEFT)
@@ -1364,7 +1582,8 @@ fun HomeRoute(
                     widthDp = settings.edgeZoneWidthDp.dp,
                     insetDp = insetDp.dp,
                     bottomKeepOut = keepOut,
-                    letters = listModel.letters,
+                    // The letters the list is drawing, which a tag filter cuts down.
+                    letters = scrub.filteredLetters ?: listModel.letters,
                     band = band,
                     bandOnly = settings.edgeZoneBandOnly,
                     holdScroll = settings.holdScroll,
@@ -1376,6 +1595,7 @@ fun HomeRoute(
                     listOpen = appListVisible,
                     onDismiss = { closeAppList() },
                     onOpen = {
+                        directSearch = false
                         appListVisible = true
                         // Opened by touching the edge, so there is nothing to animate in.
                         scope.launch { openAnim.snapTo(openDistancePx) }

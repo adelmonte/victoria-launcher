@@ -36,20 +36,9 @@
     <string name="search_nickname_hint">Weitere Namen, unter denen die Suche es findet; werden nie angezeigt</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Seitenabstand</string>
-    <string name="handle_widget_top">Widget oben</string>
-    <string name="handle_widget_bottom">Widget unten</string>
     <string name="handle_widget_height">Widget-Höhe</string>
     <string name="handle_widget_height_auto">Automatische Höhe (Victoria-Uhr)</string>
-    <string name="handle_widget_side_padding">Widget-Seitenabstand</string>
-    <string name="handle_widget_offset_x">Widget links / rechts</string>
-    <string name="handle_az_range">Bereich der A-Z-Leiste</string>
     <string name="edit_value_range">%1$d bis %2$d dp</string>
-    <string name="handle_favorites_top">Favoriten oben</string>
-    <string name="handle_favorites_bottom">Favoriten unten</string>
-    <string name="handle_now_playing_top">Now Playing oben</string>
-    <string name="handle_now_playing_bottom">Now Playing unten</string>
-    <string name="handle_now_playing_height">Now Playing-Höhe</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Zu Favoriten hinzufügen</string>
@@ -139,8 +128,6 @@
     <string name="settings_hidden_none">Keine ausgeblendet</string>
     <string name="settings_hidden_count">%1$d ausgeblendet</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_less">Weniger</string>
-    <string name="settings_more">Mehr</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>
@@ -294,6 +281,9 @@
     <string name="az_visibility_landscape">Im Querformat</string>
     <string name="az_visibility_always">Immer</string>
     <string name="applist_search_web">Im Web nach „%1$s“ suchen</string>
+    <string name="applist_voice_search">Google-Sprachsuche</string>
+    <string name="applist_song_search">Nach einem Lied suchen</string>
+    <string name="applist_google_unavailable">Google-App nicht verfügbar</string>
     <string name="settings_web_search">Websuche anbieten</string>
     <string name="settings_web_search_detail">Wenn nichts in der Liste zu deiner Eingabe passt, bietet eine Zeile die Wörter deinem Browser an. Nichts wird gesendet, außer du tippst darauf</string>
     <string name="settings_swipe_up_search">Nach oben wischen öffnet die Suche</string>
@@ -516,4 +506,72 @@
     <string name="widget_clock_minutes_same">Wie die Stunden</string>
     <string name="widget_clock_minutes_accent">Akzent</string>
     <string name="widget_clock_minutes_system">Systemdesign</string>
+    <string name="search_tags_label">Schlagwörter</string>
+    <string name="search_tags_hint">Kommagetrennte Schlagwörter, nach denen die Suche die App findet; nie angezeigt</string>
+    <string name="applist_filter_tags">Nach Schlagwörtern filtern</string>
+    <string name="applist_tags">Schlagwörter</string>
+    <string name="applist_tags_selected">Schlagwörter (%1$d)</string>
+    <string name="applist_clear_tags">Schlagwörter löschen</string>
+    <string name="applist_remove_tag">Schlagwort %1$s entfernen</string>
+    <string name="applist_no_tag_matches">Keine Apps passen zu diesen Schlagwörtern</string>
+    <string name="applist_save_tag_folder">Aktuelle Schlagwörter speichern…</string>
+    <string name="applist_saved_tag_folders">Gespeicherte Schlagwortordner</string>
+    <string name="applist_delete_tag_folder">Gespeicherten Schlagwortordner löschen</string>
+    <string name="applist_new_tag">Neuer Tag…</string>
+    <string name="applist_tag_name">Tag-Name</string>
+    <string name="applist_tag_apps_title">Apps für Tag</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d App ausgewählt</item>
+        <item quantity="other">%1$d Apps ausgewählt</item>
+    </plurals>
+    <string name="applist_edit_tag_apps">Apps für Tag %1$s bearbeiten</string>
+    <string name="settings_icon_assistant">Icon-Assistent</string>
+    <string name="settings_icon_assistant_detail">Findet Apps, die das ausgewählte Icon-Paket nicht abdeckt, und weist ihnen ein Icon zu</string>
+    <string name="settings_icon_assistant_no_pack">Wähle zuerst ein Icon-Paket</string>
+    <string name="settings_icon_assistant_checking">Wird geprüft…</string>
+    <string name="settings_icon_assistant_all_covered">Jede App hat ein passendes Paket-Icon</string>
+    <string name="settings_theme_preset">Design-Vorlage</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Ozean</string>
+    <string name="theme_preset_forest">Wald</string>
+    <string name="theme_preset_sunset">Sonnenuntergang</string>
+    <string name="theme_preset_lavender">Lavendel</string>
+    <string name="theme_preset_monochrome">Monochrom</string>
+    <string name="theme_preset_amoled">AMOLED</string>
+    <string name="settings_app_popup">App-Popup</string>
+    <string name="settings_app_popup_detail">Wähle, was beim Wischen über eine App erscheint</string>
+    <string name="settings_popup_notifications">Benachrichtigungen</string>
+    <string name="settings_popup_shortcuts">App-Verknüpfungen</string>
+    <string name="settings_popup_actions">Antworten und Benachrichtigungsaktionen</string>
+    <string name="settings_popup_long_press">Menü bei langem Drücken</string>
+    <string name="settings_popup_favorite">Favorit hinzufügen / entfernen</string>
+    <string name="settings_popup_edit">Icon und Namen bearbeiten</string>
+    <string name="settings_popup_app_info">App-Info</string>
+    <string name="settings_popup_move_folder">In Ordner verschieben</string>
+    <string name="settings_popup_hide">App ausblenden / einblenden</string>
+    <string name="settings_notification_digest">Benachrichtigungsübersicht</string>
+    <string name="settings_notification_digest_detail">Zeigt eine Anzahl über Apps mit mehreren Benachrichtigungen</string>
+    <string name="notification_reply">Antworten</string>
+    <string name="notification_reply_title">Auf Benachrichtigung antworten</string>
+    <string name="notification_reply_hint">Antwort schreiben</string>
+    <string name="notification_send">Senden</string>
+    <string name="notification_reply_failed">Antwort konnte nicht gesendet werden</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d App ohne Paket-Icon</item>
+        <item quantity="other">%1$d Apps ohne Paket-Icon</item>
+    </plurals>
+    <plurals name="notification_digest_count">
+        <item quantity="one">%1$d Benachrichtigung</item>
+        <item quantity="other">%1$d Benachrichtigungen</item>
+    </plurals>
+    <string name="settings_tags_detail">Tags erstellen und auswählen, welche Apps sie anzeigen</string>
+    <string name="tags_empty">Noch keine Tags. Tippe auf +, um eins zu erstellen.</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d App</item>
+        <item quantity="other">%1$d Apps</item>
+    </plurals>
+    <string name="tag_name_hint">Mit / Unterkategorien anlegen, z. B. Work/Client</string>
+    <string name="tag_aliases_label">Andere Namen</string>
+    <string name="tag_aliases_hint">Aliasse mit Kommas trennen. Die Suche findet dieses Tag unter jedem Namen</string>
+    <string name="tags_aliases_summary">Auch: %1$s</string>
 </resources>

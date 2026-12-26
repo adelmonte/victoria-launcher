@@ -5,6 +5,11 @@ import androidx.compose.runtime.Immutable
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
+import dev.victorialauncher.data.normalizeTagPath
+import dev.victorialauncher.data.resolveTagKey
+import dev.victorialauncher.data.tagKey
+import dev.victorialauncher.data.tagMatchesSelection
+import dev.victorialauncher.data.tagSearchNames
 import android.icu.text.Transliterator
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -12,10 +17,12 @@ import androidx.compose.ui.graphics.Color
 import dev.victorialauncher.ui.common.ACHROMATIC_BASE
 import dev.victorialauncher.ui.common.UNKNOWN_ICON_COLOR
 import java.text.Normalizer
+import java.util.Locale
 
 /** Section tags, which only have to be distinct from each other and from no tag at all. */
 internal const val PRIVATE_SECTION = "private"
 internal const val RECENT_SECTION = "recent"
+internal const val RECENT_SEARCH_SECTION = "recent_search"
 
 /** The strip's mark for the folders when they have a section of their own, above the letters. */
 internal const val FOLDERS_LETTER = '•'
@@ -44,6 +51,12 @@ sealed interface AppListRow {
 
     /** A folder filed under its name, its apps listed right below it while [expanded]. */
     data class FolderRow(val folder: Folder, val members: List<AppInfo>, val expanded: Boolean) : AppListRow
+
+    /**
+     * Selectable tag filter rows at the top of a letter's section. Tags sharing an initial
+     * share one row, as a chip each.
+     */
+    data class TagGroup(val letter: Char, val tags: List<String>) : AppListRow
 }
 
 /**
@@ -287,6 +300,8 @@ fun buildAppListModel(
     foldersSection: String? = null,
     /** Whether an app in one of [folders] is listed only there, not under its own letter too (#176). */
     hideFolderApps: Boolean = false,
+    /** Canonical tags to offer as selectable filter rows above the apps of their initial letter. */
+    tagNames: List<String> = emptyList(),
     /**
      * Icon color keys by app key, to list the apps by the color of their icons instead of
      * by name; null for the alphabet. The colors then have no headings, and folders, which
@@ -343,10 +358,24 @@ fun buildAppListModel(
     } else {
         folderRows.groupBy { filingLetter(it.folder.name, renamed = true, japanese) { null } }
     }
+    // Tags live in the same A-Z strip as apps: each initial gets one selectable row above that
+    // letter's first app, with all tags starting with that letter grouped into it.
+    val tagsByLetter = if (byColor) {
+        emptyMap()
+    } else {
+        tagNames
+            .filter { it.isNotBlank() }
+            .distinctBy { tagKey(it) }
+            .groupBy { filingLetter(it, renamed = true, japanese) { null } }
+            .mapValues { (_, tags) -> tags.sortedBy { it.lowercase() } }
+    }
 
-    (byLetter.keys + foldersByLetter.keys).toSortedSet().forEach { letter ->
+    (byLetter.keys + foldersByLetter.keys + tagsByLetter.keys).toSortedSet().forEach { letter ->
         letterIndex += letter to rows.size
         if (showHeaders && !byColor) rows += AppListRow.Header(letter.toString())
+        tagsByLetter[letter]?.let { tags ->
+            rows += AppListRow.TagGroup(letter, tags)
+        }
         // Ahead of the letter's apps: a handful at most, and found where they always are.
         addFolders(foldersByLetter[letter].orEmpty())
         byLetter[letter].orEmpty().sortedWith(
@@ -399,6 +428,138 @@ fun AppListModel.withSettingsMark(): AppListModel =
         copy(letterIndex = letterIndex + (SETTINGS_LETTER to rows.size))
     }
 
+/** Splits the comma/semicolon separated tag field into the normalized tags it names. */
+internal fun parseSearchTags(raw: String?): List<String> =
+    raw.orEmpty()
+        .split(',', ';', '\n')
+        .map { normalizeTagPath(it) }
+        .filter { it.isNotEmpty() }
+
+/** The shortest query that may match a tag from the middle of a word. */
+private const val MIN_SUBSTRING_TERM = 3
+
+/**
+ * Tags a query names: an exact name or alias wins over longer prefix matches, then prefix
+ * matches, then substring matches. Empty input or no match returns nothing.
+ *
+ * A letter or two is inside half the names there are, so a query that short has to start a
+ * word of the tag: "c" is not asking for "Office".
+ */
+internal fun matchSearchTags(
+    query: String,
+    tags: Collection<String>,
+    aliases: Map<String, List<String>> = emptyMap(),
+): List<String> {
+    val term = query.trim()
+    if (term.isEmpty()) return emptyList()
+    val exact = tags.filter { tag -> tagSearchNames(tag, aliases).any { it.equals(term, ignoreCase = true) } }
+    if (exact.isNotEmpty()) return exact
+    val prefix = tags.filter { tag -> tagSearchNames(tag, aliases).any { it.startsWith(term, ignoreCase = true) } }
+    if (prefix.isNotEmpty()) return prefix
+    return tags.filter { tag ->
+        tagSearchNames(tag, aliases).any { name ->
+            if (term.length < MIN_SUBSTRING_TERM) {
+                name.split('/', ' ').any { it.startsWith(term, ignoreCase = true) }
+            } else {
+                name.contains(term, ignoreCase = true)
+            }
+        }
+    }
+}
+
+/**
+ * Whether the query names the app itself. Its tags are left out: every tag a query matches is
+ * carried by some app, so counting them would mean a tag name always "finds an app".
+ */
+internal fun appMatchesQuery(name: String, packageName: String, nickname: String?, term: String): Boolean =
+    name.contains(term, ignoreCase = true) ||
+        // An app names itself in the language of the device, so on a Japanese phone Settings
+        // calls itself 設定 and no amount of typing "settings" reaches it. Package names are
+        // ASCII almost without exception, so the English word is usually sitting right there
+        // in com.android.settings.
+        packageName.contains(term, ignoreCase = true) ||
+        nickname?.contains(term, ignoreCase = true) == true
+
+/**
+ * The tags a search may act on without being tapped: one is applied, several open the chooser.
+ * None while there is an app to be had, or typing "Workout" or "Gallery" would be taken over
+ * by the tag "Work" or "Games" halfway through.
+ */
+internal fun tagsToOffer(matchingTags: List<String>, anyAppMatches: Boolean): List<String> =
+    if (anyAppMatches) emptyList() else matchingTags
+
+/**
+ * The tags typing alone may apply, with no Go or tap: only those whose whole name, last part
+ * or alias is what was typed. Someone typing slowly pauses on "p" on the way to "Phone", and a
+ * tag that merely starts that way is offered in the list instead of taking the search over.
+ */
+internal fun tagsToApplyWhileTyping(
+    matchingTags: List<String>,
+    term: String,
+    aliases: Map<String, List<String>>,
+    anyAppMatches: Boolean,
+): List<String> {
+    val typed = term.trim()
+    return tagsToOffer(matchingTags, anyAppMatches).filter { tag ->
+        (tagSearchNames(tag, aliases) + tag.substringAfterLast('/'))
+            .any { it.equals(typed, ignoreCase = true) }
+    }
+}
+
+/**
+ * The [tags] worth selecting on top of [selected]: not already chosen, nor a parent of one that
+ * is, and carried together with all of them by at least one of the [listed] apps' tag values.
+ * Anything else would either change nothing or leave an empty list.
+ */
+internal fun stackableTags(
+    tags: List<String>,
+    selected: Collection<String>,
+    listed: Collection<String?>,
+    aliases: Map<String, List<String>> = emptyMap(),
+    realTags: Set<String> = emptySet(),
+): List<String> {
+    val chosen = selected.map { resolveTagKey(it, aliases, realTags) }
+    return tags.filter { tag ->
+        chosen.none { tagMatchesSelection(it, tag) } &&
+            listed.any { searchTagsMatch(it, selected + tag, aliases, realTags) }
+    }
+}
+
+/**
+ * The keys of every tag that can be selected: each assigned tag and each of its parents, since
+ * selecting a parent matches what is below it even when nothing carries the parent itself.
+ */
+internal fun selectableTagKeys(assigned: Collection<String>): Set<String> =
+    assigned.flatMap { tag ->
+        val path = tagKey(tag).split('/').filter { it.isNotEmpty() }
+        path.indices.map { path.subList(0, it + 1).joinToString("/") }
+    }.toSet()
+
+/**
+ * [selected] less the tags that have just stopped existing. One that was already missing, out
+ * of a saved tag folder, stays.
+ */
+internal fun withoutRemovedTags(selected: List<String>, before: Set<String>, now: Set<String>): List<String> =
+    selected.filterNot { tagKey(it) in before && tagKey(it) !in now }
+
+/**
+ * Whether an app carries every one of [selected]. Aliases resolve to their canonical tag and
+ * selecting a parent tag also matches its descendants.
+ */
+internal fun searchTagsMatch(
+    raw: String?,
+    selected: Collection<String>,
+    aliases: Map<String, List<String>> = emptyMap(),
+    realTags: Set<String> = emptySet(),
+): Boolean {
+    if (selected.isEmpty()) return true
+    val own = parseSearchTags(raw).map { tagKey(it) }
+    return selected.all { selectedTag ->
+        val canonical = resolveTagKey(selectedTag, aliases, realTags)
+        own.any { tagMatchesSelection(it, canonical) }
+    }
+}
+
 /**
  * The same list with only the entries [match] accepts, and only the headers still holding
  * something. Rebuilt rather than filtered in place: letterIndex stores row indices, so
@@ -425,9 +586,10 @@ fun AppListModel.filtered(match: (AppInfo) -> Boolean): AppListModel {
         when (row) {
             is AppListRow.Header -> pendingHeader = row
             // A search finds apps, and each once: a folder's apps are already under their
-            // own letters.
+            // own letters. Tag filter rows belong to browsing the full list, not its results.
             is AppListRow.FolderRow -> Unit
-            is AppListRow.Entry -> if (!row.inFolder && match(row.app)) {
+            is AppListRow.TagGroup -> Unit
+            is AppListRow.Entry -> if (!row.inFolder && row.section != RECENT_SECTION && match(row.app)) {
                 // Recorded before the heading is added, so the letter points at the heading
                 // where there is one and at its first app where there is not.
                 if (!letterKept) {
@@ -461,9 +623,63 @@ fun searchRank(name: String, packageName: String, term: String): Int = when {
 }
 
 /**
+ * Whether an app row's long-press menu has anything in it. The flags are the items that can be
+ * switched off; a row that is not an app always has its own.
+ */
+internal fun hasAppMenuItems(
+    kind: EntryKind,
+    favorite: Boolean,
+    edit: Boolean,
+    appInfo: Boolean,
+    moveToFolder: Boolean,
+    hide: Boolean,
+    removeFromFolder: Boolean,
+): Boolean =
+    kind == EntryKind.SHORTCUT || kind == EntryKind.PRIVATE_SPACE ||
+        favorite || edit || (appInfo && kind == EntryKind.APP) || moveToFolder || hide || removeFromFolder
+
+/**
+ * [searchRank] over everything an app is found by. Its tags and their aliases, [tagNames], come
+ * after every hit on the app itself: a tag shared by several apps must not put one of them
+ * ahead of the app whose name is being typed.
+ */
+internal fun appSearchRank(
+    name: String,
+    packageName: String,
+    nickname: String?,
+    tagNames: List<String>,
+    term: String,
+): Int {
+    val noMatch = searchRank("", "", term)
+    val own = minOf(searchRank(name, packageName, term), nickname?.let { searchRank(it, "", term) } ?: noMatch)
+    if (own < noMatch) return own
+    return noMatch + (tagNames.minOfOrNull { searchRank(it, "", term) } ?: noMatch)
+}
+
+/**
  * The same list reordered by [rank], keeping the order it already had within each band and
  * rebuilding the letter index, which is row positions and cannot survive a reorder.
  */
+/**
+ * A tag filter's results lead with the rows of [full] that hold a [selected] tag, so its chip
+ * can be tapped off again and a neighbor added without leaving the list.
+ */
+internal fun AppListModel.withTagRowsOf(full: AppListModel, selected: List<String>): AppListModel {
+    val kept = full.rows.filterIsInstance<AppListRow.TagGroup>().filter { row ->
+        row.tags.any { tag -> selected.any { it.equals(tag, ignoreCase = true) } }
+    }
+    if (kept.isEmpty()) return this
+    return AppListModel(kept + rows, letterIndex.map { (letter, index) -> letter to index + kept.size })
+}
+
+/** [selected] with [tag] ticked if it was not, and unticked if it was. */
+internal fun toggledTags(selected: List<String>, tag: String): List<String> =
+    if (selected.any { it.equals(tag, ignoreCase = true) }) {
+        selected.filterNot { it.equals(tag, ignoreCase = true) }
+    } else {
+        selected + tag
+    }
+
 fun AppListModel.rankedBy(rank: (AppInfo) -> Int): AppListModel {
     val entries = rows.filterIsInstance<AppListRow.Entry>().filterNot { it.inFolder }
     val sorted = entries.sortedBy { rank(it.app) }
@@ -475,4 +691,11 @@ fun AppListModel.rankedBy(rank: (AppInfo) -> Int): AppListModel {
             ?.let { it to index }
     }
     return AppListModel(sorted, letterIndex)
+}
+
+/** What a search with nothing typed lists: [apps] under [label], or nothing at all. */
+internal fun recentSearchModel(label: String, apps: List<AppInfo>): AppListModel {
+    if (apps.isEmpty()) return AppListModel(emptyList(), emptyList())
+    val rows = listOf(AppListRow.Header(label)) + apps.map { AppListRow.Entry(it, RECENT_SEARCH_SECTION) }
+    return AppListModel(rows, emptyList())
 }

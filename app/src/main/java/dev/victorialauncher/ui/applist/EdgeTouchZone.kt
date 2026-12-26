@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import dev.victorialauncher.data.EdgeSide
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.service.HapticUtil
 import dev.victorialauncher.widget.HostedWidgets
 import kotlinx.coroutines.Job
@@ -88,7 +90,7 @@ fun EdgeTouchZone(
     /** Whether dragging off an end keeps the end letter rather than arming the close (#169). */
     followPastEnds: Boolean = false,
     /** Whether the finger can carry on from the strip onto the apps and open one by letting go. */
-    releaseToLaunch: Boolean = false,
+    releaseToLaunch: Boolean = FeatureDefaults.RELEASE_TO_LAUNCH,
     /** How much of the very edge is left to the system's own gestures. */
     insetDp: Dp,
     /** How far up from the bottom the strip stops, to leave the corner button its taps. */
@@ -221,6 +223,7 @@ fun EdgeTouchZone(
                     var onApps = false
                     var lastLetter: Char? = null
                     var lastStripY = down.position.y
+                    var fingerX = 0f
                     var fingerY = down.position.y
                     val zoneTopPx = if (bandOnly) band.topPx else 0f
                     val letterHeight = if (letters.isEmpty()) 0f else band.heightPx / letters.size
@@ -235,6 +238,9 @@ fun EdgeTouchZone(
                         // is ever picked, and the strip looks dead.
                         val y = localY + zoneTopPx
                         fingerY = y
+                        // Across the screen too, for the rows that hold more than one thing.
+                        fingerX = zoneCoordinates[0]?.takeIf { it.isAttached }
+                            ?.localToRoot(Offset(x, 0f))?.x ?: x
                         // Only a finger that has been on the letters can go on to the apps, so
                         // a tap on bare strip is still just a tap.
                         // How far the finger has pulled in toward the middle of the screen.
@@ -250,10 +256,11 @@ fun EdgeTouchZone(
                         }
                         if (onApps) {
                             armedToClose = false
+                            state.appsFingerX = fingerX
                             state.appsFingerY = y
                             // Against the state's own key, not a copy: the list's auto-scroll
                             // moves rows under a still finger and updates it too.
-                            val hit = state.hoverAt(y)
+                            val hit = state.hoverAt(fingerX, y)
                             if (hit != state.hoverKey) {
                                 state.setHover(hit)
                                 if (hit != null) HapticUtil.tick(view, hapticsEnabled)
@@ -400,17 +407,10 @@ fun EdgeTouchZone(
                     cancelHold()
                     scope.launch { state.release() }
 
-                    // Let go over the apps: the one under the finger opens, and anywhere else
-                    // that is not an app closes the list.
+                    // Let go over the apps: the row under the finger does what a tap on it would,
+                    // and anywhere else closes the list.
                     if (onApps) {
-                        val app = state.appAt?.invoke(fingerY)
-                        val launch = state.launchApp
-                        val settings = state.openSettings
-                        when {
-                            app != null && launch != null -> launch(app)
-                            settings != null && state.settingsAt?.invoke(fingerY) == true -> settings()
-                            else -> currentDismiss()
-                        }
+                        if (!state.releaseAt(fingerX, fingerY)) currentDismiss()
                         return@awaitEachGesture
                     }
 

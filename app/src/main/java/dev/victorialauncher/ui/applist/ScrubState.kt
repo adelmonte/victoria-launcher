@@ -9,13 +9,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EdgeSide
+import dev.victorialauncher.data.tagKey
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** [ScrubState.hoverKey] while the finger is over the settings row rather than an app. */
 internal const val SETTINGS_HOVER_KEY = "settings:row"
+
+/** [ScrubState.hoverKey] while the finger is over the chip of [tag] in a tag row. */
+internal fun tagHoverKey(tag: String): String = "tagchip:${tagKey(tag)}"
+
+/** The tag whose chip is at [x], [y], or else closest to it; null when there are no chips. */
+internal fun nearestTag(x: Float, y: Float, chips: List<Pair<String, Rect>>): String? =
+    chips.minByOrNull { (_, bounds) ->
+        val dx = x - x.coerceIn(bounds.left, bounds.right)
+        val dy = y - y.coerceIn(bounds.top, bounds.bottom)
+        dx * dx + dy * dy
+    }?.first
 
 /**
  * Everything that changes while a finger is on the A-Z strip, in one stable holder.
@@ -52,6 +65,12 @@ class ScrubState {
 
     /** [atEnd] asks for the very end of the list, past the last letter's apps (#169). */
     data class Placement(val letter: Char, val count: Long, val atEnd: Boolean = false)
+
+    /** The letters the list is drawing while a tag filter cuts them down, else null. */
+    var filteredLetters by mutableStateOf<List<Char>?>(null)
+
+    /** True while the list's tag picker is up, which the edge zones would lie over. */
+    var tagPickerOpen by mutableStateOf(false)
 
     /** True while a finger is down on an edge zone. */
     var active by mutableStateOf(false)
@@ -101,9 +120,52 @@ class ScrubState {
     var settingsAt: ((Float) -> Boolean)? = null
     var openSettings: (() -> Unit)? = null
 
-    /** What is under the finger while [onApps]: an app's key, the settings row's, or null. */
-    fun hoverAt(y: Float): String? =
-        appAt?.invoke(y)?.key ?: SETTINGS_HOVER_KEY.takeIf { settingsAt?.invoke(y) == true }
+    /** Where the finger is while [onApps], in screen x: a tag row holds more than one thing. */
+    var appsFingerX = 0f
+
+    /**
+     * Registered by the list: the tag of the chip at a screen x, y, or the nearest one when the
+     * finger is on a tag row but between chips, so it toggles on release too.
+     */
+    var tagAt: ((Float, Float) -> String?)? = null
+    var selectTag: ((String) -> Unit)? = null
+
+    /** Registered by the list: the folder row at a screen y, so it opens on release too. */
+    var folderRowAt: ((Float) -> AppListRow.FolderRow?)? = null
+    var toggleFolderRow: ((AppListRow.FolderRow) -> Unit)? = null
+
+    /** What is under the finger while [onApps]: an app's, tag chip's, folder or settings row's key, or null. */
+    fun hoverAt(x: Float, y: Float): String? =
+        appAt?.invoke(y)?.key
+            ?: tagAt?.invoke(x, y)?.let { tagHoverKey(it) }
+            ?: folderRowAt?.invoke(y)?.let { rowKey(it) }
+            ?: SETTINGS_HOVER_KEY.takeIf { settingsAt?.invoke(y) == true }
+
+    /** Does what a tap at [x], [y] would; false when nothing there can be opened. */
+    fun releaseAt(x: Float, y: Float): Boolean {
+        val app = appAt?.invoke(y)
+        val launch = launchApp
+        if (app != null && launch != null) {
+            launch(app)
+            return true
+        }
+        val tag = tagAt?.invoke(x, y)
+        val select = selectTag
+        if (tag != null && select != null) {
+            select(tag)
+            return true
+        }
+        val folderRow = folderRowAt?.invoke(y)
+        val toggle = toggleFolderRow
+        if (folderRow != null && toggle != null) {
+            toggle(folderRow)
+            return true
+        }
+        val settings = openSettings
+        if (settings == null || settingsAt?.invoke(y) != true) return false
+        settings()
+        return true
+    }
 
     fun updateOnApps(value: Boolean) {
         if (onApps != value) onApps = value

@@ -472,6 +472,19 @@ class AppRepository(
         return found.filter { it.isEnabled }.sortedBy { it.rank }
     }
 
+    /**
+     * The shortcuts a favorite's swipe can be given: those the app publishes, and those of its
+     * that are pinned. Empty while this launcher is not the default home.
+     */
+    fun swipeShortcuts(app: AppInfo): List<ShortcutInfo> {
+        if (app.kind != EntryKind.APP) return emptyList()
+        val pinned = pinnedShortcuts()
+            .filter { it.info.`package` == app.componentName.packageName && it.serial == app.userSerial }
+            .map { it.info }
+            .filter { it.isEnabled }
+        return (appShortcuts(app) + pinned).distinctBy { it.id }
+    }
+
     /** Starts one of [appShortcuts]; the publisher's own Intent is never touched. */
     fun startAppShortcut(shortcut: ShortcutInfo): Boolean = runCatching {
         launcherApps.startShortcut(shortcut, null, null)

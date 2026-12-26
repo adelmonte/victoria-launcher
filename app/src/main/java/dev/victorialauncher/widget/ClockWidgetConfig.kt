@@ -2,6 +2,7 @@
 package dev.victorialauncher.widget
 
 import dev.victorialauncher.R
+import dev.victorialauncher.data.FeatureDefaults
 import androidx.annotation.LayoutRes
 import android.content.Context
 
@@ -64,6 +65,8 @@ data class ClockWidgetConfig(
     val notificationsGapDp: Int = 0,
     val agendaGapDp: Int = 0,
     val batteryGapDp: Int = 0,
+    /** One line under the date for what matters now; see [ClockWidgetGlance]. */
+    val showGlance: Boolean = FeatureDefaults.CLOCK_GLANCE_LINE,
 ) {
     enum class HourFormat { SYSTEM, TWELVE, TWENTY_FOUR }
 
@@ -212,6 +215,7 @@ data class ClockWidgetConfig(
                 notificationsGapDp = prefs.getInt(key("notificationsGap", widgetId), 0).coerceIn(GAP_RANGE),
                 agendaGapDp = prefs.getInt(key("agendaGap", widgetId), 0).coerceIn(GAP_RANGE),
                 batteryGapDp = prefs.getInt(key("batteryGap", widgetId), 0).coerceIn(GAP_RANGE),
+                showGlance = prefs.getBoolean(key("glance", widgetId), FeatureDefaults.CLOCK_GLANCE_LINE),
             )
         }
 
@@ -254,6 +258,7 @@ data class ClockWidgetConfig(
                 .putInt(key("notificationsGap", widgetId), config.notificationsGapDp)
                 .putInt(key("agendaGap", widgetId), config.agendaGapDp)
                 .putInt(key("batteryGap", widgetId), config.batteryGapDp)
+                .putBoolean(key("glance", widgetId), config.showGlance)
                 .apply()
         }
 
@@ -297,6 +302,7 @@ data class ClockWidgetConfig(
                 .remove(key("notificationsGap", widgetId))
                 .remove(key("agendaGap", widgetId))
                 .remove(key("batteryGap", widgetId))
+                .remove(key("glance", widgetId))
                 .apply()
         }
 

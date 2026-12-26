@@ -37,20 +37,9 @@
     <string name="search_nickname_hint">Ďalšie názvy, podľa ktorých ju nájde hľadanie; nikdy sa nezobrazia</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Bočné odsadenie</string>
-    <string name="handle_widget_top">Widget - hore</string>
-    <string name="handle_widget_bottom">Widget - dole</string>
     <string name="handle_widget_height">Výška widgetu</string>
     <string name="handle_widget_height_auto">Automatická výška (Victoria hodiny)</string>
-    <string name="handle_widget_side_padding">Bočné odsadenie widgetu</string>
-    <string name="handle_widget_offset_x">Widget vľavo / vpravo</string>
-    <string name="handle_az_range">Rozsah pásu A-Z</string>
     <string name="edit_value_range">%1$d až %2$d dp</string>
-    <string name="handle_favorites_top">Obľúbené hore</string>
-    <string name="handle_favorites_bottom">Obľúbené dole</string>
-    <string name="handle_now_playing_top">Teraz hrá – hore</string>
-    <string name="handle_now_playing_bottom">Teraz hrá – dole</string>
-    <string name="handle_now_playing_height">Teraz hrá – výška</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Pridať do obľúbených</string>
@@ -163,6 +152,9 @@
     <string name="settings_always_show_az">Vždy zobraziť od A po Z</string>
     <string name="settings_show_alphabet">Zobraziť A-Z v zozname aplikácií</string>
     <string name="applist_search_web">Hľadať „%1$s“ na webe</string>
+    <string name="applist_voice_search">Hlasové vyhľadávanie Google</string>
+    <string name="applist_song_search">Vyhľadať pieseň</string>
+    <string name="applist_google_unavailable">Aplikácia Google nie je dostupná</string>
     <string name="settings_web_search">Ponúknite vyhľadávanie na webe</string>
     <string name="settings_web_search_detail">Keď nič v zozname nezodpovedá tomu, čo ste zadali, riadok ponúkne slová vášmu prehliadaču. Nič sa nikam neodosiela, pokiaľ na to neklepnete</string>
     <string name="settings_swipe_up_search">Potiahnutím nahor sa otvorí vyhľadávanie</string>
@@ -248,8 +240,6 @@
     <string name="settings_hidden_none">Žiadne skryté</string>
     <string name="settings_hidden_count">%1$d skryté</string>
     <string name="settings_version">Verzia %1$s</string>
-    <string name="settings_less">Menej</string>
-    <string name="settings_more">Viac</string>
 
     <!-- Font choices -->
     <string name="font_system">Systém</string>
@@ -528,4 +518,80 @@
     <string name="widget_clock_minutes_same">Ako hodiny</string>
     <string name="widget_clock_minutes_accent">Akcent</string>
     <string name="widget_clock_minutes_system">Motív systému</string>
+    <string name="search_tags_label">Tagy</string>
+    <string name="search_tags_hint">Tagy oddelené čiarkami, podľa ktorých hľadá vyhľadávanie; nikdy sa nezobrazujú</string>
+    <string name="applist_filter_tags">Filtrovať podľa tagov</string>
+    <string name="applist_tags">Tagy</string>
+    <string name="applist_tags_selected">Tagy (%1$d)</string>
+    <string name="applist_clear_tags">Vymazať tagy</string>
+    <string name="applist_remove_tag">Odstrániť tag %1$s</string>
+    <string name="applist_no_tag_matches">Žiadne aplikácie nezodpovedajú týmto tagom</string>
+    <string name="applist_save_tag_folder">Uložiť aktuálne tagy…</string>
+    <string name="applist_saved_tag_folders">Uložené priečinky tagov</string>
+    <string name="applist_delete_tag_folder">Odstrániť uložený priečinok tagov</string>
+    <string name="applist_new_tag">Nový štítok…</string>
+    <string name="applist_tag_name">Názov štítka</string>
+    <string name="applist_tag_apps_title">Aplikácie pre štítok</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">Vybraných aplikácií: %1$d</item>
+        <item quantity="few">Vybraných aplikácií: %1$d</item>
+        <item quantity="many">Vybraných aplikácií: %1$d</item>
+        <item quantity="other">Vybraných aplikácií: %1$d</item>
+    </plurals>
+    <string name="applist_edit_tag_apps">Upraviť aplikácie pre štítok %1$s</string>
+    <string name="settings_icon_assistant">Asistent ikon</string>
+    <string name="settings_icon_assistant_detail">Nájde aplikácie, ktoré vybraný balík ikon nepokrýva, a priradí im ikonu</string>
+    <string name="settings_icon_assistant_no_pack">Najprv vyberte balík ikon</string>
+    <string name="settings_icon_assistant_checking">Kontrola…</string>
+    <string name="settings_icon_assistant_all_covered">Každá aplikácia má zodpovedajúcu ikonu balíka</string>
+    <string name="settings_theme_preset">Predvoľba motívu</string>
+    <string name="theme_preset_system">Systém / Material You</string>
+    <string name="theme_preset_ocean">Oceán</string>
+    <string name="theme_preset_forest">Les</string>
+    <string name="theme_preset_sunset">Západ slnka</string>
+    <string name="theme_preset_lavender">Levanduľa</string>
+    <string name="theme_preset_monochrome">Monochromatické</string>
+    <string name="theme_preset_amoled">AMOLED</string>
+    <string name="settings_app_popup">Kontextové menu aplikácie</string>
+    <string name="settings_app_popup_detail">Vyberte, čo sa zobrazí pri potiahnutí aplikácie</string>
+    <string name="settings_popup_notifications">Oznámenia</string>
+    <string name="settings_popup_shortcuts">Skratky aplikácií</string>
+    <string name="settings_popup_actions">Odpovedať a akcie oznámení</string>
+    <string name="settings_popup_long_press">Menu dlhého stlačenia</string>
+    <string name="settings_popup_favorite">Pridať / odobrať obľúbené</string>
+    <string name="settings_popup_edit">Upraviť ikonu a názov</string>
+    <string name="settings_popup_app_info">Informácie o aplikácii</string>
+    <string name="settings_popup_move_folder">Presunúť do priečinka</string>
+    <string name="settings_popup_hide">Skryť / zobraziť aplikáciu</string>
+    <string name="settings_notification_digest">Prehľad oznámení</string>
+    <string name="settings_notification_digest_detail">Zobrazí počet nad aplikáciami s viacerými oznámeniami</string>
+    <string name="notification_reply">Odpovedať</string>
+    <string name="notification_reply_title">Odpovedať na oznámenie</string>
+    <string name="notification_reply_hint">Napíšte odpoveď</string>
+    <string name="notification_send">Odoslať</string>
+    <string name="notification_reply_failed">Odpoveď sa nepodarilo odoslať</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikácia bez ikony balíka</item>
+        <item quantity="few">%1$d aplikácie bez ikony balíka</item>
+        <item quantity="many">%1$d aplikácie bez ikony balíka</item>
+        <item quantity="other">%1$d aplikácií bez ikony balíka</item>
+    </plurals>
+    <plurals name="notification_digest_count">
+        <item quantity="one">%1$d oznámenie</item>
+        <item quantity="few">%1$d oznámenia</item>
+        <item quantity="many">%1$d oznámenia</item>
+        <item quantity="other">%1$d oznámení</item>
+    </plurals>
+    <string name="settings_tags_detail">Vytvárajte štítky a vyberte, ktoré aplikácie zobrazujú</string>
+    <string name="tags_empty">Zatiaľ žiadne štítky. Ťuknutím na + vytvorte jeden.</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikácia</item>
+        <item quantity="few">%1$d aplikácie</item>
+        <item quantity="many">%1$d aplikácie</item>
+        <item quantity="other">%1$d aplikácií</item>
+    </plurals>
+    <string name="tag_name_hint">Použite / pre podkategórie, napr. Work/Client</string>
+    <string name="tag_aliases_label">Iné názvy</string>
+    <string name="tag_aliases_hint">Oddeľte aliasy čiarkami. Hľadanie nájde túto značku pod ktorýmkoľvek názvom</string>
+    <string name="tags_aliases_summary">Tiež: %1$s</string>
 </resources>

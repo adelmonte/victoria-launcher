@@ -9,10 +9,14 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,6 +37,10 @@ import dev.victorialauncher.R
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.ShortcutSwipe
+import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
+import dev.victorialauncher.media.NotificationCountBus
+import dev.victorialauncher.media.NotificationLine
+import dev.victorialauncher.media.appLines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -51,6 +60,8 @@ fun AppShortcutItems(
     app: AppInfo,
     expanded: Boolean,
     labelSizeSp: Int,
+    /** Told whether there turned out to be any, once they have been read. */
+    onLoaded: (Boolean) -> Unit = {},
     onStarted: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -63,6 +74,7 @@ fun AppShortcutItems(
         shortcuts = withContext(Dispatchers.IO) {
             victoriaApp.appRepository.appShortcuts(app).take(MAX_SHORTCUTS)
         }
+        onLoaded(shortcuts.isNotEmpty())
     }
 
     if (shortcuts.isEmpty()) return
@@ -93,7 +105,7 @@ fun AppShortcutItems(
                 }
             },
             onClick = {
-                victoriaApp.appRepository.startAppShortcut(shortcut)
+                FocusGate.ask(app.packageName) { victoriaApp.appRepository.startAppShortcut(shortcut) }
                 onStarted()
             },
         )
@@ -167,7 +179,166 @@ private const val SWIPE_THRESHOLD_PX = 90f
  */
 @Composable
 fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss: () -> Unit) {
+    var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+    val config = LocalIconConfig.current
+    // With both kinds switched off there is nothing to show, so a swipe opens nothing.
+    val nothingOn = !config.popupShowNotifications && !config.popupShowShortcuts
+    val lines = if (expanded && config.popupShowNotifications) popupLines(app) else emptyList()
+    var hasShortcuts by remember(app.key) { mutableStateOf(false) }
+    var hadLines by remember { mutableStateOf(false) }
+    // Dismissing the last notification with no shortcuts below it would leave a blank popup.
+    LaunchedEffect(expanded, nothingOn, lines.isEmpty()) {
+        val emptied = hadLines && lines.isEmpty() && !hasShortcuts
+        hadLines = expanded && lines.isNotEmpty()
+        if (expanded && (nothingOn || emptied)) onDismiss()
+    }
+    DropdownMenu(expanded = expanded && !nothingOn, onDismissRequest = onDismiss) {
+        if (lines.isNotEmpty()) {
+            AppNotificationItems(
+                app = app,
+                all = lines,
+                labelSizeSp = labelSizeSp,
+                showActions = config.popupShowActions,
+                showDigest = config.notificationDigest,
+                onReply = { line ->
+                    replyingTo = line
+                    onDismiss()
+                },
+                onStarted = onDismiss,
+            )
+        }
+        if (config.popupShowShortcuts) {
+            AppShortcutItems(app, expanded, labelSizeSp, onLoaded = { hasShortcuts = it }) { onDismiss() }
+        }
+    }
+    replyingTo?.let { line ->
+        NotificationReplyDialog(line, onDismiss = { replyingTo = null })
+    }
+}
+
+/** The app's notifications as its popup lists them: the same ones as under its row. */
+@Composable
+private fun popupLines(app: AppInfo): List<NotificationLine> {
+    val previews by NotificationCountBus.previews.collectAsState()
+    val pinned by NotificationCountBus.pinnedConversations.collectAsState()
+    return appLines(previews[app.packageName].orEmpty(), app.userSerial, pinned)
+}
+
+/**
+ * The app's newest pinned notifications at the top of its swipe popup (#popup).
+ *
+ * Only present while the optional notification listener is connected and the app has a
+ * clearable notification on the shade: tapping opens it as the shade would, and the trailing
+ * button clears it. Ongoing notifications are left out by the listener service already, so
+ * this is the same set the home-screen previews show.
+ */
+@Composable
+private fun AppNotificationItems(
+    app: AppInfo,
+    all: List<NotificationLine>,
+    labelSizeSp: Int,
+    showActions: Boolean,
+    showDigest: Boolean,
+    onReply: (NotificationLine) -> Unit,
+    onStarted: () -> Unit,
+) {
+    val context = LocalContext.current
+    val victoriaApp = context.applicationContext as VictoriaApp
+    val lines = all.take(MAX_NOTIFICATION_LINES)
+    if (showDigest && lines.size > 1) {
+        DropdownMenuItem(
+            text = {
+                Text(
+                    pluralStringResource(R.plurals.notification_digest_count, all.size, all.size),
+                    fontSize = labelSizeSp.sp,
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSizeFor(labelSizeSp)),
+                )
+            },
+            onClick = {},
+        )
+    }
+    lines.forEach { line ->
+        val text = (line.detail ?: line.text).takeIf { it.isNotBlank() } ?: return@forEach
+        DropdownMenuItem(
+            text = { Text(text, fontSize = labelSizeSp.sp, maxLines = if (line.detail != null) 4 else 2) },
+            leadingIcon = {
+                Icon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSizeFor(labelSizeSp)),
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = { NotificationCountBus.dismiss(line.key) }) {
+                    Icon(
+                        Icons.Filled.Clear,
+                        contentDescription = stringResource(R.string.popup_dismiss_notification),
+                    )
+                }
+            },
+            onClick = {
+                // As the line under the row does: with nothing to open, the app itself.
+                FocusGate.ask(app.packageName) {
+                    if (!NotificationCountBus.open(context, line)) victoriaApp.appRepository.launch(app)
+                }
+                onStarted()
+            },
+        )
+        if (showActions && line.replyLabel != null) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        line.replyLabel.ifBlank { stringResource(R.string.notification_reply) },
+                        fontSize = labelSizeSp.sp,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.Send,
+                        contentDescription = null,
+                        modifier = Modifier.size(iconSizeFor(labelSizeSp)),
+                    )
+                },
+                onClick = { onReply(line) },
+            )
+        }
+        if (showActions) line.actions.take(3).forEach { action ->
+            DropdownMenuItem(
+                text = { Text(action.title, fontSize = labelSizeSp.sp) },
+                onClick = {
+                    NotificationCountBus.sendAction(context, action)
+                    onStarted()
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Swiping a folder sideways opens its apps as a menu, so one can be started without opening
+ * the folder first (#popup). Empty folders offer nothing, and the gesture stays out of edit mode.
+ */
+@Composable
+fun FolderSwipeMenu(
+    members: List<AppInfo>,
+    expanded: Boolean,
+    labelSizeSp: Int,
+    labelOf: (AppInfo) -> String,
+    onOpen: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        AppShortcutItems(app, expanded, labelSizeSp) { onDismiss() }
+        members.forEach { member ->
+            DropdownMenuItem(
+                text = { Text(labelOf(member), fontSize = labelSizeSp.sp) },
+                onClick = { onOpen(member) },
+            )
+        }
     }
 }

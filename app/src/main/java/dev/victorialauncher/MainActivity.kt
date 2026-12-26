@@ -21,12 +21,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.victorialauncher.data.AppFont
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.data.IconShape
 import dev.victorialauncher.media.NowPlayingListenerService
 import dev.victorialauncher.service.StatusBarFader
 import dev.victorialauncher.widget.ClockWidgetProvider
 import dev.victorialauncher.ui.VictoriaNavHost
 import dev.victorialauncher.ui.common.IconConfig
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import dev.victorialauncher.ui.common.UsageNudge
 import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import dev.victorialauncher.ui.theme.widgetTypeface
@@ -134,39 +140,83 @@ class MainActivity : ComponentActivity() {
             val iconPackPackage by app.prefs.iconPackPackage.collectAsState(initial = null)
             val iconOverrides by app.prefs.iconOverrides.collectAsState(initial = emptyMap())
             val showAppIcons by app.prefs.showAppIcons.collectAsState(initial = true)
+            val dotsMode by app.prefs.dotsMode.collectAsState(initial = FeatureDefaults.DOTS_MODE)
             val themedIcons by app.prefs.themedIcons.collectAsState(initial = false)
             val notificationBadges by app.prefs.notificationBadges.collectAsState(initial = false)
             val notificationPreviews by app.prefs.notificationPreviews.collectAsState(initial = false)
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
+            val themePreset by app.prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
+            val popupShowNotifications by app.prefs.popupShowNotifications.collectAsState(initial = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS)
+            val popupShowShortcuts by app.prefs.popupShowShortcuts.collectAsState(initial = true)
+            val popupShowActions by app.prefs.popupShowActions.collectAsState(initial = FeatureDefaults.POPUP_SHOW_ACTIONS)
+            val popupShowFavorite by app.prefs.popupShowFavorite.collectAsState(initial = true)
+            val popupShowEdit by app.prefs.popupShowEdit.collectAsState(initial = true)
+            val popupShowAppInfo by app.prefs.popupShowAppInfo.collectAsState(initial = true)
+            val popupShowMoveFolder by app.prefs.popupShowMoveFolder.collectAsState(initial = true)
+            val popupShowHide by app.prefs.popupShowHide.collectAsState(initial = true)
+            val notificationDigest by app.prefs.notificationDigest.collectAsState(initial = FeatureDefaults.NOTIFICATION_DIGEST)
+            val nowPlayingOnlyLive by app.prefs.nowPlayingOnlyLive.collectAsState(initial = FeatureDefaults.NOW_PLAYING_ONLY_LIVE)
+            val notificationLineReply by app.prefs.notificationLineReply.collectAsState(initial = FeatureDefaults.NOTIFICATION_LINE_REPLY)
+            val folderSwipeMenu by app.prefs.folderSwipeMenu.collectAsState(initial = FeatureDefaults.FOLDER_SWIPE_MENU)
+            val limitWidgets by app.prefs.limitWidgets.collectAsState(initial = FeatureDefaults.LIMIT_WIDGETS)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
                 showAppIcons,
+                dotsMode,
                 themedIcons,
                 notificationBadges,
                 notificationPreviews,
                 notificationTextSp,
                 badgeColor,
                 iconShape,
+                popupShowNotifications,
+                popupShowShortcuts,
+                popupShowActions,
+                popupShowFavorite,
+                popupShowEdit,
+                popupShowAppInfo,
+                popupShowMoveFolder,
+                popupShowHide,
+                notificationDigest,
+                nowPlayingOnlyLive,
+                notificationLineReply,
+                folderSwipeMenu,
+                limitWidgets,
             ) {
                 IconConfig(
                     pack = iconPackPackage,
                     overrides = iconOverrides,
                     showIcons = showAppIcons,
+                    dots = dotsMode,
                     themed = themedIcons,
                     notificationBadges = notificationBadges,
                     notificationPreviews = notificationPreviews,
                     notificationTextSp = notificationTextSp,
                     badgeColor = badgeColor,
                     shape = iconShape,
+                    popupShowNotifications = popupShowNotifications,
+                    popupShowShortcuts = popupShowShortcuts,
+                    popupShowActions = popupShowActions,
+                    popupShowFavorite = popupShowFavorite,
+                    popupShowEdit = popupShowEdit,
+                    popupShowAppInfo = popupShowAppInfo,
+                    popupShowMoveFolder = popupShowMoveFolder,
+                    popupShowHide = popupShowHide,
+                    notificationDigest = notificationDigest,
+                    nowPlayingOnlyLive = nowPlayingOnlyLive,
+                    notificationLineReply = notificationLineReply,
+                    folderSwipeMenu = folderSwipeMenu,
+                    limitWidgets = limitWidgets,
                 )
             }
 
-            VictoriaTheme(font = font, fontFile = fontFile) {
+            VictoriaTheme(font = font, fontFile = fontFile, preset = themePreset) {
                 CompositionLocalProvider(LocalIconConfig provides iconConfig) {
-                    VictoriaNavHost(
+                    Box(Modifier.fillMaxSize()) {
+                        VictoriaNavHost(
                         app = app,
                         homeIntentTick = homeIntentTick,
                         typedToSearch = typedToSearch,
@@ -179,6 +229,11 @@ class MainActivity : ComponentActivity() {
                         onPeekStatusBar = { if (peekSeconds > 0) statusBarPeek = true },
                         onAppListVisibleChange = { appListOpen = it },
                     )
+                        UsageNudge(
+                            app = app,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                        )
+                    }
                 }
             }
         }

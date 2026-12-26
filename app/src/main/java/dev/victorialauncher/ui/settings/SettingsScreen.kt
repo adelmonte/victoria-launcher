@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.settings
 
+import kotlinx.coroutines.flow.Flow
+import dev.victorialauncher.data.FeatureDefaults
+import dev.victorialauncher.data.Prefs
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import dev.victorialauncher.data.RecentAppsSource
 import dev.victorialauncher.ui.applist.scrubEdgeInsetDp
 import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
@@ -20,6 +28,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +48,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -66,6 +76,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import dev.victorialauncher.ui.theme.fontFamilyOf
 import dev.victorialauncher.ui.theme.rememberWallpaperPalette
@@ -80,6 +91,8 @@ import android.content.ClipboardManager
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -93,11 +106,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlin.math.roundToInt
 import dev.victorialauncher.BuildConfig
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppFont
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.EntryKind
+import dev.victorialauncher.data.UsageWatcher
 import dev.victorialauncher.data.AzStripVisibility
 import dev.victorialauncher.data.IconShape
 import dev.victorialauncher.data.EdgeSide
@@ -117,11 +134,14 @@ import dev.victorialauncher.data.QuickLaunchSlot
 import dev.victorialauncher.data.IconPackRepository
 import dev.victorialauncher.data.TextColorMode
 import dev.victorialauncher.ui.common.AppIcon
+import dev.victorialauncher.ui.common.IconPickerScreen
+import dev.victorialauncher.ui.common.encodePackOverride
 import dev.victorialauncher.ui.theme.toFontFamily
 import dev.victorialauncher.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
+import dev.victorialauncher.ui.theme.ThemePreset
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -306,7 +326,7 @@ fun SettingsScreen(
     lockGestureReady: Boolean,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAppInfo: () -> Unit,
-    onOpenHiddenApps: () -> Unit,
+    onOpenPage: (String) -> Unit,
     /** Whether this launcher is the one the system opens on HOME. */
     isDefaultLauncher: Boolean,
     onOpenHomeSettings: () -> Unit,
@@ -314,7 +334,6 @@ fun SettingsScreen(
     /** Only meaningful while the favorites are the computed ones. */
     frequentExcludedVisible: Boolean,
     onOpenFrequentExcluded: () -> Unit,
-    onOpenFavorites: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -326,6 +345,11 @@ fun SettingsScreen(
     val app = context.applicationContext as VictoriaApp
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = FeatureDefaults.SEARCH_BOX_ONLY)
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = FeatureDefaults.VOICE_SONG_BUTTONS)
+    val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = FeatureDefaults.TAGS_ENABLED)
+    val tagRowsEnabled by app.prefs.tagRowsEnabled.collectAsState(initial = FeatureDefaults.TAG_ROWS_ENABLED)
+    val tagSuggestionsEnabled by app.prefs.tagSuggestionsEnabled.collectAsState(initial = FeatureDefaults.TAG_SUGGESTIONS_ENABLED)
     val clipboard = remember(context) {
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
@@ -420,6 +444,27 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_app_list), "icons") {
             SwitchRow(stringResource(R.string.settings_icons_app_list), showAppIcons, onSetShowAppIcons)
         },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_dots_mode), "dots icons colour color") {
+            DotsModeRow()
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_assistant), "icon pack missing fallback assistant") {
+            IconAssistantRow()
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_theme_preset), "theme colour color material preset amoled") {
+            ThemePresetRow()
+        },
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_app_popup), "popup swipe shortcuts notifications actions") {
+            AppPopupRow()
+        },
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_usage_breaker), "usage limit screen time distracting breaker") {
+            UsageBreakerSection()
+        },
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_focus_hours), "focus hours distracting block schedule time wifi wi-fi") {
+            FocusHoursSection()
+        },
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_music_suggest), "music headphones bluetooth wired audio suggest") {
+            MusicSuggestSection()
+        },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size") {
             SliderRow(
                 label = stringResource(R.string.settings_icon_size),
@@ -495,6 +540,12 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_favorites_source), "frequent most used manual") {
             FavoritesSourceRow(favoritesSource, frequentCount, onSetFavoritesSource, onSetFrequentCount)
         },
+        SettingsEntry(
+            SettingsSection.HOME, stringResource(R.string.settings_suggested_apps),
+            "suggest suggestions predict time of day usual usage access",
+        ) {
+            SuggestedAppsRow()
+        },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_close_folder), "folder") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_close_folder),
@@ -515,6 +566,11 @@ fun SettingsScreen(
                 detail = stringResource(R.string.settings_widgets_stacked_detail),
                 checked = widgetsStacked, onCheckedChange = onSetWidgetsStacked,
             )
+        },
+        SettingsEntry(
+            SettingsSection.HOME, stringResource(R.string.settings_limit_widgets), "widgets maximum cap four",
+        ) {
+            PrefSwitchRow(R.string.settings_limit_widgets, R.string.settings_limit_widgets_detail, FeatureDefaults.LIMIT_WIDGETS, { limitWidgets }, { setLimitWidgets(it) })
         },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_status_bar), "status bar") {
             SwitchRow(stringResource(R.string.settings_hide_status_bar), hideStatusBar, onSetHideStatusBar)
@@ -561,6 +617,46 @@ fun SettingsScreen(
         },
 
         // ---- App list ----
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.applist_tags), "tags labels group apps") {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.applist_tags),
+                detail = stringResource(R.string.settings_tags_enabled_detail),
+                checked = tagsEnabled,
+                onCheckedChange = { scope.launch { app.prefs.setTagsEnabled(it) } },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_manage_tags), "tags labels group apps",
+            visible = tagsEnabled,
+        ) {
+            BackupRow(
+                label = stringResource(R.string.settings_manage_tags),
+                detail = stringResource(R.string.settings_tags_detail),
+                onClick = { onOpenPage("tags") },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_tag_rows), "tags a-z list rows filter",
+            visible = tagsEnabled,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_tag_rows),
+                detail = stringResource(R.string.settings_tag_rows_detail),
+                checked = tagRowsEnabled,
+                onCheckedChange = { scope.launch { app.prefs.setTagRowsEnabled(it) } },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_tag_suggestions), "tags search suggest",
+            visible = tagsEnabled && appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_tag_suggestions),
+                detail = stringResource(R.string.settings_tag_suggestions_detail),
+                checked = tagSuggestionsEnabled,
+                onCheckedChange = { scope.launch { app.prefs.setTagSuggestionsEnabled(it) } },
+            )
+        },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar), "search") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_search_bar),
@@ -583,6 +679,17 @@ fun SettingsScreen(
             visible = appListSearch,
         ) {
             SwitchRow(stringResource(R.string.settings_search_bar_bottom), appListSearchBottom, onSetAppListSearchBottom)
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_voice_song), "search microphone google music speech",
+            visible = appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_voice_song),
+                detail = stringResource(R.string.settings_voice_song_detail),
+                checked = voiceSongButtons,
+                onCheckedChange = { scope.launch { app.prefs.setVoiceSongButtons(it) } },
+            )
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_search_hidden), "search hidden",
@@ -726,6 +833,25 @@ fun SettingsScreen(
                 detail = stringResource(R.string.settings_swipe_up_search_detail),
                 checked = swipeUpOpensSearch, onCheckedChange = onSetSwipeUpOpensSearch,
             )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_search_box_only), "swipe up search button direct",
+            visible = appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_search_box_only),
+                detail = stringResource(R.string.settings_search_box_only_detail),
+                checked = searchBoxOnly,
+                onCheckedChange = { scope.launch { app.prefs.setSearchBoxOnly(it) } },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_recents_in_search),
+            "recent apps swipe up search history usage access",
+            // Recents fill the box-only view; the full list has its letters to keep in place.
+            visible = appListSearch && searchBoxOnly,
+        ) {
+            RecentsInSearchRow()
         },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_stay_private_unlock), "private space unlock stay list") {
             SwitchRowWithDetail(
@@ -943,6 +1069,16 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },
+        SettingsEntry(
+            SettingsSection.GESTURES, stringResource(R.string.settings_favorite_swipe), "swipe favorite action shortcut app",
+        ) {
+            PrefSwitchRow(R.string.settings_favorite_swipe, R.string.settings_favorite_swipe_detail, FeatureDefaults.FAVORITE_SWIPE_ACTIONS, { favoriteSwipeActions }, { setFavoriteSwipeActions(it) })
+        },
+        SettingsEntry(
+            SettingsSection.GESTURES, stringResource(R.string.settings_folder_swipe_menu), "swipe folder popup",
+        ) {
+            PrefSwitchRow(R.string.settings_folder_swipe_menu, R.string.settings_folder_swipe_menu_detail, FeatureDefaults.FOLDER_SWIPE_MENU, { folderSwipeMenu }, { setFolderSwipeMenu(it) })
+        },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_quick_launch_left),
@@ -1035,6 +1171,15 @@ fun SettingsScreen(
             )
         },
         SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_line_reply), "reply send message",
+            visible = notificationPreviews,
+        ) {
+            PrefSwitchRow(R.string.settings_notification_line_reply, R.string.settings_notification_line_reply_detail, FeatureDefaults.NOTIFICATION_LINE_REPLY, { notificationLineReply }, { setNotificationLineReply(it) })
+        },
+        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_digest), "summary count digest") {
+            NotificationDigestRow()
+        },
+        SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_text_size), "font notification size",
             visible = notificationPreviews,
         ) {
@@ -1047,6 +1192,11 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_show), "media music") {
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
+        },
+        SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_only_live), "media music hide empty prompt",
+        ) {
+            PrefSwitchRow(R.string.settings_now_playing_only_live, R.string.settings_now_playing_only_live_detail, FeatureDefaults.NOW_PLAYING_ONLY_LIVE, { nowPlayingOnlyLive }, { setNowPlayingOnlyLive(it) })
         },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
@@ -1083,7 +1233,7 @@ fun SettingsScreen(
             BackupRow(
                 label = stringResource(R.string.settings_favorites),
                 detail = stringResource(R.string.settings_favorites_detail),
-                onClick = onOpenFavorites,
+                onClick = { onOpenPage("favorites") },
             )
         },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_compact_tap), "tap area accidental launch empty") {
@@ -1155,7 +1305,7 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_hidden_apps),
                 detail = if (hiddenCount == 0) stringResource(R.string.settings_hidden_none)
                     else stringResource(R.string.settings_hidden_count, hiddenCount),
-                onClick = onOpenHiddenApps,
+                onClick = { onOpenPage("settings/hidden") },
             )
         },
     ).filter { it.visible }
@@ -1400,22 +1550,617 @@ private fun RowDivider() {
     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), modifier = Modifier.padding(horizontal = 16.dp))
 }
 
+/**
+ * Usage-breaker settings: a toggle, a shared daily limit and a picker for the apps it watches.
+ * Self-contained for the same reason as [DotsModeRow]: the settings call is already at the
+ * JVM method-size limit, so this reads and writes its prefs directly.
+ */
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun UsageBreakerSection() {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val enabled by app.prefs.usageBreakerEnabled.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_ENABLED)
+    val limit by app.prefs.usageBreakerLimit.collectAsState(initial = FeatureDefaults.USAGE_BREAKER_LIMIT_MIN)
+    val scope = rememberCoroutineScope()
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_usage_breaker),
+            stringResource(R.string.settings_usage_breaker_detail),
+            enabled,
+            { on ->
+                scope.launch { app.prefs.setUsageBreakerEnabled(on) }
+                if (on && !UsageWatcher.hasPermission(context)) UsageWatcher.openAccessSettings(context)
+            },
+        )
+        if (enabled) {
+            SliderRow(
+                label = stringResource(R.string.settings_usage_limit),
+                value = limit.toFloat(),
+                range = 5f..180f,
+                step = 5f,
+                valueLabel = "$limit min",
+                onValueChange = { scope.launch { app.prefs.setUsageBreakerLimit(it.toInt()) } },
+            )
+            DistractingAppsRow()
+        }
+    }
+}
+
+/** The apps the usage breaker watches and focus hours hold back, one list chosen once. */
+@Composable
+internal fun DistractingAppsRow() {
+    val app = LocalContext.current.applicationContext as VictoriaApp
+    val watched by app.prefs.usageBreakerApps.collectAsState(initial = emptySet())
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .clickable { picking = true }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            stringResource(R.string.settings_usage_apps) + " (${watched.size})",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            stringResource(R.string.settings_usage_choose),
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+    if (picking) {
+        CheckableAppPicker(
+            title = stringResource(R.string.settings_usage_apps),
+            isChecked = { it.packageName in watched },
+            // Stored as bare package names, which an export cannot tell apart, so a private
+            // app must never get into the set.
+            include = { !it.privateProfile },
+            markWork = false,
+            onAppClick = { item ->
+                scope.launch { app.prefs.toggleUsageBreakerApp(item.packageName) }
+            },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/** Whether usage access is granted. */
+@Composable
+private fun rememberUsageAccess(): Boolean {
+    val context = LocalContext.current
+    var hasAccess by remember { mutableStateOf(UsageWatcher.hasPermission(context)) }
+    // Granted on a system screen, so asked again on the way back from it.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) hasAccess = UsageWatcher.hasPermission(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    return hasAccess
+}
+
+/** The apps usually opened at this time, above the favorites. Self-contained like [DotsModeRow]. */
+@Composable
+private fun SuggestedAppsRow() {
+    val context = LocalContext.current
+    val prefs = (context.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val enabled by prefs.suggestedApps.collectAsState(initial = FeatureDefaults.SUGGESTED_APPS)
+    val hasAccess = rememberUsageAccess()
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_suggested_apps),
+            stringResource(R.string.settings_suggested_apps_detail),
+            enabled,
+            { on ->
+                scope.launch { prefs.setSuggestedApps(on) }
+                if (on && !hasAccess) UsageWatcher.openAccessSettings(context)
+            },
+        )
+        if (enabled && !hasAccess) {
+            Text(
+                stringResource(R.string.settings_suggested_apps_needs_access),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { UsageWatcher.openAccessSettings(context) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
+/** Recent apps in an empty search, and where they come from. Self-contained like [DotsModeRow]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecentsInSearchRow() {
+    val context = LocalContext.current
+    val prefs = (context.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val enabled by prefs.recentsInSearch.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH)
+    val source by prefs.recentsInSearchSource.collectAsState(initial = FeatureDefaults.RECENTS_IN_SEARCH_SOURCE)
+    val hasAccess = rememberUsageAccess()
+    fun askForAccess(wanted: RecentAppsSource) {
+        if (wanted == RecentAppsSource.ANYWHERE && !hasAccess) UsageWatcher.openAccessSettings(context)
+    }
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_recents_in_search),
+            stringResource(R.string.settings_recents_in_search_detail),
+            enabled,
+            { on ->
+                scope.launch { prefs.setRecentsInSearch(on) }
+                if (on) askForAccess(source)
+            },
+        )
+        if (enabled) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RecentAppsSource.entries.forEach { option ->
+                    val label = when (option) {
+                        RecentAppsSource.ANYWHERE -> R.string.settings_recents_anywhere
+                        RecentAppsSource.LAUNCHER -> R.string.settings_recents_launcher
+                    }
+                    FilledChip(stringResource(label), source == option) {
+                        scope.launch { prefs.setRecentsInSearchSource(option) }
+                        askForAccess(option)
+                    }
+                }
+            }
+            if (source == RecentAppsSource.ANYWHERE && !hasAccess) {
+                Text(
+                    stringResource(R.string.settings_recents_needs_access),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { UsageWatcher.openAccessSettings(context) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Apps checked off against a caller's own set: shared by the usage and music pickers. One row
+ * per [distinctBy], which is the package unless the caller stores app keys.
+ */
+@Composable
+private fun CheckableAppPicker(
+    title: String,
+    isChecked: (AppInfo) -> Boolean,
+    onAppClick: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+    include: (AppInfo) -> Boolean = { true },
+    distinctBy: (AppInfo) -> String = { it.packageName },
+    /** Off where a row stands for both profiles' copies of a package. */
+    markWork: Boolean = true,
+) {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val markWorkApps by app.prefs.markWorkApps.collectAsState(initial = true)
+    val workSuffix = stringResource(R.string.app_work_suffix)
+    var apps by remember { mutableStateOf<List<AppInfo>?>(null) }
+    LaunchedEffect(Unit) {
+        apps = withContext(Dispatchers.IO) {
+            app.appRepository.queryAllApps()
+                .filter { it.kind == EntryKind.APP && include(it) }
+                .distinctBy(distinctBy)
+                .sortedBy { it.label.lowercase() }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_usage_done)) }
+        },
+        title = { Text(title) },
+        text = {
+            val list = apps
+            if (list == null) {
+                Text(stringResource(R.string.settings_usage_loading))
+            } else {
+                LazyColumn(modifier = Modifier.height(360.dp)) {
+                    items(list, key = { it.key }) { item ->
+                        val checked = isChecked(item)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onAppClick(item) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = { onAppClick(item) })
+                            Text(
+                                if (markWork && markWorkApps && item.work) item.label + workSuffix else item.label,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    )
+}
+
+/** The music apps surfaced at the top of the favorites while headphones are connected. */
+@Composable
+private fun MusicSuggestSection() {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val enabled by app.prefs.musicSuggestEnabled.collectAsState(initial = FeatureDefaults.MUSIC_SUGGEST_ENABLED)
+    val chosen by app.prefs.musicApps.collectAsState(initial = emptySet())
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
+    Column {
+        SwitchRowWithDetail(
+            stringResource(R.string.settings_music_suggest),
+            stringResource(R.string.settings_music_suggest_detail),
+            enabled,
+            { on -> scope.launch { app.prefs.setMusicSuggestEnabled(on) } },
+        )
+        if (enabled) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { picking = true }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.settings_music_apps) + " (${chosen.size})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(R.string.settings_usage_choose),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+    if (picking) {
+        CheckableAppPicker(
+            title = stringResource(R.string.settings_music_apps),
+            isChecked = { it.key in chosen },
+            onAppClick = { item -> scope.launch { app.prefs.toggleMusicApp(item.key) } },
+            // Stored by app key, so a work copy is a choice of its own.
+            distinctBy = { it.key },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/**
+ * Dots-mode toggle. Kept self-contained rather than threaded through the settings call: that
+ * call already carries every other setting and sits at the JVM's method-size limit.
+ */
+@Composable
+private fun DotsModeRow() {
+    val app = LocalContext.current.applicationContext as VictoriaApp
+    val dots by app.prefs.dotsMode.collectAsState(initial = FeatureDefaults.DOTS_MODE)
+    val scope = rememberCoroutineScope()
+    SwitchRowWithDetail(
+        stringResource(R.string.settings_dots_mode),
+        stringResource(R.string.settings_dots_mode_detail),
+        dots,
+        { scope.launch { app.prefs.setDotsMode(it) } },
+    )
+}
+
+@Composable
+private fun ThemePresetRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val preset by prefs.themePreset.collectAsState(initial = FeatureDefaults.THEME_PRESET)
+    var open by remember { mutableStateOf(false) }
+    fun labelOf(p: ThemePreset) = when (p) {
+        ThemePreset.SYSTEM -> R.string.theme_preset_system
+        ThemePreset.OCEAN -> R.string.theme_preset_ocean
+        ThemePreset.FOREST -> R.string.theme_preset_forest
+        ThemePreset.SUNSET -> R.string.theme_preset_sunset
+        ThemePreset.LAVENDER -> R.string.theme_preset_lavender
+        ThemePreset.MONOCHROME -> R.string.theme_preset_monochrome
+        ThemePreset.AMOLED -> R.string.theme_preset_amoled
+    }
+    BackupRow(
+        label = stringResource(R.string.settings_theme_preset),
+        detail = stringResource(labelOf(preset)),
+        onClick = { open = true },
+    )
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.settings_theme_preset)) },
+            text = {
+                Column {
+                    ThemePreset.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    open = false
+                                    scope.launch { prefs.setThemePreset(option) }
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = preset == option, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(labelOf(option)), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+/** Finds apps an icon pack does not cover and lets each be fixed without leaving settings. */
+@Composable
+private fun IconAssistantRow() {
+    val context = LocalContext.current
+    val app = context.applicationContext as VictoriaApp
+    val prefs = app.prefs
+    val scope = rememberCoroutineScope()
+    val pack by prefs.iconPackPackage.collectAsState(initial = null)
+    val overrides by prefs.iconOverrides.collectAsState(initial = emptyMap())
+    val nameOverrides by prefs.nameOverrides.collectAsState(initial = emptyMap())
+    var checking by remember { mutableStateOf(false) }
+    var missing by remember { mutableStateOf<List<AppInfo>?>(null) }
+    var selected by remember { mutableStateOf<AppInfo?>(null) }
+    val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val target = selected
+        if (uri != null && target != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            scope.launch { prefs.setIconOverride(target.key, uri.toString()) }
+        }
+        selected = null
+    }
+    fun scan() {
+        val chosen = pack
+        if (chosen == null) {
+            Toast.makeText(context, R.string.settings_icon_assistant_no_pack, Toast.LENGTH_SHORT).show()
+            return
+        }
+        checking = true
+        scope.launch {
+            // Otherwise every app would be reported as one the pack does not cover.
+            if (!withContext(Dispatchers.IO) { app.iconPackRepository.isInstalled(chosen) }) {
+                checking = false
+                Toast.makeText(context, R.string.settings_icon_assistant_pack_missing, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val list = withContext(Dispatchers.IO) {
+                app.appRepository.queryAllApps().filter { info ->
+                    info.kind == EntryKind.APP &&
+                        info.key !in overrides &&
+                        !app.iconPackRepository.hasIcon(chosen, info.componentName)
+                }
+            }
+            missing = list
+            checking = false
+        }
+    }
+    BackupRow(
+        label = stringResource(R.string.settings_icon_assistant),
+        detail = when {
+            checking -> stringResource(R.string.settings_icon_assistant_checking)
+            pack == null -> stringResource(R.string.settings_icon_assistant_no_pack)
+            else -> stringResource(R.string.settings_icon_assistant_detail)
+        },
+        onClick = { scan() },
+    )
+    // Kept while the picker is open and shown again after it, so fixing many apps takes one
+    // scan. An app drops off as soon as it has an icon of its own.
+    missing?.takeIf { selected == null }?.let { scanned ->
+        val list = scanned.filterNot { it.key in overrides }
+        AlertDialog(
+            onDismissRequest = { missing = null },
+            title = {
+                Text(
+                    if (list.isEmpty()) stringResource(R.string.settings_icon_assistant)
+                    else pluralStringResource(R.plurals.settings_icon_assistant_missing, list.size, list.size)
+                )
+            },
+            text = {
+                if (list.isEmpty()) {
+                    Text(stringResource(R.string.settings_icon_assistant_all_covered))
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                        items(list, key = { it.key }) { info ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selected = info }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                AppIcon(app = info, sizeDp = 36)
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    nameOverrides[info.key] ?: info.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { missing = null }) { Text(stringResource(R.string.action_done)) }
+            },
+        )
+    }
+    selected?.let { target ->
+        Dialog(
+            onDismissRequest = { selected = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            IconPickerScreen(
+                appLabel = nameOverrides[target.key] ?: target.label,
+                onPickPackIcon = { packPkg, drawableName ->
+                    scope.launch { prefs.setIconOverride(target.key, encodePackOverride(packPkg, drawableName)) }
+                    selected = null
+                },
+                onPickFromGallery = { galleryPicker.launch(arrayOf("image/*")) },
+                onResetIcon = {
+                    scope.launch { prefs.setIconOverride(target.key, null) }
+                    selected = null
+                },
+                onBack = { selected = null },
+            )
+        }
+    }
+}
+
+/** Choose what the swipe-up popup on an app offers. Self-contained to keep SettingsScreen small. */
+@Composable
+private fun AppPopupRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val notifications by prefs.popupShowNotifications.collectAsState(initial = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS)
+    val shortcuts by prefs.popupShowShortcuts.collectAsState(initial = true)
+    val actions by prefs.popupShowActions.collectAsState(initial = FeatureDefaults.POPUP_SHOW_ACTIONS)
+    val favorite by prefs.popupShowFavorite.collectAsState(initial = true)
+    val edit by prefs.popupShowEdit.collectAsState(initial = true)
+    val appInfo by prefs.popupShowAppInfo.collectAsState(initial = true)
+    val moveFolder by prefs.popupShowMoveFolder.collectAsState(initial = true)
+    val hide by prefs.popupShowHide.collectAsState(initial = true)
+    Column {
+        Text(
+            stringResource(R.string.settings_app_popup_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_notifications),
+            notifications,
+            { v -> scope.launch { prefs.setPopupShowNotifications(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_shortcuts),
+            shortcuts,
+            { v -> scope.launch { prefs.setPopupShowShortcuts(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_actions),
+            actions,
+            { v -> scope.launch { prefs.setPopupShowActions(v) } },
+            // They sit under the notifications, so without those there is nothing to set.
+            enabled = notifications,
+        )
+        Text(
+            stringResource(R.string.settings_popup_long_press),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_favorite),
+            favorite,
+            { v -> scope.launch { prefs.setPopupShowFavorite(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_edit),
+            edit,
+            { v -> scope.launch { prefs.setPopupShowEdit(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_app_info),
+            appInfo,
+            { v -> scope.launch { prefs.setPopupShowAppInfo(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_move_folder),
+            moveFolder,
+            { v -> scope.launch { prefs.setPopupShowMoveFolder(v) } },
+        )
+        SwitchRow(
+            stringResource(R.string.settings_popup_hide),
+            hide,
+            { v -> scope.launch { prefs.setPopupShowHide(v) } },
+        )
+    }
+}
+
+/** A switch that reads and writes its own setting, so it need not be threaded through the screen. */
+@Composable
+private fun PrefSwitchRow(
+    @StringRes label: Int,
+    @StringRes detail: Int,
+    initial: Boolean,
+    value: Prefs.() -> Flow<Boolean>,
+    set: suspend Prefs.(Boolean) -> Unit,
+) {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.value().collectAsState(initial = initial)
+    SwitchRowWithDetail(
+        label = stringResource(label),
+        detail = stringResource(detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.set(v) } },
+    )
+}
+
+@Composable
+private fun NotificationDigestRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.notificationDigest.collectAsState(initial = FeatureDefaults.NOTIFICATION_DIGEST)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_notification_digest),
+        detail = stringResource(R.string.settings_notification_digest_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setNotificationDigest(v) } },
+    )
+}
+
+@Composable
+private fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            modifier = Modifier.weight(1f),
+        )
         // The row is the target, so the switch itself is not one. With both taking a tap, a
         // press on the switch toggled it and then the row toggled it back, which read as a
         // switch that would not stay where it was put.
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
         )
     }
@@ -1473,7 +2218,7 @@ private fun ExternalSwitchesRow(onCopy: (String) -> Unit) {
 }
 
 @Composable
-private fun SwitchRowWithDetail(
+internal fun SwitchRowWithDetail(
     label: String,
     detail: String,
     checked: Boolean,
@@ -1525,7 +2270,7 @@ internal fun SliderRow(
                 onClick = { onValueChange((value - step).coerceIn(range)) },
                 enabled = value > range.start,
             ) {
-                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.settings_less))
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.edit_decrease, label))
             }
             Text(
                 valueLabel,
@@ -1536,7 +2281,7 @@ internal fun SliderRow(
                 onClick = { onValueChange((value + step).coerceIn(range)) },
                 enabled = value < range.endInclusive,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.settings_more))
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.edit_increase, label))
             }
         }
         Slider(
@@ -2042,7 +2787,7 @@ private fun QuickLaunchRow(label: String, value: String?, onClick: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AlignmentRow(label: String, selected: HomeAlignment, onSelect: (HomeAlignment) -> Unit) {
+internal fun AlignmentRow(label: String, selected: HomeAlignment, onSelect: (HomeAlignment) -> Unit) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))

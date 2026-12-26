@@ -47,18 +47,22 @@ object HomeLayout {
      * The rows in order: before favorite i, every token placed at i, in the layout's order;
      * past the last favorite, whatever is placed there or beyond. [special] says what to draw
      * for a token, or null to leave it out (a widget since removed, Now Playing switched off).
+     * [suggested] rows go right above the first favorite without counting as one, so that
+     * nothing placed among the favorites moves when they come and go.
      */
     fun <R> interleave(
         favorites: List<R>,
         layout: List<Pair<String, Int>>,
+        suggested: List<R> = emptyList(),
         special: (String) -> R?,
     ): List<R> {
-        val out = ArrayList<R>(favorites.size + layout.size)
+        val out = ArrayList<R>(suggested.size + favorites.size + layout.size)
         for (i in 0..favorites.size) {
             layout.forEach { (token, pos) ->
                 val at = pos.coerceAtMost(favorites.size)
                 if (at == i) special(token)?.let(out::add)
             }
+            if (i == 0) out += suggested
             if (i < favorites.size) out += favorites[i]
         }
         return out

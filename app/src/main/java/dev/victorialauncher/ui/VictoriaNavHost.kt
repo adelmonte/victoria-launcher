@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.service.HapticUtil
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +74,9 @@ import dev.victorialauncher.data.TextColorMode
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.R
 import dev.victorialauncher.data.folderIdFromToken
+import dev.victorialauncher.data.listedTagNames
+import dev.victorialauncher.data.resolveLinkedFolder
+import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.data.stripsOtherProfiles
 import dev.victorialauncher.media.isListenerEnabled
 import dev.victorialauncher.service.SystemUi
@@ -93,6 +97,7 @@ import dev.victorialauncher.ui.settings.HiddenAppsScreen
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import dev.victorialauncher.ui.settings.ManageFavoritesScreen
 import dev.victorialauncher.ui.settings.SettingsScreen
+import dev.victorialauncher.ui.settings.TagsScreen
 import dev.victorialauncher.ui.theme.rememberContentColor
 import dev.victorialauncher.widget.ClockWidgetProvider
 import dev.victorialauncher.widget.WidgetPickerActivity
@@ -214,15 +219,27 @@ fun VictoriaNavHost(
             }
         }
 
+        // An icon pack's own changes also mean reading it again, not only redrawing from it.
+        fun refreshPackage(packageName: String?) {
+            packageName?.let(app.iconPackRepository::invalidate)
+            refresh()
+        }
+
         // LauncherApps reports package changes across every profile. The PACKAGE_* broadcasts
         // only ever describe the profile we run in, so an app installed into a work profile or
         // a private space would never reach the list.
         val callback = object : LauncherApps.Callback() {
-            override fun onPackageAdded(packageName: String?, user: UserHandle?) = refresh()
-            override fun onPackageRemoved(packageName: String?, user: UserHandle?) = refresh()
-            override fun onPackageChanged(packageName: String?, user: UserHandle?) = refresh()
-            override fun onPackagesAvailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) = refresh()
-            override fun onPackagesUnavailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) = refresh()
+            override fun onPackageAdded(packageName: String?, user: UserHandle?) = refreshPackage(packageName)
+            override fun onPackageRemoved(packageName: String?, user: UserHandle?) = refreshPackage(packageName)
+            override fun onPackageChanged(packageName: String?, user: UserHandle?) = refreshPackage(packageName)
+            override fun onPackagesAvailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) {
+                names?.forEach(app.iconPackRepository::invalidate)
+                refresh()
+            }
+            override fun onPackagesUnavailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) {
+                names?.forEach(app.iconPackRepository::invalidate)
+                refresh()
+            }
             override fun onPackagesSuspended(names: Array<out String>?, user: UserHandle?) = refresh()
             override fun onPackagesUnsuspended(names: Array<out String>?, user: UserHandle?) = refresh()
             // A shortcut can be added, renamed, re-iconed or switched off while we are
@@ -308,7 +325,7 @@ fun VictoriaNavHost(
     val edgeZoneBandOnly by app.prefs.edgeZoneBandOnly.collectAsState(initial = false)
     val holdScroll by app.prefs.holdScroll.collectAsState(initial = false)
     val stripFollowsPastEnds by app.prefs.stripFollowsPastEnds.collectAsState(initial = false)
-    val releaseToLaunch by app.prefs.releaseToLaunch.collectAsState(initial = false)
+    val releaseToLaunch by app.prefs.releaseToLaunch.collectAsState(initial = FeatureDefaults.RELEASE_TO_LAUNCH)
     val dimOthersScrubbing by app.prefs.dimOthersScrubbing.collectAsState(initial = true)
     val markWorkApps by app.prefs.markWorkApps.collectAsState(initial = true)
     val textShadow by app.prefs.textShadow.collectAsState(initial = false)
@@ -325,7 +342,7 @@ fun VictoriaNavHost(
     val edgeZoneInsetDp by app.prefs.edgeZoneInsetDp.collectAsState(initial = 0)
     val edgeZoneInsetAuto by app.prefs.edgeZoneInsetAuto.collectAsState(initial = true)
     val webSearchFallback by app.prefs.webSearchFallback.collectAsState(initial = false)
-    val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = false)
+    val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = FeatureDefaults.SWIPE_UP_OPENS_SEARCH)
     val holdScrollSpeed by app.prefs.holdScrollSpeed.collectAsState(initial = 4)
     // Noted the first time there is one, and never unset. Whether the hint is still wanted is a
     // question about whether someone has done this before, not about the list being empty now.
@@ -333,6 +350,8 @@ fun VictoriaNavHost(
         if (favoriteKeys.isNotEmpty()) app.prefs.markFavoritesEverSet()
     }
     val nameOverrides by app.prefs.nameOverrides.collectAsState(initial = emptyMap())
+    val searchTags by app.prefs.searchTags.collectAsState(initial = emptyMap())
+    val tagAliases by app.prefs.tagAliases.collectAsState(initial = emptyMap())
     val iconSizeDp by app.prefs.iconSizeDp.collectAsState(initial = 56)
     val labelSizeSp by app.prefs.labelSizeSp.collectAsState(initial = 16)
     val itemSpacingDp by app.prefs.itemSpacingDp.collectAsState(initial = 10)
@@ -361,15 +380,25 @@ fun VictoriaNavHost(
     val widgetHeightDp by app.prefs.widgetHeightDp.collectAsState(initial = 180)
     val widgetsStacked by app.prefs.widgetsStacked.collectAsState(initial = false)
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
-    val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = false)
-    val folders by app.prefs.folders.collectAsState(initial = emptyList())
+    val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = FeatureDefaults.NOW_PLAYING_ENABLED)
+    val storedFolders by app.prefs.folders.collectAsState(initial = emptyList())
+    val alphabeticalKeys = remember(allApps, nameOverrides) {
+        allApps.sortedBy { (nameOverrides[it.key] ?: it.label).lowercase() }.map { it.key }
+    }
+    // Linked folders get their members here, so everything that draws a folder sees them. The
+    // stored tags, not the gated ones: switching tags off does not empty a folder.
+    val folders = remember(storedFolders, searchTags, alphabeticalKeys, hiddenApps) {
+        storedFolders.map { resolveLinkedFolder(it, searchTags, alphabeticalKeys, hiddenApps) }
+    }
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
-    val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = false)
-    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(initial = null)
+    val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = FeatureDefaults.SWIPE_UP_OPENS_LIST)
+    val swipeUpAction by app.prefs.swipeUpAction.collectAsState(
+        initial = EntryKeys.APP_LIST.takeIf { FeatureDefaults.SWIPE_UP_OPENS_LIST },
+    )
     val swipeDownAction by app.prefs.swipeDownAction.collectAsState(initial = EntryKeys.NOTIFICATIONS)
-    val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = false)
+    val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = FeatureDefaults.APPLIST_SEARCH_ENABLED)
     val appListSearchBottom by app.prefs.appListSearchBottom.collectAsState(initial = false)
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)
     val closeFolderOnLaunch by app.prefs.closeFolderOnLaunch.collectAsState(initial = false)
@@ -430,7 +459,7 @@ fun VictoriaNavHost(
             return@LaunchedEffect
         }
         ClockWidgetProvider.render(context, manager, id)
-        app.prefs.addWidgetId(id)
+        if (!app.prefs.addWidgetId(id)) runCatching { app.widgetHost.deleteAppWidgetId(id) }
     }
     val welcomeSeen by app.prefs.welcomeSeen.collectAsState(initial = true)
     val hasCustomLayout by app.prefs.hasCustomLayout.collectAsState(initial = true)
@@ -529,7 +558,11 @@ fun VictoriaNavHost(
         )
     }
     val cacheGeneration by iconCacheGeneration.collectAsState()
-    LaunchedEffect(allApps, iconPackPackage, iconOverrides, listIconPx, priorityKeys, iconStyle, cacheGeneration) {
+    LaunchedEffect(
+        allApps, iconPackPackage, iconOverrides, listIconPx, priorityKeys, iconStyle, cacheGeneration, iconCfg.dots,
+    ) {
+        // Dots are drawn in place of the icons, so there is nothing to have ready.
+        if (iconCfg.dots) return@LaunchedEffect
         warmIconCache(context, allApps, iconPackPackage, iconOverrides, listIconPx, iconStyle, priorityKeys)
     }
     // Only worked out while the list is sorted by color; null puts it back to A-Z.
@@ -689,7 +722,9 @@ fun VictoriaNavHost(
         if (result.resultCode == RESULT_OK) {
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
             // Appended rather than replacing: picking a widget now adds a page.
-            if (id != -1) scope.launch { app.prefs.addWidgetId(id) }
+            if (id != -1) scope.launch {
+                if (!app.prefs.addWidgetId(id)) app.widgetHost.deleteAppWidgetId(id)
+            }
         }
     }
 
@@ -701,7 +736,9 @@ fun VictoriaNavHost(
         folderWidgetTarget = null
         if (result.resultCode == RESULT_OK && folderId != null) {
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
-            if (id != -1) scope.launch { app.prefs.addFolderWidget(folderId, id) }
+            if (id != -1) scope.launch {
+                if (!app.prefs.addFolderWidget(folderId, id)) app.widgetHost.deleteAppWidgetId(id)
+            }
         }
     }
 
@@ -769,6 +806,9 @@ fun VictoriaNavHost(
                     ?.let { appsByKey[it] },
                 cornerButtonIsSearch = cornerButtonKey == EntryKeys.SEARCH,
                 cornerButtonIsAssistant = cornerButtonKey == EntryKeys.ASSISTANT,
+                cornerButtonFolder = cornerButtonKey
+                    ?.let { folderIdFromToken(it) }
+                    ?.let { id -> foldersById[id] },
                 autoKeyboard = autoKeyboard,
                 lastLetterToLine = lastLetterToLine,
                 app = app,
@@ -990,31 +1030,7 @@ fun VictoriaNavHost(
                 //
                 // A new name every time: the font on screen is mapped from its file, so
                 // writing the next one over it garbled the text until a restart (#110).
-                onPickFontFile = { uri ->
-                    scope.launch {
-                        val path = withContext(Dispatchers.IO) {
-                            runCatching {
-                                val out = java.io.File(context.filesDir, "custom_font_${System.currentTimeMillis()}")
-                                context.contentResolver.openInputStream(uri)?.use { input ->
-                                    out.outputStream().use { input.copyTo(it) }
-                                } ?: return@runCatching null
-                                // Proves it parses before anything starts drawing with it.
-                                runCatching { android.graphics.Typeface.createFromFile(out) }
-                                    .onFailure { out.delete() }.getOrThrow()
-                                context.filesDir.listFiles()
-                                    ?.filter { it.name.startsWith("custom_font") && it != out }
-                                    ?.forEach { it.delete() }
-                                out.absolutePath
-                            }.getOrNull()
-                        }
-                        if (path == null) {
-                            Toast.makeText(context, R.string.font_custom_failed, Toast.LENGTH_SHORT).show()
-                        } else {
-                            app.prefs.setFontFile(path)
-                            app.prefs.setFont(AppFont.CUSTOM)
-                        }
-                    }
-                },
+                onPickFontFile = { uri -> scope.launch { importCustomFont(context, app, uri) } },
                 onSetDoubleTapToLock = { scope.launch { app.prefs.setDoubleTapToLock(it) } },
                 onSetEdgeSide = { scope.launch { app.prefs.setEdgeSide(it) } },
                 onSetScrubStyle = { scope.launch { app.prefs.setScrubStyle(it) } },
@@ -1058,7 +1074,11 @@ fun VictoriaNavHost(
                     null -> null
                     EntryKeys.SEARCH -> stringResource(R.string.settings_corner_search)
                     EntryKeys.ASSISTANT -> stringResource(R.string.settings_corner_assistant)
-                    else -> appsByKey[cornerButtonKey]?.let { nameOverrides[it.key] ?: it.label }
+                    else -> cornerButtonKey?.let { key ->
+                        folderIdFromToken(key)
+                            ?.let { id -> foldersById[id]?.name }
+                            ?: appsByKey[key]?.let { nameOverrides[it.key] ?: it.label }
+                    }
                 },
                 onOpenCornerPicker = { navController.navigate("cornerpicker") },
                 autoKeyboard = autoKeyboard,
@@ -1083,7 +1103,7 @@ fun VictoriaNavHost(
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 },
-                onOpenHiddenApps = { navController.navigate("settings/hidden") },
+                onOpenPage = { route -> navController.navigate(route) },
                 // Asked again whenever the launcher is returned to, since changing it is the
                 // whole point of the row and the answer changes outside this app.
                 isDefaultLauncher = remember(homeIntentTick, settingsTick) {
@@ -1109,13 +1129,28 @@ fun VictoriaNavHost(
                 frequentExcludedCount = frequentExcluded.size,
                 frequentExcludedVisible = favoritesSource == FavoritesSource.FREQUENT,
                 onOpenFrequentExcluded = { navController.navigate("settings/frequentexcluded") },
-                onOpenFavorites = { navController.navigate("favorites") },
                 onOpenNotificationSettings = {
                     context.startActivity(
                         Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable("tags") {
+            TagsScreen(
+                allApps = allApps,
+                searchTags = searchTags,
+                tagAliases = tagAliases,
+                nameOverrides = nameOverrides,
+                hiddenApps = hiddenApps,
+                iconSizeDp = iconSizeDp,
+                onSaveTag = { previousName, name, keys, aliases ->
+                    scope.launch { app.prefs.saveTag(previousName, name, keys, aliases) }
+                },
+                onDeleteTag = { name -> scope.launch { app.prefs.deleteTag(name, alphabeticalKeys) } },
                 onBack = { navController.popBackStack() },
             )
         }
@@ -1146,6 +1181,7 @@ fun VictoriaNavHost(
 
         composable("folder/{id}") { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
+            val tagsEnabled by app.prefs.tagsEnabled.collectAsState(initial = FeatureDefaults.TAGS_ENABLED)
             FolderAppsScreen(
                 folder = foldersById[id],
                 allApps = allApps,
@@ -1166,6 +1202,9 @@ fun VictoriaNavHost(
                 onBack = { navController.popBackStack() },
                 foldersById = foldersById,
                 onMoveFolderOut = { sub -> scope.launch { app.prefs.moveFolder(sub, null) } },
+                tags = if (tagsEnabled) listedTagNames(searchTags, appsByKey.keys - hiddenApps) else emptyList(),
+                onLinkTag = { tag -> scope.launch { app.prefs.linkFolderTag(id, tag) } },
+                onUnlinkTag = { scope.launch { app.prefs.unlinkFolderTag(id, alphabeticalKeys) } },
             )
         }
 
@@ -1246,7 +1285,7 @@ fun VictoriaNavHost(
                 extraChoices = listOf(
                     EntryKeys.SEARCH to stringResource(R.string.settings_corner_search),
                     EntryKeys.ASSISTANT to stringResource(R.string.settings_corner_assistant),
-                ),
+                ) + folders.map { folder -> folderToken(folder.id) to folder.name },
                 onPickExtra = { key ->
                     scope.launch { app.prefs.setCornerButton(key) }
                     navController.popBackStack()
@@ -1346,3 +1385,35 @@ fun VictoriaNavHost(
  * from one and the rows from the other. Published together, there is no such moment.
  */
 private data class AppsAndSpace(val privateSpace: PrivateSpace, val apps: List<AppInfo>)
+
+/**
+ * Copy a font picked through the storage picker into this app's own files and select it.
+ *
+ * Copied in rather than referenced: a document URI is only as durable as the file behind it,
+ * and a font picked from Downloads would break the moment it was moved or cleaned up. A new
+ * name every time: the font on screen is mapped from its file, so writing the next one over it
+ * garbled the text until a restart (#110).
+ */
+private suspend fun importCustomFont(context: android.content.Context, app: VictoriaApp, uri: Uri) {
+    val path = withContext(Dispatchers.IO) {
+        runCatching {
+            val out = java.io.File(context.filesDir, "custom_font_${System.currentTimeMillis()}")
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                out.outputStream().use { input.copyTo(it) }
+            } ?: return@runCatching null
+            // Proves it parses before anything starts drawing with it.
+            runCatching { android.graphics.Typeface.createFromFile(out) }
+                .onFailure { out.delete() }.getOrThrow()
+            context.filesDir.listFiles()
+                ?.filter { it.name.startsWith("custom_font") && it != out }
+                ?.forEach { it.delete() }
+            out.absolutePath
+        }.getOrNull()
+    }
+    if (path == null) {
+        Toast.makeText(context, R.string.font_custom_failed, Toast.LENGTH_SHORT).show()
+    } else {
+        app.prefs.setFontFile(path)
+        app.prefs.setFont(AppFont.CUSTOM)
+    }
+}

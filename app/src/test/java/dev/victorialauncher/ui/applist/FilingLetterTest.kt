@@ -59,4 +59,12 @@ class FilingLetterTest {
     fun `latin names keep their letter on a japanese phone`() {
         assertEquals('L', filingLetter("LINE", renamed = false, japanese = true) { null })
     }
+
+    @Test
+    fun `tags file under the same headings as app names`() {
+        val model = buildAppListModel(
+            emptyList(), emptySet(), { it.label }, japanese = true, tagNames = listOf("かぞく", "仕事"),
+        )
+        assertEquals(listOf(japaneseHeading("かぞく")!!, KANJI_HEADING), model.letters)
+    }
 }

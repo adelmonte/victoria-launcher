@@ -50,10 +50,14 @@ fun FolderPickerDialog(
     memberCount: (Folder) -> Int,
     onPickFolder: (Folder) -> Unit,
     onCreateFolder: (String) -> Unit,
+    /** Tags a new folder can be linked to; empty leaves the choice out. */
+    tags: List<String> = emptyList(),
+    onCreateTagFolder: (String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     var creating by remember { mutableStateOf(folders.isEmpty()) }
     var newName by remember { mutableStateOf("") }
+    var choosingTag by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -62,7 +66,14 @@ fun FolderPickerDialog(
             // Scrolls, or past about seven folders the New folder row below them was pushed out
             // of the dialog and no more could be made (#183).
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (!creating) {
+                if (choosingTag) {
+                    Text(
+                        stringResource(R.string.folder_new_tag_detail),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    )
+                    TagChoices(tags, onCreateTagFolder)
+                } else if (!creating) {
                     folders.forEach { folder ->
                         Row(
                             modifier = Modifier
@@ -95,6 +106,7 @@ fun FolderPickerDialog(
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(R.string.folder_picker_new), style = MaterialTheme.typography.bodyLarge)
                     }
+                    if (tags.isNotEmpty()) NewTagFolderRow { choosingTag = true }
                 } else {
                     OutlinedTextField(
                         value = newName,
@@ -108,11 +120,13 @@ fun FolderPickerDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     )
+                    // With no folders yet the dialog opens here, past the list and its row.
+                    if (tags.isNotEmpty()) NewTagFolderRow { choosingTag = true }
                 }
             }
         },
         confirmButton = {
-            if (creating) {
+            if (creating && !choosingTag) {
                 TextButton(
                     onClick = { if (newName.isNotBlank()) onCreateFolder(newName.trim()) },
                 ) { Text(stringResource(R.string.action_create)) }

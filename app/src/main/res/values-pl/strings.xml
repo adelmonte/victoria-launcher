@@ -37,20 +37,9 @@
     <string name="search_nickname_hint">Inne nazwy, po których wyszukiwanie ją znajdzie; nigdy niewyświetlane</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Margines boczny</string>
-    <string name="handle_widget_top">Góra widżetu</string>
-    <string name="handle_widget_bottom">Dół widżetu</string>
     <string name="handle_widget_height">Wysokość widżetu</string>
     <string name="handle_widget_height_auto">Automatyczna wysokość (zegar Victorii)</string>
-    <string name="handle_widget_side_padding">Margines boczny widżetu</string>
-    <string name="handle_widget_offset_x">Widżet w lewo / w prawo</string>
-    <string name="handle_az_range">Zakres paska A–Z</string>
     <string name="edit_value_range">Od %1$d do %2$d dp</string>
-    <string name="handle_favorites_top">Góra ulubionych</string>
-    <string name="handle_favorites_bottom">Dół ulubionych</string>
-    <string name="handle_now_playing_top">Góra sekcji "Teraz odtwarzane"</string>
-    <string name="handle_now_playing_bottom">Dół sekcji "Teraz odtwarzane"</string>
-    <string name="handle_now_playing_height">Wysokość sekcji "Teraz odtwarzane"</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Dodaj do ulubionych</string>
@@ -142,6 +131,9 @@
     <string name="settings_always_show_az">Zawsze pokazuj A–Z</string>
     <string name="settings_show_alphabet">Pokaż A–Z na liście aplikacji</string>
     <string name="applist_search_web">Szukaj w internecie „%1$s”</string>
+    <string name="applist_voice_search">Wyszukiwanie głosowe Google</string>
+    <string name="applist_song_search">Wyszukaj piosenkę</string>
+    <string name="applist_google_unavailable">Aplikacja Google jest niedostępna</string>
     <string name="settings_web_search">Oferuj wyszukiwanie w internecie</string>
     <string name="settings_web_search_detail">Gdy nic na liście nie pasuje do wpisanego tekstu, wiersz pozwala przekazać zapytanie do przeglądarki. Nic nie jest wysyłane nigdzie, dopóki w to nie stukniesz</string>
     <string name="settings_swipe_up_search">Przesunięcie w górę otwiera wyszukiwanie</string>
@@ -217,8 +209,6 @@
     <string name="settings_hidden_none">Brak ukrytych</string>
     <string name="settings_hidden_count">Ukryto: %1$d</string>
     <string name="settings_version">Wersja %1$s</string>
-    <string name="settings_less">Mniej</string>
-    <string name="settings_more">Więcej</string>
 
     <!-- Font choices -->
     <string name="font_system">Systemowa</string>
@@ -529,4 +519,80 @@
     <string name="widget_clock_minutes_same">Jak godziny</string>
     <string name="widget_clock_minutes_accent">Akcent</string>
     <string name="widget_clock_minutes_system">Motyw systemu</string>
+    <string name="search_tags_label">Tagi</string>
+    <string name="search_tags_hint">Tagi oddzielone przecinkami, po których szuka wyszukiwanie; nigdy nie są wyświetlane</string>
+    <string name="applist_filter_tags">Filtruj według tagów</string>
+    <string name="applist_tags">Tagi</string>
+    <string name="applist_tags_selected">Tagi (%1$d)</string>
+    <string name="applist_clear_tags">Wyczyść tagi</string>
+    <string name="applist_remove_tag">Usuń tag %1$s</string>
+    <string name="applist_no_tag_matches">Brak aplikacji pasujących do tych tagów</string>
+    <string name="applist_save_tag_folder">Zapisz bieżące tagi…</string>
+    <string name="applist_saved_tag_folders">Zapisane foldery tagów</string>
+    <string name="applist_delete_tag_folder">Usuń zapisany folder tagów</string>
+    <string name="applist_new_tag">Nowy tag…</string>
+    <string name="applist_tag_name">Nazwa tagu</string>
+    <string name="applist_tag_apps_title">Aplikacje dla tagu</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">Wybrano aplikacje: %1$d</item>
+        <item quantity="few">Wybrano aplikacje: %1$d</item>
+        <item quantity="many">Wybrano aplikacje: %1$d</item>
+        <item quantity="other">Wybrano aplikacje: %1$d</item>
+    </plurals>
+    <string name="applist_edit_tag_apps">Edytuj aplikacje dla tagu %1$s</string>
+    <string name="settings_icon_assistant">Asystent ikon</string>
+    <string name="settings_icon_assistant_detail">Znajduje aplikacje nieobsługiwane przez wybrany zestaw ikon i nadaje im ikonę</string>
+    <string name="settings_icon_assistant_no_pack">Najpierw wybierz zestaw ikon</string>
+    <string name="settings_icon_assistant_checking">Sprawdzanie…</string>
+    <string name="settings_icon_assistant_all_covered">Każda aplikacja ma pasującą ikonę z zestawu</string>
+    <string name="settings_theme_preset">Motyw</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Ocean</string>
+    <string name="theme_preset_forest">Las</string>
+    <string name="theme_preset_sunset">Zachód słońca</string>
+    <string name="theme_preset_lavender">Lawenda</string>
+    <string name="theme_preset_monochrome">Monochromatyczny</string>
+    <string name="theme_preset_amoled">AMOLED</string>
+    <string name="settings_app_popup">Menu aplikacji</string>
+    <string name="settings_app_popup_detail">Wybierz, co pojawia się po przesunięciu aplikacji</string>
+    <string name="settings_popup_notifications">Powiadomienia</string>
+    <string name="settings_popup_shortcuts">Skróty aplikacji</string>
+    <string name="settings_popup_actions">Odpowiedz i akcje powiadomień</string>
+    <string name="settings_popup_long_press">Menu długiego naciśnięcia</string>
+    <string name="settings_popup_favorite">Dodaj / usuń z ulubionych</string>
+    <string name="settings_popup_edit">Edytuj ikonę i nazwę</string>
+    <string name="settings_popup_app_info">Informacje o aplikacji</string>
+    <string name="settings_popup_move_folder">Przenieś do folderu</string>
+    <string name="settings_popup_hide">Ukryj / pokaż aplikację</string>
+    <string name="settings_notification_digest">Podsumowanie powiadomień</string>
+    <string name="settings_notification_digest_detail">Pokazuje licznik nad aplikacjami z kilkoma powiadomieniami</string>
+    <string name="notification_reply">Odpowiedz</string>
+    <string name="notification_reply_title">Odpowiedz na powiadomienie</string>
+    <string name="notification_reply_hint">Napisz odpowiedź</string>
+    <string name="notification_send">Wyślij</string>
+    <string name="notification_reply_failed">Nie udało się wysłać odpowiedzi</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikacja bez ikony zestawu</item>
+        <item quantity="few">%1$d aplikacje bez ikony zestawu</item>
+        <item quantity="many">%1$d aplikacji bez ikony zestawu</item>
+        <item quantity="other">%1$d aplikacji bez ikony zestawu</item>
+    </plurals>
+    <plurals name="notification_digest_count">
+        <item quantity="one">%1$d powiadomienie</item>
+        <item quantity="few">%1$d powiadomienia</item>
+        <item quantity="many">%1$d powiadomień</item>
+        <item quantity="other">%1$d powiadomienia</item>
+    </plurals>
+    <string name="settings_tags_detail">Twórz tagi i wybieraj, które aplikacje pokazują</string>
+    <string name="tags_empty">Brak tagów. Dotknij +, aby utworzyć.</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikacja</item>
+        <item quantity="few">%1$d aplikacje</item>
+        <item quantity="many">%1$d aplikacji</item>
+        <item quantity="other">%1$d aplikacji</item>
+    </plurals>
+    <string name="tag_name_hint">Użyj / dla podkategorii, np. Work/Client</string>
+    <string name="tag_aliases_label">Inne nazwy</string>
+    <string name="tag_aliases_hint">Oddziel aliasy przecinkami. Wyszukiwanie znajdzie ten tag pod każdą nazwą</string>
+    <string name="tags_aliases_summary">Także: %1$s</string>
 </resources>

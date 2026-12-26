@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,9 +39,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import dev.victorialauncher.data.FeatureDefaults
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.conversationKey
 import dev.victorialauncher.VictoriaApp
@@ -191,6 +195,8 @@ data class IconConfig(
     val overrides: Map<String, String>,
     /** False draws no icons at all, for people who want the list to be nothing but names. */
     val showIcons: Boolean,
+    /** Draw each app as a dot in its icon's dominant colour rather than the icon itself. */
+    val dots: Boolean,
     /** Draw the monochrome layer, tinted, instead of the app's own colors. */
     val themed: Boolean,
     /** Whether an app showing notifications is badged with how many. */
@@ -201,6 +207,23 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
+    val popupShowNotifications: Boolean = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS,
+    val popupShowShortcuts: Boolean = true,
+    val popupShowActions: Boolean = FeatureDefaults.POPUP_SHOW_ACTIONS,
+    val popupShowFavorite: Boolean = true,
+    val popupShowEdit: Boolean = true,
+    val popupShowAppInfo: Boolean = true,
+    val popupShowMoveFolder: Boolean = true,
+    val popupShowHide: Boolean = true,
+    val notificationDigest: Boolean = FeatureDefaults.NOTIFICATION_DIGEST,
+    /** Draw Now Playing only while something is playing. */
+    val nowPlayingOnlyLive: Boolean = FeatureDefaults.NOW_PLAYING_ONLY_LIVE,
+    /** A reply button beside notification text that accepts one. */
+    val notificationLineReply: Boolean = FeatureDefaults.NOTIFICATION_LINE_REPLY,
+    /** Swiping a folder lists its apps. */
+    val folderSwipeMenu: Boolean = FeatureDefaults.FOLDER_SWIPE_MENU,
+    /** No more than [dev.victorialauncher.data.MAX_STACKED_WIDGETS] widgets a stack. */
+    val limitWidgets: Boolean = FeatureDefaults.LIMIT_WIDGETS,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
@@ -208,12 +231,26 @@ val LocalIconConfig = staticCompositionLocalOf {
         pack = null,
         overrides = emptyMap(),
         showIcons = true,
+        dots = FeatureDefaults.DOTS_MODE,
         themed = false,
         notificationBadges = false,
         notificationPreviews = false,
         notificationTextSp = 12,
         badgeColor = null,
         shape = IconShape.SYSTEM,
+        popupShowNotifications = FeatureDefaults.POPUP_SHOW_NOTIFICATIONS,
+        popupShowShortcuts = true,
+        popupShowActions = FeatureDefaults.POPUP_SHOW_ACTIONS,
+        popupShowFavorite = true,
+        popupShowEdit = true,
+        popupShowAppInfo = true,
+        popupShowMoveFolder = true,
+        popupShowHide = true,
+        notificationDigest = FeatureDefaults.NOTIFICATION_DIGEST,
+        nowPlayingOnlyLive = FeatureDefaults.NOW_PLAYING_ONLY_LIVE,
+        notificationLineReply = FeatureDefaults.NOTIFICATION_LINE_REPLY,
+        folderSwipeMenu = FeatureDefaults.FOLDER_SWIPE_MENU,
+        limitWidgets = FeatureDefaults.LIMIT_WIDGETS,
     )
 }
 
@@ -234,6 +271,10 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
                     .background(badgeFill(), CircleShape)
             )
         }
+        return
+    }
+    if (config.dots) {
+        DotIcon(app, sizeDp, modifier)
         return
     }
     val iconPackPackage = config.pack
@@ -281,8 +322,53 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
     }
 }
 
-private val GreyedOut = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+/**
+ * The app as one dot in its icon's dominant colour, in place of the icon (#dots mode).
+ *
+ * The colour is read from the icon off the main thread and cached with it, so a screenful of
+ * dots is one pass over icons that the color key already read, not a second. The dot is drawn
+ * inside the icon's own box, so labels and alignment do not move when the mode is switched on.
+ */
+@Composable
+private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
+    val context = LocalContext.current
+    val config = LocalIconConfig.current
+    val override = config.overrides[app.key]
+    val generation by iconCacheGeneration.collectAsState()
+    // Read straight away when it is already known, or a row scrolling into view flashes grey.
+    val cached = remember(app.key, app.componentName.className, config.pack, override, generation) {
+        cachedDotColorArgb(app, config.pack, override)
+    }
+    val argb by produceState(
+        initialValue = cached ?: UNKNOWN_DOT_ARG,
+        app.key,
+        app.componentName.className,
+        config.pack,
+        override,
+        generation,
+    ) {
+        value = cached ?: withContext(Dispatchers.Default) {
+            runCatching { dotColorArgb(context, app, config.pack, override) }
+                .getOrDefault(UNKNOWN_DOT_ARG)
+        }
+    }
+    val badge = notificationBadgeCount(app)
+    Box(modifier = modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size((sizeDp * 0.52f).dp)
+                // Named as the icon it stands in for, or with labels off it is announced as nothing.
+                .semantics { contentDescription = app.label }
+                .background(Color(if (app.unavailable) unavailableDotArgb(argb) else argb), CircleShape)
+        )
+        if (badge > 0) NotificationBadge(badge, sizeDp, Modifier.align(Alignment.TopEnd))
+    }
+}
 
+/** A neutral grey until the icon's own colour has been read. */
+private val UNKNOWN_DOT_ARG = 0xFF9E9E9E.toInt()
+
+private val GreyedOut = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 /**
  * How many notifications to show on this app, or zero for none.
  *

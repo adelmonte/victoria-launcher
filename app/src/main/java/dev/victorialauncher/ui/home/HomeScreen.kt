@@ -1,11 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.offset
 import androidx.core.content.ContextCompat
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import android.content.IntentFilter
 import android.content.Intent
 import android.content.Context
 import android.content.BroadcastReceiver
+import dev.victorialauncher.ui.common.MOTION_MS
 import dev.victorialauncher.ui.common.topBarInsets
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -18,9 +35,11 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
-import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
 import dev.victorialauncher.data.FolderWidget
+import dev.victorialauncher.data.canAddWidget
+import dev.victorialauncher.widget.addWidgetLabel
+import dev.victorialauncher.widget.isVictoriaClock
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,25 +93,26 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.filled.Height
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LocalTextStyle
 import dev.victorialauncher.ui.theme.launcherTextShadow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -106,7 +126,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -149,10 +171,14 @@ import dev.victorialauncher.service.HapticUtil
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.common.NotificationBadge
+import dev.victorialauncher.ui.common.NotificationReplyDialog
 import dev.victorialauncher.ui.common.badgeFill
 import dev.victorialauncher.ui.common.notificationBadgeCount
 import dev.victorialauncher.ui.common.swipeForShortcuts
+import dev.victorialauncher.ui.common.FavoriteSwipeMenuItem
+import dev.victorialauncher.ui.common.favoriteSwipeHandler
 import dev.victorialauncher.ui.common.AppShortcutMenu
+import dev.victorialauncher.ui.common.FolderSwipeMenu
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
 import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.EditAppDialog
@@ -160,15 +186,26 @@ import dev.victorialauncher.ui.common.FolderIconImage
 import dev.victorialauncher.ui.common.recordTouchPosition
 import dev.victorialauncher.widget.WidgetSlot
 import dev.victorialauncher.widget.WidgetSlotActions
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import dev.victorialauncher.R
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
+import dev.victorialauncher.media.appLines
+import dev.victorialauncher.media.profileLines
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
+import dev.victorialauncher.media.isListenerEnabled
+import dev.victorialauncher.media.openListenerSettings
 import dev.victorialauncher.media.conversationKey
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 
 private sealed interface HomeItem {
     data object Widget : HomeItem
@@ -180,6 +217,12 @@ private sealed interface HomeItem {
     data class LoneWidget(val id: Int) : HomeItem
 }
 
+/** How long the home stack has to hold still before where it sits is passed on. */
+private const val BOUNDS_SETTLE_MS = 100L
+
+/** Where along a widget's bottom edge its height handle sits: clear of the middle and the sides. */
+private const val HEIGHT_HANDLE_BIAS = -0.6f
+
 /** Where a row that is not a favorite sits, or null for a favorite. */
 private val HomeItem.layoutToken: String?
     get() = when (this) {
@@ -189,7 +232,18 @@ private val HomeItem.layoutToken: String?
         is HomeItem.Favorite, is HomeItem.FolderItem -> null
     }
 
+/** What a row is called in the measurement maps, the widget slot included. */
+private val HomeItem.measureKey: String
+    get() = when (this) {
+        is HomeItem.Favorite -> app.key
+        is HomeItem.FolderItem -> folderToken(folder.id)
+        HomeItem.Widget -> "widget"
+        HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
+        is HomeItem.LoneWidget -> HomeLayout.lone(id)
+    }
+
 /** A favorites row is either an app or a folder; both reorder through the same list. */
+@Immutable
 sealed interface FavoriteEntry {
     val token: String
 
@@ -208,6 +262,7 @@ private fun buildHomeItems(
     showWidgetSlot: Boolean,
     showNowPlaying: Boolean,
     loneIds: Set<Int>,
+    suggested: List<FavoriteEntry.App>,
 ): List<HomeItem> = HomeLayout.interleave(
     favorites.map { entry ->
         when (entry) {
@@ -216,6 +271,7 @@ private fun buildHomeItems(
         }
     },
     layout,
+    suggested = suggested.map { HomeItem.Favorite(it.app) },
 ) { token ->
     when (token) {
         HomeLayout.WIDGETS -> HomeItem.Widget.takeIf { showWidgetSlot }
@@ -224,6 +280,7 @@ private fun buildHomeItems(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     /** The side an always-present A-Z strip occupies, so content can keep out from under it. */
@@ -257,6 +314,10 @@ fun HomeScreen(
     /** Whether a sideways swipe on a row offers its app's shortcuts. */
     shortcutSwipe: ShortcutSwipe,
     favorites: List<FavoriteEntry>,
+    /** Rows offered above the favorites without being among them, so there is nothing to remove. */
+    suggested: List<FavoriteEntry.App> = emptyList(),
+    /** Favorites left out of [favorites] for now by focus hours. */
+    heldKeys: Set<String> = emptySet(),
     nameOverrides: Map<String, String>,
     iconSizeDp: Int,
     labelSizeSp: Int,
@@ -321,11 +382,12 @@ fun HomeScreen(
     alignment: HomeAlignment,
     iconSide: IconSide,
     editMode: Boolean,
+    editActions: EditActions = EditActions(),
     onEditModeChange: (Boolean) -> Unit,
     onEditScrubBand: () -> Unit,
     centerFavorites: Boolean,
     swipeUpOpensAppList: Boolean,
-    /** Total distance dragged up past the end, and this frame's share of it. */
+    /** How far up past the end the finger still is, and the new pull in this frame. */
     onSwipeUpDrag: (total: Float, delta: Float) -> Unit,
     onSwipeUpEnd: (velocity: Float) -> Unit,
     /** What a push up past the end does when it is not the app list (#194); null for nothing. */
@@ -339,6 +401,9 @@ fun HomeScreen(
     /** Other names search finds an app by (#206). */
     searchNicknames: Map<String, String> = emptyMap(),
     onSetNickname: (AppInfo, String?) -> Unit = { _, _ -> },
+    /** Null while tags are off, which leaves the field out of the edit dialog. */
+    searchTags: Map<String, String>? = null,
+    onSetTags: (AppInfo, String?) -> Unit = { _, _ -> },
     onChangeIcon: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onUnpinShortcut: (AppInfo) -> Unit,
@@ -352,6 +417,8 @@ fun HomeScreen(
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean = false,
     onOpenCornerAssistant: () -> Unit = {},
+    /** A folder chosen for the corner button, shown with its preview icon. */
+    cornerButtonFolder: Folder? = null,
     /** Where the corner button is in the window, or null when there is none to keep clear. */
     onCornerButtonBounds: (Rect?) -> Unit = {},
 ) {    // Appended at the point of showing rather than stored in the label, so a rename still
@@ -368,6 +435,7 @@ fun HomeScreen(
     var folderMenuFor by remember { mutableStateOf<String?>(null) }
     var folderRenameFor by remember { mutableStateOf<Folder?>(null) }
     var nowPlayingMenu by remember { mutableStateOf(false) }
+    var cornerFolderMenu by remember { mutableStateOf(false) }
     var nowPlayingMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var expandedFolders by remember { mutableStateOf(setOf<String>()) }
     // The folder just opened, so the stack can move up enough to show all of it (#114).
@@ -400,6 +468,15 @@ fun HomeScreen(
         else -> paddings[slot]
     }
 
+    // A widget height under the finger, not yet stored.
+    var liveHeight by remember { mutableStateOf<Pair<EditSection, Int>?>(null) }
+    LaunchedEffect(widgetHeightDp, loneWidgetHeights, editActions.revision, editMode) { liveHeight = null }
+
+    fun heldHeight(section: EditSection): Int? = liveHeight?.takeIf { it.first == section }?.second
+    fun blockHeight(): Int = heldHeight(EditSection.Widgets) ?: widgetHeightDp
+    fun loneHeight(id: Int): Int =
+        heldHeight(EditSection.LoneWidget(id)) ?: loneWidgetHeights[id] ?: blockHeight()
+
     fun setPadding(slot: PaddingSlot, value: Int) {
         // Nothing to write out first. Only setting the favorites' own top gap retires the
         // computed center now, so adjusting anything else leaves the center to recompute
@@ -414,6 +491,59 @@ fun HomeScreen(
     // The background drag is disabled while a padding is being adjusted; leaving edit mode
     // has to release that or the home screen stops scrolling entirely.
     LaunchedEffect(editMode) { if (!editMode) liveSlot = null }
+    // A value held from the last tap would otherwise hide what an undo put back.
+    LaunchedEffect(editActions.revision) { liveSlot = null }
+    var editBarHeightPx by remember { mutableIntStateOf(0) }
+    // The section whose panel is open, and the row tapped to open it.
+    var openSection by remember { mutableStateOf<EditSection?>(null) }
+    var tappedKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(editMode) { if (!editMode) openSection = null }
+
+    /** The handle on one of a section's gaps, there while the section is selected. */
+    @Composable
+    fun gapTarget(slot: PaddingSlot, section: EditSection, above: Boolean): DragTarget? {
+        if (!editMode || openSection != section) return null
+        return DragTarget(
+            label = if (above) R.string.edit_space_above_of else R.string.edit_space_below_of,
+            section = sectionTitle(section),
+            value = padOf(slot),
+            range = PADDING_RANGE,
+            onDrag = { liveSlot = slot; liveValue = it },
+            onCommit = { setPadding(slot, it) },
+            onRevert = { liveSlot = null },
+        )
+    }
+
+    /** The handle on the bottom edge of a selected widget slot, where its height does something. */
+    @Composable
+    fun HeightHandle(section: EditSection, ids: List<Int>, stacked: Boolean, modifier: Modifier) {
+        if (!editMode || openSection != section) return
+        val context = LocalContext.current
+        val clocks = remember(ids) { ids.count { isVictoriaClock(context, it) } }
+        val followers = heightFollowers(ids.size, clocks, widgetHeightAuto, stacked)
+        if (followers == 0) return
+        val lone = section as? EditSection.LoneWidget
+        EditDragHandle(
+            target = DragTarget(
+                label = R.string.edit_height_of,
+                section = sectionTitle(section),
+                value = if (lone != null) loneHeight(lone.id) else blockHeight(),
+                range = WIDGET_HEIGHT_RANGE,
+                followers = followers,
+                onDrag = { liveHeight = section to it },
+                onCommit = {
+                    liveHeight = section to it
+                    if (lone != null) onSetLoneWidgetHeight(lone.id, it) else widgetActions.onResize(it)
+                },
+                onRevert = { liveHeight = null },
+            ),
+            hapticsEnabled = hapticsEnabled,
+            // Inside the widget, clear of the gap handle below.
+            bubbleOffset = DpOffset(0.dp, -EDIT_CONTROL_SIZE),
+            // Centered on the edge, and to one side of the gap handle just under it.
+            modifier = modifier.offset(y = EDIT_CONTROL_SIZE / 2),
+        )
+    }
 
     // Show the widget slot when a widget exists, and also in edit mode when there isn't one —
     // that placeholder is the only way back to the picker once a widget has been removed.
@@ -460,10 +590,19 @@ fun HomeScreen(
     val itemHeights = remember { HashMap<String, Int>() }
     val itemTops = remember { HashMap<String, Float>() }
 
-    val homeItems = remember(favorites, layout, showWidgetSlot, showNowPlaying, loneIds) {
-        buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, loneIds)
+    val homeItems = remember(favorites, suggested, layout, showWidgetSlot, showNowPlaying, loneIds) {
+        buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, loneIds, suggested)
     }
-    val displayItems = dragOrder ?: homeItems
+    val suggestedKeys = remember(suggested) { suggested.mapTo(HashSet()) { it.app.key } }
+    // Suggestions and rows focus hours hold back come and go by themselves. Not in edit layout,
+    // where a row on its way out could be dragged and saved as a favorite.
+    val passing = rememberPassingRows(
+        current = homeItems,
+        key = { it.measureKey },
+        passing = suggestedKeys + heldKeys,
+        animate = !editMode,
+    )
+    val displayItems = dragOrder ?: passing.rows
     // Read by the drag handles rather than captured by them. A handle's pointerInput is keyed
     // on its index and the list's size, so a reorder — same size, new order — never restarts
     // it, and the block went on holding the list as it was when the handle was last built.
@@ -475,15 +614,6 @@ fun HomeScreen(
     val firstRowIndex = displayItems.indexOfFirst { it.layoutToken == null }
     val lastRowIndex = displayItems.indexOfLast { it.layoutToken == null }
 
-    /** What a row is called in the measurement maps, the widget slot included. */
-    fun measureKey(item: HomeItem): String = when (item) {
-        is HomeItem.Favorite -> item.app.key
-        is HomeItem.FolderItem -> folderToken(item.folder.id)
-        HomeItem.Widget -> "widget"
-        HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
-        is HomeItem.LoneWidget -> HomeLayout.lone(item.id)
-    }
-
     fun tokensOf(items: List<HomeItem>) = items.mapNotNull {
         when (it) {
             is HomeItem.Favorite -> it.app.key
@@ -492,16 +622,32 @@ fun HomeScreen(
         }
     }
 
+    // A handle's gesture keeps the commit it was built with, so what that reads has to be live:
+    // an old layout put a widget placed back with the others out on its own again.
+    val latestLayout by rememberUpdatedState(layout)
+    val latestWidgetPosition by rememberUpdatedState(widgetPosition)
+    val latestOnReorderHome by rememberUpdatedState(onReorderHome)
+
     fun commitDragOrder() {
         val order = dragOrder
         if (order != null) {
-            val newLayout = HomeLayout.fromOrder(order, { it.layoutToken }, layout)
-            val widgetPos = newLayout.firstOrNull { it.first == HomeLayout.WIDGETS }?.second ?: widgetPosition
-            onReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
+            val newLayout = HomeLayout.fromOrder(order, { it.layoutToken }, latestLayout)
+            val widgetPos = newLayout.firstOrNull { it.first == HomeLayout.WIDGETS }?.second ?: latestWidgetPosition
+            latestOnReorderHome(tokensOf(order), HomeLayout.encode(newLayout), widgetPos)
         }
         dragOrder = null
         draggingIndex = null
         dragOffset = 0f
+    }
+
+    /** One place up or down, for a screen reader, which cannot drag. */
+    fun moveRow(key: String, by: Int): Boolean {
+        val items = currentItems.value
+        val from = items.indexOfFirst { it.measureKey == key }
+        if (from < 0 || from + by !in items.indices) return false
+        dragOrder = items.toMutableList().apply { add(from + by, removeAt(from)) }
+        commitDragOrder()
+        return true
     }
 
     /** Swap with the neighbor once the held row has traveled past its midpoint. */
@@ -510,14 +656,14 @@ fun HomeScreen(
         val from = draggingIndex ?: return
         dragOffset += amount
 
-        val below = order.getOrNull(from + 1)?.let { itemHeights[measureKey(it)] }
+        val below = order.getOrNull(from + 1)?.let { itemHeights[it.measureKey] }
         if (below != null && from + 1 <= order.lastIndex && dragOffset > below / 2f) {
             dragOrder = order.toMutableList().apply { add(from + 1, removeAt(from)) }
             draggingIndex = from + 1
             dragOffset -= below
             return
         }
-        val above = order.getOrNull(from - 1)?.let { itemHeights[measureKey(it)] }
+        val above = order.getOrNull(from - 1)?.let { itemHeights[it.measureKey] }
         if (above != null && from - 1 >= 0 && dragOffset < -above / 2f) {
             dragOrder = order.toMutableList().apply { add(from - 1, removeAt(from)) }
             draggingIndex = from - 1
@@ -529,7 +675,7 @@ fun HomeScreen(
     // exists is a lie about a row that is gone. Removing a widget is exactly that: every row
     // below it shifts up a place and the list ends one place shorter.
     LaunchedEffect(displayItems) {
-        val present = displayItems.map { measureKey(it) }.toSet()
+        val present = displayItems.map { it.measureKey }.toSet()
         itemHeights.keys.retainAll { it in present }
         itemTops.keys.retainAll { it in present }
     }
@@ -546,16 +692,18 @@ fun HomeScreen(
 
     fun refreshFavBounds() {
         val blocks = displayItems.filter { it.layoutToken != null }.mapNotNull { item ->
-            val top = itemTops[measureKey(item)] ?: return@mapNotNull null
-            val height = itemHeights[measureKey(item)] ?: return@mapNotNull null
+            val top = itemTops[item.measureKey] ?: return@mapNotNull null
+            val height = itemHeights[item.measureKey] ?: return@mapNotNull null
             top to top + height
         }
         if (blocks != widgetBlocks) widgetBlocks = blocks
-        val first = displayItems.firstOrNull { it.layoutToken == null } ?: return
-        val last = displayItems.lastOrNull { it.layoutToken == null } ?: return
-        val top = itemTops[measureKey(first)] ?: return
-        val bottom = (itemTops[measureKey(last)] ?: return) +
-            (itemHeights[measureKey(last)] ?: return)
+        // A row folding away still reports its full height, so the span leaves it out.
+        val rows = displayItems.filter { it.layoutToken == null && it.measureKey !in passing.leaving }
+        val first = rows.firstOrNull() ?: return
+        val last = rows.lastOrNull() ?: return
+        val top = itemTops[first.measureKey] ?: return
+        val bottom = (itemTops[last.measureKey] ?: return) +
+            (itemHeights[last.measureKey] ?: return)
         if (bottom <= top) return
         val current = favBounds
         if (current == null || abs(current.first - top) > 0.5f || abs(current.second - bottom) > 0.5f) {
@@ -563,18 +711,26 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(favBounds) {
-        val (top, bottom) = favBounds ?: return@LaunchedEffect
-        onFavoritesBoundsChanged(top, bottom)
+    // Handed up once the stack has come to rest, unless a strip drawn here is following it:
+    // every row reports on every frame of a drag or bounce, and passing each one on recomposed
+    // both screens for the length of it. Read in effects only, for the same reason.
+    val settleMillis = if (stripInsetSide == null) BOUNDS_SETTLE_MS else 0L
+    val latestOnFavoritesBounds by rememberUpdatedState(onFavoritesBoundsChanged)
+    val latestOnBlocks by rememberUpdatedState(onBlocksChanged)
+    LaunchedEffect(settleMillis) {
+        snapshotFlow { favBounds }.filterNotNull()
+            .collectSettled(settleMillis) { (top, bottom) -> latestOnFavoritesBounds(top, bottom) }
     }
-    LaunchedEffect(widgetBlocks) { onBlocksChanged(widgetBlocks) }
+    LaunchedEffect(settleMillis) {
+        snapshotFlow { widgetBlocks }.collectSettled(settleMillis) { latestOnBlocks(it) }
+    }
 
     val peekPullPx = with(density) { 30.dp.toPx() }
     val deepPullPx = with(density) { 200.dp.toPx() }
     val swipeUpActionPx = with(density) { 120.dp.toPx() }
     val quickLaunchPx = with(density) { 80.dp.toPx() }
     var rawPullDown by remember { mutableFloatStateOf(0f) }
-    var rawPullUp by remember { mutableFloatStateOf(0f) }
+    var swipeUp by remember { mutableStateOf(SwipeUpTravel()) }
     var pullActionFired by remember { mutableStateOf(false) }
     var peekFired by remember { mutableStateOf(false) }
 
@@ -706,21 +862,21 @@ fun HomeScreen(
     }
     val editScrollState = rememberScrollState()
 
-    LaunchedEffect(centerFavorites, favBounds, viewportHeight, rootY) {
-        val (top, bottom) = favBounds ?: return@LaunchedEffect
-        if (!centerFavorites || viewportHeight <= 0 || bottom <= top) {
-            return@LaunchedEffect
+    LaunchedEffect(centerFavorites, viewportHeight, rootY, paddings) {
+        if (!centerFavorites || viewportHeight <= 0) return@LaunchedEffect
+        snapshotFlow { favBounds }.filterNotNull().collect { (top, bottom) ->
+            if (bottom <= top) return@collect
+            val blockHeight = bottom - top
+            val appliedTopPx = with(density) { padOf(PaddingSlot.FAVORITES_TOP).dp.toPx() }
+            // Everything stacked above the favorites' own gap — a widget, Now Playing, their
+            // paddings — measured rather than assumed, so this works whatever is up there.
+            val above = (top - rootY - offsetY.value) - appliedTopPx
+            val desiredPx = ((viewportHeight - blockHeight) / 2f - above).coerceAtLeast(0f)
+            val desiredDp = with(density) { desiredPx.toDp().value.roundToInt() }
+            // Subtracting the applied gap makes this idempotent, so it settles in one pass; the
+            // guard only stops a rounding wobble from looping.
+            if (abs(desiredDp - centeredFavTopDp) > 1) centeredFavTopDp = desiredDp
         }
-        val blockHeight = bottom - top
-        val appliedTopPx = with(density) { padOf(PaddingSlot.FAVORITES_TOP).dp.toPx() }
-        // Everything stacked above the favorites' own gap — a widget, Now Playing, their
-        // paddings — measured rather than assumed, so this works whatever is up there.
-        val above = (top - rootY - offsetY.value) - appliedTopPx
-        val desiredPx = ((viewportHeight - blockHeight) / 2f - above).coerceAtLeast(0f)
-        val desiredDp = with(density) { desiredPx.toDp().value.roundToInt() }
-        // Subtracting the applied gap makes this idempotent, so it settles in one pass; the
-        // guard only stops a rounding wobble from looping.
-        if (abs(desiredDp - centeredFavTopDp) > 1) centeredFavTopDp = desiredDp
     }
 
     // The rows take their style from the ambient one rather than naming it, so the shadow can
@@ -740,15 +896,25 @@ fun HomeScreen(
                 enabled = !editMode && liveSlot == null,
                 onDragStarted = {
                     rawPullDown = 0f
-                    rawPullUp = 0f
+                    swipeUp = SwipeUpTravel()
                     pullActionFired = false
                     peekFired = false
                 },
                 state = rememberDraggableState { delta ->
+                    // The mirror of the pull-down, measured from the bottom of the stack.
+                    val before = swipeUp
+                    val after = before.moved(
+                        delta,
+                        counts = (swipeUpOpensAppList || onSwipeUpAction != null) &&
+                            offsetY.value <= minOffset + 2f,
+                    )
+                    swipeUp = after
                     // Undamped downward travel once already at the top drives the status-bar
                     // gestures; the damped offset would need more than a screen of dragging.
-                    if (delta > 0f && offsetY.value >= -2f) {
-                        rawPullDown += delta
+                    // Travel spent taking back a swipe up is not also a pull down.
+                    val down = delta - (after.takenBack - before.takenBack)
+                    if (down > 0f && offsetY.value >= -2f) {
+                        rawPullDown += down
                         if (!pullActionFired && rawPullDown > deepPullPx) {
                             pullActionFired = true
                             onExpandShade()
@@ -757,14 +923,10 @@ fun HomeScreen(
                             onPeekStatusBar()
                         }
                     }
-                    // The mirror of the pull-down, measured from the bottom of the stack.
-                    // Reported as it happens rather than fired once at a threshold, so the
-                    // list can come in under the finger instead of appearing fully formed.
-                    if (swipeUpOpensAppList && delta < 0f && offsetY.value <= minOffset + 2f) {
-                        rawPullUp -= delta
-                        onSwipeUpDrag(rawPullUp, -delta)
-                    } else if (onSwipeUpAction != null && delta < 0f && offsetY.value <= minOffset + 2f) {
-                        rawPullUp -= delta
+                    // Reported as it happens rather than fired once at a threshold, so the list
+                    // can come in under the finger, and go back out with it.
+                    if (swipeUpOpensAppList && after.net != before.net) {
+                        onSwipeUpDrag(after.net, after.pulled - before.pulled)
                     }
                     scope.launch {
                         val next = offsetY.value + delta
@@ -777,16 +939,16 @@ fun HomeScreen(
                     if (!pullActionFired && rawPullDown > peekPullPx && velocity > 2200f) {
                         onExpandShade()
                     }
-                    if (swipeUpOpensAppList && rawPullUp > 0f) onSwipeUpEnd(velocity)
+                    if (swipeUpOpensAppList && swipeUp.pulled > 0f) onSwipeUpEnd(velocity)
                     // Fired on release, once: an app or the recents screen has nothing to show
                     // part of the way in, the way the list does.
                     if (!swipeUpOpensAppList && onSwipeUpAction != null &&
-                        (rawPullUp > swipeUpActionPx || (rawPullUp > peekPullPx && velocity < -1200f))
+                        swipeUpRunsAction(swipeUp.net, velocity, swipeUpActionPx, peekPullPx)
                     ) {
                         onSwipeUpAction()
                     }
                     rawPullDown = 0f
-                    rawPullUp = 0f
+                    swipeUp = SwipeUpTravel()
                     pullActionFired = false
                     peekFired = false
 
@@ -867,6 +1029,25 @@ fun HomeScreen(
                 .widthIn(max = MAX_CONTENT_WIDTH)
                 .align(alignment.wideScreenAlignment())
                 .fillMaxWidth()
+                // The overlay draws under the status bar and the edit bar covers the bottom, so
+                // the scrolling stack is held clear of both.
+                .then(
+                    if (editMode) {
+                        Modifier
+                            .windowInsetsPadding(topBarInsets.only(WindowInsetsSides.Top))
+                            // As bottom padding, but read at layout: the bar's height moves
+                            // for several frames while a panel opens.
+                            .layout { measurable, constraints ->
+                                val bar = editBarHeightPx
+                                val stack = measurable.measure(constraints.offset(vertical = -bar))
+                                layout(stack.width, constraints.constrainHeight(stack.height + bar)) {
+                                    stack.place(0, 0)
+                                }
+                            }
+                    } else {
+                        Modifier
+                    }
+                )
                 .then(
                     // Edit mode roughly doubles the stack's height and its handles are
                     // themselves drag targets, so it needs ordinary scrolling.
@@ -883,91 +1064,6 @@ fun HomeScreen(
                 )
                 .onSizeChanged { contentHeight = it.height },
         ) {
-            if (editMode) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // The overlay draws under the status bar, so without this the Done
-                        // button sits behind the clock — and under the camera cutout when the
-                        // bar is hidden. Top only: the column already keeps clear sideways.
-                        .windowInsetsPadding(topBarInsets.only(WindowInsetsSides.Top))
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Outlined rather than bare text: it opens a mode of its own, and as a
-                    // plain label beside Done it read as a caption rather than something to
-                    // press.
-                    // On their own surface for the same reason the steppers are: over a
-                    // wallpaper that is dark on one side and light on the other, one flat
-                    // content color leaves them unreadable on whichever half matches it.
-                    OutlinedButton(
-                        onClick = onEditScrubBand,
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                    ) {
-                        Icon(
-                            Icons.Filled.Height,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.handle_az_range))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    TextButton(
-                        onClick = { onEditModeChange(false) },
-                        colors = ButtonDefaults.textButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) {
-                        Icon(Icons.Filled.Done, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_done))
-                    }
-                }
-                // Up here only while there are no favorites to put it beside; otherwise it sits
-                // with them, since they are all it moves (#149).
-                if (firstRowIndex < 0) {
-                    StepperRow(
-                        label = stringResource(R.string.handle_side_padding),
-                        value = sidePaddingDp,
-                        range = 0..96,
-                        step = PADDING_STEP_DP,
-                        onChange = onSetSidePadding,
-                        contentColor = contentColor,
-                    )
-                }
-                // Only with a widget to apply them to (#219): an edit screen full of controls
-                // for something not on the home screen is a poor picture of it.
-                if (widgetIds.isNotEmpty()) {
-                    if (firstRowIndex < 0) Spacer(Modifier.height(6.dp))
-                    StepperRow(
-                        label = stringResource(R.string.handle_widget_side_padding),
-                        value = widgetSidePaddingDp,
-                        range = 0..96,
-                        step = PADDING_STEP_DP,
-                        onChange = onSetWidgetSidePadding,
-                        contentColor = contentColor,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    StepperRow(
-                        label = stringResource(R.string.handle_widget_offset_x),
-                        value = widgetOffsetXDp,
-                        range = -200..200,
-                        step = PADDING_STEP_DP,
-                        onChange = onSetWidgetOffsetX,
-                        contentColor = contentColor,
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-
             if (displayItems.isEmpty() && showEmptyHint) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(32.dp),
@@ -1001,28 +1097,45 @@ fun HomeScreen(
                 // folder and an app swapping reuses each other's node, and the row keeps the
                 // size its previous occupant had, which draws the icon clear of the slot its
                 // own handle is still sitting in.
-                key(measureKey(item)) {
+                key(item.measureKey) {
                 // Reordering hangs off a visible grab handle now. It used to be a long press
                 // anywhere on the row, which nothing on screen advertised and which fought
                 // every other thing a long press could mean.
-                // No handle on a computed list: its order is the count of openings, and a row
-                // dragged somewhere would be back where it was the next time anything launched.
-                val itemKey = measureKey(item)
-                val dragHandle = if (editMode && favoritesReorderable) {
+                // No handle on a computed list's own rows: their order is the count of openings, and
+                // one dragged somewhere would be back where it was the next time anything launched.
+                // The widgets and Now Playing are placed by hand whatever the favorites are.
+                val itemKey = item.measureKey
+                val itemName = when (item) {
+                    is HomeItem.Favorite -> displayName(item.app)
+                    is HomeItem.FolderItem -> item.folder.name
+                    HomeItem.Widget -> sectionTitle(EditSection.Widgets)
+                    HomeItem.NowPlaying -> sectionTitle(EditSection.NowPlaying)
+                    is HomeItem.LoneWidget -> sectionTitle(EditSection.LoneWidget(item.id))
+                }
+                val moveLabel = stringResource(R.string.edit_move_item, itemName)
+                val moveUp = stringResource(R.string.widget_move_up)
+                val moveDown = stringResource(R.string.widget_move_down)
+                val dragHandle = if (editMode && (favoritesReorderable || item.layoutToken != null)) {
                     // Keyed by which row this is, never by where it sits. Now that the rows
                     // are identified, a row that moves takes its node with it — so a key of
                     // the position restarts this the moment the held row swaps with its
                     // neighbor, which tears down the gesture half way through: the order is
                     // left shown but never committed, and the row keeps the offset it had
                     // when the finger was taken away from it.
-                    Modifier.pointerInput(itemKey) {
+                    Modifier.semantics {
+                        contentDescription = moveLabel
+                        customActions = listOf(
+                            CustomAccessibilityAction(moveUp) { moveRow(itemKey, -1) },
+                            CustomAccessibilityAction(moveDown) { moveRow(itemKey, 1) },
+                        )
+                    }.pointerInput(itemKey) {
                         try {
                         detectDragGestures(
                             onDragStart = {
                                 // Where this row is now, rather than where it was when the
                                 // handle was built, for the same reason.
                                 val items = currentItems.value
-                                val at = items.indexOfFirst { measureKey(it) == itemKey }
+                                val at = items.indexOfFirst { it.measureKey == itemKey }
                                 if (at >= 0) {
                                     // The handle is small and the row does not move until the
                                     // finger does, so a tick is the only confirmation that the
@@ -1047,7 +1160,7 @@ fun HomeScreen(
                             // and offset outlive the drag that set them. Put back to what was
                             // saved rather than kept, since nobody let go of it there.
                             val held = draggingIndex?.let { dragOrder?.getOrNull(it) }
-                            if (held != null && measureKey(held) == itemKey) {
+                            if (held != null && held.measureKey == itemKey) {
                                 dragOrder = null
                                 draggingIndex = null
                                 dragOffset = 0f
@@ -1062,43 +1175,70 @@ fun HomeScreen(
                 // travel with a dragged row and skew the height the swap threshold uses.
                 if (item is HomeItem.Widget) {
                     if (hasWidget) {
-                        PaddingHandle(
-                            editMode = editMode,
-                            label = R.string.handle_widget_top,
-                            value = padOf(PaddingSlot.WIDGET_TOP),
-                            onChange = { setPadding(PaddingSlot.WIDGET_TOP, it) },
-                            contentColor = contentColor,
+                        EditGap(
+                            heightDp = padOf(PaddingSlot.WIDGET_TOP),
+                            target = gapTarget(PaddingSlot.WIDGET_TOP, EditSection.Widgets, above = true),
+                            hapticsEnabled = hapticsEnabled,
+                            atTop = index == 0,
+                            animate = editMode,
                         )
                     }
                 } else if (index == firstRowIndex) {
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_favorites_top,
-                        value = padOf(PaddingSlot.FAVORITES_TOP),
-                        onChange = { setPadding(PaddingSlot.FAVORITES_TOP, it) },
-                        contentColor = contentColor,
+                    EditGap(
+                        heightDp = padOf(PaddingSlot.FAVORITES_TOP),
+                        target = gapTarget(PaddingSlot.FAVORITES_TOP, EditSection.Favorites, above = true),
+                        hapticsEnabled = hapticsEnabled,
+                        atTop = index == 0,
+                        animate = editMode,
                     )
-                    if (editMode) {
-                        StepperRow(
-                            label = stringResource(R.string.handle_side_padding),
-                            value = sidePaddingDp,
-                            range = 0..96,
-                            step = PADDING_STEP_DP,
-                            onChange = onSetSidePadding,
-                            contentColor = contentColor,
-                        )
+                }
+
+                // What tapping this row opens in edit layout; an empty widget slot keeps its own tap.
+                val section = when (item) {
+                    HomeItem.Widget -> EditSection.Widgets.takeIf { hasWidget }
+                    HomeItem.NowPlaying -> EditSection.NowPlaying
+                    is HomeItem.LoneWidget -> EditSection.LoneWidget(item.id)
+                    is HomeItem.Favorite, is HomeItem.FolderItem -> EditSection.Favorites
+                }
+                val sectionModifier = if (editMode && section != null) {
+                    Modifier.editSection(
+                        selected = openSection == section,
+                        hinted = item.layoutToken != null,
+                        contentColor = contentColor,
+                        label = sectionTitle(section),
+                    ) {
+                        openSection = section
+                        tappedKey = itemKey
+                    }
+                } else {
+                    Modifier
+                }
+                // The panel takes the bottom of the screen, so what was tapped moves up clear of it.
+                val inView = remember { BringIntoViewRequester() }
+                val tapped = openSection != null && tappedKey == itemKey
+                LaunchedEffect(openSection, tapped) {
+                    if (!tapped) return@LaunchedEffect
+                    snapshotFlow { editBarHeightPx }.collectLatest {
+                        // Once the new height has been laid out.
+                        withFrameNanos { }
+                        inView.bringIntoView()
                     }
                 }
+
+                val presence = with(passing) { Modifier.presence(itemKey) }
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .then(presence)
                         // Not the widget: it has a side padding of its own that someone has
                         // already set to taste, and moving it would be answering a complaint
                         // about the favorites by shifting something else.
                         .then(if (item.layoutToken != null) Modifier else stripInset)
+                        .bringIntoViewRequester(inView)
+                        .then(if (item.layoutToken != null) Modifier else sectionModifier)
                         .onGloballyPositioned { coords ->
-                            val measured = measureKey(item)
+                            val measured = item.measureKey
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
                             // Edit layout scrolls, so every row moves every frame; working the
@@ -1106,7 +1246,14 @@ fun HomeScreen(
                             // reads them until edit layout closes, and that moves the rows anyway.
                             if (!editMode) refreshFavBounds()
                         }
-                        .zIndex(if (draggingIndex == index) 1f else 0f)
+                        // Selected, its handles reach past it and have to win over what follows.
+                        .zIndex(
+                            when {
+                                draggingIndex == index -> 1f
+                                editMode && openSection != null && openSection == section -> 0.5f
+                                else -> 0f
+                            },
+                        )
                         .graphicsLayer {
                             if (draggingIndex == index) {
                                 translationY = dragOffset
@@ -1117,14 +1264,14 @@ fun HomeScreen(
                         }
                 ) {
                     when (item) {
-                        HomeItem.Widget -> Box {
+                        HomeItem.Widget -> Box(sectionModifier) {
                             // A widget lays out its own contents and most clocks center
                             // theirs, which nothing out here can reach inside. Narrowing the
                             // slot and putting it against a side moves what it draws with it.
                             WidgetSlot(
                                 widgetIds = slotIds,
                                 // Empty, it is only there in edit layout to add one with.
-                                heightDp = if (hasWidget) widgetHeightDp else EMPTY_SLOT_HEIGHT_DP,
+                                heightDp = if (hasWidget) blockHeight() else EMPTY_SLOT_HEIGHT_DP,
                                 stacked = widgetsStacked,
                                 autoHeight = widgetHeightAuto,
                                 onEditLayout = { onEditModeChange(true) },
@@ -1137,7 +1284,14 @@ fun HomeScreen(
                                 // Only out of a slot that would still have one left.
                                 onPlaceAlone = if (slotIds.size > 1) ({ id -> onSetWidgetLone(id, true) }) else null,
                                 reorderable = true,
+                                canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets),
                             )
+                            if (hasWidget) {
+                                HeightHandle(
+                                    EditSection.Widgets, slotIds, widgetsStacked,
+                                    Modifier.align(BiasAlignment(HEIGHT_HANDLE_BIAS, 1f)),
+                                )
+                            }
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.
                             if (dragHandle != null) {
@@ -1153,15 +1307,30 @@ fun HomeScreen(
 
                         HomeItem.NowPlaying -> Column {
                             NowPlayingBlock(
-                                editMode = editMode,
                                 showPlaceholder = editMode,
                                 heightDp = nowPlayingHeightDp,
                                 contentColor = contentColor,
                                 alignment = alignment,
                                 iconSide = iconSide,
                                 sidePaddingDp = sidePaddingDp,
-                                padTop = padOf(PaddingSlot.NOW_PLAYING_TOP),
-                                padBottom = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                gapAbove = {
+                                    EditGap(
+                                        heightDp = padOf(PaddingSlot.NOW_PLAYING_TOP),
+                                        target = gapTarget(PaddingSlot.NOW_PLAYING_TOP, EditSection.NowPlaying, above = true),
+                                        hapticsEnabled = hapticsEnabled,
+                                        atTop = index == 0,
+                                        animate = editMode,
+                                    )
+                                },
+                                gapBelow = {
+                                    EditGap(
+                                        heightDp = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                        target = gapTarget(PaddingSlot.NOW_PLAYING_BOTTOM, EditSection.NowPlaying, above = false),
+                                        hapticsEnabled = hapticsEnabled,
+                                        atBottom = index == displayItems.lastIndex,
+                                        animate = editMode,
+                                    )
+                                },
                                 touchPosition = touchPosition,
                                 menuExpanded = nowPlayingMenu,
                                 menuOffset = nowPlayingMenuOffset,
@@ -1169,16 +1338,15 @@ fun HomeScreen(
                                 onDismissMenu = { nowPlayingMenu = false },
                                 onEditLayout = { nowPlayingMenu = false; onEditModeChange(true) },
                                 onOpenSettings = { nowPlayingMenu = false; onOpenSettings() },
-                                onResize = onResizeNowPlaying,
-                                onSetPadding = { slot, v -> setPadding(slot, v) },
+                                modifier = sectionModifier,
                                 dragHandle = dragHandle,
                             )
                         }
 
-                        is HomeItem.LoneWidget -> Box {
+                        is HomeItem.LoneWidget -> Box(sectionModifier) {
                             WidgetSlot(
                                 widgetIds = listOf(item.id),
-                                heightDp = loneWidgetHeights[item.id] ?: widgetHeightDp,
+                                heightDp = loneHeight(item.id),
                                 stacked = false,
                                 autoHeight = widgetHeightAuto,
                                 onEditLayout = { onEditModeChange(true) },
@@ -1189,6 +1357,11 @@ fun HomeScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp),
                                 onPlaceWithOthers = { id -> onSetWidgetLone(id, false) },
+                                canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets),
+                            )
+                            HeightHandle(
+                                EditSection.LoneWidget(item.id), listOf(item.id), stacked = false,
+                                Modifier.align(BiasAlignment(HEIGHT_HANDLE_BIAS, 1f)),
                             )
                             if (dragHandle != null) {
                                 DragHandle(
@@ -1269,7 +1442,7 @@ fun HomeScreen(
                                     }
                                     onOpenFolderApp(member)
                                 },
-                                onRemoveApp = { member -> onRemoveFromFolder(folder, member) },
+                                onRemoveApp = if (folder.tag != null) null else { member -> onRemoveFromFolder(folder, member) },
                                 onMoveMember = { member -> onMoveFolderApp(folder, member) },
                                 onMemberAppInfo = onAppInfo,
                                 onMemberUnpin = onUnpinShortcut,
@@ -1317,12 +1490,16 @@ fun HomeScreen(
                             onEditLayout = { menuForKey = null; onEditModeChange(true) },
                             onAppInfo = { menuForKey = null; onAppInfo(item.app) },
                             onUnpin = { menuForKey = null; onUnpinShortcut(item.app) },
-                            onRemove = { menuForKey = null; onRemoveFavorite(item.app) },
+                            onRemove = if (item.app.key in suggestedKeys) {
+                                null
+                            } else {
+                                { menuForKey = null; onRemoveFavorite(item.app) }
+                            },
                             onKeep = onKeepFavorite?.takeIf { item.app.key !in keptFavorites }
                                 ?.let { keep -> { menuForKey = null; keep(item.app) } },
                             onEditIconName = { menuForKey = null; renameDialogFor = item.app },
                             onOpenSettings = { menuForKey = null; onOpenSettings() },
-                            onShowOnlyWhen = onShowOnlyWhen?.let { show ->
+                            onShowOnlyWhen = onShowOnlyWhen?.takeIf { item.app.key !in suggestedKeys }?.let { show ->
                                 { menuForKey = null; show(FavoriteEntry.App(item.app)) }
                             },
                         )
@@ -1332,79 +1509,27 @@ fun HomeScreen(
                 if (item is HomeItem.Widget && !hasWidget) {
                     Spacer(Modifier.height(6.dp))
                 } else if (item is HomeItem.Widget) {
-                    if (editMode) {
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_height),
-                            value = widgetHeightDp,
-                            range = 80..900,
-                            step = HEIGHT_STEP_DP,
-                            onChange = { widgetActions.onResize(it) },
-                            contentColor = contentColor,
-                        )
-                        // Only where it can do something: no other widget says how tall its
-                        // content is, so for those the box would do nothing.
-                        val context = LocalContext.current
-                        if (widgetIds.any { isVictoriaClock(context, it) }) {
-                            Spacer(Modifier.height(6.dp))
-                            CheckRow(
-                                label = stringResource(R.string.handle_widget_height_auto),
-                                checked = widgetHeightAuto,
-                                onCheckedChange = { widgetActions.onSetAutoHeight(it) },
-                            )
-                        }
-                    }
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_widget_bottom,
-                        value = padOf(PaddingSlot.WIDGET_BOTTOM),
-                        onChange = { setPadding(PaddingSlot.WIDGET_BOTTOM, it) },
-                        contentColor = contentColor,
+                    EditGap(
+                        heightDp = padOf(PaddingSlot.WIDGET_BOTTOM),
+                        target = gapTarget(PaddingSlot.WIDGET_BOTTOM, EditSection.Widgets, above = false),
+                        hapticsEnabled = hapticsEnabled,
+                        atBottom = index == displayItems.lastIndex,
+                        animate = editMode,
                     )
                 } else if (item is HomeItem.NowPlaying) {
-                    // Its own paddings are inside the block, with its own handles.
+                    // Its own paddings are inside the block.
                 } else if (item is HomeItem.LoneWidget) {
-                    if (editMode) {
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_height),
-                            value = loneWidgetHeights[item.id] ?: widgetHeightDp,
-                            range = 80..900,
-                            step = HEIGHT_STEP_DP,
-                            onChange = { onSetLoneWidgetHeight(item.id, it) },
-                            contentColor = contentColor,
-                        )
-                        val sides = loneWidgetSides[item.id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_side_padding),
-                            value = sides.first,
-                            range = 0..96,
-                            step = PADDING_STEP_DP,
-                            onChange = { onSetLoneWidgetSides(item.id, it, sides.second) },
-                            contentColor = contentColor,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        StepperRow(
-                            label = stringResource(R.string.handle_widget_offset_x),
-                            value = sides.second,
-                            range = -200..200,
-                            step = PADDING_STEP_DP,
-                            onChange = { onSetLoneWidgetSides(item.id, sides.first, it) },
-                            contentColor = contentColor,
-                        )
-                    }
                     Spacer(Modifier.height(itemSpacingDp.dp))
                 } else if (index == lastRowIndex) {
-                    PaddingHandle(
-                        editMode = editMode,
-                        label = R.string.handle_favorites_bottom,
-                        value = padOf(PaddingSlot.FAVORITES_BOTTOM),
-                        onChange = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
-                        contentColor = contentColor,
+                    EditGap(
+                        heightDp = padOf(PaddingSlot.FAVORITES_BOTTOM),
+                        target = gapTarget(PaddingSlot.FAVORITES_BOTTOM, EditSection.Favorites, above = false),
+                        hapticsEnabled = hapticsEnabled,
+                        atBottom = index == displayItems.lastIndex,
+                        animate = editMode,
                     )
                 } else {
-                    Spacer(Modifier.height(itemSpacingDp.dp))
+                    Spacer(presence.height(itemSpacingDp.dp))
                 }
                 }
             }
@@ -1414,7 +1539,7 @@ fun HomeScreen(
         // A button in the corner nearest the thumb, for the one app reached often enough to
         // deserve a target rather than a gesture. Nothing is drawn without an app chosen for
         // it, and it steps aside in edit mode, where that corner belongs to Done.
-        if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant) && !editMode) {
+        if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant || cornerButtonFolder != null) && !editMode) {
             val corner = if (alignment == HomeAlignment.RIGHT) Alignment.BottomStart else Alignment.BottomEnd
             DisposableEffect(Unit) { onDispose { onCornerButtonBounds(null) } }
             Box(
@@ -1430,28 +1555,201 @@ fun HomeScreen(
                         when {
                             cornerButtonIsSearch -> onOpenCornerSearch()
                             cornerButtonIsAssistant -> onOpenCornerAssistant()
+                            cornerButtonFolder != null -> cornerFolderMenu = true
                             else -> cornerButtonApp?.let { onOpenCornerApp(it) }
                         }
                     }
                     .padding(8.dp),
             ) {
-                if (cornerButtonIsSearch) {
-                    Icon(
-                        Icons.Filled.Search,
-                        contentDescription = stringResource(R.string.applist_search),
-                        tint = contentColor,
-                        modifier = Modifier.size(iconSizeDp.dp),
-                    )
-                } else if (cornerButtonIsAssistant) {
-                    Icon(
-                        Icons.Filled.Mic,
-                        contentDescription = stringResource(R.string.settings_corner_assistant),
-                        tint = contentColor,
-                        modifier = Modifier.size(iconSizeDp.dp),
-                    )
-                } else {
-                    cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
+                // Drawn whatever the icon settings say: the icon is all there is to this button,
+                // and without it an invisible target is left behind.
+                val iconConfig = remember(baseIconConfig) { baseIconConfig.copy(showIcons = true) }
+                CompositionLocalProvider(LocalIconConfig provides iconConfig) {
+                    if (cornerButtonIsSearch) {
+                        Icon(
+                            Icons.Filled.Search,
+                            contentDescription = stringResource(R.string.applist_search),
+                            tint = contentColor,
+                            modifier = Modifier.size(iconSizeDp.dp),
+                        )
+                    } else if (cornerButtonIsAssistant) {
+                        Icon(
+                            Icons.Filled.Mic,
+                            contentDescription = stringResource(R.string.settings_corner_assistant),
+                            tint = contentColor,
+                            modifier = Modifier.size(iconSizeDp.dp),
+                        )
+                    } else if (cornerButtonFolder != null) {
+                        FolderIcon(
+                            cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
+                            iconSizeDp,
+                            contentColor,
+                            cornerButtonFolder.icon,
+                        )
+                    } else {
+                        cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
+                    }
                 }
+                if (cornerButtonFolder != null) {
+                    DropdownMenu(
+                        expanded = cornerFolderMenu,
+                        onDismissRequest = { cornerFolderMenu = false },
+                    ) {
+                        CornerFolderItems(
+                            folder = cornerButtonFolder,
+                            foldersById = foldersById,
+                            appsByKey = appsByKey,
+                            path = setOf(cornerButtonFolder.id),
+                            iconSizeDp = minOf(iconSizeDp, 32),
+                            displayName = { displayName(it) },
+                            onLaunch = { member ->
+                                cornerFolderMenu = false
+                                onLaunch(member)
+                            },
+                            onDismiss = { cornerFolderMenu = false },
+                        )
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = editMode,
+            enter = slideInVertically(tween(MOTION_MS)) { it } + fadeIn(tween(MOTION_MS)),
+            exit = slideOutVertically(tween(MOTION_MS)) { it } + fadeOut(tween(MOTION_MS)),
+            modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = MAX_CONTENT_WIDTH),
+        ) {
+            Column(Modifier.onSizeChanged { editBarHeightPx = it.height }) {
+                // A section can go while its panel is open, by removing it or by undoing.
+                val current = openSection?.takeIf { section ->
+                    when (section) {
+                        EditSection.Widgets -> hasWidget
+                        is EditSection.LoneWidget -> section.id in loneIds
+                        EditSection.NowPlaying -> showNowPlaying
+                        EditSection.Favorites -> firstRowIndex >= 0
+                        EditSection.Look -> true
+                    }
+                }
+                // Only for a panel on screen: one whose section has gone must not eat a Back.
+                // Nor while the bar is on its way out, with edit layout already closed.
+                BackHandler(enabled = editMode && current != null) { openSection = null }
+                // Grows out of the bar, and cross-fades from one section's settings to another's.
+                AnimatedContent(
+                    targetState = current,
+                    transitionSpec = {
+                        (fadeIn(tween(MOTION_MS)) togetherWith fadeOut(tween(MOTION_MS)))
+                            .using(SizeTransform { _, _ -> tween(MOTION_MS) })
+                    },
+                    contentAlignment = Alignment.BottomCenter,
+                    label = "editPanel",
+                ) { shown ->
+                    if (shown == null) return@AnimatedContent
+                    val canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets)
+                    EditPanel(title = sectionTitle(shown), onClose = { openSection = null }) {
+                        when (shown) {
+                            EditSection.Widgets -> {
+                                SpacingSettings(
+                                    above = padOf(PaddingSlot.WIDGET_TOP),
+                                    below = padOf(PaddingSlot.WIDGET_BOTTOM),
+                                    onAbove = { setPadding(PaddingSlot.WIDGET_TOP, it) },
+                                    onBelow = { setPadding(PaddingSlot.WIDGET_BOTTOM, it) },
+                                )
+                                WidgetSizeSettings(
+                                    ids = slotIds,
+                                    heightDp = blockHeight(),
+                                    onHeight = widgetActions.onResize,
+                                    autoHeight = widgetHeightAuto,
+                                    onSetAutoHeight = widgetActions.onSetAutoHeight,
+                                    sidePaddingDp = widgetSidePaddingDp,
+                                    onSidePadding = onSetWidgetSidePadding,
+                                    offsetXDp = widgetOffsetXDp,
+                                    onOffsetX = onSetWidgetOffsetX,
+                                )
+                                slotIds.forEach { id ->
+                                    WidgetPanelActions(
+                                        widgetId = id,
+                                        slotIds = slotIds,
+                                        stacked = widgetsStacked,
+                                        actions = widgetActions,
+                                        // Only out of a slot that would still have one left.
+                                        placeLabel = R.string.widget_place_alone.takeIf { slotIds.size > 1 },
+                                        onPlace = { onSetWidgetLone(id, true) },
+                                    )
+                                }
+                                AddWidgetButton(canAdd, widgetActions.onAddWidget)
+                            }
+
+                            is EditSection.LoneWidget -> {
+                                val id = shown.id
+                                val sides = loneWidgetSides[id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
+                                WidgetSizeSettings(
+                                    ids = listOf(id),
+                                    heightDp = loneHeight(id),
+                                    onHeight = { onSetLoneWidgetHeight(id, it) },
+                                    autoHeight = widgetHeightAuto,
+                                    onSetAutoHeight = widgetActions.onSetAutoHeight,
+                                    sidePaddingDp = sides.first,
+                                    onSidePadding = { onSetLoneWidgetSides(id, it, sides.second) },
+                                    offsetXDp = sides.second,
+                                    onOffsetX = { onSetLoneWidgetSides(id, sides.first, it) },
+                                )
+                                WidgetPanelActions(
+                                    widgetId = id,
+                                    slotIds = listOf(id),
+                                    stacked = widgetsStacked,
+                                    actions = widgetActions,
+                                    placeLabel = R.string.widget_place_with_others,
+                                    onPlace = {
+                                        onSetWidgetLone(id, false)
+                                        openSection = EditSection.Widgets
+                                    },
+                                )
+                                AddWidgetButton(canAdd, widgetActions.onAddWidget)
+                            }
+
+                            EditSection.NowPlaying -> {
+                                SpacingSettings(
+                                    above = padOf(PaddingSlot.NOW_PLAYING_TOP),
+                                    below = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                    onAbove = { setPadding(PaddingSlot.NOW_PLAYING_TOP, it) },
+                                    onBelow = { setPadding(PaddingSlot.NOW_PLAYING_BOTTOM, it) },
+                                )
+                                NowPlayingHeightSetting(nowPlayingHeightDp, onResizeNowPlaying)
+                            }
+
+                            EditSection.Favorites -> {
+                                SpacingSettings(
+                                    above = padOf(PaddingSlot.FAVORITES_TOP),
+                                    below = padOf(PaddingSlot.FAVORITES_BOTTOM),
+                                    onAbove = { setPadding(PaddingSlot.FAVORITES_TOP, it) },
+                                    onBelow = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
+                                )
+                                SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                            }
+
+                            EditSection.Look -> {
+                                // Here too, so it is still reachable with no favorites to tap.
+                                SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                                LookSettings(iconSizeDp, labelSizeSp, itemSpacingDp, alignment, widgetsStacked)
+                            }
+                        }
+                    }
+                }
+                EditBar(
+                    actions = editActions,
+                    onDone = { onEditModeChange(false) },
+                    // The range is set with everything else out of sight, an open panel too,
+                    // which would otherwise still take the Back meant for the range.
+                    onEditScrubBand = {
+                        openSection = null
+                        onEditScrubBand()
+                    },
+                    onLook = {
+                        openSection = EditSection.Look
+                        tappedKey = null
+                    },
+                    hint = current == null,
+                )
             }
         }
 
@@ -1465,8 +1763,10 @@ fun HomeScreen(
                 leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
                 onClick = { backgroundMenu = false; onEditModeChange(true) },
             )
+            val canAdd = canAddWidget(widgetIds.size, LocalIconConfig.current.limitWidgets)
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.widget_add)) },
+                text = { Text(addWidgetLabel(canAdd, R.string.widget_add)) },
+                enabled = canAdd,
                 leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { backgroundMenu = false; widgetActions.onAddWidget() },
             )
@@ -1513,8 +1813,73 @@ fun HomeScreen(
             onDismiss = { renameDialogFor = null },
             currentNickname = searchNicknames[app.key].orEmpty(),
             onConfirmNickname = { onSetNickname(app, it) },
+            currentTags = searchTags?.let { it[app.key].orEmpty() },
+            onConfirmTags = { onSetTags(app, it) },
         )
     }
+    }
+}
+
+/** What an open folder with nothing in it says. */
+private val Folder.emptyText: Int
+    get() = if (tag == null) R.string.home_folder_empty else R.string.folder_tag_empty
+
+/**
+ * The corner folder's menu entries in the folder's own order. A folder inside opens in place,
+ * as on the home row; [path] is the way down to this one, so a loop that got stored still ends.
+ */
+@Composable
+private fun CornerFolderItems(
+    folder: Folder,
+    foldersById: Map<String, Folder>,
+    appsByKey: Map<String, AppInfo>,
+    path: Set<String>,
+    iconSizeDp: Int,
+    displayName: (AppInfo) -> String,
+    onLaunch: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // Forgotten with the menu, so it opens closed up again.
+    var open by remember { mutableStateOf(setOf<String>()) }
+    val indent = Modifier.padding(start = ((path.size - 1) * 24).dp)
+    val entries = folder.apps.filter { entry ->
+        val id = folderIdFromToken(entry)
+        if (id == null) entry in appsByKey else id !in path && id in foldersById
+    }
+    if (entries.isEmpty()) {
+        DropdownMenuItem(
+            text = { Text(stringResource(folder.emptyText)) },
+            onClick = onDismiss,
+            modifier = indent,
+        )
+    }
+    entries.forEach { entry ->
+        val sub = folderIdFromToken(entry)?.let { foldersById[it] }
+        if (sub != null) {
+            key(sub.id) {
+                DropdownMenuItem(
+                    text = { Text(sub.name) },
+                    leadingIcon = {
+                        FolderIcon(sub.apps.mapNotNull { appsByKey[it] }, iconSizeDp, LocalContentColor.current, sub.icon)
+                    },
+                    onClick = { open = if (sub.id in open) open - sub.id else open + sub.id },
+                    modifier = indent,
+                )
+                if (sub.id in open) {
+                    CornerFolderItems(
+                        sub, foldersById, appsByKey, path + sub.id, iconSizeDp, displayName, onLaunch, onDismiss,
+                    )
+                }
+            }
+        } else {
+            val member = appsByKey.getValue(entry)
+            DropdownMenuItem(
+                text = { Text(displayName(member)) },
+                leadingIcon = { AppIcon(app = member, sizeDp = iconSizeDp) },
+                onClick = { onLaunch(member) },
+                modifier = indent,
+            )
+        }
     }
 }
 
@@ -1546,7 +1911,7 @@ private fun FavoriteRow(
     onEditLayout: () -> Unit,
     onAppInfo: () -> Unit,
     onUnpin: () -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
     onEditIconName: () -> Unit,
     onOpenSettings: () -> Unit,
     onKeep: (() -> Unit)? = null,
@@ -1556,6 +1921,8 @@ private fun FavoriteRow(
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
     var shortcutMenu by remember { mutableStateOf(false) }
+    val popupConfig = LocalIconConfig.current
+    val onSwipe = favoriteSwipeHandler(app) { shortcutMenu = true }
 
     Box(Modifier.fillMaxWidth()) {
         Row(
@@ -1576,9 +1943,7 @@ private fun FavoriteRow(
                     } else {
                         Modifier
                             .recordTouchPosition(touchPosition)
-                            .swipeForShortcuts(shortcutSwipe, app.kind == EntryKind.APP) {
-                                shortcutMenu = true
-                            }
+                            .swipeForShortcuts(shortcutSwipe, app.kind == EntryKind.APP, onSwipe)
                             .combinedClickable(
                                 interactionSource = interaction,
                                 indication = null,
@@ -1597,6 +1962,9 @@ private fun FavoriteRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = alignment.arrangement(),
         ) {
+            // Held by the row: the line being answered can drop out of the few listed while typing.
+            var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+            replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
             val preview = notificationPreview(app)
             AlignedIconLabel(
                 alignment = alignment,
@@ -1617,7 +1985,10 @@ private fun FavoriteRow(
                         fontSize = labelSizeSp.sp,
                         textAlign = alignment.textAlign(),
                     )
-                    NotificationLines(preview, alignment, contentColor, interactive = !editMode, onFallback = onLaunch)
+                    NotificationLines(
+                        preview, alignment, contentColor,
+                        interactive = !editMode, onFallback = onLaunch, onReply = { replyingTo = it },
+                    )
                 }
             }
         }
@@ -1635,11 +2006,14 @@ private fun FavoriteRow(
         AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
 
         TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_move_to_folder)) },
-                leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                onClick = onMoveToFolder,
-            )
+            if (popupConfig.popupShowMoveFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_to_folder)) },
+                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                    onClick = onMoveToFolder,
+                )
+            }
+            FavoriteSwipeMenuItem(app, shortcutSwipe, onDismissMenu)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_edit_layout)) },
                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
@@ -1648,7 +2022,7 @@ private fun FavoriteRow(
             // Only an installed app has a settings screen to open; a row that stands for
             // something else — a shortcut, the private space — would send the system looking
             // for a package that is not there.
-            if (app.kind == EntryKind.APP) {
+            if (app.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_app_info)) },
                     leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -1664,7 +2038,7 @@ private fun FavoriteRow(
                     onClick = onUnpin,
                 )
             }
-            onKeep?.let { keep ->
+            onKeep?.takeIf { popupConfig.popupShowFavorite }?.let { keep ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_keep_on_home)) },
                     leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
@@ -1678,17 +2052,21 @@ private fun FavoriteRow(
                     onClick = show,
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_remove)) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                onClick = onRemove,
-            )
+            onRemove?.takeIf { popupConfig.popupShowFavorite }?.let { remove ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_remove)) },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    onClick = remove,
+                )
+            }
             HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                onClick = onEditIconName,
-            )
+            if (popupConfig.popupShowEdit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                    onClick = onEditIconName,
+                )
+            }
             HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_open_settings)) },
@@ -1801,7 +2179,8 @@ private fun FolderRow(
     onRemoveFromHome: (() -> Unit)?,
     widgetActions: WidgetSlotActions,
     onOpenApp: (AppInfo) -> Unit,
-    onRemoveApp: (AppInfo) -> Unit,
+    /** Null where the folder's tag decides what is in it. */
+    onRemoveApp: ((AppInfo) -> Unit)?,
     onMemberAppInfo: (AppInfo) -> Unit,
     onMemberUnpin: (AppInfo) -> Unit,
     onMemberEditIconName: (AppInfo) -> Unit,
@@ -1827,6 +2206,7 @@ private fun FolderRow(
     var memberMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val memberTouch = remember { mutableStateOf(Offset.Zero) }
     var memberShortcutFor by remember { mutableStateOf<String?>(null) }
+    var folderSwipeMenu by remember { mutableStateOf(false) }
 
     Column {
         Box(Modifier.fillMaxWidth()) {
@@ -1844,6 +2224,9 @@ private fun FolderRow(
                         } else {
                             Modifier
                                 .recordTouchPosition(touchPosition)
+                                .swipeForShortcuts(shortcutSwipe, members.isNotEmpty() && LocalIconConfig.current.folderSwipeMenu) {
+                                    folderSwipeMenu = true
+                                }
                                 .combinedClickable(
                                     interactionSource = interaction,
                                     indication = null,
@@ -1862,6 +2245,9 @@ private fun FolderRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = alignment.arrangement(),
             ) {
+                // Held by the row, as for an app's row.
+                var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+                replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
                 val folderPreview = if (expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                 AlignedIconLabel(
                     alignment = alignment,
@@ -1884,7 +2270,7 @@ private fun FolderRow(
                         )
                         NotificationLines(
                             folderPreview, alignment, contentColor,
-                            interactive = !editMode, onFallback = onToggleExpanded,
+                            interactive = !editMode, onFallback = onToggleExpanded, onReply = { replyingTo = it },
                         )
                     }
                 }
@@ -1899,14 +2285,30 @@ private fun FolderRow(
             )
             }
 
+            FolderSwipeMenu(
+                members = members,
+                expanded = folderSwipeMenu,
+                labelSizeSp = labelSizeSp,
+                labelOf = { displayName(it) },
+                onOpen = { member ->
+                    folderSwipeMenu = false
+                    onOpenApp(member)
+                },
+                onDismiss = { folderSwipeMenu = false },
+            )
+
+            val menuContext = LocalContext.current
+            val onlyLive = LocalIconConfig.current.nowPlayingOnlyLive
             TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.home_folder_choose_apps)) },
                     leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                     onClick = onManage,
                 )
+                val canAdd = canAddWidget(folder.widgets.size, LocalIconConfig.current.limitWidgets)
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_add)) },
+                    text = { Text(addWidgetLabel(canAdd, R.string.widget_add)) },
+                    enabled = canAdd,
                     leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
                     onClick = { onDismissMenu(); widgetActions.onAddWidgetToFolder(folder.id) },
                 )
@@ -1915,7 +2317,12 @@ private fun FolderRow(
                         Text(stringResource(if (folder.nowPlaying) R.string.folder_remove_now_playing else R.string.folder_add_now_playing))
                     },
                     leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-                    onClick = { onDismissMenu(); widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying) },
+                    onClick = {
+                        onDismissMenu()
+                        widgetActions.onSetFolderNowPlaying(folder.id, !folder.nowPlaying)
+                        // Without access there is never anything to show, so go where it is granted.
+                        if (onlyLive && !folder.nowPlaying && !isListenerEnabled(menuContext)) openListenerSettings(menuContext)
+                    },
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
@@ -1978,7 +2385,7 @@ private fun FolderRow(
                     NowPlayingWidget(
                         contentColor = contentColor,
                         alignment = alignment,
-                        showPlaceholder = true,
+                        showPlaceholder = !LocalIconConfig.current.nowPlayingOnlyLive,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(controlsInset)
@@ -2030,6 +2437,9 @@ private fun FolderRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = alignment.arrangement(),
                     ) {
+                        // Held by the row, as for an app's row.
+                        var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+                        replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
                         val memberPreview = notificationPreview(member)
                         AlignedIconLabel(
                             alignment = alignment,
@@ -2048,6 +2458,7 @@ private fun FolderRow(
                                 NotificationLines(
                                     memberPreview, alignment, contentColor,
                                     interactive = true, onFallback = { onOpenApp(member) },
+                                    onReply = { replyingTo = it },
                                 )
                             }
                         }
@@ -2066,7 +2477,8 @@ private fun FolderRow(
                     ) {
                         // A folder member is an app like any other row, so it offers what the
                         // app publishes the same way the rows outside a folder do.
-                        if (member.kind == EntryKind.APP) {
+                        val popupConfig = LocalIconConfig.current
+                        if (member.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_app_info)) },
                                 leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -2080,29 +2492,33 @@ private fun FolderRow(
                                 onClick = { memberMenuFor = null; onMemberUnpin(member) },
                             )
                         }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                            leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                            onClick = { memberMenuFor = null; onMemberEditIconName(member) },
-                        )
+                        if (popupConfig.popupShowEdit) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                                onClick = { memberMenuFor = null; onMemberEditIconName(member) },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.home_folder_choose_apps)) },
                             leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                             onClick = { memberMenuFor = null; onManage() },
                         )
-                        onMoveMember?.let { move ->
+                        onMoveMember?.takeIf { popupConfig.popupShowMoveFolder }?.let { move ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_move_to_folder)) },
                                 leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
                                 onClick = { memberMenuFor = null; move(member) },
                             )
                         }
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.home_folder_remove_app)) },
-                            leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                            onClick = { memberMenuFor = null; onRemoveApp(member) },
-                        )
+                        onRemoveApp?.let { remove ->
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_folder_remove_app)) },
+                                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                                onClick = { memberMenuFor = null; remove(member) },
+                            )
+                        }
                         HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_open_settings)) },
@@ -2115,7 +2531,7 @@ private fun FolderRow(
                 }
                 if (members.isEmpty() && !hasSubfolders) {
                     Text(
-                        stringResource(R.string.home_folder_empty),
+                        stringResource(folder.emptyText),
                         color = contentColor.copy(alpha = 0.6f),
                         fontSize = (labelSizeSp - 3).coerceAtLeast(10).sp,
                         modifier = Modifier.padding(start = (sidePaddingDp + 24).dp, top = 4.dp, bottom = 4.dp),
@@ -2126,18 +2542,18 @@ private fun FolderRow(
     }
 }
 
-/** Now Playing with its own padding handles and height handle. */
+/** Now Playing with its own space above and below. */
 @Composable
 private fun NowPlayingBlock(
-    editMode: Boolean,
     showPlaceholder: Boolean,
     heightDp: Int,
     contentColor: Color,
     alignment: HomeAlignment,
     iconSide: IconSide,
     sidePaddingDp: Int,
-    padTop: Int,
-    padBottom: Int,
+    /** The space around the card, which edit layout puts its handles on. */
+    gapAbove: @Composable () -> Unit,
+    gapBelow: @Composable () -> Unit,
     touchPosition: MutableState<Offset>,
     menuExpanded: Boolean,
     menuOffset: DpOffset,
@@ -2145,21 +2561,15 @@ private fun NowPlayingBlock(
     onDismissMenu: () -> Unit,
     onEditLayout: () -> Unit,
     onOpenSettings: () -> Unit,
-    onResize: (Int) -> Unit,
-    onSetPadding: (PaddingSlot, Int) -> Unit,
+    /** The card's own, without the space around it; edit layout selects with it. */
+    modifier: Modifier = Modifier,
     dragHandle: Modifier? = null,
 ) {
     val density = LocalDensity.current
     val context = LocalContext.current
 
-    PaddingHandle(
-        editMode = editMode,
-        label = R.string.handle_now_playing_top,
-        value = padTop,
-        onChange = { onSetPadding(PaddingSlot.NOW_PLAYING_TOP, it) },
-        contentColor = contentColor,
-    )
-    Box {
+    gapAbove()
+    Box(modifier) {
         NowPlayingWidget(
             heightDp = heightDp,
             contentColor = contentColor,
@@ -2213,24 +2623,7 @@ private fun NowPlayingBlock(
             )
         }
     }
-    if (editMode) {
-        Spacer(Modifier.height(6.dp))
-        StepperRow(
-            label = stringResource(R.string.handle_now_playing_height),
-            value = heightDp,
-            range = 48..220,
-            step = HEIGHT_STEP_DP,
-            onChange = onResize,
-            contentColor = contentColor,
-        )
-    }
-    PaddingHandle(
-        editMode = editMode,
-        label = R.string.handle_now_playing_bottom,
-        value = padBottom,
-        onChange = { onSetPadding(PaddingSlot.NOW_PLAYING_BOTTOM, it) },
-        contentColor = contentColor,
-    )
+    gapBelow()
 }
 @Composable
 internal fun FolderIcon(
@@ -2328,15 +2721,25 @@ private fun HomeAlignment.wideScreenAlignment(): Alignment = when (this) {
     HomeAlignment.RIGHT -> Alignment.TopEnd
 }
 
+/** What a section's panel is headed, and what selecting it is called. */
+@Composable
+private fun sectionTitle(section: EditSection): String = when (section) {
+    EditSection.Widgets -> stringResource(R.string.edit_widgets)
+    is EditSection.LoneWidget -> widgetLabel(LocalContext.current, section.id)
+    EditSection.NowPlaying -> stringResource(R.string.edit_now_playing)
+    EditSection.Favorites -> stringResource(R.string.edit_favorites)
+    EditSection.Look -> stringResource(R.string.edit_look)
+}
+
 /** The grab handle that reorders a row in edit mode. */
 @Composable
 private fun DragHandle(contentColor: Color, modifier: Modifier = Modifier) {
     Icon(
         Icons.Filled.Menu,
-        contentDescription = stringResource(R.string.home_drag_handle),
+        // Named by the modifier, which knows which row it moves.
+        contentDescription = null,
         tint = contentColor.copy(alpha = 0.6f),
-        // Same box and same glyph inset as a stepper button, so the two line up.
-        modifier = modifier.size(EDIT_CONTROL_SIZE).padding(6.dp),
+        modifier = modifier.size(EDIT_CONTROL_SIZE).padding(12.dp),
     )
 }
 
@@ -2414,43 +2817,71 @@ private fun NotificationLines(
     contentColor: Color,
     interactive: Boolean,
     onFallback: () -> Unit,
+    onReply: (NotificationLine) -> Unit,
 ) {
     val context = LocalContext.current
-    val sizeSp = LocalIconConfig.current.notificationTextSp
-    lines.forEach { line ->
+    val config = LocalIconConfig.current
+    val sizeSp = config.notificationTextSp
+    // The count is of everything there; only the newest few are listed.
+    val listed = lines.take(MAX_NOTIFICATION_LINES)
+    if (config.notificationDigest && lines.size > 1) {
+        Text(
+            pluralStringResource(R.plurals.notification_digest_count, lines.size, lines.size),
+            color = contentColor.copy(alpha = 0.75f),
+            fontSize = sizeSp.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = alignment.textAlign(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    listed.forEach { line ->
         key(line.key) {
             val offset = remember { Animatable(0f) }
             val scope = rememberCoroutineScope()
             var width by remember { mutableStateOf(1) }
-            Text(
-                line.text,
-                color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
-                fontSize = sizeSp.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = alignment.textAlign(),
-                modifier = Modifier
-                    .onSizeChanged { width = it.width.coerceAtLeast(1) }
-                    .graphicsLayer { translationX = offset.value }
-                    .then(
-                        if (!interactive) Modifier else Modifier
-                            .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
-                            .draggable(
-                                orientation = Orientation.Horizontal,
-                                state = rememberDraggableState { delta ->
-                                    scope.launch { offset.snapTo(offset.value + delta) }
-                                },
-                                onDragStopped = {
-                                    if (abs(offset.value) > width / 3f) {
-                                        offset.animateTo(if (offset.value > 0) width.toFloat() else -width.toFloat())
-                                        NotificationCountBus.dismiss(line.key)
-                                    } else {
-                                        offset.animateTo(0f)
-                                    }
-                                },
-                            )
-                    ),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    line.text,
+                    color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
+                    fontSize = sizeSp.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = alignment.textAlign(),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .onSizeChanged { width = it.width.coerceAtLeast(1) }
+                        .graphicsLayer { translationX = offset.value }
+                        .then(
+                            if (!interactive) Modifier else Modifier
+                                .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
+                                .draggable(
+                                    orientation = Orientation.Horizontal,
+                                    state = rememberDraggableState { delta ->
+                                        scope.launch { offset.snapTo(offset.value + delta) }
+                                    },
+                                    onDragStopped = {
+                                        if (abs(offset.value) > width / 3f) {
+                                            offset.animateTo(if (offset.value > 0) width.toFloat() else -width.toFloat())
+                                            NotificationCountBus.dismiss(line.key)
+                                        } else {
+                                            offset.animateTo(0f)
+                                        }
+                                    },
+                                )
+                        ),
+                )
+                if (interactive && config.notificationLineReply && line.replyLabel != null) {
+                    IconButton(onClick = { onReply(line) }, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            Icons.Filled.Send,
+                            contentDescription = stringResource(R.string.notification_reply),
+                            tint = contentColor.copy(alpha = 0.6f),
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -2471,16 +2902,15 @@ private fun notificationPreview(apps: List<AppInfo>): List<NotificationLine> {
     val lines = apps.flatMap { app ->
         val all = previews[app.componentName.packageName].orEmpty()
         when (app.kind) {
-            EntryKind.APP -> all.filter { it.conversation == null || it.conversation !in pinned }
+            EntryKind.APP -> appLines(all, app.userSerial, pinned)
             EntryKind.SHORTCUT -> {
                 val key = conversationKey(app.packageName, app.shortcutId ?: return@flatMap emptyList())
-                all.filter { it.conversation == key }
+                profileLines(all, app.userSerial).filter { it.conversation == key }
             }
             else -> emptyList()
         }
     }
-    return (if (apps.size > 1) lines.distinctBy { it.key }.sortedByDescending { it.postTime } else lines)
-        .take(MAX_NOTIFICATION_LINES)
+    return if (apps.size > 1) lines.distinctBy { it.key }.sortedByDescending { it.postTime } else lines
 }
 
 private fun HomeAlignment.textAlign() = when (this) {

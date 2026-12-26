@@ -37,20 +37,9 @@
     <string name="search_nickname_hint">Aliaj nomoj, per kiuj serĉo trovas ĝin; neniam montrataj</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Flanka marĝeno</string>
-    <string name="handle_widget_top">Supro de fenestraĵo</string>
-    <string name="handle_widget_bottom">Subo de fenestraĵo</string>
     <string name="handle_widget_height">Fenestraĵa alto</string>
     <string name="handle_widget_height_auto">Aŭtomata alto (Victoria horloĝo)</string>
-    <string name="handle_widget_side_padding">Flanka marĝeno de fenestraĵo</string>
-    <string name="handle_widget_offset_x">Fenestraĵo maldekstre / dekstre</string>
-    <string name="handle_az_range">A-Z-stria intervalo</string>
     <string name="edit_value_range">%1$d ĝis %2$d dp</string>
-    <string name="handle_favorites_top">Ŝatatoj supre</string>
-    <string name="handle_favorites_bottom">Ŝatatoj sube</string>
-    <string name="handle_now_playing_top">\"Nun ludata\" supre</string>
-    <string name="handle_now_playing_bottom">\"Nun ludata\" sube</string>
-    <string name="handle_now_playing_height">Alto de \"Nun ludata\"</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Aldoni al ŝatatoj</string>
@@ -162,6 +151,9 @@
     <string name="settings_always_show_az">Ĉiam montri A-Z</string>
     <string name="settings_show_alphabet">Montri A-Z en aplikaĵlisto</string>
     <string name="applist_search_web">Serĉi en la reto \"%1$s\"</string>
+    <string name="applist_voice_search">Google voĉa serĉo</string>
+    <string name="applist_song_search">Serĉi kanton</string>
+    <string name="applist_google_unavailable">Google-a aplikaĵo ne haveblas</string>
     <string name="settings_web_search">Proponi retan serĉon</string>
     <string name="settings_web_search_detail">Kiam nenio en la listo kongruas kun tio, kion vi tajpis, vico ofertas la vortojn al via retumilo. Nenio estas sendita ien krom se vi frapetas ĝin</string>
     <string name="settings_swipe_up_search">Suprenglitado malfermas la serĉon</string>
@@ -247,8 +239,6 @@
     <string name="settings_hidden_none">Neniu kaŝita</string>
     <string name="settings_hidden_count">%1$d kaŝita</string>
     <string name="settings_version">Versio %1$s</string>
-    <string name="settings_less">Malpli</string>
-    <string name="settings_more">Pli</string>
 
     <!-- Font choices -->
     <string name="font_system">Sistemo</string>
@@ -522,4 +512,72 @@
     <string name="widget_clock_minutes_same">Kiel la horoj</string>
     <string name="widget_clock_minutes_accent">Akcento</string>
     <string name="widget_clock_minutes_system">Sistema etoso</string>
+    <string name="search_tags_label">Etikedoj</string>
+    <string name="search_tags_hint">Etikedoj apartigitaj per komoj laŭ kiuj serĉado trovas ĝin, neniam montrataj</string>
+    <string name="applist_filter_tags">Filtri laŭ etikedoj</string>
+    <string name="applist_tags">Etikedoj</string>
+    <string name="applist_tags_selected">Etikedoj (%1$d)</string>
+    <string name="applist_clear_tags">Forviŝi etikedojn</string>
+    <string name="applist_remove_tag">Forigi etikedon %1$s</string>
+    <string name="applist_no_tag_matches">Neniu aplikaĵo kongruas kun ĉi tiuj etikedoj</string>
+    <string name="applist_save_tag_folder">Konservi nunajn etikedojn…</string>
+    <string name="applist_saved_tag_folders">Konservitaj etikedujoj</string>
+    <string name="applist_delete_tag_folder">Forigi konservitan etikedujon</string>
+    <string name="applist_new_tag">Nova etikedo…</string>
+    <string name="applist_tag_name">Etikeda nomo</string>
+    <string name="applist_tag_apps_title">Aplikoj por etikedo</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="one">%1$d aplikaĵo elektita</item>
+        <item quantity="other">%1$d aplikoj elektitaj</item>
+    </plurals>
+    <string name="applist_edit_tag_apps">Redakti aplikojn por etikedo %1$s</string>
+    <string name="settings_icon_assistant">Ikono-asistanto</string>
+    <string name="settings_icon_assistant_detail">Trovas aplikaĵojn ne kovritajn de la elektita ikonaro kaj donas al ili ikonon</string>
+    <string name="settings_icon_assistant_no_pack">Unue elektu ikonaron</string>
+    <string name="settings_icon_assistant_checking">Kontrolante…</string>
+    <string name="settings_icon_assistant_all_covered">Ĉiu aplikaĵo havas kongruan ikonaran ikonon</string>
+    <string name="settings_theme_preset">Etos-antaŭagordo</string>
+    <string name="theme_preset_system">Sistemo / Material You</string>
+    <string name="theme_preset_ocean">Oceano</string>
+    <string name="theme_preset_forest">Arbaro</string>
+    <string name="theme_preset_sunset">Sunsubiro</string>
+    <string name="theme_preset_lavender">Lavendo</string>
+    <string name="theme_preset_monochrome">Unukolora</string>
+    <string name="theme_preset_amoled">AMOLED</string>
+    <string name="settings_app_popup">Aplikacia ŝprucfenestro</string>
+    <string name="settings_app_popup_detail">Elekti kion montri kiam vi ŝovas aplikaĵon</string>
+    <string name="settings_popup_notifications">Sciigoj</string>
+    <string name="settings_popup_shortcuts">Aplikaciaj fulmoklopodoj</string>
+    <string name="settings_popup_actions">Respondi kaj sciigaj agoj</string>
+    <string name="settings_popup_long_press">Menuo de longa premo</string>
+    <string name="settings_popup_favorite">Aldoni / forigi favoraton</string>
+    <string name="settings_popup_edit">Redakti ikonon kaj nomon</string>
+    <string name="settings_popup_app_info">Aplikacia informo</string>
+    <string name="settings_popup_move_folder">Movi al dosierujo</string>
+    <string name="settings_popup_hide">Kaŝi / montri aplikaĵon</string>
+    <string name="settings_notification_digest">Sciiga resumo</string>
+    <string name="settings_notification_digest_detail">Montri nombron super aplikaĵoj kun pluraj sciigoj</string>
+    <string name="notification_reply">Respondi</string>
+    <string name="notification_reply_title">Respondi al sciigo</string>
+    <string name="notification_reply_hint">Skribi respondon</string>
+    <string name="notification_send">Sendi</string>
+    <string name="notification_reply_failed">Ne eblis sendi tiun respondon</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikaĵo sen ikonara ikono</item>
+        <item quantity="other">%1$d aplikaĵoj sen ikonara ikono</item>
+    </plurals>
+    <plurals name="notification_digest_count">
+        <item quantity="one">%1$d sciigo</item>
+        <item quantity="other">%1$d sciigoj</item>
+    </plurals>
+    <string name="settings_tags_detail">Krei etikedojn kaj elekti, kiujn aplikaĵojn ili montras</string>
+    <string name="tags_empty">Ankoraŭ neniuj etikedoj. Frapetu + por krei unu.</string>
+    <plurals name="tags_app_count">
+        <item quantity="one">%1$d aplikaĵo</item>
+        <item quantity="other">%1$d aplikaĵoj</item>
+    </plurals>
+    <string name="tag_name_hint">Uzu / por subkategorioj, ekz. Work/Client</string>
+    <string name="tag_aliases_label">Aliaj nomoj</string>
+    <string name="tag_aliases_hint">Apartigu kromnomojn per komoj. Serĉo trovas ĉi tiun etikedon per iu ajn nomo</string>
+    <string name="tags_aliases_summary">Ankaŭ: %1$s</string>
 </resources>

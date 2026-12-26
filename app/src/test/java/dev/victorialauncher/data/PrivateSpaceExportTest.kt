@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -62,6 +63,17 @@ class PrivateSpaceExportTest {
         assertSame(raw, stripPrivateSpaceFromExport("hidden_apps", raw, strip))
     }
 
+    @Test
+    fun `a private music app is removed from the chosen set`() {
+        val raw = setOf(a, bPrivate)
+        assertEquals(setOf(a), stripPrivateSpaceFromExport(PREF_MUSIC_APPS, raw, strip))
+    }
+
+    @Test
+    fun `a recent launch of a private app is removed, the order of the rest survives`() {
+        assertEquals("$c\n$a", stripPrivateSpaceFromExport(PREF_RECENT_LAUNCHES, "$c\n$bPrivate\n$a", strip))
+    }
+
     // --- name_overrides_json / icon_overrides_json / launch_counts_json (key -> value JSON) --
 
     @Test
@@ -89,6 +101,17 @@ class PrivateSpaceExportTest {
             """{"$a":"4","$c":"1"}""",
             stripPrivateSpaceFromExport("launch_counts_json", raw, strip),
         )
+    }
+
+    @Test
+    fun `a swipe action on or opening a private app is removed`() {
+        val raw = JSONObject()
+            .put(a, "app:$bPrivate")
+            .put(bPrivate, "shortcut:compose")
+            .put(c, "app:$a")
+            .toString()
+        val stripped = JSONObject(stripPrivateSpaceFromExport(PREF_FAVORITE_SWIPES, raw, strip) as String)
+        assertEquals(setOf(c), stripped.keys().asSequence().toSet())
     }
 
     @Test
@@ -135,6 +158,40 @@ class PrivateSpaceExportTest {
     @Test
     fun `a quick-launch slot holding an ordinary key survives`() {
         assertEquals(a, stripPrivateSpaceFromExport("quick_launch_left_key", a, strip))
+    }
+
+    // --- tag_aliases_json / saved_tag_folders_json (name tags, not apps) ---------------------
+
+    private val tags = """{"$a":"Work/Mail","$bPrivate":"Secret, Work"}"""
+
+    @Test
+    fun `aliases of tags only a private app carries are removed`() {
+        val raw = """{"work":"Job","secret":"Hush","work/mail":"Post"}"""
+        assertEquals(
+            """{"work":"Job","work/mail":"Post"}""",
+            stripPrivateSpaceFromExport(PREF_TAG_ALIASES, raw, strip, tags),
+        )
+    }
+
+    @Test
+    fun `a tag folder loses private tags, and goes when it has none left`() {
+        val raw = tagFoldersToJson(
+            listOf(
+                TagFolder(id = "1", name = "Mix", tags = listOf("Work", "Secret")),
+                TagFolder(id = "2", name = "Hidden", tags = listOf("Secret")),
+            ),
+        )
+        val out = stripPrivateSpaceFromExport(PREF_TAG_FOLDERS, raw, strip, tags) as String
+        assertEquals(listOf(TagFolder("1", "Mix", listOf("Work"))), tagFoldersFromJson(out))
+    }
+
+    @Test
+    fun `tag aliases and folders come back identical when no tag is lost`() {
+        val aliases = """{"work":"Job","unused":"Old"}"""
+        val folders = tagFoldersToJson(listOf(TagFolder(id = "1", name = "Mix", tags = listOf("Gone"))))
+        val public = """{"$a":"Work"}"""
+        assertSame(aliases, stripPrivateSpaceFromExport(PREF_TAG_ALIASES, aliases, strip, public))
+        assertSame(folders, stripPrivateSpaceFromExport(PREF_TAG_FOLDERS, folders, strip, public))
     }
 
     // --- cross-cutting behavior ---------------------------------------------------------------

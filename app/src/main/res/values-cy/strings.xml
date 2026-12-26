@@ -37,20 +37,9 @@
     <string name="search_nickname_hint">Enwau eraill i ddod o hyd iddo wrth chwilio; ni chânt eu dangos byth</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Padin ochr</string>
-    <string name="handle_widget_top">Brig y teclyn</string>
-    <string name="handle_widget_bottom">Gwaelod y teclyn</string>
     <string name="handle_widget_height">Uchder teclyn</string>
     <string name="handle_widget_height_auto">Uchder awtomatig (cloc Victoria)</string>
-    <string name="handle_widget_side_padding">Padin ochr teclyn</string>
-    <string name="handle_widget_offset_x">Teclyn i\'r chwith / i\'r dde</string>
-    <string name="handle_az_range">Amrediad stribedi A-Z</string>
     <string name="edit_value_range">%1$d i %2$d dp</string>
-    <string name="handle_favorites_top">Ffefrynnau top</string>
-    <string name="handle_favorites_bottom">Ffefrynnau gwaelod</string>
-    <string name="handle_now_playing_top">Yn Chwarae Nawr - brig</string>
-    <string name="handle_now_playing_bottom">Yn Chwarae Nawr - gwaelod</string>
-    <string name="handle_now_playing_height">Yn Chwarae Nawr - uchder</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Ychwanegu at ffefrynnau</string>
@@ -163,6 +152,9 @@
     <string name="settings_always_show_az">Dangos A-Z bob amser</string>
     <string name="settings_show_alphabet">Dangos A-Z yn y rhestr apiau</string>
     <string name="applist_search_web">Chwiliwch y we am \"%1$s\"</string>
+    <string name="applist_voice_search">Chwilio llais Google</string>
+    <string name="applist_song_search">Chwilio am gân</string>
+    <string name="applist_google_unavailable">Nid yw ap Google ar gael</string>
     <string name="settings_web_search">Cynnig chwiliad gwe</string>
     <string name="settings_web_search_detail">Pan nad oes dim yn y rhestr yn cyfateb i\'r hyn a deipiwyd gennych, mae rhes yn cynnig y geiriau i\'ch porwr. Nid oes dim yn cael ei anfon i unrhyw le oni bai eich bod chi\'n ei dapio</string>
     <string name="settings_swipe_up_search">Mae llusgo i fyny yn agor y chwiliad</string>
@@ -248,8 +240,6 @@
     <string name="settings_hidden_none">Dim cudd</string>
     <string name="settings_hidden_count">%1$d wedi\'i guddio</string>
     <string name="settings_version">Fersiwn %1$s</string>
-    <string name="settings_less">Llai</string>
-    <string name="settings_more">Mwy</string>
 
     <!-- Font choices -->
     <string name="font_system">System</string>
@@ -538,4 +528,88 @@
     <string name="widget_clock_minutes_same">Yr un fath â\'r oriau</string>
     <string name="widget_clock_minutes_accent">Acen</string>
     <string name="widget_clock_minutes_system">Thema\'r system</string>
+    <string name="search_tags_label">Tagiau</string>
+    <string name="search_tags_hint">Tagiau wedi\'u gwahanu gan gymalau y mae chwilio\'n dod o hyd i\'r ap drwyddynt, byth yn cael eu dangos</string>
+    <string name="applist_filter_tags">Hidlo yn ôl tagiau</string>
+    <string name="applist_tags">Tagiau</string>
+    <string name="applist_tags_selected">Tagiau (%1$d)</string>
+    <string name="applist_clear_tags">Clirio tagiau</string>
+    <string name="applist_remove_tag">Tynnu tag %1$s</string>
+    <string name="applist_no_tag_matches">Nid oes apiau\'n cyfateb i\'r tagiau hyn</string>
+    <string name="applist_save_tag_folder">Cadw tagiau cyfredol…</string>
+    <string name="applist_saved_tag_folders">Ffolderi tagiau wedi\'u cadw</string>
+    <string name="applist_delete_tag_folder">Dileu ffolder tagiau wedi\'i chadw</string>
+    <string name="applist_new_tag">Tag newydd…</string>
+    <string name="applist_tag_name">Enw tag</string>
+    <string name="applist_tag_apps_title">Apiau ar gyfer y tag</string>
+    <plurals name="applist_tag_apps_count">
+        <item quantity="zero">%1$d ap wedi\'u dewis</item>
+        <item quantity="one">%1$d ap wedi\'u dewis</item>
+        <item quantity="two">%1$d ap wedi\'u dewis</item>
+        <item quantity="few">%1$d ap wedi\'u dewis</item>
+        <item quantity="many">%1$d ap wedi\'u dewis</item>
+        <item quantity="other">%1$d ap wedi\'u dewis</item>
+    </plurals>
+    <string name="applist_edit_tag_apps">Golygu apiau ar gyfer y tag %1$s</string>
+    <string name="settings_icon_assistant">Cynorthwyydd eiconau</string>
+    <string name="settings_icon_assistant_detail">Dod o hyd i apiau nad yw\'r pecyn eiconau dethol yn eu cynnwys a rhoi eicon iddynt</string>
+    <string name="settings_icon_assistant_no_pack">Dewiswch becyn eiconau yn gyntaf</string>
+    <string name="settings_icon_assistant_checking">Yn gwirio…</string>
+    <string name="settings_icon_assistant_all_covered">Mae gan bob ap eicon pecyn cyfatebol</string>
+    <string name="settings_theme_preset">Rhagosodiad thema</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Cefnfor</string>
+    <string name="theme_preset_forest">Coedwig</string>
+    <string name="theme_preset_sunset">Machlud</string>
+    <string name="theme_preset_lavender">Lafant</string>
+    <string name="theme_preset_monochrome">Unlliw</string>
+    <string name="theme_preset_amoled">AMOLED</string>
+    <string name="settings_app_popup">Naidlen ap</string>
+    <string name="settings_app_popup_detail">Dewiswch beth sy\'n ymddangos pan fyddwch yn llithro ap</string>
+    <string name="settings_popup_notifications">Hysbysiadau</string>
+    <string name="settings_popup_shortcuts">Llwybrau byr apiau</string>
+    <string name="settings_popup_actions">Ateb a gweithredoedd hysbysiadau</string>
+    <string name="settings_popup_long_press">Dewislen gwasg hir</string>
+    <string name="settings_popup_favorite">Ychwanegu / tynnu ffefryn</string>
+    <string name="settings_popup_edit">Golygu eicon ac enw</string>
+    <string name="settings_popup_app_info">Gwybodaeth am yr ap</string>
+    <string name="settings_popup_move_folder">Symud i ffolder</string>
+    <string name="settings_popup_hide">Cuddio / dangos ap</string>
+    <string name="settings_notification_digest">Crynodeb hysbysiadau</string>
+    <string name="settings_notification_digest_detail">Dangos cyfrif uwchben apiau sydd â sawl hysbysiad</string>
+    <string name="notification_reply">Ateb</string>
+    <string name="notification_reply_title">Ateb i hysbysiad</string>
+    <string name="notification_reply_hint">Ysgrifennwch ateb</string>
+    <string name="notification_send">Anfon</string>
+    <string name="notification_reply_failed">Methwyd anfon yr ateb hwnnw</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="zero">%1$d ap heb eicon pecyn</item>
+        <item quantity="one">%1$d ap heb eicon pecyn</item>
+        <item quantity="two">%1$d ap heb eicon pecyn</item>
+        <item quantity="few">%1$d ap heb eicon pecyn</item>
+        <item quantity="many">%1$d ap heb eicon pecyn</item>
+        <item quantity="other">%1$d ap heb eicon pecyn</item>
+    </plurals>
+    <plurals name="notification_digest_count">
+        <item quantity="zero">%1$d hysbysiad</item>
+        <item quantity="one">%1$d hysbysiad</item>
+        <item quantity="two">%1$d hysbysiad</item>
+        <item quantity="few">%1$d hysbysiad</item>
+        <item quantity="many">%1$d hysbysiad</item>
+        <item quantity="other">%1$d hysbysiad</item>
+    </plurals>
+    <string name="settings_tags_detail">Creu tagiau a dewis pa apiau maen nhw’n eu dangos</string>
+    <string name="tags_empty">Dim tagiau eto. Tapiwch + i greu un.</string>
+    <plurals name="tags_app_count">
+        <item quantity="zero">%1$d apiau</item>
+        <item quantity="one">%1$d apiau</item>
+        <item quantity="two">%1$d apiau</item>
+        <item quantity="few">%1$d apiau</item>
+        <item quantity="many">%1$d apiau</item>
+        <item quantity="other">%1$d apiau</item>
+    </plurals>
+    <string name="tag_name_hint">Defnyddiwch / ar gyfer is-gategorïau, e.e. Work/Client</string>
+    <string name="tag_aliases_label">Enwau eraill</string>
+    <string name="tag_aliases_hint">Gwahanwch aliasau â choma. Mae chwilio\'n dod o hyd i\'r tag hwn wrth unrhyw enw</string>
+    <string name="tags_aliases_summary">Hefyd: %1$s</string>
 </resources>

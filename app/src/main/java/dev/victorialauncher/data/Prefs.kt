@@ -16,7 +16,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dev.victorialauncher.ui.home.HomeLayout
 import dev.victorialauncher.ui.theme.DEFAULT_SHADOW_STRENGTH
+import dev.victorialauncher.ui.theme.ThemePreset
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -24,6 +26,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 enum class EdgeSide { LEFT, RIGHT, BOTH }
 
@@ -148,6 +151,12 @@ private val Context.dataStore: DataStore<Preferences>
 /** Bumped only if the shape of an exported file changes, so an old one can be refused. */
 private const val EXPORT_FORMAT = 1
 
+/** Most widgets one stack (the home slot or a folder) may hold while the limit is switched on. */
+const val MAX_STACKED_WIDGETS = 4
+
+/** Whether a stack already holding [count] widgets takes another. */
+fun canAddWidget(count: Int, limited: Boolean): Boolean = !limited || count < MAX_STACKED_WIDGETS
+
 /** [json] to write out, and whether anything belonging to the private space was left out of it. */
 data class ExportResult(val json: String, val omittedPrivateSpace: Boolean)
 
@@ -164,6 +173,12 @@ class Prefs(private val context: Context) {
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
+        val SEARCH_TAGS = stringPreferencesKey(PREF_SEARCH_TAGS)
+        val TAG_FOLDERS = stringPreferencesKey(PREF_TAG_FOLDERS)
+        val TAG_ALIASES = stringPreferencesKey(PREF_TAG_ALIASES)
+        val TAGS_ENABLED = booleanPreferencesKey("tags_enabled")
+        val TAG_ROWS_ENABLED = booleanPreferencesKey("tag_rows_enabled")
+        val TAG_SUGGESTIONS_ENABLED = booleanPreferencesKey("tag_suggestions_enabled")
         val CONTEXT_RULES = stringPreferencesKey(PREF_CONTEXT_RULES)
         val EXTERNAL_SWITCHES_ENABLED = booleanPreferencesKey("external_switches_enabled")
         val EXTERNAL_SWITCH_KEY = stringPreferencesKey("external_switch_key")
@@ -189,6 +204,31 @@ class Prefs(private val context: Context) {
         val SWIPE_FOR_SHORTCUTS = booleanPreferencesKey("swipe_for_shortcuts")
         val SHORTCUT_SWIPE = stringPreferencesKey("shortcut_swipe")
         val THEMED_ICONS = booleanPreferencesKey("themed_icons")
+        val THEME_PRESET = stringPreferencesKey("theme_preset")
+        val POPUP_SHOW_NOTIFICATIONS = booleanPreferencesKey("popup_show_notifications")
+        val POPUP_SHOW_SHORTCUTS = booleanPreferencesKey("popup_show_shortcuts")
+        val POPUP_SHOW_ACTIONS = booleanPreferencesKey("popup_show_notification_actions")
+        val POPUP_SHOW_FAVORITE = booleanPreferencesKey("popup_show_favorite")
+        val POPUP_SHOW_EDIT = booleanPreferencesKey("popup_show_edit")
+        val POPUP_SHOW_APP_INFO = booleanPreferencesKey("popup_show_app_info")
+        val POPUP_SHOW_MOVE_FOLDER = booleanPreferencesKey("popup_show_move_folder")
+        val POPUP_SHOW_HIDE = booleanPreferencesKey("popup_show_hide")
+        val NOTIFICATION_DIGEST = booleanPreferencesKey("notification_digest")
+        val DOTS_MODE = booleanPreferencesKey("dots_mode")
+        val USAGE_BREAKER_ENABLED = booleanPreferencesKey("usage_breaker_enabled")
+        val USAGE_BREAKER_LIMIT = intPreferencesKey("usage_breaker_limit_min")
+        val USAGE_BREAKER_APPS = stringSetPreferencesKey("usage_breaker_apps")
+        val USAGE_NUDGE_DISMISSED = stringSetPreferencesKey("usage_nudge_dismissed")
+        val MUSIC_SUGGEST_ENABLED = booleanPreferencesKey("music_suggest_enabled")
+        val MUSIC_APPS = stringSetPreferencesKey(PREF_MUSIC_APPS)
+        val FOCUS_HOURS = booleanPreferencesKey("focus_hours_enabled")
+        val FOCUS_WINDOWS = stringPreferencesKey("focus_hours_windows")
+        val FOCUS_WIFI = stringPreferencesKey("focus_hours_wifi")
+        val SUGGESTED_APPS = booleanPreferencesKey("suggested_apps")
+        val LIMIT_WIDGETS = booleanPreferencesKey("limit_widgets")
+        val FOLDER_SWIPE_MENU = booleanPreferencesKey("folder_swipe_menu")
+        val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
+        val NOW_PLAYING_ONLY_LIVE = booleanPreferencesKey("now_playing_only_live")
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
         val HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
         val HIDE_NAV_BAR = booleanPreferencesKey("hide_nav_bar")
@@ -234,6 +274,8 @@ class Prefs(private val context: Context) {
         val SORT_BY_USAGE = booleanPreferencesKey("sort_by_usage")
         val SORT_BY_ICON_COLOR = booleanPreferencesKey("sort_by_icon_color")
         val LAUNCH_COUNTS = stringPreferencesKey(PREF_LAUNCH_COUNTS)
+        val FAVORITE_SWIPE_ACTIONS = booleanPreferencesKey("favorite_swipe_actions")
+        val FAVORITE_SWIPES = stringPreferencesKey(PREF_FAVORITE_SWIPES)
         val EDGE_ZONE_WIDTH_DP = intPreferencesKey("edge_zone_width_dp")
         val EDGE_ZONE_INSET_DP = intPreferencesKey("edge_zone_inset_dp")
         val EDGE_ZONE_INSET_AUTO = booleanPreferencesKey("edge_zone_inset_auto")
@@ -279,6 +321,11 @@ class Prefs(private val context: Context) {
         val RELEASE_TO_LAUNCH = booleanPreferencesKey("release_to_launch")
         val WEB_SEARCH_FALLBACK = booleanPreferencesKey("web_search_fallback")
         val SWIPE_UP_OPENS_SEARCH = booleanPreferencesKey("swipe_up_opens_search")
+        val SEARCH_BOX_ONLY = booleanPreferencesKey("search_box_only")
+        val VOICE_SONG_BUTTONS = booleanPreferencesKey("voice_song_buttons")
+        val RECENTS_IN_SEARCH = booleanPreferencesKey("recents_in_search")
+        val RECENTS_IN_SEARCH_SOURCE = stringPreferencesKey("recents_in_search_source")
+        val RECENT_LAUNCHES = stringPreferencesKey(PREF_RECENT_LAUNCHES)
         val HOLD_SCROLL_SPEED = intPreferencesKey("hold_scroll_speed")
         val ALIGNMENT = stringPreferencesKey("alignment")
         val APPLIST_ALIGNMENT = stringPreferencesKey("applist_alignment")
@@ -299,6 +346,35 @@ class Prefs(private val context: Context) {
     )
 
     private val data get() = context.dataStore.data
+
+    companion object {
+        /** Every key edit layout writes to, for its undo and cancel. A new one belongs here. */
+        internal val LAYOUT_KEYS: List<Preferences.Key<*>>
+            get() = listOf(
+                // Order and placement, and which widgets there are.
+                Keys.FAVORITES, Keys.HOME_LAYOUT, Keys.WIDGET_POSITION, Keys.WIDGET_IDS, Keys.WIDGET_ID,
+                // Spacing.
+                Keys.NOW_PLAYING_PAD_TOP, Keys.NOW_PLAYING_PAD_BOTTOM, Keys.WIDGET_PAD_TOP,
+                Keys.WIDGET_PAD_BOTTOM, Keys.FAVORITES_PAD_TOP, Keys.FAVORITES_PAD_BOTTOM,
+                // Sizes and sideways placement.
+                Keys.SIDE_PADDING_DP, Keys.WIDGET_SIDE_PADDING_DP, Keys.WIDGET_OFFSET_X_DP,
+                Keys.LONE_WIDGET_SIDES, Keys.LONE_WIDGET_HEIGHTS, Keys.WIDGET_HEIGHT_DP,
+                Keys.WIDGET_HEIGHT_AUTO, Keys.NOW_PLAYING_HEIGHT_DP,
+                // The A-Z strip range.
+                Keys.AZ_BAND_TOP_FRACTION, Keys.AZ_BAND_HEIGHT_FRACTION,
+                // The look panel.
+                Keys.ICON_SIZE_DP, Keys.LABEL_SIZE_SP, Keys.ITEM_SPACING_DP, Keys.ALIGNMENT,
+                Keys.ALIGN_RIGHT, Keys.WIDGETS_STACKED,
+            )
+    }
+
+    val layoutSnapshot: Flow<LayoutSnapshot>
+        get() = data.map { it.layoutSnapshot(LAYOUT_KEYS) }.distinctUntilChanged()
+
+    /** One write, so the home screen never shows a half restored layout. */
+    suspend fun restoreLayout(snapshot: LayoutSnapshot) {
+        context.dataStore.edit { it.restoreLayout(LAYOUT_KEYS, snapshot) }
+    }
 
     /**
      * Every stored setting as JSON, for moving a set-up to another phone or keeping it.
@@ -322,7 +398,9 @@ class Prefs(private val context: Context) {
         val values = JSONObject()
         var omittedPrivateSpace = false
         stored.asMap().forEach { (key, rawValue) ->
-            val value = stripPrivateSpaceFromExport(key.name, rawValue, stripOtherProfiles)
+            val value = stripPrivateSpaceFromExport(
+                key.name, rawValue, stripOtherProfiles, stored[Keys.SEARCH_TAGS],
+            )
             if (value == null) {
                 omittedPrivateSpace = true
                 return@forEach
@@ -396,8 +474,10 @@ class Prefs(private val context: Context) {
     }
 
     /** Favorites are stored as one newline-joined string; these are the only two readers. */
-    private fun readFavorites(pref: Preferences): List<String> =
-        pref[Keys.FAVORITES]?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
+    private fun readFavorites(pref: Preferences): List<String> = nonBlankLines(pref[Keys.FAVORITES])
+
+    private fun nonBlankLines(text: String?): List<String> =
+        text?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
 
     private fun MutablePreferences.writeFavorites(list: List<String>) {
         this[Keys.FAVORITES] = list.joinToString("\n")
@@ -424,19 +504,19 @@ class Prefs(private val context: Context) {
         data.map { it[Keys.HIDDEN_APPS] ?: emptySet() }.distinctUntilChanged()
 
     val favorites: Flow<List<String>> =
-        data.map { pref -> readFavorites(pref) }.distinctUntilChanged()
+        data.parsed({ it[Keys.FAVORITES] }) { nonBlankLines(it) }
 
     val folders: Flow<List<Folder>> =
-        data.map { pref -> foldersFromJson(pref[Keys.FOLDERS]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.FOLDERS] }) { foldersFromJson(it) }
 
     val nameOverrides: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.NAME_OVERRIDES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.NAME_OVERRIDES] }) { jsonToMap(it) }
 
     /** Favorites that show on the home screen only while something is connected (#233), by token. */
     val contextRules: Flow<Map<String, List<ContextRule>>> =
-        data.map { pref ->
-            jsonToMap(pref[Keys.CONTEXT_RULES]).mapValues { (_, v) -> ContextRule.parseAll(v) }.filterValues { it.isNotEmpty() }
-        }.distinctUntilChanged()
+        data.parsed({ it[Keys.CONTEXT_RULES] }) { raw ->
+            jsonToMap(raw).mapValues { (_, v) -> ContextRule.parseAll(v) }.filterValues { it.isNotEmpty() }
+        }
 
     suspend fun setContextRules(token: String, rules: List<ContextRule>) {
         context.dataStore.edit { pref ->
@@ -497,14 +577,49 @@ class Prefs(private val context: Context) {
 
     /** Other names search finds an app by, never shown (#206). */
     val searchNicknames: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.SEARCH_NICKNAMES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.SEARCH_NICKNAMES] }) { jsonToMap(it) }
+
+    /** Off hides every tag control and keeps tags out of search; what is stored stays. */
+    val tagsEnabled: Flow<Boolean> =
+        data.map { it[Keys.TAGS_ENABLED] ?: FeatureDefaults.TAGS_ENABLED }.distinctUntilChanged()
+
+    /** Rows of tags under their letters in the A-Z list. */
+    val tagRowsEnabled: Flow<Boolean> =
+        data.map { it[Keys.TAG_ROWS_ENABLED] ?: FeatureDefaults.TAG_ROWS_ENABLED }.distinctUntilChanged()
+
+    /** Tags offered while searching, and applied once typed in full. */
+    val tagSuggestionsEnabled: Flow<Boolean> =
+        data.map { it[Keys.TAG_SUGGESTIONS_ENABLED] ?: FeatureDefaults.TAG_SUGGESTIONS_ENABLED }.distinctUntilChanged()
+
+    suspend fun setTagsEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.TAGS_ENABLED] = v }
+    }
+
+    suspend fun setTagRowsEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.TAG_ROWS_ENABLED] = v }
+    }
+
+    suspend fun setTagSuggestionsEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.TAG_SUGGESTIONS_ENABLED] = v }
+    }
+
+    /** Words search finds an app by, comma-separated per app, never shown. */
+    val searchTags: Flow<Map<String, String>> =
+        data.parsed({ it[Keys.SEARCH_TAGS] }) { jsonToMap(it) }
+
+    val tagFolders: Flow<List<TagFolder>> =
+        data.parsed({ it[Keys.TAG_FOLDERS] }) { tagFoldersFromJson(it) }
+
+    /** Other names that select each canonical tag, keyed by [tagKey]. */
+    val tagAliases: Flow<Map<String, List<String>>> =
+        data.parsed({ it[Keys.TAG_ALIASES] }) { tagAliasesFromJson(it) }
 
     val iconOverrides: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.ICON_OVERRIDES] }) { jsonToMap(it) }
 
     /** Icons that apply on the home screen only, over [iconOverrides] there (#234). */
     val homeIconOverrides: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.HOME_ICON_OVERRIDES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.HOME_ICON_OVERRIDES] }) { jsonToMap(it) }
 
     suspend fun setHomeIconOverride(componentKey: String, uri: String?) {
         context.dataStore.edit { pref ->
@@ -585,6 +700,115 @@ class Prefs(private val context: Context) {
      * ordinary icon — there is nothing to derive one from.
      */
     val themedIcons: Flow<Boolean> = data.map { it[Keys.THEMED_ICONS] ?: false }.distinctUntilChanged()
+
+    val themePreset: Flow<ThemePreset> = data.map { prefs ->
+        prefs[Keys.THEME_PRESET]?.let { name -> runCatching { ThemePreset.valueOf(name) }.getOrNull() }
+            ?: FeatureDefaults.THEME_PRESET
+    }.distinctUntilChanged()
+
+    val popupShowNotifications: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_NOTIFICATIONS] ?: FeatureDefaults.POPUP_SHOW_NOTIFICATIONS }.distinctUntilChanged()
+
+    val popupShowShortcuts: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_SHORTCUTS] ?: true }.distinctUntilChanged()
+
+    val popupShowActions: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_ACTIONS] ?: FeatureDefaults.POPUP_SHOW_ACTIONS }.distinctUntilChanged()
+
+    val popupShowFavorite: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_FAVORITE] ?: true }.distinctUntilChanged()
+
+    val popupShowEdit: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_EDIT] ?: true }.distinctUntilChanged()
+
+    val popupShowAppInfo: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_APP_INFO] ?: true }.distinctUntilChanged()
+
+    val popupShowMoveFolder: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_MOVE_FOLDER] ?: true }.distinctUntilChanged()
+
+    val popupShowHide: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_HIDE] ?: true }.distinctUntilChanged()
+
+    val notificationDigest: Flow<Boolean> =
+        data.map { it[Keys.NOTIFICATION_DIGEST] ?: FeatureDefaults.NOTIFICATION_DIGEST }.distinctUntilChanged()
+
+    /** Draw each app as a dot in its icon's dominant colour instead of the icon itself. */
+    val dotsMode: Flow<Boolean> = data.map { it[Keys.DOTS_MODE] ?: FeatureDefaults.DOTS_MODE }.distinctUntilChanged()
+
+    /** Gentle daily-limit reminder for chosen distracting apps. */
+    val usageBreakerEnabled: Flow<Boolean> =
+        data.map { it[Keys.USAGE_BREAKER_ENABLED] ?: FeatureDefaults.USAGE_BREAKER_ENABLED }.distinctUntilChanged()
+
+    /** Daily limit in minutes, shared by every tracked app. */
+    val usageBreakerLimit: Flow<Int> =
+        data.map { it[Keys.USAGE_BREAKER_LIMIT] ?: FeatureDefaults.USAGE_BREAKER_LIMIT_MIN }.distinctUntilChanged()
+
+    /** Package names of the apps the usage breaker watches. */
+    val usageBreakerApps: Flow<Set<String>> =
+        data.map { it[Keys.USAGE_BREAKER_APPS] ?: emptySet() }.distinctUntilChanged()
+
+    /** The nudges put away, each with the day it was, so they stay away until the next. */
+    val usageNudgeDismissed: Flow<Set<String>> =
+        data.map { it[Keys.USAGE_NUDGE_DISMISSED] ?: emptySet() }.distinctUntilChanged()
+
+    /** Hold the distracting apps back at chosen times or on chosen Wi-Fi networks. */
+    val focusHours: Flow<Boolean> =
+        data.map { it[Keys.FOCUS_HOURS] ?: FeatureDefaults.FOCUS_HOURS }.distinctUntilChanged()
+
+    val focusWindows: Flow<List<FocusWindow>> =
+        data.parsed({ it[Keys.FOCUS_WINDOWS] }) { FocusWindow.parseAll(it) }
+
+    val focusWifi: Flow<List<ContextRule.Wifi>> =
+        data.parsed({ it[Keys.FOCUS_WIFI] }) { ContextRule.parseAll(it).filterIsInstance<ContextRule.Wifi>() }
+    /** Offer the apps usually opened around this time above the favorites. */
+    val suggestedApps: Flow<Boolean> =
+        data.map { it[Keys.SUGGESTED_APPS] ?: FeatureDefaults.SUGGESTED_APPS }.distinctUntilChanged()
+
+    /** Surface chosen music apps at the top of the favorites while headphones are connected. */
+    val musicSuggestEnabled: Flow<Boolean> =
+        data.map { it[Keys.MUSIC_SUGGEST_ENABLED] ?: FeatureDefaults.MUSIC_SUGGEST_ENABLED }.distinctUntilChanged()
+
+    /** App keys of the music apps to surface when audio connects. */
+    val musicApps: Flow<Set<String>> =
+        data.map { it[Keys.MUSIC_APPS] ?: emptySet() }.distinctUntilChanged()
+
+    /** Drop the Now Playing card, access prompt included, whenever nothing is playing. */
+    val nowPlayingOnlyLive: Flow<Boolean> =
+        data.map { it[Keys.NOW_PLAYING_ONLY_LIVE] ?: FeatureDefaults.NOW_PLAYING_ONLY_LIVE }.distinctUntilChanged()
+
+    /** A reply button beside the notification text on the home screen. */
+    val notificationLineReply: Flow<Boolean> =
+        data.map { it[Keys.NOTIFICATION_LINE_REPLY] ?: FeatureDefaults.NOTIFICATION_LINE_REPLY }.distinctUntilChanged()
+
+    /** Swiping a folder row lists its apps, in the app shortcuts' direction. */
+    val folderSwipeMenu: Flow<Boolean> =
+        data.map { it[Keys.FOLDER_SWIPE_MENU] ?: FeatureDefaults.FOLDER_SWIPE_MENU }.distinctUntilChanged()
+
+    /** Whether a favorite can be given a swipe action of its own. */
+    val favoriteSwipeActions: Flow<Boolean> =
+        data.map { it[Keys.FAVORITE_SWIPE_ACTIONS] ?: FeatureDefaults.FAVORITE_SWIPE_ACTIONS }.distinctUntilChanged()
+
+    /** Favorites whose swipe does something of its own, app key to [SwipeAction.encode]. */
+    val favoriteSwipes: Flow<Map<String, String>> =
+        data.parsed({ it[Keys.FAVORITE_SWIPES] }) { jsonToMap(it) }
+
+    suspend fun setFavoriteSwipeActions(v: Boolean) {
+        context.dataStore.edit { it[Keys.FAVORITE_SWIPE_ACTIONS] = v }
+    }
+
+    /** A null [action] puts the popup back. */
+    suspend fun setFavoriteSwipe(componentKey: String, action: SwipeAction?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.FAVORITE_SWIPES]).toMutableMap()
+            if (action == null) map.remove(componentKey) else map[componentKey] = action.encode()
+            pref[Keys.FAVORITE_SWIPES] = mapToJson(map)
+        }
+    }
+
+    /** Cap the home screen, and each folder, at [MAX_STACKED_WIDGETS] widgets. */
+    val limitWidgets: Flow<Boolean> =
+        data.map { it[Keys.LIMIT_WIDGETS] ?: FeatureDefaults.LIMIT_WIDGETS }.distinctUntilChanged()
 
     val iconShape: Flow<IconShape> = data.map { pref ->
         pref[Keys.ICON_SHAPE]?.let { runCatching { IconShape.valueOf(it) }.getOrNull() } ?: IconShape.SYSTEM
@@ -684,7 +908,7 @@ class Prefs(private val context: Context) {
 
     val iconPackPackage: Flow<String?> = data.map { it[Keys.ICON_PACK_PACKAGE] }.distinctUntilChanged()
 
-    val nowPlayingEnabled: Flow<Boolean> = data.map { it[Keys.NOW_PLAYING_ENABLED] ?: false }.distinctUntilChanged()
+    val nowPlayingEnabled: Flow<Boolean> = data.map { it[Keys.NOW_PLAYING_ENABLED] ?: FeatureDefaults.NOW_PLAYING_ENABLED }.distinctUntilChanged()
 
     val widgetId: Flow<Int> = data.map { it[Keys.WIDGET_ID] ?: -1 }.distinctUntilChanged()
     /** Index into the merged (favorites + widget) home list where the widget sits. 0 = top. */
@@ -694,27 +918,27 @@ class Prefs(private val context: Context) {
     val homeLayout: Flow<String?> = data.map { it[Keys.HOME_LAYOUT] }.distinctUntilChanged()
 
     /** Heights of the widgets given a place of their own, by widget id. */
-    val loneWidgetHeights: Flow<Map<Int, Int>> = data.map { pref ->
-        jsonToMap(pref[Keys.LONE_WIDGET_HEIGHTS]).mapNotNull { (k, v) ->
+    val loneWidgetHeights: Flow<Map<Int, Int>> = data.parsed({ it[Keys.LONE_WIDGET_HEIGHTS] }) { raw ->
+        jsonToMap(raw).mapNotNull { (k, v) ->
             val id = k.toIntOrNull() ?: return@mapNotNull null
             val h = v.toIntOrNull() ?: return@mapNotNull null
             id to h
         }.toMap()
-    }.distinctUntilChanged()
+    }
 
     /**
      * Side padding and sideways shift of the widgets given a place of their own, by widget id
      * (#235). A widget with none here follows the shared widget padding and shift.
      */
-    val loneWidgetSides: Flow<Map<Int, Pair<Int, Int>>> = data.map { pref ->
-        jsonToMap(pref[Keys.LONE_WIDGET_SIDES]).mapNotNull { (k, v) ->
+    val loneWidgetSides: Flow<Map<Int, Pair<Int, Int>>> = data.parsed({ it[Keys.LONE_WIDGET_SIDES] }) { raw ->
+        jsonToMap(raw).mapNotNull { (k, v) ->
             val id = k.toIntOrNull() ?: return@mapNotNull null
             val parts = v.split(',')
             val pad = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
             val offset = parts.getOrNull(1)?.toIntOrNull() ?: 0
             id to (pad.coerceIn(0, 96) to offset.coerceIn(-200, 200))
         }.toMap()
-    }.distinctUntilChanged()
+    }
 
     suspend fun setLoneWidgetSides(id: Int, paddingDp: Int, offsetXDp: Int) {
         context.dataStore.edit { pref ->
@@ -770,10 +994,10 @@ class Prefs(private val context: Context) {
 
     /** Opening the app list by swiping up from the home screen. */
     val swipeUpOpensList: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: FeatureDefaults.SWIPE_UP_OPENS_LIST }.distinctUntilChanged()
 
     val appListSearchEnabled: Flow<Boolean> =
-        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: FeatureDefaults.APPLIST_SEARCH_ENABLED }.distinctUntilChanged()
 
     /** Within thumb reach on a tall phone, rather than up by the status bar. */
     val appListSearchBottom: Flow<Boolean> =
@@ -794,9 +1018,9 @@ class Prefs(private val context: Context) {
     val sortByIconColor: Flow<Boolean> =
         data.map { it[Keys.SORT_BY_ICON_COLOR] ?: false }.distinctUntilChanged()
 
-    val launchCounts: Flow<Map<String, Int>> = data.map { pref ->
-        jsonToMap(pref[Keys.LAUNCH_COUNTS]).mapValues { (_, v) -> v.toIntOrNull() ?: 0 }
-    }.distinctUntilChanged()
+    val launchCounts: Flow<Map<String, Int>> = data.parsed({ it[Keys.LAUNCH_COUNTS] }) { raw ->
+        jsonToMap(raw).mapValues { (_, v) -> v.toIntOrNull() ?: 0 }
+    }
 
     /** Width of the invisible strip at each screen edge that opens the app list. */
     val edgeZoneWidthDp: Flow<Int> = data.map { it[Keys.EDGE_ZONE_WIDTH_DP] ?: 56 }.distinctUntilChanged()
@@ -950,7 +1174,31 @@ class Prefs(private val context: Context) {
 
     /** Whether swiping up puts the cursor in the search box rather than only opening the list. */
     val swipeUpOpensSearch: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: FeatureDefaults.SWIPE_UP_OPENS_SEARCH }.distinctUntilChanged()
+
+    /** Whether a search opened with nothing typed lists the apps used last. */
+    val recentsInSearch: Flow<Boolean> =
+        data.map { it[Keys.RECENTS_IN_SEARCH] ?: FeatureDefaults.RECENTS_IN_SEARCH }.distinctUntilChanged()
+
+    /** Where those come from. */
+    val recentsInSearchSource: Flow<RecentAppsSource> = data.map { pref ->
+        RecentAppsSource.entries.firstOrNull { it.name == pref[Keys.RECENTS_IN_SEARCH_SOURCE] }
+            ?: FeatureDefaults.RECENTS_IN_SEARCH_SOURCE
+    }.distinctUntilChanged()
+
+    /** Keys of what this launcher started last, newest first. */
+    val recentLaunches: Flow<List<String>> =
+        data.parsed({ it[Keys.RECENT_LAUNCHES] }) { nonBlankLines(it) }
+
+    suspend fun setRecentsInSearch(v: Boolean) {
+        context.dataStore.edit { it[Keys.RECENTS_IN_SEARCH] = v }
+    }
+
+    suspend fun setRecentsInSearchSource(v: RecentAppsSource) {
+        context.dataStore.edit { it[Keys.RECENTS_IN_SEARCH_SOURCE] = v.name }
+    }
+
+    private fun readRecentLaunches(pref: Preferences): List<String> = nonBlankLines(pref[Keys.RECENT_LAUNCHES])
 
     /**
      * Whether the private space's apps get a section of their own below the alphabet.
@@ -1047,7 +1295,7 @@ class Prefs(private val context: Context) {
      * letting go anywhere else closes the list.
      */
     val releaseToLaunch: Flow<Boolean> =
-        data.map { it[Keys.RELEASE_TO_LAUNCH] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.RELEASE_TO_LAUNCH] ?: FeatureDefaults.RELEASE_TO_LAUNCH }.distinctUntilChanged()
 
     /** Whether resting a finger on a letter walks the list on through that letter's apps. */
     val holdScroll: Flow<Boolean> =
@@ -1180,6 +1428,14 @@ class Prefs(private val context: Context) {
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
             if (componentKey in nicknames) pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames - componentKey)
 
+            val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
+            if (componentKey in tags) {
+                val remaining = tags - componentKey
+                pref[Keys.SEARCH_TAGS] = mapToJson(remaining)
+                // Or the aliases of a tag that went with it would come back with a new one.
+                writeTagAliases(pref, tagAliasesFromPref(pref), remaining.values)
+            }
+
             val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             if (componentKey in rules) pref[Keys.CONTEXT_RULES] = mapToJson(rules - componentKey)
 
@@ -1194,6 +1450,13 @@ class Prefs(private val context: Context) {
 
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             if (componentKey in counts) pref[Keys.LAUNCH_COUNTS] = mapToJson(counts - componentKey)
+
+            val swipes = jsonToMap(pref[Keys.FAVORITE_SWIPES])
+            val keptSwipes = forgetSwipeActions(swipes, componentKey)
+            if (keptSwipes.size != swipes.size) pref[Keys.FAVORITE_SWIPES] = mapToJson(keptSwipes)
+
+            val recent = readRecentLaunches(pref)
+            if (componentKey in recent) pref[Keys.RECENT_LAUNCHES] = (recent - componentKey).joinToString("\n")
 
             // A quick-launch slot that still points at this key would otherwise swipe to
             // nothing once the row is gone for good.
@@ -1217,14 +1480,18 @@ class Prefs(private val context: Context) {
             val folders = foldersFromJson(pref[Keys.FOLDERS])
             val names = jsonToMap(pref[Keys.NAME_OVERRIDES])
             val nicknames = jsonToMap(pref[Keys.SEARCH_NICKNAMES])
+            val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
             val rules = jsonToMap(pref[Keys.CONTEXT_RULES])
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             val homeIcons = jsonToMap(pref[Keys.HOME_ICON_OVERRIDES])
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
+            val music = pref[Keys.MUSIC_APPS] ?: emptySet()
+            val swipes = jsonToMap(pref[Keys.FAVORITE_SWIPES])
+            val recent = readRecentLaunches(pref)
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
-            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
-                counts.keys + slots.mapNotNull { pref[it] }
+            val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + tags.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
+                counts.keys + music + swipeActionKeys(swipes) + recent + slots.mapNotNull { pref[it] }
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
             fun moved(key: String) = moves[key] ?: key
@@ -1236,11 +1503,15 @@ class Prefs(private val context: Context) {
             }
             pref[Keys.NAME_OVERRIDES] = mapToJson(names.toMutableMap().apply { follow() })
             pref[Keys.SEARCH_NICKNAMES] = mapToJson(nicknames.toMutableMap().apply { follow() })
+            pref[Keys.SEARCH_TAGS] = mapToJson(tags.toMutableMap().apply { follow() })
             pref[Keys.CONTEXT_RULES] = mapToJson(rules.toMutableMap().apply { follow() })
             pref[Keys.ICON_OVERRIDES] = mapToJson(icons.toMutableMap().apply { follow() })
             pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(homeIcons.toMutableMap().apply { follow() })
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
+            pref[Keys.MUSIC_APPS] = music.map(::moved).toSet()
+            pref[Keys.FAVORITE_SWIPES] = mapToJson(followSwipeActions(swipes, moves))
+            pref[Keys.RECENT_LAUNCHES] = recent.map(::moved).distinct().joinToString("\n")
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }
         }
     }
@@ -1253,6 +1524,26 @@ class Prefs(private val context: Context) {
                 existing.map { if (it.id == folder.id) folder else it }
             } else {
                 existing + folder
+            }
+            pref[Keys.FOLDERS] = foldersToJson(updated)
+        }
+    }
+
+    /** Not [upsertFolder]: what a screen holds for a linked folder has its members filled in. */
+    suspend fun renameFolder(folderId: String, name: String) = updateFolder(folderId) { it.copy(name = name) }
+
+    /** Makes the folder's apps those carrying [tag]; the ones ticked into it by hand are dropped. */
+    suspend fun linkFolderTag(folderId: String, tag: String) = updateFolder(folderId) {
+        it.copy(tag = normalizeTagPath(tag), apps = it.subfolderIds.map(::folderToken))
+    }
+
+    /** Back to a normal folder with the apps it was showing, in [orderedKeys]'s order. */
+    suspend fun unlinkFolderTag(folderId: String, orderedKeys: List<String>) {
+        context.dataStore.edit { pref ->
+            val tags = jsonToMap(pref[Keys.SEARCH_TAGS])
+            val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
+            val updated = foldersFromJson(pref[Keys.FOLDERS]).map {
+                if (it.id == folderId) unlinkFolder(it, tags, orderedKeys, hidden) else it
             }
             pref[Keys.FOLDERS] = foldersToJson(updated)
         }
@@ -1349,8 +1640,21 @@ class Prefs(private val context: Context) {
         it.copy(nowPlaying = on)
     }
 
-    suspend fun addFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
-        it.copy(widgets = it.widgets + FolderWidget(widgetId, FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+    suspend fun addFolderWidget(folderId: String, widgetId: Int): Boolean {
+        var added = false
+        context.dataStore.edit { pref ->
+            val updated = foldersFromJson(pref[Keys.FOLDERS]).map { folder ->
+                if (folder.id != folderId) return@map folder
+                if (!canAddWidget(folder.widgets.size, pref[Keys.LIMIT_WIDGETS] ?: FeatureDefaults.LIMIT_WIDGETS) || folder.widgets.any { it.id == widgetId }) {
+                    folder
+                } else {
+                    added = true
+                    folder.copy(widgets = folder.widgets + FolderWidget(widgetId, FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+                }
+            }
+            pref[Keys.FOLDERS] = foldersToJson(updated)
+        }
+        return added
     }
 
     suspend fun removeFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
@@ -1383,6 +1687,160 @@ class Prefs(private val context: Context) {
             val map = jsonToMap(pref[Keys.SEARCH_NICKNAMES]).toMutableMap()
             if (nickname.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = nickname.trim()
             pref[Keys.SEARCH_NICKNAMES] = mapToJson(map)
+        }
+    }
+
+    suspend fun setSearchTags(componentKey: String, tags: String?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            val cleaned = splitTagList(tags).distinctBy { tagKey(it) }.joinToString(", ")
+            if (cleaned.isEmpty()) map.remove(componentKey) else map[componentKey] = cleaned
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+            writeTagAliases(pref, tagAliasesFromPref(pref), map.values)
+        }
+    }
+
+    /**
+     * Creates or edits a tag from either tag editor. When [previousName] is a different
+     * tag, the old tag and its descendants are renamed away from every app, saved tag folder,
+     * and alias table; when the target name already exists its apps are merged in rather than
+     * dropped. [aliases] is null from an editor that does not show them.
+     */
+    suspend fun saveTag(
+        previousName: String,
+        name: String,
+        appKeys: Set<String>,
+        aliases: List<String>?,
+    ) {
+        val tag = normalizeTagPath(name)
+        if (tag.isEmpty()) return
+        val previous = normalizeTagPath(previousName)
+        val renamedFrom = previous.takeIf { it.isNotEmpty() && tagKey(it) != tagKey(tag) }
+        val targetKey = tagKey(tag)
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            val existingWithTarget = map.filterValues { value ->
+                splitTagList(value).any { tagKey(it) == targetKey }
+            }.keys
+            val replaceExisting = previousName.isNotBlank() && renamedFrom == null
+            val selected = if (replaceExisting) {
+                appKeys.toSet()
+            } else {
+                appKeys.toSet() + existingWithTarget
+            }
+            val keys = map.keys + selected + existingWithTarget
+            keys.forEach { appKey ->
+                val existing = splitTagList(map[appKey])
+                val rest = existing.mapNotNull { current ->
+                    val renamed = if (renamedFrom != null) {
+                        renameTagPath(current, renamedFrom, tag)
+                    } else {
+                        normalizeTagPath(current)
+                    }
+                    renamed.takeIf { tagKey(it) != targetKey }
+                }.toMutableList()
+                if (appKey in selected) rest += tag
+                val updated = rest.distinctBy { tagKey(it) }
+                if (updated.isEmpty()) {
+                    map.remove(appKey)
+                } else {
+                    map[appKey] = updated.joinToString(", ")
+                }
+            }
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+
+            val aliasMap = aliasesAfterSave(tagAliasesFromPref(pref), previousName, tag, aliases)
+            writeTagAliases(pref, aliasMap, map.values)
+
+            if (renamedFrom != null) {
+                val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS]).map { folder ->
+                    folder.copy(
+                        tags = folder.tags
+                            .map { renameTagPath(it, renamedFrom, tag) }
+                            .distinctBy { tagKey(it) },
+                    )
+                }
+                pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+                pref[Keys.FOLDERS] = foldersToJson(
+                    foldersAfterTagRename(foldersFromJson(pref[Keys.FOLDERS]), renamedFrom, tag),
+                )
+            }
+        }
+    }
+
+    /**
+     * Removes a tag, its descendants, and its aliases from every app and saved tag folder.
+     * Folders linked to it keep their apps, ordered by [orderedKeys].
+     */
+    suspend fun deleteTag(name: String, orderedKeys: List<String>) {
+        val tag = normalizeTagPath(name)
+        if (tag.isEmpty()) return
+        val key = tagKey(tag)
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SEARCH_TAGS]).toMutableMap()
+            // Before the tags go, while they still say what each linked folder holds.
+            pref[Keys.FOLDERS] = foldersToJson(
+                foldersAfterTagDelete(
+                    foldersFromJson(pref[Keys.FOLDERS]), tag, map,
+                    orderedKeys, pref[Keys.HIDDEN_APPS] ?: emptySet(),
+                ),
+            )
+            map.keys.toList().forEach { appKey ->
+                val updated = splitTagList(map[appKey]).filterNot { current ->
+                    tagMatchesSelection(current, tag)
+                }
+                if (updated.isEmpty()) {
+                    map.remove(appKey)
+                } else {
+                    map[appKey] = updated.joinToString(", ")
+                }
+            }
+            pref[Keys.SEARCH_TAGS] = mapToJson(map)
+
+            val aliasMap = tagAliasesFromPref(pref)
+                .filterKeys { canonical -> canonical != key && !canonical.startsWith("$key/") }
+                .mapValues { (canonicalKey, list) ->
+                    cleanTagAliases(canonicalKey, list.filterNot { tagMatchesSelection(it, tag) })
+                }
+                .filterValues { it.isNotEmpty() }
+            pref[Keys.TAG_ALIASES] = aliasMapToJson(aliasMap)
+
+            val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS])
+                .map { folder ->
+                    folder.copy(tags = folder.tags.filterNot { tagMatchesSelection(it, tag) })
+                }
+                .filter { it.tags.isNotEmpty() }
+            pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+        }
+    }
+
+    suspend fun saveTagFolder(name: String, tags: List<String>) {
+        val cleanedName = name.trim()
+        val cleanedTags = tags
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+        if (cleanedName.isEmpty() || cleanedTags.isEmpty()) return
+        context.dataStore.edit { pref ->
+            val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS]).toMutableList()
+            val existing = folders.indexOfFirst { it.name.equals(cleanedName, ignoreCase = true) }
+            if (existing >= 0) {
+                folders[existing] = folders[existing].copy(name = cleanedName, tags = cleanedTags)
+            } else {
+                folders += TagFolder(
+                    id = System.currentTimeMillis().toString(36),
+                    name = cleanedName,
+                    tags = cleanedTags,
+                )
+            }
+            pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders)
+        }
+    }
+
+    suspend fun deleteTagFolder(id: String) {
+        context.dataStore.edit { pref ->
+            val folders = tagFoldersFromJson(pref[Keys.TAG_FOLDERS])
+            pref[Keys.TAG_FOLDERS] = tagFoldersToJson(folders.filterNot { it.id == id })
         }
     }
 
@@ -1454,6 +1912,118 @@ class Prefs(private val context: Context) {
 
     suspend fun setThemedIcons(v: Boolean) {
         context.dataStore.edit { it[Keys.THEMED_ICONS] = v }
+    }
+
+    suspend fun setThemePreset(v: ThemePreset) {
+        context.dataStore.edit { it[Keys.THEME_PRESET] = v.name }
+    }
+
+    suspend fun setPopupShowNotifications(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_NOTIFICATIONS] = v }
+    }
+
+    suspend fun setPopupShowShortcuts(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_SHORTCUTS] = v }
+    }
+
+    suspend fun setPopupShowActions(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_ACTIONS] = v }
+    }
+
+    suspend fun setPopupShowFavorite(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_FAVORITE] = v }
+    }
+
+    suspend fun setPopupShowEdit(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_EDIT] = v }
+    }
+
+    suspend fun setPopupShowAppInfo(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_APP_INFO] = v }
+    }
+
+    suspend fun setPopupShowMoveFolder(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_MOVE_FOLDER] = v }
+    }
+
+    suspend fun setPopupShowHide(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_HIDE] = v }
+    }
+
+    suspend fun setNotificationDigest(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_DIGEST] = v }
+    }
+
+    suspend fun setDotsMode(v: Boolean) {
+        context.dataStore.edit { it[Keys.DOTS_MODE] = v }
+    }
+
+    suspend fun setUsageBreakerEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.USAGE_BREAKER_ENABLED] = v }
+    }
+
+    suspend fun setUsageBreakerLimit(minutes: Int) {
+        context.dataStore.edit { it[Keys.USAGE_BREAKER_LIMIT] = minutes.coerceIn(1, 1440) }
+    }
+
+    suspend fun setFocusHours(v: Boolean) {
+        context.dataStore.edit { it[Keys.FOCUS_HOURS] = v }
+    }
+
+    suspend fun setFocusWindows(windows: List<FocusWindow>) {
+        context.dataStore.edit { it[Keys.FOCUS_WINDOWS] = FocusWindow.encodeAll(windows) }
+    }
+
+    suspend fun setFocusWifi(networks: List<ContextRule.Wifi>) {
+        context.dataStore.edit { it[Keys.FOCUS_WIFI] = ContextRule.encodeAll(networks) }
+    }
+
+    suspend fun toggleUsageBreakerApp(packageName: String) {
+        toggleInSet(Keys.USAGE_BREAKER_APPS, packageName)
+    }
+
+    suspend fun dismissUsageNudge(packageName: String, today: LocalDate) {
+        context.dataStore.edit { pref ->
+            pref[Keys.USAGE_NUDGE_DISMISSED] =
+                withDismissal(pref[Keys.USAGE_NUDGE_DISMISSED] ?: emptySet(), packageName, today)
+        }
+    }
+
+    suspend fun setMusicSuggestEnabled(v: Boolean) {
+        context.dataStore.edit { it[Keys.MUSIC_SUGGEST_ENABLED] = v }
+    }
+
+    suspend fun setSuggestedApps(v: Boolean) {
+        context.dataStore.edit { it[Keys.SUGGESTED_APPS] = v }
+    }
+
+    suspend fun toggleMusicApp(appKey: String) {
+        toggleInSet(Keys.MUSIC_APPS, appKey)
+    }
+
+    // Read and written inside one edit: a set built from what the screen last collected loses
+    // the first of two quick ticks.
+    private suspend fun toggleInSet(key: Preferences.Key<Set<String>>, value: String) {
+        context.dataStore.edit { pref ->
+            val current = pref[key] ?: emptySet()
+            pref[key] = if (value in current) current - value else current + value
+        }
+    }
+
+    suspend fun setNowPlayingOnlyLive(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOW_PLAYING_ONLY_LIVE] = v }
+    }
+
+    suspend fun setNotificationLineReply(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_LINE_REPLY] = v }
+    }
+
+    suspend fun setFolderSwipeMenu(v: Boolean) {
+        context.dataStore.edit { it[Keys.FOLDER_SWIPE_MENU] = v }
+    }
+
+    suspend fun setLimitWidgets(v: Boolean) {
+        context.dataStore.edit { it[Keys.LIMIT_WIDGETS] = v }
     }
 
     suspend fun setIconShape(v: IconShape) {
@@ -1570,11 +2140,15 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { it[Keys.WIDGET_HEIGHT_DP] = v }
     }
 
-    suspend fun addWidgetId(id: Int) {
+    suspend fun addWidgetId(id: Int): Boolean {
+        var added = false
         context.dataStore.edit { pref ->
             val current = readWidgetIds(pref)
-            if (id !in current) pref.writeWidgetIds(current + id)
+            if (id in current || !canAddWidget(current.size, pref[Keys.LIMIT_WIDGETS] ?: FeatureDefaults.LIMIT_WIDGETS)) return@edit
+            pref.writeWidgetIds(current + id)
+            added = true
         }
+        return added
     }
 
     suspend fun swapWidgetIds(a: Int, b: Int) {
@@ -1599,9 +2173,14 @@ class Prefs(private val context: Context) {
         }
     }
 
-    suspend fun setHomeLayout(raw: String, widgetPosition: Int) {
+    /**
+     * A drag's result in one write, so it undoes as one step. [favorites] is null while they are
+     * computed: the drag moved something among them, and the stored list is not theirs to change.
+     */
+    suspend fun reorderHome(favorites: List<String>?, layout: String, widgetPosition: Int) {
         context.dataStore.edit {
-            it[Keys.HOME_LAYOUT] = raw
+            if (favorites != null) it.writeFavorites(favorites)
+            it[Keys.HOME_LAYOUT] = layout
             it[Keys.WIDGET_POSITION] = widgetPosition
         }
     }
@@ -1646,7 +2225,7 @@ class Prefs(private val context: Context) {
      * it always was, so a stored choice from before this means the same thing it did.
      */
     val swipeUpAction: Flow<String?> = data.map { pref ->
-        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] == true }
+        pref[Keys.SWIPE_UP_ACTION] ?: EntryKeys.APP_LIST.takeIf { pref[Keys.SWIPE_UP_OPENS_LIST] ?: FeatureDefaults.SWIPE_UP_OPENS_LIST }
     }.distinctUntilChanged()
 
     /** What pulling down on the home screen does (#225): the notifications unless told otherwise, or null for nothing. */
@@ -1704,6 +2283,8 @@ class Prefs(private val context: Context) {
             val map = jsonToMap(pref[Keys.LAUNCH_COUNTS]).toMutableMap()
             map[componentKey] = ((map[componentKey]?.toIntOrNull() ?: 0) + 1).toString()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(map)
+            pref[Keys.RECENT_LAUNCHES] =
+                withRecentLaunch(readRecentLaunches(pref), componentKey).joinToString("\n")
         }
     }
 
@@ -1780,6 +2361,22 @@ class Prefs(private val context: Context) {
 
     suspend fun setWebSearchFallback(v: Boolean) {
         context.dataStore.edit { it[Keys.WEB_SEARCH_FALLBACK] = v }
+    }
+
+    /** A swipe up to search, or the search button, shows only the box until something is typed. */
+    val searchBoxOnly: Flow<Boolean> =
+        data.map { it[Keys.SEARCH_BOX_ONLY] ?: FeatureDefaults.SEARCH_BOX_ONLY }.distinctUntilChanged()
+
+    suspend fun setSearchBoxOnly(v: Boolean) {
+        context.dataStore.edit { it[Keys.SEARCH_BOX_ONLY] = v }
+    }
+
+    /** Buttons in the search box that hand over to Google's voice or song search. */
+    val voiceSongButtons: Flow<Boolean> =
+        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: FeatureDefaults.VOICE_SONG_BUTTONS }.distinctUntilChanged()
+
+    suspend fun setVoiceSongButtons(v: Boolean) {
+        context.dataStore.edit { it[Keys.VOICE_SONG_BUTTONS] = v }
     }
 
     suspend fun setSwipeUpOpensSearch(v: Boolean) {
@@ -1966,6 +2563,26 @@ class Prefs(private val context: Context) {
             }
         }
     }
+
+    private fun tagAliasesFromPref(pref: Preferences): Map<String, List<String>> =
+        tagAliasesFromJson(pref[Keys.TAG_ALIASES])
+
+    private fun tagAliasesFromJson(json: String?): Map<String, List<String>> =
+        jsonToMap(json).mapValues { (canonicalKey, raw) ->
+            cleanTagAliases(canonicalKey, raw.split('\n'))
+        }.filterValues { it.isNotEmpty() }
+
+    /** Every write that adds tags to apps goes through this, with the tags as they now are. */
+    private fun writeTagAliases(
+        pref: MutablePreferences,
+        aliases: Map<String, List<String>>,
+        tagValues: Collection<String>,
+    ) {
+        pref[Keys.TAG_ALIASES] = aliasMapToJson(pruneTagAliases(aliases, realTagKeys(tagValues)))
+    }
+
+    private fun aliasMapToJson(map: Map<String, List<String>>): String =
+        mapToJson(map.mapValues { (_, list) -> list.joinToString("\n") })
 
     private fun jsonToMap(json: String?): Map<String, String> {
         if (json.isNullOrBlank()) return emptyMap()
