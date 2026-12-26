@@ -66,7 +66,8 @@ object HomeLayout {
 
     /**
      * The layout read back off a reordered list. Tokens not on screen to be moved keep where
-     * they were, after the ones that were.
+     * they were, after the ones that were. So does one still at the end that was placed past
+     * it: the list on screen is shorter than the one it was placed in.
      */
     fun <R> fromOrder(
         order: List<R>,
@@ -80,7 +81,12 @@ object HomeLayout {
             if (token == null) favoritesSoFar++ else placed += token to favoritesSoFar
         }
         val shown = placed.map { it.first }.toSet()
-        return placed + previous.filter { it.first !in shown }
+        val was = previous.toMap()
+        val kept = placed.map { (token, pos) ->
+            val old = was[token]
+            token to if (old != null && pos == favoritesSoFar && old > pos) old else pos
+        }
+        return kept + previous.filter { it.first !in shown }
     }
 
     /** Gives [widgetId] its own place, just after the widget slot it came out of. */

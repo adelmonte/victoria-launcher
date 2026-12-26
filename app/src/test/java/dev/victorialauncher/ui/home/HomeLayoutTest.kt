@@ -47,6 +47,20 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun `a block placed past a shorter list keeps its place until it is moved`() {
+        val tokenOf = { row: String -> row.takeIf { it == "widgets" || it == "nowplaying" } }
+        val previous = listOf("nowplaying" to 0, "widgets" to 8)
+        assertEquals(
+            listOf("nowplaying" to 1, "widgets" to 8),
+            HomeLayout.fromOrder(listOf("a", "nowplaying", "b", "widgets"), tokenOf, previous),
+        )
+        assertEquals(
+            listOf("widgets" to 1, "nowplaying" to 2),
+            HomeLayout.fromOrder(listOf("a", "widgets", "b", "nowplaying"), tokenOf, previous),
+        )
+    }
+
+    @Test
     fun `detach puts a widget just after the slot, and attach takes it back`() {
         val layout = listOf("widgets" to 1, "nowplaying" to 1)
         val detached = HomeLayout.detach(layout, 7)

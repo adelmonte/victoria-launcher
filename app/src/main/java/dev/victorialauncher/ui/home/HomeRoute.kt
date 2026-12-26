@@ -351,6 +351,17 @@ fun HomeRoute(
         (listModel.letters.size * (if (settings.iconColors != null) MIN_COLOR_STEP_HEIGHT else MIN_LETTER_HEIGHT).toPx())
     }
     var homeEditMode by remember { mutableStateOf(false) }
+    // The removal waiting to be confirmed.
+    var widgetRemoval by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val homeWidgetActions = remember(widgetActions) {
+        widgetActions.copy(
+            onRemoveWidget = { id -> widgetRemoval = { widgetActions.onRemoveWidget(id) } },
+            onRemoveFolderWidget = { folderId, id ->
+                widgetRemoval = { widgetActions.onRemoveFolderWidget(folderId, id) }
+            },
+        )
+    }
+    widgetRemoval?.let { remove -> RemoveWidgetDialog(onConfirm = remove, onDismiss = { widgetRemoval = null }) }
     var folderPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     // The folder an app is being moved out of, when it is in one (#218).
     var folderPickerFrom by remember { mutableStateOf<String?>(null) }
@@ -616,7 +627,13 @@ fun HomeRoute(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(homeIntentTick) {
-        if (homeIntentTick > 0) closeAppList(snap = true)
+        if (homeIntentTick > 0) {
+            closeAppList(snap = true)
+            // Leaves edit layout as Done does, keeping what was changed.
+            if (bandEditMode) commitBand()
+            homeEditMode = false
+            widgetRemoval = null
+        }
     }
 
     // The gap left for the back gesture, per side. Followed from the system when automatic,
@@ -839,7 +856,7 @@ fun HomeRoute(
                     nowPlayingEnabled = settings.nowPlayingEnabled,
                     nowPlayingHeightDp = settings.nowPlayingHeightDp,
                     onResizeNowPlaying = { scope.launch { app.prefs.setNowPlayingHeightDp(it) } },
-                    widgetActions = widgetActions,
+                    widgetActions = homeWidgetActions,
                     onLaunch = { launchEntry(it) },
                     // Remove means the same thing to whoever taps it either way: take this off my
                     // home screen. Which list it writes to depends on which list is being shown —
@@ -892,7 +909,11 @@ fun HomeRoute(
                             // nothing — which is exactly what a locked private space's favorites
                             // do. Whatever drew no row goes back where it was.
                             val drawn = newFavKeys.toSet()
-                            app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
+                            // A computed list's order is not the stored one, so moving a widget
+                            // across it leaves the favorites as they were.
+                            if (settings.favoritesSource == FavoritesSource.MANUAL) {
+                                app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
+                            }
                             app.prefs.setHomeLayout(newLayout, newWidgetPos)
                         }
                     },
