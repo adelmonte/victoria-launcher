@@ -17,7 +17,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
@@ -37,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -107,6 +107,8 @@ import dev.victorialauncher.widget.WidgetSlotActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
@@ -128,6 +130,9 @@ private val MIN_LETTER_HEIGHT = 15.dp
 private val MIN_COLOR_STEP_HEIGHT = 5.dp
 
 private const val HOME_FADE_MS = 220
+
+/** How long the home stack has to hold still before where it sits is taken up. */
+private const val BOUNDS_SETTLE_MS = 100L
 
 /**
  * How far a swipe up carries the app list in. The same distance a pull collapses it over, so
@@ -321,6 +326,10 @@ fun HomeRoute(
     var viewportHeightPx by remember { mutableIntStateOf(0) }
     var favBounds by remember { mutableStateOf<Pair<Float, Float>?>(null) }
     var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
+    // What the home screen last measured. Flows rather than state, so a new value every frame
+    // recomposes nothing until it is settled into the two above.
+    val measuredBounds = remember { MutableStateFlow<Pair<Float, Float>?>(null) }
+    val measuredBlocks = remember { MutableStateFlow<List<Pair<Float, Float>>?>(null) }
     val homeLayoutRaw by app.prefs.homeLayout.collectAsState(initial = null)
     val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
     val loneWidgetSides by app.prefs.loneWidgetSides.collectAsState(initial = emptyMap())
@@ -696,6 +705,16 @@ fun HomeRoute(
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     }
 
+    // Taken up once the stack has come to rest, unless a strip on home is following it. Settled
+    // here, past the list and edit mode guards, so a scroll that runs into the list still lands.
+    val settleMillis = if (stripAlwaysVisible) 0L else BOUNDS_SETTLE_MS
+    LaunchedEffect(settleMillis) {
+        measuredBounds.filterNotNull().collectSettled(settleMillis) { favBounds = it }
+    }
+    LaunchedEffect(settleMillis) {
+        measuredBlocks.filterNotNull().collectSettled(settleMillis) { widgetBlocks = it }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -722,7 +741,7 @@ fun HomeRoute(
         // the way back the list's faded out with the list while the home screen's was still
         // faded in, so a home dim of 80% and a list dim of 25% went 25 to nothing to 80. One
         // layer moving between the two values has nothing to hand over.
-        val wallpaperDim by animateFloatAsState(
+        val wallpaperDim = animateFloatAsState(
             targetValue = when {
                 // The range is set against the wallpaper itself.
                 bandEditMode -> 0f
@@ -736,13 +755,17 @@ fun HomeRoute(
             },
             label = "wallpaperDim",
         )
-        if (wallpaperDim > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(settings.dimColor).copy(alpha = wallpaperDim)),
-            )
-        }
+        // Read while drawing: in composition, each frame of the fade back from the list
+        // recomposed this whole destination.
+        val dimColor = Color(settings.dimColor)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val dim = wallpaperDim.value
+                    if (dim > 0f) drawRect(dimColor.copy(alpha = dim))
+                },
+        )
         Box(
             modifier = Modifier
                 .graphicsLayer { alpha = homeAlpha }
@@ -906,7 +929,7 @@ fun HomeRoute(
                     onBlocksChanged = { blocks ->
                         // Held while the list is up or the layout is being edited, as the
                         // favorites' own bounds are below.
-                        if (!appListVisible && !homeEditMode) widgetBlocks = blocks
+                        if (!appListVisible && !homeEditMode) measuredBlocks.value = blocks
                     },
                     onCommitPadding = { slot: PaddingSlot, value: Int ->
                         scope.launch { app.prefs.setHomePadding(slot, value) }
@@ -922,7 +945,7 @@ fun HomeRoute(
                         if (appListVisible || homeEditMode) return@HomeScreen
                         // Not the favorites' own span when that is too short to divide between
                         // the letters — see ScrubberGeometry.bandForFavorites.
-                        favBounds = top to bottom
+                        measuredBounds.value = top to bottom
                     },
                     nowPlayingHasContent = nowPlayingHasContent,
                     contentColor = settings.contentColor,
@@ -1164,7 +1187,7 @@ fun HomeRoute(
                 listState = appListState,
                 // Distance still to travel, which is exactly what the collapse transform
                 // takes: the list arrives scaled down and faded, and grows into place.
-                enterPullPx = openDistancePx - openAnim.value,
+                enterPullPx = { openDistancePx - openAnim.value },
                 query = appListQuery,
                 onQueryChange = { appListQuery = it },
                 alignment = settings.appListAlignment,
