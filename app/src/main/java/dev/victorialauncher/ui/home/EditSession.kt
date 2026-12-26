@@ -14,8 +14,9 @@ import androidx.compose.runtime.setValue
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.LayoutSnapshot
 import dev.victorialauncher.data.Prefs
+import dev.victorialauncher.data.lines
+import dev.victorialauncher.data.withLines
 import androidx.datastore.preferences.core.Preferences
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** What the home screen's edit bar can do and needs to know. */
@@ -35,14 +36,19 @@ private class EditSession {
     var changed by mutableStateOf(false)
     var revision by mutableIntStateOf(0)
 
-    /** Every widget there was at any point, to release the ones not there at the end. */
-    val widgetsSeen = HashSet<Int>()
+    /** An undo's write is still on its way; another before it lands would read as a new change. */
+    var restoring = false
 
     fun record(snapshot: LayoutSnapshot) {
         val history = history
         if (history == null) {
             this.history = UndoHistory(snapshot)
         } else {
+            // Edit layout only reorders and removes favorites, so one that turns up was added
+            // from outside, a shortcut pinned by another app say, and is not to be taken back.
+            val key = Prefs.FAVORITES_KEY
+            val added = snapshot.lines(key) - history.current.lines(key).toSet()
+            if (added.isNotEmpty()) history.amend { it.withLines(key, added) }
             history.record(snapshot, SystemClock.uptimeMillis())
         }
         refresh()
@@ -68,11 +74,11 @@ fun rememberEditActions(app: VictoriaApp, editing: Boolean, onExit: () -> Unit):
 
     LaunchedEffect(session) {
         launch { app.prefs.layoutSnapshot.collect { session.record(it) } }
-        launch { app.prefs.widgetIds.collect { session.widgetsSeen += it } }
+        launch { app.prefs.widgetIds.collect { app.prefs.noteEditWidgets(it) } }
     }
     DisposableEffect(session) {
         // The app's own scope: this also runs when the home screen itself goes away.
-        onDispose { app.appScope.launch { releaseRemovedWidgets(app, session.widgetsSeen.toSet()) } }
+        onDispose { app.appScope.launch { releaseRemovedWidgets(app) } }
     }
 
     return EditActions(
@@ -80,11 +86,14 @@ fun rememberEditActions(app: VictoriaApp, editing: Boolean, onExit: () -> Unit):
         changed = session.changed,
         revision = session.revision,
         onUndo = {
-            session.history?.undo()?.let { previous ->
+            val previous = if (session.restoring) null else session.history?.undo()
+            if (previous != null) {
+                session.restoring = true
                 session.refresh()
                 scope.launch {
                     app.prefs.restoreLayout(previous)
                     session.revision++
+                    session.restoring = false
                 }
             }
         },
@@ -98,8 +107,7 @@ fun rememberEditActions(app: VictoriaApp, editing: Boolean, onExit: () -> Unit):
     )
 }
 
-private suspend fun releaseRemovedWidgets(app: VictoriaApp, seen: Set<Int>) {
-    val prefs: Prefs = app.prefs
-    val kept = prefs.widgetIds.first() + prefs.folders.first().flatMap { folder -> folder.widgets.map { it.id } }
-    (seen - kept.toSet()).forEach { id -> runCatching { app.widgetHost.deleteAppWidgetId(id) } }
+/** Also run at start-up, for an edit session the process did not live to close. */
+internal suspend fun releaseRemovedWidgets(app: VictoriaApp) {
+    app.prefs.takeRemovedEditWidgets().forEach { id -> runCatching { app.widgetHost.deleteAppWidgetId(id) } }
 }

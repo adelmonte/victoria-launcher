@@ -6,6 +6,7 @@ import dev.victorialauncher.data.AppRepository
 import dev.victorialauncher.data.IconPackRepository
 import dev.victorialauncher.data.CrashLog
 import dev.victorialauncher.data.Prefs
+import dev.victorialauncher.ui.home.releaseRemovedWidgets
 import dev.victorialauncher.widget.ClockWidgetBattery
 import dev.victorialauncher.widget.ClockWidgetGlance
 import dev.victorialauncher.widget.HostedWidgets
@@ -13,6 +14,7 @@ import dev.victorialauncher.widget.VictoriaAppWidgetHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class VictoriaApp : Application() {
 
@@ -42,6 +44,7 @@ class VictoriaApp : Application() {
         // Nothing else keeps the clock widget's battery line current; see the object.
         ClockWidgetBattery.watch(this)
         ClockWidgetGlance.sync(this)
+        appScope.launch { releaseRemovedWidgets(this@VictoriaApp) }
     }
 
     companion object {
