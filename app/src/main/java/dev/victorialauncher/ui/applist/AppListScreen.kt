@@ -603,18 +603,6 @@ fun AppListScreen(
     /** Height of the tag picker, which shifts the list too when it sits above it. */
     var tagPickerHeightPx by remember { mutableIntStateOf(0) }
 
-    // Each query or tag folder is a fresh list, so it starts at the top. Without this the
-    // offset from whatever was scrolled before carries over, and a short result lands
-    // somewhere past the end of the screen.
-    // Not on the first composition, nor when closing resets the query and the tags: a scroll
-    // asked for while hidden is still pending when the list next opens, and races the letter
-    // it was opened at (see the placement effect below).
-    var scrolledTags by remember { mutableStateOf(selectedTags) }
-    LaunchedEffect(query, selectedTags) {
-        val tagsChanged = selectedTags != scrolledTags
-        scrolledTags = selectedTags
-        if (visible && (query.isNotBlank() || tagsChanged)) listState.scrollToItem(0)
-    }
     // Wherever the full list was left, the recent apps start at their heading.
     LaunchedEffect(showingRecents) {
         if (showingRecents) listState.scrollToItem(0)
@@ -981,8 +969,31 @@ fun AppListScreen(
         if (compensate > 0f) listState.dispatchRawDelta(-compensate)
     }
 
+    // Each query or tag folder is a fresh list, so it starts at the top. Without this the
+    // offset from whatever was scrolled before carries over, and a short result lands
+    // somewhere past the end of the screen. A tag filter, set or cleared, also spends a letter
+    // placed in the old list: left standing, its gap stayed above the first result. A query
+    // keeps the letter, as it always has, so clearing the search goes back to it.
+    // Not on the first composition, nor when closing resets the query and the tags: a scroll
+    // asked for while hidden is still pending when the list next opens, and races the letter
+    // it was opened at (see the placement effect below).
+    // Declared before that effect, which has to find the letter already spent.
+    var scrolledTags by remember { mutableStateOf(selectedTags) }
+    LaunchedEffect(query, selectedTags) {
+        val tagsChanged = selectedTags != scrolledTags
+        scrolledTags = selectedTags
+        if (!visible) return@LaunchedEffect
+        if (tagsChanged) {
+            scrub.clearPlacement()
+            highlightRange = IntRange.EMPTY
+            bottomRoomLive = false
+        }
+        if (query.isNotBlank() || tagsChanged) listState.scrollToItem(0)
+    }
+
     LaunchedEffect(scrubRowIndex, scrubPlacement, displayModel) {
-        if (scrubRowIndex < 0) return@LaunchedEffect
+        // Both were read at composition, and the effect above may have spent the letter since.
+        if (scrubRowIndex < 0 || scrubPlacement != scrub.placement) return@LaunchedEffect
         // The next letter's header ends this section. Walking the rows to find it copied the
         // whole tail of the list on every one of the ~26 letter changes in a gesture.
         val end = displayModel.letterIndex.firstOrNull { it.second > scrubRowIndex }?.second ?: displayModel.rows.size
