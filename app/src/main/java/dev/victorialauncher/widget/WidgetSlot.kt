@@ -143,6 +143,8 @@ fun WidgetSlot(
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var menuForId by remember { mutableStateOf(-1) }
     val density = LocalDensity.current
+    // Read by the empty box's tap, which outlives the value it was first composed with.
+    val latestCanAdd by rememberUpdatedState(canAdd)
 
     fun openMenu(widgetId: Int, x: Float, y: Float) {
         menuForId = widgetId
@@ -184,7 +186,7 @@ fun WidgetSlot(
                     .padding(8.dp)
                     .pointerInput(Unit) {
                         detectTapGestures(
-                            onTap = { if (canAdd) actions.onAddWidget() },
+                            onTap = { if (latestCanAdd) actions.onAddWidget() },
                             onLongPress = { offset -> openMenu(-1, offset.x, offset.y) },
                         )
                     },
