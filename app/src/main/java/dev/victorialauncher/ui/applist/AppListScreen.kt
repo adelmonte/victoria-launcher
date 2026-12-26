@@ -2066,7 +2066,9 @@ private fun SearchField(
             // The edge zone lies over the list while the query is empty, and would take a tap
             // meant for one of these. Typing removes the zone, and the room goes to the text.
             Row(
-                modifier = Modifier.padding(end = if (query.isEmpty()) trailingInset else 0.dp),
+                modifier = Modifier.padding(
+                    end = if (voiceSongButtons && query.isEmpty()) trailingInset else 0.dp,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (voiceSongButtons) {

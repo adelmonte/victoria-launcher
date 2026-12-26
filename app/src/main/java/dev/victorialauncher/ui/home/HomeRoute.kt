@@ -1149,10 +1149,9 @@ fun HomeRoute(
                 textShadow = settings.textShadow,
                 textShadowStrength = settings.textShadowStrength,
                 edgeZoneWidthDp = settings.edgeZoneWidthDp + insetLiveDp,
-                // A mirrored strip leaves the field's right end unpadded, under a full-height zone.
-                searchTrailingInset = if (
-                    settings.stripMirror && settings.edgeSide == EdgeSide.RIGHT && !settings.edgeZoneBandOnly
-                ) {
+                // A mirrored strip leaves the field's right end unpadded, under the touch zone. Also
+                // when the zone is only as tall as the band, which can still cover the field.
+                searchTrailingInset = if (settings.stripMirror && settings.edgeSide == EdgeSide.RIGHT) {
                     // Less the 8dp the field itself stands off that side.
                     (settings.edgeZoneWidthDp + insetRightDp - 8).coerceAtLeast(0).dp
                 } else {

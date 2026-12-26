@@ -894,16 +894,16 @@ class Prefs(private val context: Context) {
         data.map { (it[Keys.SECTION_TOP_PERCENT] ?: 26).coerceIn(SECTION_TOP_RANGE) }
             .distinctUntilChanged()
 
+    /** Buttons in the search box that hand over to Google's voice or song search. */
+    val voiceSongButtons: Flow<Boolean> =
+        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: false }.distinctUntilChanged()
+
     /**
      * The app a button in the bottom corner opens, or null for no button at all.
      *
      * Null rather than a flag beside a key: there is nothing to draw without an app to draw it
      * for, so the two cannot disagree.
      */
-    /** Buttons in the search box that hand over to Google's voice or song search. */
-    val voiceSongButtons: Flow<Boolean> =
-        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: false }.distinctUntilChanged()
-
     val cornerButtonKey: Flow<String?> = data.map { it[Keys.CORNER_BUTTON_KEY] }.distinctUntilChanged()
 
     /**
