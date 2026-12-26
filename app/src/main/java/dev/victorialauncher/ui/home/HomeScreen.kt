@@ -226,9 +226,6 @@ private fun buildHomeItems(
     }
 }
 
-/** How long the home stack has to hold still before where it sits is passed on. */
-private const val BOUNDS_SETTLE_MS = 100L
-
 @Composable
 fun HomeScreen(
     /** The side an always-present A-Z strip occupies, so content can keep out from under it. */
@@ -547,7 +544,7 @@ fun HomeScreen(
     var favBounds by remember { mutableStateOf<Pair<Float, Float>?>(null) }
 
     /** Recomputed after each row reports, against the list as it is now rather than as it was. */
-    var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
+    var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>?>(null) }
 
     fun refreshFavBounds() {
         val blocks = displayItems.filter { it.layoutToken != null }.mapNotNull { item ->
@@ -568,18 +565,16 @@ fun HomeScreen(
         }
     }
 
-    // Handed up once the stack has come to rest, unless a strip drawn here is following it:
-    // every row reports on every frame of a drag or bounce, and passing each one on recomposed
-    // both screens for the length of it. Read in effects only, for the same reason.
-    val settleMillis = if (stripInsetSide == null) BOUNDS_SETTLE_MS else 0L
+    // Read in effects only: every row reports on every frame of a drag or bounce, and reading
+    // these in composition recomposed the screen for the length of it.
     val latestOnFavoritesBounds by rememberUpdatedState(onFavoritesBoundsChanged)
     val latestOnBlocks by rememberUpdatedState(onBlocksChanged)
-    LaunchedEffect(settleMillis) {
+    LaunchedEffect(Unit) {
         snapshotFlow { favBounds }.filterNotNull()
-            .collectSettled(settleMillis) { (top, bottom) -> latestOnFavoritesBounds(top, bottom) }
+            .collect { (top, bottom) -> latestOnFavoritesBounds(top, bottom) }
     }
-    LaunchedEffect(settleMillis) {
-        snapshotFlow { widgetBlocks }.collectSettled(settleMillis) { latestOnBlocks(it) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { widgetBlocks }.filterNotNull().collect { latestOnBlocks(it) }
     }
 
     val peekPullPx = with(density) { 30.dp.toPx() }
