@@ -943,6 +943,9 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_folder_swipe_menu), "swipe folder popup") {
+            FolderSwipeMenuRow()
+        },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_quick_launch_left),
@@ -1431,6 +1434,19 @@ private fun ScrollTopOnLockRow() {
         detail = stringResource(R.string.settings_scroll_top_on_lock_detail),
         checked = on,
         onCheckedChange = { v -> scope.launch { prefs.setScrollTopOnLock(v) } },
+    )
+}
+
+@Composable
+private fun FolderSwipeMenuRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.folderSwipeMenu.collectAsState(initial = false)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_folder_swipe_menu),
+        detail = stringResource(R.string.settings_folder_swipe_menu_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setFolderSwipeMenu(v) } },
     )
 }
 

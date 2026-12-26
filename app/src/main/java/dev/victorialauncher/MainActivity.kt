@@ -140,6 +140,7 @@ class MainActivity : ComponentActivity() {
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
+            val folderSwipeMenu by app.prefs.folderSwipeMenu.collectAsState(initial = false)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
@@ -150,6 +151,7 @@ class MainActivity : ComponentActivity() {
                 notificationTextSp,
                 badgeColor,
                 iconShape,
+                folderSwipeMenu,
             ) {
                 IconConfig(
                     pack = iconPackPackage,
@@ -161,6 +163,7 @@ class MainActivity : ComponentActivity() {
                     notificationTextSp = notificationTextSp,
                     badgeColor = badgeColor,
                     shape = iconShape,
+                    folderSwipeMenu = folderSwipeMenu,
                 )
             }
 

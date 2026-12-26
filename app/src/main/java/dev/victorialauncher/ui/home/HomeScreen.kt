@@ -152,6 +152,7 @@ import dev.victorialauncher.ui.common.NotificationBadge
 import dev.victorialauncher.ui.common.badgeFill
 import dev.victorialauncher.ui.common.notificationBadgeCount
 import dev.victorialauncher.ui.common.swipeForShortcuts
+import dev.victorialauncher.ui.common.FolderSwipeMenu
 import dev.victorialauncher.ui.common.AppShortcutMenu
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
 import dev.victorialauncher.ui.common.LocalIconConfig
@@ -1827,6 +1828,9 @@ private fun FolderRow(
     var memberMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val memberTouch = remember { mutableStateOf(Offset.Zero) }
     var memberShortcutFor by remember { mutableStateOf<String?>(null) }
+    var folderSwipeMenu by remember { mutableStateOf(false) }
+    // The folders inside it too, or a folder that only holds folders would have nothing to list.
+    val swipeMembers = notifyMembers.distinctBy { it.key }
 
     Column {
         Box(Modifier.fillMaxWidth()) {
@@ -1844,6 +1848,9 @@ private fun FolderRow(
                         } else {
                             Modifier
                                 .recordTouchPosition(touchPosition)
+                                .swipeForShortcuts(shortcutSwipe, swipeMembers.isNotEmpty() && LocalIconConfig.current.folderSwipeMenu) {
+                                    folderSwipeMenu = true
+                                }
                                 .combinedClickable(
                                     interactionSource = interaction,
                                     indication = null,
@@ -1898,6 +1905,18 @@ private fun FolderRow(
                 Modifier.align(Alignment.CenterEnd).padding(end = EDIT_CONTROL_END_INSET).then(dragHandle),
             )
             }
+
+            FolderSwipeMenu(
+                members = swipeMembers,
+                expanded = folderSwipeMenu,
+                labelSizeSp = labelSizeSp,
+                labelOf = { displayName(it) },
+                onOpen = { member ->
+                    folderSwipeMenu = false
+                    onOpenApp(member)
+                },
+                onDismiss = { folderSwipeMenu = false },
+            )
 
             TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
                 DropdownMenuItem(
