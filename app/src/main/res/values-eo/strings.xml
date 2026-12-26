@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Subo de la A-Z-strio</string>
 
     <string name="applist_search">Serĉi aplikaĵojn</string>
+    <string name="applist_voice_search">Google voĉa serĉo</string>
+    <string name="applist_song_search">Serĉi kanton</string>
+    <string name="applist_google_unavailable">Google-a aplikaĵo ne haveblas</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Ebligi Victoria Launcher en Agordoj → Alirebleco por malfermi sciigojn</string>

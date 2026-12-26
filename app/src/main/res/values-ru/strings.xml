@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Низ алфавитной волны</string>
 
     <string name="applist_search">Поиск</string>
+    <string name="applist_voice_search">Голосовой поиск Google</string>
+    <string name="applist_song_search">Найти песню</string>
+    <string name="applist_google_unavailable">Приложение Google недоступно</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Включите Victoria Launcher в Настройках → Специальные возможности для открытия уведомлений</string>

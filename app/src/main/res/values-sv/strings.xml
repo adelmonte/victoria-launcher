@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Nederkant på A-Z-remsan</string>
 
     <string name="applist_search">Sök efter appar</string>
+    <string name="applist_voice_search">Google röstsökning</string>
+    <string name="applist_song_search">Sök efter en låt</string>
+    <string name="applist_google_unavailable">Google-appen är inte tillgänglig</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Aktivera Victoria Launcher under Inställningar → Tillgänglighet för att öppna aviseringar</string>

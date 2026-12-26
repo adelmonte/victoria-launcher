@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Dół paska A–Z</string>
 
     <string name="applist_search">Szukaj aplikacji</string>
+    <string name="applist_voice_search">Wyszukiwanie głosowe Google</string>
+    <string name="applist_song_search">Wyszukaj piosenkę</string>
+    <string name="applist_google_unavailable">Aplikacja Google jest niedostępna</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Włącz Victoria Launcher w Ustawieniach → Ułatwienia dostępu, aby otwierać powiadomienia</string>

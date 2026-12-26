@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Fim da barra A-Z</string>
 
     <string name="applist_search">Pesquisar apps</string>
+    <string name="applist_voice_search">Pesquisa por voz do Google</string>
+    <string name="applist_song_search">Pesquisar uma música</string>
+    <string name="applist_google_unavailable">Aplicativo Google indisponível</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Ative o Victoria Launcher em Configurações → Acessibilidade para abrir as notificações</string>

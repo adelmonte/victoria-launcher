@@ -321,6 +321,7 @@ fun HomeRoute(
     var viewportHeightPx by remember { mutableIntStateOf(0) }
     var favBounds by remember { mutableStateOf<Pair<Float, Float>?>(null) }
     var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
+    val voiceSongButtons by app.prefs.voiceSongButtons.collectAsState(initial = false)
     val homeLayoutRaw by app.prefs.homeLayout.collectAsState(initial = null)
     val loneWidgetHeights by app.prefs.loneWidgetHeights.collectAsState(initial = emptyMap())
     val loneWidgetSides by app.prefs.loneWidgetSides.collectAsState(initial = emptyMap())
@@ -1148,6 +1149,14 @@ fun HomeRoute(
                 textShadow = settings.textShadow,
                 textShadowStrength = settings.textShadowStrength,
                 edgeZoneWidthDp = settings.edgeZoneWidthDp + insetLiveDp,
+                // A mirrored strip leaves the field's right end unpadded, under the touch zone. Also
+                // when the zone is only as tall as the band, which can still cover the field.
+                searchTrailingInset = if (settings.stripMirror && settings.edgeSide == EdgeSide.RIGHT) {
+                    // Less the 8dp the field itself stands off that side.
+                    (settings.edgeZoneWidthDp + insetRightDp - 8).coerceAtLeast(0).dp
+                } else {
+                    0.dp
+                },
                 // Offered only where something can take it, or the row is a dead end.
                 webSearchFallback = settings.webSearchFallback && webSearchAvailable,
                 onWebSearch = { term ->
@@ -1167,6 +1176,8 @@ fun HomeRoute(
                 enterPullPx = openDistancePx - openAnim.value,
                 query = appListQuery,
                 onQueryChange = { appListQuery = it },
+                voiceSongButtons = voiceSongButtons,
+                onAwaitSpeech = { keepListThroughPause = true },
                 alignment = settings.appListAlignment,
                 iconSide = settings.iconSide,
             )

@@ -269,6 +269,7 @@ class Prefs(private val context: Context) {
         val CLOSE_FOLDER_ON_LAUNCH = booleanPreferencesKey("close_folder_on_launch")
         val ONE_FOLDER_OPEN = booleanPreferencesKey("one_folder_open")
         val SHOW_SETTINGS_ROW = booleanPreferencesKey("show_settings_row")
+        val VOICE_SONG_BUTTONS = booleanPreferencesKey("voice_song_buttons")
         val CORNER_BUTTON_KEY = stringPreferencesKey("corner_button_key")
         val AUTO_KEYBOARD = booleanPreferencesKey("auto_keyboard")
         val LAST_LETTER_TO_LINE = booleanPreferencesKey("last_letter_to_line")
@@ -892,6 +893,10 @@ class Prefs(private val context: Context) {
     val sectionTopPercent: Flow<Int> =
         data.map { (it[Keys.SECTION_TOP_PERCENT] ?: 26).coerceIn(SECTION_TOP_RANGE) }
             .distinctUntilChanged()
+
+    /** Buttons in the search box that hand over to Google's voice or song search. */
+    val voiceSongButtons: Flow<Boolean> =
+        data.map { it[Keys.VOICE_SONG_BUTTONS] ?: false }.distinctUntilChanged()
 
     /**
      * The app a button in the bottom corner opens, or null for no button at all.
@@ -1761,6 +1766,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setSectionTopPercent(v: Int) {
         context.dataStore.edit { it[Keys.SECTION_TOP_PERCENT] = v.coerceIn(SECTION_TOP_RANGE) }
+    }
+
+    suspend fun setVoiceSongButtons(v: Boolean) {
+        context.dataStore.edit { it[Keys.VOICE_SONG_BUTTONS] = v }
     }
 
     suspend fun setCornerButton(componentKey: String?) {

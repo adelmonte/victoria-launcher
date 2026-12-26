@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Bottom of the A-Z strip</string>
 
     <string name="applist_search">Search apps</string>
+    <string name="applist_voice_search">Google voice search</string>
+    <string name="applist_song_search">Search a song</string>
+    <string name="applist_google_unavailable">Google app not available</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Enable Victoria Launcher in Settings → Accessibility to open notifications</string>
@@ -522,4 +525,6 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="settings_voice_song" tools:ignore="MissingTranslation">Voice and song search buttons</string>
+    <string name="settings_voice_song_detail" tools:ignore="MissingTranslation">Buttons in the search box for Google voice search and Search a song</string>
 </resources>
