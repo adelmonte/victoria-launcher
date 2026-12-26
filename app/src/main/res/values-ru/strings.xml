@@ -281,6 +281,11 @@
     <string name="settings_notification_badges">Счётчик уведомлений на иконках</string>
     <string name="settings_notification_previews">Текст уведомлений на главном экране</string>
     <string name="settings_notification_previews_detail">Показывает последние уведомления приложения под его названием, касание открывает уведомление. Их может прочитать любой, кто смотрит на ваш телефон. Нужен доступ к уведомлениям</string>
+    <string name="notification_reply">Ответить</string>
+    <string name="notification_reply_title">Ответить на уведомление</string>
+    <string name="notification_reply_hint">Напишите ответ</string>
+    <string name="notification_send">Отправить</string>
+    <string name="notification_reply_failed">Не удалось отправить ответ</string>
     <string name="settings_notification_text_size">Размер текста уведомлений</string>
     <string name="settings_notification_badges_detail">Нужен тот же доступ к уведомлениям, что и для «Сейчас играет». Только считает, никогда не читает содержимое. Точка рядом с названием, когда иконки скрыты</string>
     <string name="settings_section_top">Где оказывается буква</string>

@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Aviseringsräknare på ikonerna</string>
     <string name="settings_notification_previews">Aviseringstext på startskärmen</string>
     <string name="settings_notification_previews_detail">Listar en apps senaste aviseringar under dess namn, och att trycka på en öppnar den. Vem som helst som tittar på din telefon kan läsa dem. Kräver aviseringsåtkomst.</string>
+    <string name="notification_reply">Svara</string>
+    <string name="notification_reply_title">Svara på avisering</string>
+    <string name="notification_reply_hint">Skriv ett svar</string>
+    <string name="notification_send">Skicka</string>
+    <string name="notification_reply_failed">Kunde inte skicka svaret</string>
     <string name="settings_notification_text_size">Aviseringstextens storlek</string>
     <string name="settings_notification_badge_color">Aviseringsräknarens färg</string>
     <string name="settings_notification_badges_detail">Behöver samma aviseringsåtkomst som Nu spelas gör. Endast räknare, aldrig vad en avisering säger. En prick bredvid namnet när ikonerna är dolda.</string>

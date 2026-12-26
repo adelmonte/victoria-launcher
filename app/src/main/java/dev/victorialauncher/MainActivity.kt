@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
             val themedIcons by app.prefs.themedIcons.collectAsState(initial = false)
             val notificationBadges by app.prefs.notificationBadges.collectAsState(initial = false)
             val notificationPreviews by app.prefs.notificationPreviews.collectAsState(initial = false)
+            val notificationLineReply by app.prefs.notificationLineReply.collectAsState(initial = false)
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
@@ -147,6 +148,7 @@ class MainActivity : ComponentActivity() {
                 themedIcons,
                 notificationBadges,
                 notificationPreviews,
+                notificationLineReply,
                 notificationTextSp,
                 badgeColor,
                 iconShape,
@@ -158,6 +160,7 @@ class MainActivity : ComponentActivity() {
                     themed = themedIcons,
                     notificationBadges = notificationBadges,
                     notificationPreviews = notificationPreviews,
+                    notificationLineReply = notificationLineReply,
                     notificationTextSp = notificationTextSp,
                     badgeColor = badgeColor,
                     shape = iconShape,

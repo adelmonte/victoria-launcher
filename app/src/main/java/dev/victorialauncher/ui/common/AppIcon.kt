@@ -197,6 +197,8 @@ data class IconConfig(
     val notificationBadges: Boolean,
     /** Whether a home screen app lists its newest notifications under its name. */
     val notificationPreviews: Boolean,
+    /** A reply button beside notification text that accepts one. */
+    val notificationLineReply: Boolean = false,
     val notificationTextSp: Int,
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,

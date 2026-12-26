@@ -62,6 +62,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
@@ -82,6 +83,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.BorderStroke
@@ -166,6 +168,7 @@ import kotlin.math.roundToInt
 import dev.victorialauncher.R
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
+import dev.victorialauncher.ui.common.NotificationReplyDialog
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.stringResource
@@ -1597,6 +1600,9 @@ private fun FavoriteRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = alignment.arrangement(),
         ) {
+            // Held by the row: the line being answered can drop out of the few listed while typing.
+            var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+            replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
             val preview = notificationPreview(app)
             AlignedIconLabel(
                 alignment = alignment,
@@ -1617,7 +1623,10 @@ private fun FavoriteRow(
                         fontSize = labelSizeSp.sp,
                         textAlign = alignment.textAlign(),
                     )
-                    NotificationLines(preview, alignment, contentColor, interactive = !editMode, onFallback = onLaunch)
+                    NotificationLines(
+                        preview, alignment, contentColor,
+                        interactive = !editMode, onFallback = onLaunch, onReply = { replyingTo = it },
+                    )
                 }
             }
         }
@@ -1862,6 +1871,9 @@ private fun FolderRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = alignment.arrangement(),
             ) {
+                // Held by the row, as for an app's row.
+                var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+                replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
                 val folderPreview = if (expanded && !editMode) emptyList() else notificationPreview(notifyMembers)
                 AlignedIconLabel(
                     alignment = alignment,
@@ -1884,7 +1896,7 @@ private fun FolderRow(
                         )
                         NotificationLines(
                             folderPreview, alignment, contentColor,
-                            interactive = !editMode, onFallback = onToggleExpanded,
+                            interactive = !editMode, onFallback = onToggleExpanded, onReply = { replyingTo = it },
                         )
                     }
                 }
@@ -2030,6 +2042,9 @@ private fun FolderRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = alignment.arrangement(),
                     ) {
+                        // Held by the row, as for an app's row.
+                        var replyingTo by remember { mutableStateOf<NotificationLine?>(null) }
+                        replyingTo?.let { NotificationReplyDialog(it, onDismiss = { replyingTo = null }) }
                         val memberPreview = notificationPreview(member)
                         AlignedIconLabel(
                             alignment = alignment,
@@ -2048,6 +2063,7 @@ private fun FolderRow(
                                 NotificationLines(
                                     memberPreview, alignment, contentColor,
                                     interactive = true, onFallback = { onOpenApp(member) },
+                                    onReply = { replyingTo = it },
                                 )
                             }
                         }
@@ -2414,43 +2430,67 @@ private fun NotificationLines(
     contentColor: Color,
     interactive: Boolean,
     onFallback: () -> Unit,
+    onReply: (NotificationLine) -> Unit,
 ) {
     val context = LocalContext.current
-    val sizeSp = LocalIconConfig.current.notificationTextSp
+    val config = LocalIconConfig.current
+    val sizeSp = config.notificationTextSp
     lines.forEach { line ->
         key(line.key) {
             val offset = remember { Animatable(0f) }
             val scope = rememberCoroutineScope()
             var width by remember { mutableStateOf(1) }
-            Text(
-                line.text,
-                color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
-                fontSize = sizeSp.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = alignment.textAlign(),
-                modifier = Modifier
-                    .onSizeChanged { width = it.width.coerceAtLeast(1) }
-                    .graphicsLayer { translationX = offset.value }
-                    .then(
-                        if (!interactive) Modifier else Modifier
-                            .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
-                            .draggable(
-                                orientation = Orientation.Horizontal,
-                                state = rememberDraggableState { delta ->
-                                    scope.launch { offset.snapTo(offset.value + delta) }
-                                },
-                                onDragStopped = {
-                                    if (abs(offset.value) > width / 3f) {
-                                        offset.animateTo(if (offset.value > 0) width.toFloat() else -width.toFloat())
-                                        NotificationCountBus.dismiss(line.key)
-                                    } else {
-                                        offset.animateTo(0f)
-                                    }
-                                },
-                            )
-                    ),
-            )
+            val replies = interactive && config.notificationLineReply && line.replyLabel != null
+            val fade = 1f - (abs(offset.value) / width).coerceIn(0f, 1f)
+            val replyButton: @Composable () -> Unit = {
+                IconButton(onClick = { onReply(line) }, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        contentDescription = stringResource(R.string.notification_reply),
+                        tint = contentColor.copy(alpha = 0.6f * fade),
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+            // The button goes with its line when swiped, and keeps the text lined up with the
+            // name above: before it when right-aligned, balanced by a gap when centered.
+            Row(
+                modifier = Modifier.graphicsLayer { translationX = offset.value },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (replies && alignment == HomeAlignment.RIGHT) replyButton()
+                if (replies && alignment == HomeAlignment.CENTER) Spacer(Modifier.width(28.dp))
+                Text(
+                    line.text,
+                    color = contentColor.copy(alpha = 0.6f * fade),
+                    fontSize = sizeSp.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = alignment.textAlign(),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .onSizeChanged { width = it.width.coerceAtLeast(1) }
+                        .then(
+                            if (!interactive) Modifier else Modifier
+                                .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
+                                .draggable(
+                                    orientation = Orientation.Horizontal,
+                                    state = rememberDraggableState { delta ->
+                                        scope.launch { offset.snapTo(offset.value + delta) }
+                                    },
+                                    onDragStopped = {
+                                        if (abs(offset.value) > width / 3f) {
+                                            offset.animateTo(if (offset.value > 0) width.toFloat() else -width.toFloat())
+                                            NotificationCountBus.dismiss(line.key)
+                                        } else {
+                                            offset.animateTo(0f)
+                                        }
+                                    },
+                                )
+                        ),
+                )
+                if (replies && alignment != HomeAlignment.RIGHT) replyButton()
+            }
         }
     }
 }

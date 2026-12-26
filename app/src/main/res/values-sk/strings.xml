@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Počet upozornení na ikonách</string>
     <string name="settings_notification_previews">Text upozornenia na domovskej obrazovke</string>
     <string name="settings_notification_previews_detail">Zobrazuje najnovšie notifikácie aplikácie pod jej názvom a klepnutím na jednu z nich sa otvorí. Každý, kto sa pozrie na váš telefón, ich môže prečítať. Potrebuje prístup k notifikáciám</string>
+    <string name="notification_reply">Odpovedať</string>
+    <string name="notification_reply_title">Odpovedať na oznámenie</string>
+    <string name="notification_reply_hint">Napíšte odpoveď</string>
+    <string name="notification_send">Odoslať</string>
+    <string name="notification_reply_failed">Odpoveď sa nepodarilo odoslať</string>
     <string name="settings_notification_text_size">Veľkosť textu oznámenia</string>
     <string name="settings_notification_badge_color">Farba počtu oznámení</string>
     <string name="settings_notification_badges_detail">Vyžaduje rovnaký prístup k notifikáciám ako Teraz hrá. Iba počíta, nikdy nečíta, čo oznámenie hovorí. Bodka vedľa názvu, keď sú ikony skryté</string>

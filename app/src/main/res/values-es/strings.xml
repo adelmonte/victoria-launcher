@@ -291,6 +291,11 @@
     <string name="settings_notification_badges">Número de notificaciones en los iconos</string>
     <string name="settings_notification_previews">Texto de notificaciones en la pantalla de inicio</string>
     <string name="settings_notification_previews_detail">Muestra las notificaciones más recientes de una aplicación bajo su nombre, y tocar una la abre. Cualquiera que mire tu teléfono puede leerlas. Requiere acceso a las notificaciones</string>
+    <string name="notification_reply">Responder</string>
+    <string name="notification_reply_title">Responder a la notificación</string>
+    <string name="notification_reply_hint">Escribe una respuesta</string>
+    <string name="notification_send">Enviar</string>
+    <string name="notification_reply_failed">No se pudo enviar esa respuesta</string>
     <string name="settings_notification_text_size">Tamaño del texto de notificaciones</string>
     <string name="settings_notification_badges_detail">Requiere el mismo acceso a las notificaciones que Reproduciendo ahora. Solo cuenta, nunca lee lo que dice una notificación. Un punto junto al nombre cuando los iconos están ocultos</string>
     <string name="settings_section_top">Dónde queda una letra</string>
