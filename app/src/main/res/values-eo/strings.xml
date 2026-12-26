@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Sciigaj nombroj sur ikonoj</string>
     <string name="settings_notification_previews">Sciiga teksto sur la hejma ekrano</string>
     <string name="settings_notification_previews_detail">Listas la plej novajn sciigojn de aplikaĵo sub ĝia nomo, kaj frapeto sur unu malfermas ĝin. Ĉiu, kiu rigardas vian telefonon, povas legi ilin. Bezonas aliron al sciigoj</string>
+    <string name="notification_reply">Respondi</string>
+    <string name="notification_reply_title">Respondi al sciigo</string>
+    <string name="notification_reply_hint">Skribi respondon</string>
+    <string name="notification_send">Sendi</string>
+    <string name="notification_reply_failed">Ne eblis sendi tiun respondon</string>
     <string name="settings_notification_text_size">Sciiga tekstograndeco</string>
     <string name="settings_notification_badge_color">Sciiga kalkulokoloro</string>
     <string name="settings_notification_badges_detail">Bezonas la saman sciigan aliron kiel \"Nun ludata\". Kalkulas nur, neniam kion sciigo diras. Punkto apud la nomo kiam ikonoj estas kaŝitaj</string>

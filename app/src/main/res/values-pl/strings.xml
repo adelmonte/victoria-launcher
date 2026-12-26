@@ -451,6 +451,11 @@
     <string name="settings_strip_follows_detail">Przeciągnięcie poza A lub Z przesuwa litery razem z palcem i zostawia listę otwartą. Poza Z przechodzi na koniec listy</string>
     <string name="settings_notification_previews">Tekst powiadomień na ekranie głównym</string>
     <string name="settings_notification_previews_detail">Pokazuje najnowsze powiadomienia aplikacji pod jej nazwą, a dotknięcie jednego je otwiera. Każdy, kto patrzy na Twój telefon, może je przeczytać. Wymaga dostępu do powiadomień</string>
+    <string name="notification_reply">Odpowiedz</string>
+    <string name="notification_reply_title">Odpowiedz na powiadomienie</string>
+    <string name="notification_reply_hint">Napisz odpowiedź</string>
+    <string name="notification_send">Wyślij</string>
+    <string name="notification_reply_failed">Nie udało się wysłać odpowiedzi</string>
     <string name="settings_notification_text_size">Rozmiar tekstu powiadomień</string>
     <string name="folder_add_now_playing">Dodaj Teraz odtwarzane</string>
     <string name="folder_remove_now_playing">Usuń Teraz odtwarzane</string>

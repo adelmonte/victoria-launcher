@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Contagem de notificações nos ícones</string>
     <string name="settings_notification_previews">Texto das notificações na tela inicial</string>
     <string name="settings_notification_previews_detail">Lista as notificações mais recentes de um app abaixo do nome dele, e tocar em uma delas abre o app. Qualquer pessoa olhando para o seu celular pode lê-las. Requer acesso às notificações</string>
+    <string name="notification_reply">Responder</string>
+    <string name="notification_reply_title">Responder à notificação</string>
+    <string name="notification_reply_hint">Escreva uma resposta</string>
+    <string name="notification_send">Enviar</string>
+    <string name="notification_reply_failed">Não foi possível enviar essa resposta</string>
     <string name="settings_notification_text_size">Tamanho do texto das notificações</string>
     <string name="settings_notification_badges_detail">Requer o mesmo acesso às notificações que o Tocando agora usa. Apenas conta as notificações, o conteúdo delas nunca é lido. Um ponto ao lado do nome quando os ícones estão ocultos</string>
     <string name="settings_section_top">Onde a letra aparece</string>

@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Numero di notifiche sulle icone</string>
     <string name="settings_notification_previews">Testo delle notifiche nella schermata Home</string>
     <string name="settings_notification_previews_detail">Mostra le notifiche più recenti sotto il nome dell’app. Tocca una notifica per aprirla. Chiunque guardi lo schermo può leggerle. Richiede l’accesso alle notifiche.</string>
+    <string name="notification_reply">Rispondi</string>
+    <string name="notification_reply_title">Rispondi alla notifica</string>
+    <string name="notification_reply_hint">Scrivi una risposta</string>
+    <string name="notification_send">Invia</string>
+    <string name="notification_reply_failed">Impossibile inviare la risposta</string>
     <string name="settings_notification_text_size">Dimensione del testo delle notifiche</string>
     <string name="settings_notification_badge_color">Colore del contatore delle notifiche</string>
     <string name="settings_notification_badges_detail">Richiede l’accesso alle notifiche, come il widget \"In riproduzione\". Mostra solo il numero, mai il contenuto. Se le icone sono nascoste, mostra un puntino accanto al nome.</string>

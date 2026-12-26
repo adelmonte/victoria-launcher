@@ -263,6 +263,7 @@ class Prefs(private val context: Context) {
         val SHOW_LIST_HEADERS = booleanPreferencesKey("show_list_headers")
         val NOTIFICATION_BADGES = booleanPreferencesKey("notification_badges")
         val NOTIFICATION_PREVIEWS = booleanPreferencesKey("notification_previews")
+        val NOTIFICATION_LINE_REPLY = booleanPreferencesKey("notification_line_reply")
         val NOTIFICATION_TEXT_SP = intPreferencesKey("notification_text_sp")
         val NOTIFICATION_BADGE_COLOR = intPreferencesKey("notification_badge_color")
         val SECTION_TOP_PERCENT = intPreferencesKey("section_top_percent")
@@ -880,6 +881,10 @@ class Prefs(private val context: Context) {
 
     val notificationPreviews: Flow<Boolean> =
         data.map { it[Keys.NOTIFICATION_PREVIEWS] ?: false }.distinctUntilChanged()
+
+    /** A reply button beside the notification text on the home screen. */
+    val notificationLineReply: Flow<Boolean> =
+        data.map { it[Keys.NOTIFICATION_LINE_REPLY] ?: false }.distinctUntilChanged()
 
     val notificationTextSp: Flow<Int> =
         data.map { it[Keys.NOTIFICATION_TEXT_SP] ?: 12 }.distinctUntilChanged()
@@ -1743,6 +1748,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setNotificationBadges(v: Boolean) {
         context.dataStore.edit { it[Keys.NOTIFICATION_BADGES] = v }
+    }
+
+    suspend fun setNotificationLineReply(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_LINE_REPLY] = v }
     }
 
     suspend fun setNotificationPreviews(v: Boolean) {

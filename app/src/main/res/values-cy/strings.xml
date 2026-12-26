@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Nifer hysbysiadau ar eiconau</string>
     <string name="settings_notification_previews">Testun hysbysiad ar y sgrin gartref</string>
     <string name="settings_notification_previews_detail">Yn rhestru hysbysiadau diweddaraf ap o dan ei enw, ac mae tapio un yn ei agor. Gall unrhyw un sy\'n edrych ar eich ffôn eu darllen. Angen mynediad hysbysu</string>
+    <string name="notification_reply">Ateb</string>
+    <string name="notification_reply_title">Ateb i hysbysiad</string>
+    <string name="notification_reply_hint">Ysgrifennwch ateb</string>
+    <string name="notification_send">Anfon</string>
+    <string name="notification_reply_failed">Methwyd anfon yr ateb hwnnw</string>
     <string name="settings_notification_text_size">Maint testun yr hysbysiad</string>
     <string name="settings_notification_badge_color">Lliw cyfrif hysbysiad</string>
     <string name="settings_notification_badges_detail">Angen yr un mynediad hysbysu y mae Yn Chwarae Nawr yn ei wneud. Yn cyfrif yn unig, byth yr hyn y mae hysbysiad yn ei ddweud. Dot wrth ymyl yr enw pan fydd eiconau wedi\'u cuddio</string>

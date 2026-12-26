@@ -2,9 +2,12 @@
 package dev.victorialauncher.media
 
 import android.app.Notification
+import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -64,6 +67,7 @@ class NowPlayingListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         NotificationCountBus.canceller = { key -> cancelNotification(key) }
+        NotificationCountBus.replier = { key, text -> replyTo(key, text) }
         publishCounts()
         sessionManager = getSystemService(MediaSessionManager::class.java)
         componentName = ComponentName(this, NowPlayingListenerService::class.java)
@@ -78,6 +82,7 @@ class NowPlayingListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         NotificationCountBus.canceller = null
+        NotificationCountBus.replier = null
         runCatching { sessionManager.removeOnActiveSessionsChangedListener(sessionsListener) }
         detach()
         NowPlayingBus.update(null)
@@ -135,6 +140,7 @@ class NowPlayingListenerService : NotificationListenerService() {
                         autoCancel = sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0,
                         conversation = conversationOf(sbn),
                         postTime = sbn.postTime,
+                        replyLabel = replyLabelOf(sbn.notification),
                     )
                 }
             }
@@ -163,6 +169,44 @@ class NowPlayingListenerService : NotificationListenerService() {
             else -> title + text
         }
         return line.replace('\n', ' ').takeIf { it.isNotEmpty() }
+    }
+
+    /** Non-null (possibly empty for an untitled action) when the notification accepts a reply. */
+    private fun replyLabelOf(notification: Notification): String? {
+        val (action, _) = replyActionOf(notification) ?: return null
+        return action.title?.toString()?.trim().orEmpty()
+    }
+
+    /**
+     * The action that takes typed text, with the inputs that take it. One offering only set
+     * choices, or only data, would accept free text and drop it without saying so.
+     */
+    private fun replyActionOf(notification: Notification): Pair<Notification.Action, Array<RemoteInput>>? =
+        notification.actions.orEmpty().firstNotNullOfOrNull { action ->
+            val typed = action.remoteInputs.orEmpty().filter { it.allowFreeFormInput }
+            if (typed.isEmpty()) null else action to typed.toTypedArray()
+        }
+
+    /** Routes a reply through the notification's own RemoteInput action. */
+    private fun replyTo(key: String, text: String): Boolean {
+        val sbn = runCatching { activeNotifications }.getOrNull()
+            ?.firstOrNull { it.key == key } ?: return false
+        val (action, inputs) = sbn.notification?.let { replyActionOf(it) } ?: return false
+        val intent = Intent()
+        val results = Bundle()
+        inputs.forEach { input -> results.putCharSequence(input.resultKey, text) }
+        RemoteInput.addResultsToIntent(inputs, intent, results)
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val options = android.app.ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(
+                        android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    )
+                action.actionIntent.send(this, 0, intent, null, null, null, options.toBundle())
+            } else {
+                action.actionIntent.send(this, 0, intent)
+            }
+        }.isSuccess
     }
 
     /** Follow whichever session is worth showing, and watch it for changes. */

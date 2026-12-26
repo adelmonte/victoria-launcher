@@ -259,6 +259,11 @@
     <string name="settings_notification_badges">Benachrichtigungszahl auf Icons</string>
     <string name="settings_notification_previews">Benachrichtigungstext auf dem Startbildschirm</string>
     <string name="settings_notification_previews_detail">Zeigt die neuesten Benachrichtigungen einer App unter ihrem Namen, ein Tippen öffnet sie. Jeder, der auf dein Handy schaut, kann sie lesen. Benötigt Benachrichtigungszugriff</string>
+    <string name="notification_reply">Antworten</string>
+    <string name="notification_reply_title">Auf Benachrichtigung antworten</string>
+    <string name="notification_reply_hint">Antwort schreiben</string>
+    <string name="notification_send">Senden</string>
+    <string name="notification_reply_failed">Antwort konnte nicht gesendet werden</string>
     <string name="settings_notification_text_size">Textgröße der Benachrichtigungen</string>
     <string name="settings_notification_badges_detail">Benötigt denselben Benachrichtigungszugriff wie Now Playing. Zählt nur, liest nie, was in einer Benachrichtigung steht. Ein Punkt neben dem Namen, wenn Icons ausgeblendet sind</string>
     <string name="settings_section_top">Wo ein Buchstabe landet</string>

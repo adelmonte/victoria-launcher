@@ -100,6 +100,11 @@
     <string name="settings_notification_badges">Nombre de notifications sur les icônes</string>
     <string name="settings_notification_previews">Texte des notifications sur l\'écran d\'accueil</string>
     <string name="settings_notification_previews_detail">Affiche les dernières notifications d\'une appli sous son nom ; toucher l\'une d\'elles l\'ouvre. Toute personne qui regarde votre téléphone peut les lire. Nécessite l\'accès aux notifications</string>
+    <string name="notification_reply">Répondre</string>
+    <string name="notification_reply_title">Répondre à la notification</string>
+    <string name="notification_reply_hint">Écrire une réponse</string>
+    <string name="notification_send">Envoyer</string>
+    <string name="notification_reply_failed">Impossible d\'envoyer cette réponse</string>
     <string name="settings_notification_text_size">Taille du texte des notifications</string>
     <string name="settings_notification_badge_color">Couleur du nombre de notifications</string>
     <string name="settings_notification_badges_detail">Nécessite le même accès aux notifications que En cours de lecture. Uniquement le nombre, jamais le contenu d\'une notification. Un point à côté du nom quand les icônes sont masquées</string>

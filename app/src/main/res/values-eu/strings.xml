@@ -87,6 +87,11 @@
     <string name="settings_notification_badges">Jakinarazpen kopurua ikonoetan</string>
     <string name="settings_notification_previews">Jakinarazpenen testua hasierako pantailan</string>
     <string name="settings_notification_previews_detail">Aplikazio baten jakinarazpen berrienak bere izenaren azpian zerrendatzen ditu, eta bat sakatuz gero, ireki egiten da. Zure telefonoari begiratzen dion edonork irakur ditzake. Jakinarazpenetarako sarbidea behar du</string>
+    <string name="notification_reply">Erantzun</string>
+    <string name="notification_reply_title">Erantzun jakinarazpenari</string>
+    <string name="notification_reply_hint">Idatzi erantzuna</string>
+    <string name="notification_send">Bidali</string>
+    <string name="notification_reply_failed">Ezin izan da erantzun hori bidali</string>
     <string name="settings_notification_text_size">Jakinarazpenen testuaren tamaina</string>
     <string name="settings_notification_badge_color">Jakinarazpen kopuruaren kolorea</string>
     <string name="settings_notification_badges_detail">Orain erreproduzitzen widgetak behar duen jakinarazpenetarako sarbide bera behar du. Kopurua soilik zenbatzen du, inoiz ez jakinarazpenak dioena. Puntu bat izenaren ondoan ikonoak ezkutatuta daudenean</string>
