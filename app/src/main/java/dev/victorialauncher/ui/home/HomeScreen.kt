@@ -170,6 +170,8 @@ import dev.victorialauncher.media.NotificationLine
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 private sealed interface HomeItem {
     data object Widget : HomeItem
@@ -361,6 +363,8 @@ fun HomeScreen(
     // wins and turning this off needs no re-reading of every app.
     val workSuffix = stringResource(R.string.app_work_suffix)
     var cornerFolderMenu by remember { mutableStateOf(false) }
+    // HOME closes it, as it does the app list.
+    LaunchedEffect(homeIntentTick) { cornerFolderMenu = false }
     fun displayName(app: AppInfo): String {
         val base = nameOverrides[app.key] ?: app.label
         return if (markWorkApps && app.work) base + workSuffix else base
@@ -1287,9 +1291,7 @@ fun HomeScreen(
                                     },
                                     order = folder.apps,
                                     hasSubfolders = subs.isNotEmpty(),
-                                    notifyMembers = folderAndDescendants(folder.id, foldersById)
-                                        .flatMap { id -> foldersById[id]?.apps.orEmpty() }
-                                        .mapNotNull { appsByKey[it] },
+                                    notifyMembers = folderNotifyMembers(folder.id, foldersById, appsByKey),
                                     onMoveToFolder = onMoveFolder?.let { move -> { move(folder) } },
                                     onMoveToHome = if (parent == null) null else onMoveFolderToHome?.let { move -> { move(folder) } },
                                 )
@@ -1459,12 +1461,18 @@ fun HomeScreen(
                             modifier = Modifier.size(iconSizeDp.dp),
                         )
                     } else if (cornerButtonFolder != null) {
-                        FolderIcon(
-                            cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
-                            iconSizeDp,
-                            contentColor,
-                            cornerButtonFolder.icon,
-                        )
+                        // Named for a screen reader: a custom or empty folder icon says nothing.
+                        Box(Modifier.semantics { contentDescription = cornerButtonFolder.name }) {
+                            FolderIcon(
+                                cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
+                                iconSizeDp,
+                                contentColor,
+                                cornerButtonFolder.icon,
+                                badge = notificationBadgeCount(
+                                    folderNotifyMembers(cornerButtonFolder.id, foldersById, appsByKey),
+                                ),
+                            )
+                        }
                     } else {
                         cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
                     }
@@ -1485,7 +1493,10 @@ fun HomeScreen(
                                 cornerFolderMenu = false
                                 onLaunch(member)
                             },
-                            onDismiss = { cornerFolderMenu = false },
+                            onChooseApps = { folder ->
+                                cornerFolderMenu = false
+                                onManageFolder(folder)
+                            },
                         )
                     }
                 }
@@ -1555,6 +1566,15 @@ fun HomeScreen(
     }
 }
 
+/** The apps of folder [id] and of every folder inside it, which its count is summed over (#181). */
+private fun folderNotifyMembers(
+    id: String,
+    foldersById: Map<String, Folder>,
+    appsByKey: Map<String, AppInfo>,
+): List<AppInfo> = folderAndDescendants(id, foldersById)
+    .flatMap { foldersById[it]?.apps.orEmpty() }
+    .mapNotNull { appsByKey[it] }
+
 /**
  * The corner folder's menu entries in the folder's own order. A folder inside opens in place,
  * as on the home row; [path] is the way down to this one, so a loop that got stored still ends.
@@ -1568,47 +1588,64 @@ private fun CornerFolderItems(
     iconSizeDp: Int,
     displayName: (AppInfo) -> String,
     onLaunch: (AppInfo) -> Unit,
-    onDismiss: () -> Unit,
+    onChooseApps: (Folder) -> Unit,
 ) {
     // Forgotten with the menu, so it opens closed up again.
     var open by remember { mutableStateOf(setOf<String>()) }
-    val indent = Modifier.padding(start = ((path.size - 1) * 24).dp)
+    // Inside the item's padding, so the indented part still takes the tap.
+    val padding = PaddingValues(start = (12 + (path.size - 1) * 24).dp, end = 12.dp)
+    // With icons off the slot is left out, or it holds a blank gap. A count still gets its dot.
+    val showIcons = LocalIconConfig.current.showIcons
     val entries = folder.apps.filter { entry ->
         val id = folderIdFromToken(entry)
         if (id == null) entry in appsByKey else id !in path && id in foldersById
     }
     if (entries.isEmpty()) {
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.home_folder_empty)) },
-            onClick = onDismiss,
-            modifier = indent,
+            text = { Text(stringResource(R.string.home_folder_choose_apps)) },
+            onClick = { onChooseApps(folder) },
+            contentPadding = padding,
         )
     }
     entries.forEach { entry ->
         val sub = folderIdFromToken(entry)?.let { foldersById[it] }
         if (sub != null) {
             key(sub.id) {
+                val badge = if (sub.id in open) 0 else notificationBadgeCount(
+                    folderNotifyMembers(sub.id, foldersById, appsByKey),
+                )
                 DropdownMenuItem(
                     text = { Text(sub.name) },
-                    leadingIcon = {
-                        FolderIcon(sub.apps.mapNotNull { appsByKey[it] }, iconSizeDp, LocalContentColor.current, sub.icon)
+                    leadingIcon = if (!showIcons && badge == 0) null else {
+                        {
+                            FolderIcon(
+                                sub.apps.mapNotNull { appsByKey[it] },
+                                iconSizeDp,
+                                LocalContentColor.current,
+                                sub.icon,
+                                badge,
+                            )
+                        }
                     },
                     onClick = { open = if (sub.id in open) open - sub.id else open + sub.id },
-                    modifier = indent,
+                    contentPadding = padding,
                 )
                 if (sub.id in open) {
                     CornerFolderItems(
-                        sub, foldersById, appsByKey, path + sub.id, iconSizeDp, displayName, onLaunch, onDismiss,
+                        sub, foldersById, appsByKey, path + sub.id, iconSizeDp, displayName, onLaunch, onChooseApps,
                     )
                 }
             }
         } else {
             val member = appsByKey.getValue(entry)
+            val hasIcon = showIcons || notificationBadgeCount(listOf(member)) > 0
             DropdownMenuItem(
                 text = { Text(displayName(member)) },
-                leadingIcon = { AppIcon(app = member, sizeDp = iconSizeDp) },
+                leadingIcon = if (!hasIcon) null else {
+                    { AppIcon(app = member, sizeDp = iconSizeDp) }
+                },
                 onClick = { onLaunch(member) },
-                modifier = indent,
+                contentPadding = padding,
             )
         }
     }
