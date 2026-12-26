@@ -8,7 +8,7 @@ plugins {
 
 composeCompiler {
     stabilityConfigurationFile = layout.projectDirectory.file("compose_stability.conf")
-    // ./gradlew compileDebugKotlin -PcomposeReports says what skips and why not.
+    // ./gradlew compileDebugKotlin -PcomposeReports --rerun-tasks says what skips and why not.
     if (providers.gradleProperty("composeReports").isPresent) {
         reportsDestination = layout.buildDirectory.dir("compose_compiler")
         metricsDestination = layout.buildDirectory.dir("compose_compiler")
