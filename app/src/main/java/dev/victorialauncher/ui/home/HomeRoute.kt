@@ -909,7 +909,11 @@ fun HomeRoute(
                             // nothing — which is exactly what a locked private space's favorites
                             // do. Whatever drew no row goes back where it was.
                             val drawn = newFavKeys.toSet()
-                            app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
+                            // A computed list's order is not the stored one, so moving a widget
+                            // across it leaves the favorites as they were.
+                            if (settings.favoritesSource == FavoritesSource.MANUAL) {
+                                app.prefs.setFavorites(restoreConcealed(favoriteKeys, newFavKeys) { it !in drawn })
+                            }
                             app.prefs.setHomeLayout(newLayout, newWidgetPos)
                         }
                     },
