@@ -185,6 +185,12 @@
     <string name="swipe_up_app_list">Öppna applistan</string>
     <string name="swipe_up_recents">Senaste apparna</string>
     <string name="swipe_up_recents_needs_accessibility">Senaste apparna kräver att Victoria Launcher är aktiverad under Tillgänglighet</string>
+    <string name="settings_popup_long_press">Långtrycksmeny</string>
+    <string name="settings_popup_favorite">Lägg till / ta bort favorit</string>
+    <string name="settings_popup_edit">Redigera ikon och namn</string>
+    <string name="settings_popup_app_info">Appinformation</string>
+    <string name="settings_popup_move_folder">Flytta till mapp</string>
+    <string name="settings_popup_hide">Dölj / visa app</string>
     <string name="settings_quick_launch_left">Svep åt vänster längst ner</string>
     <string name="settings_quick_launch_right">Svep åt höger längst ner</string>
     <string name="settings_quick_launch_none">Ingen</string>

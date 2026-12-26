@@ -172,6 +172,12 @@
     <string name="swipe_up_app_list">Ireki aplikazioen zerrenda</string>
     <string name="swipe_up_recents">Azken aplikazioak</string>
     <string name="swipe_up_recents_needs_accessibility">Azken aplikazioak aukerak Victoria Launcher aktibatuta egotea behar du Erabilerraztasuna atalean</string>
+    <string name="settings_popup_long_press">Sakatze luzearen menua</string>
+    <string name="settings_popup_favorite">Gehitu / kendu gustukoa</string>
+    <string name="settings_popup_edit">Editatu ikonoa eta izena</string>
+    <string name="settings_popup_app_info">Aplikazioaren informazioa</string>
+    <string name="settings_popup_move_folder">Eraman karpetara</string>
+    <string name="settings_popup_hide">Ezkutatu / erakutsi aplikazioa</string>
     <string name="settings_quick_launch_left">Pasatu hatza ezkerrera behealdean</string>
     <string name="settings_quick_launch_right">Pasatu hatza eskuinera behealdean</string>
     <string name="settings_quick_launch_none">Bat ere ez</string>

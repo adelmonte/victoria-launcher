@@ -164,6 +164,12 @@
     <string name="swipe_up_app_list">Otwórz listę aplikacji</string>
     <string name="swipe_up_recents">Ostatnie aplikacje</string>
     <string name="swipe_up_recents_needs_accessibility">Ostatnie aplikacje wymagają włączenia Victoria Launcher w Ułatwieniach dostępu</string>
+    <string name="settings_popup_long_press">Menu długiego naciśnięcia</string>
+    <string name="settings_popup_favorite">Dodaj / usuń z ulubionych</string>
+    <string name="settings_popup_edit">Edytuj ikonę i nazwę</string>
+    <string name="settings_popup_app_info">Informacje o aplikacji</string>
+    <string name="settings_popup_move_folder">Przenieś do folderu</string>
+    <string name="settings_popup_hide">Ukryj / pokaż aplikację</string>
     <string name="settings_quick_launch_left">Przesunięcie w lewo na dole ekranu</string>
     <string name="settings_quick_launch_right">Przesunięcie w prawo na dole ekranu</string>
     <string name="settings_quick_launch_none">Brak</string>

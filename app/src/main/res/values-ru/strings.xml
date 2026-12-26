@@ -116,6 +116,12 @@
     <string name="swipe_up_app_list">Открыть список приложений</string>
     <string name="swipe_up_recents">Недавние приложения</string>
     <string name="swipe_up_recents_needs_accessibility">Для недавних приложений нужно включить Victoria Launcher в Специальных возможностях</string>
+    <string name="settings_popup_long_press">Меню долгого нажатия</string>
+    <string name="settings_popup_favorite">Добавить / убрать из избранного</string>
+    <string name="settings_popup_edit">Изменить иконку и название</string>
+    <string name="settings_popup_app_info">О приложении</string>
+    <string name="settings_popup_move_folder">Переместить в папку</string>
+    <string name="settings_popup_hide">Скрыть / показать приложение</string>
     <string name="settings_quick_launch_left">Действие на свайп влево (внизу экрана)</string>
     <string name="settings_quick_launch_right">Действие на свайп вправо (внизу экрана)</string>
     <string name="settings_quick_launch_none">Ничего</string>

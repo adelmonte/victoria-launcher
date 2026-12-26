@@ -1552,6 +1552,7 @@ private fun FavoriteRow(
     onKeep: (() -> Unit)? = null,
     onShowOnlyWhen: (() -> Unit)? = null,
 ) {
+    val popupConfig = LocalIconConfig.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
@@ -1635,11 +1636,13 @@ private fun FavoriteRow(
         AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
 
         TouchAnchoredMenu(expanded = menuExpanded, offset = menuOffset, onDismissRequest = onDismissMenu) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_move_to_folder)) },
-                leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                onClick = onMoveToFolder,
-            )
+            if (popupConfig.popupShowMoveFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_to_folder)) },
+                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                    onClick = onMoveToFolder,
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_edit_layout)) },
                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
@@ -1648,7 +1651,7 @@ private fun FavoriteRow(
             // Only an installed app has a settings screen to open; a row that stands for
             // something else — a shortcut, the private space — would send the system looking
             // for a package that is not there.
-            if (app.kind == EntryKind.APP) {
+            if (app.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_app_info)) },
                     leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -1664,7 +1667,7 @@ private fun FavoriteRow(
                     onClick = onUnpin,
                 )
             }
-            onKeep?.let { keep ->
+            onKeep?.takeIf { popupConfig.popupShowFavorite }?.let { keep ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_keep_on_home)) },
                     leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
@@ -1678,17 +1681,21 @@ private fun FavoriteRow(
                     onClick = show,
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_remove)) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                onClick = onRemove,
-            )
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                onClick = onEditIconName,
-            )
+            if (popupConfig.popupShowFavorite) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_remove)) },
+                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    onClick = onRemove,
+                )
+            }
+            if (popupConfig.popupShowEdit) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                    onClick = onEditIconName,
+                )
+            }
             HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_open_settings)) },
@@ -2066,7 +2073,8 @@ private fun FolderRow(
                     ) {
                         // A folder member is an app like any other row, so it offers what the
                         // app publishes the same way the rows outside a folder do.
-                        if (member.kind == EntryKind.APP) {
+                        val popupConfig = LocalIconConfig.current
+                        if (member.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_app_info)) },
                                 leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -2080,17 +2088,19 @@ private fun FolderRow(
                                 onClick = { memberMenuFor = null; onMemberUnpin(member) },
                             )
                         }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                            leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                            onClick = { memberMenuFor = null; onMemberEditIconName(member) },
-                        )
+                        if (popupConfig.popupShowEdit) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                                onClick = { memberMenuFor = null; onMemberEditIconName(member) },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.home_folder_choose_apps)) },
                             leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                             onClick = { memberMenuFor = null; onManage() },
                         )
-                        onMoveMember?.let { move ->
+                        onMoveMember?.takeIf { popupConfig.popupShowMoveFolder }?.let { move ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_move_to_folder)) },
                                 leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },

@@ -476,3 +476,19 @@ fun AppListModel.rankedBy(rank: (AppInfo) -> Int): AppListModel {
     }
     return AppListModel(sorted, letterIndex)
 }
+
+/**
+ * Whether an app row's long-press menu has anything in it. The flags are the items that can be
+ * switched off; a row that is not an app always has its own.
+ */
+internal fun hasAppMenuItems(
+    kind: EntryKind,
+    favorite: Boolean,
+    edit: Boolean,
+    appInfo: Boolean,
+    moveToFolder: Boolean,
+    hide: Boolean,
+    removeFromFolder: Boolean,
+): Boolean =
+    kind == EntryKind.SHORTCUT || kind == EntryKind.PRIVATE_SPACE ||
+        favorite || edit || (appInfo && kind == EntryKind.APP) || moveToFolder || hide || removeFromFolder

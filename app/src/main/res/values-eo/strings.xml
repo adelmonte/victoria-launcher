@@ -184,6 +184,12 @@
     <string name="swipe_up_app_list">Malfermi la aplikan liston</string>
     <string name="swipe_up_recents">Lastatempaj aplikaĵoj</string>
     <string name="swipe_up_recents_needs_accessibility">Lastatempaj aplikaĵoj bezonas Victoria Launcher ŝaltitan sub Alirebleco</string>
+    <string name="settings_popup_long_press">Menuo de longa premo</string>
+    <string name="settings_popup_favorite">Aldoni / forigi favoraton</string>
+    <string name="settings_popup_edit">Redakti ikonon kaj nomon</string>
+    <string name="settings_popup_app_info">Aplikacia informo</string>
+    <string name="settings_popup_move_folder">Movi al dosierujo</string>
+    <string name="settings_popup_hide">Kaŝi / montri aplikaĵon</string>
     <string name="settings_quick_launch_left">Ŝovi maldekstren sube</string>
     <string name="settings_quick_launch_right">Ŝovi dekstren sube</string>
     <string name="settings_quick_launch_none">Neniu</string>

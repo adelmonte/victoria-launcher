@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -189,6 +189,13 @@
     <string name="swipe_up_app_list">Open the app list</string>
     <string name="swipe_up_recents">Recent apps</string>
     <string name="swipe_up_recents_needs_accessibility">Recent apps needs Victoria Launcher turned on under Accessibility</string>
+    <string name="settings_popup_long_press">Long-press app menu</string>
+    <string name="settings_popup_long_press_detail" tools:ignore="MissingTranslation">Choose what a long press on an app offers</string>
+    <string name="settings_popup_favorite">Add / remove favorite</string>
+    <string name="settings_popup_edit">Edit icon and name</string>
+    <string name="settings_popup_app_info">App info</string>
+    <string name="settings_popup_move_folder">Move to folder</string>
+    <string name="settings_popup_hide">Hide / unhide app</string>
     <string name="settings_quick_launch_left">Swipe left at the bottom</string>
     <string name="settings_quick_launch_right">Swipe right at the bottom</string>
     <string name="settings_quick_launch_none">None</string>

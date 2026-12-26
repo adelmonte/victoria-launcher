@@ -185,6 +185,12 @@
     <string name="swipe_up_app_list">Otvoriť zoznam aplikácií</string>
     <string name="swipe_up_recents">Nedávne aplikácie</string>
     <string name="swipe_up_recents_needs_accessibility">Nedávne aplikácie vyžadujú zapnúť Victoria Launcher v Dostupnosti</string>
+    <string name="settings_popup_long_press">Menu dlhého stlačenia</string>
+    <string name="settings_popup_favorite">Pridať / odobrať obľúbené</string>
+    <string name="settings_popup_edit">Upraviť ikonu a názov</string>
+    <string name="settings_popup_app_info">Informácie o aplikácii</string>
+    <string name="settings_popup_move_folder">Presunúť do priečinka</string>
+    <string name="settings_popup_hide">Skryť / zobraziť aplikáciu</string>
     <string name="settings_quick_launch_left">Potiahnite doľava dole</string>
     <string name="settings_quick_launch_right">Potiahnite doprava dole</string>
     <string name="settings_quick_launch_none">Žiadne</string>
