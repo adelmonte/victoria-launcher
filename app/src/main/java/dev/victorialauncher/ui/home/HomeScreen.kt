@@ -574,7 +574,7 @@ fun HomeScreen(
     val swipeUpActionPx = with(density) { 120.dp.toPx() }
     val quickLaunchPx = with(density) { 80.dp.toPx() }
     var rawPullDown by remember { mutableFloatStateOf(0f) }
-    var rawPullUp by remember { mutableFloatStateOf(0f) }
+    var swipeUp by remember { mutableStateOf(SwipeUpTravel()) }
     var pullActionFired by remember { mutableStateOf(false) }
     var peekFired by remember { mutableStateOf(false) }
 
@@ -740,15 +740,25 @@ fun HomeScreen(
                 enabled = !editMode && liveSlot == null,
                 onDragStarted = {
                     rawPullDown = 0f
-                    rawPullUp = 0f
+                    swipeUp = SwipeUpTravel()
                     pullActionFired = false
                     peekFired = false
                 },
                 state = rememberDraggableState { delta ->
+                    // The mirror of the pull-down, measured from the bottom of the stack.
+                    val before = swipeUp
+                    val after = before.moved(
+                        delta,
+                        counts = (swipeUpOpensAppList || onSwipeUpAction != null) &&
+                            offsetY.value <= minOffset + 2f,
+                    )
+                    swipeUp = after
                     // Undamped downward travel once already at the top drives the status-bar
                     // gestures; the damped offset would need more than a screen of dragging.
-                    if (delta > 0f && offsetY.value >= -2f) {
-                        rawPullDown += delta
+                    // Travel spent taking back a swipe up is not also a pull down.
+                    val down = delta - (after.takenBack - before.takenBack)
+                    if (down > 0f && offsetY.value >= -2f) {
+                        rawPullDown += down
                         if (!pullActionFired && rawPullDown > deepPullPx) {
                             pullActionFired = true
                             onExpandShade()
@@ -757,14 +767,10 @@ fun HomeScreen(
                             onPeekStatusBar()
                         }
                     }
-                    // The mirror of the pull-down, measured from the bottom of the stack.
-                    // Reported as it happens rather than fired once at a threshold, so the
-                    // list can come in under the finger instead of appearing fully formed.
-                    if (swipeUpOpensAppList && delta < 0f && offsetY.value <= minOffset + 2f) {
-                        rawPullUp -= delta
-                        onSwipeUpDrag(rawPullUp, -delta)
-                    } else if (onSwipeUpAction != null && delta < 0f && offsetY.value <= minOffset + 2f) {
-                        rawPullUp -= delta
+                    // Reported as it happens rather than fired once at a threshold, so the list
+                    // can come in under the finger, and go back out with it.
+                    if (swipeUpOpensAppList && after.net != before.net) {
+                        onSwipeUpDrag(after.net, after.pulled - before.pulled)
                     }
                     scope.launch {
                         val next = offsetY.value + delta
@@ -777,16 +783,16 @@ fun HomeScreen(
                     if (!pullActionFired && rawPullDown > peekPullPx && velocity > 2200f) {
                         onExpandShade()
                     }
-                    if (swipeUpOpensAppList && rawPullUp > 0f) onSwipeUpEnd(velocity)
+                    if (swipeUpOpensAppList && swipeUp.pulled > 0f) onSwipeUpEnd(velocity)
                     // Fired on release, once: an app or the recents screen has nothing to show
                     // part of the way in, the way the list does.
                     if (!swipeUpOpensAppList && onSwipeUpAction != null &&
-                        (rawPullUp > swipeUpActionPx || (rawPullUp > peekPullPx && velocity < -1200f))
+                        swipeUpRunsAction(swipeUp.net, velocity, swipeUpActionPx, peekPullPx)
                     ) {
                         onSwipeUpAction()
                     }
                     rawPullDown = 0f
-                    rawPullUp = 0f
+                    swipeUp = SwipeUpTravel()
                     pullActionFired = false
                     peekFired = false
 
