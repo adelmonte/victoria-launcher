@@ -166,6 +166,8 @@ import kotlin.math.roundToInt
 import dev.victorialauncher.R
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
+import dev.victorialauncher.media.appLines
+import dev.victorialauncher.media.profileLines
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.stringResource
@@ -2471,10 +2473,10 @@ private fun notificationPreview(apps: List<AppInfo>): List<NotificationLine> {
     val lines = apps.flatMap { app ->
         val all = previews[app.componentName.packageName].orEmpty()
         when (app.kind) {
-            EntryKind.APP -> all.filter { it.conversation == null || it.conversation !in pinned }
+            EntryKind.APP -> appLines(all, app.userSerial, pinned)
             EntryKind.SHORTCUT -> {
                 val key = conversationKey(app.packageName, app.shortcutId ?: return@flatMap emptyList())
-                all.filter { it.conversation == key }
+                profileLines(all, app.userSerial).filter { it.conversation == key }
             }
             else -> emptyList()
         }

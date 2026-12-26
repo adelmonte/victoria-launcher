@@ -19,10 +19,24 @@ data class NotificationLine(
     val conversation: String? = null,
     /** When it was posted, to put several apps' lines in one order. */
     val postTime: Long = 0L,
+    /** The serial of the profile it was posted in, or null when it was posted to all of them. */
+    val userSerial: Long? = null,
 )
 
 /** A conversation's shortcut as the bus keys it, the same for a notification and a pinned chat. */
 fun conversationKey(packageName: String, shortcutId: String) = "$packageName/$shortcutId"
+
+/**
+ * Of a package's [lines], the ones belonging to the app itself: those of its own profile, as
+ * the same package in a work profile is another row, less the chats pinned on the home
+ * screen, which show their own (#181).
+ */
+fun appLines(lines: List<NotificationLine>, userSerial: Long, pinned: Set<String>): List<NotificationLine> =
+    profileLines(lines, userSerial).filter { it.conversation == null || it.conversation !in pinned }
+
+/** The [lines] posted in the profile with [userSerial]. */
+fun profileLines(lines: List<NotificationLine>, userSerial: Long): List<NotificationLine> =
+    lines.filter { it.userSerial == null || it.userSerial == userSerial }
 
 /** How many of an app's notifications the home screen lists under it, newest first. */
 const val MAX_NOTIFICATION_LINES = 3
