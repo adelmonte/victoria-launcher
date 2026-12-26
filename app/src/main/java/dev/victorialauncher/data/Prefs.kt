@@ -395,7 +395,7 @@ class Prefs(private val context: Context) {
         return true
     }
 
-    /** Favorites are stored as one newline-joined string; these are the only two readers. */
+    /** Favorites are stored as one newline-joined string, decoded only by [nonBlankLines]. */
     private fun readFavorites(pref: Preferences): List<String> = nonBlankLines(pref[Keys.FAVORITES])
 
     private fun nonBlankLines(text: String?): List<String> =

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class ParsedPrefTest {
@@ -40,6 +41,7 @@ class ParsedPrefTest {
         var parsedOn: Thread? = null
         flowOf(Store("a")).parsed({ it.text }, Dispatchers.Default) { parsedOn = Thread.currentThread() }.toList()
 
+        assertNotNull(parsedOn)
         assertNotEquals(Thread.currentThread(), parsedOn)
     }
 }
