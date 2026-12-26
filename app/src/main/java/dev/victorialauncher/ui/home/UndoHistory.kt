@@ -8,7 +8,9 @@ private const val MERGE_WINDOW_MS = 600L
  * The states an edit passed through, one step per change, fed by watching the stored values
  * rather than by each control announcing itself.
  */
-class UndoHistory<K, V>(val start: Map<K, V>) {
+class UndoHistory<K, V>(start: Map<K, V>) {
+    var start: Map<K, V> = start
+        private set
     var current: Map<K, V> = start
         private set
     private val steps = ArrayList<Map<K, V>>()
@@ -35,6 +37,13 @@ class UndoHistory<K, V>(val start: Map<K, V>) {
             // With its step gone there is nothing for the next change to merge into.
             lastChanged = emptySet()
         }
+    }
+
+    /** Carries a change made from outside the editor into every state, so none of them takes it back. */
+    fun amend(change: (Map<K, V>) -> Map<K, V>) {
+        start = change(start)
+        current = change(current)
+        for (i in steps.indices) steps[i] = change(steps[i])
     }
 
     /** The state to write back, or null when there is nothing to undo. */

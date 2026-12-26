@@ -416,8 +416,9 @@ fun VictoriaNavHost(
     // sight. Only ever on an install that has never been set up — the marker is written once,
     // before anything the user does — and only while there is no widget at all, so nobody's
     // arrangement is added to and a widget they removed does not come back.
-    LaunchedEffect(layoutDefaultsVersion, widgetIds) {
-        if (layoutDefaultsVersion != 1 || widgetIds.isNotEmpty()) return@LaunchedEffect
+    val neverHadWidget by app.prefs.neverHadWidget.collectAsState(initial = false)
+    LaunchedEffect(layoutDefaultsVersion, neverHadWidget) {
+        if (layoutDefaultsVersion != 1 || !neverHadWidget) return@LaunchedEffect
         val manager = AppWidgetManager.getInstance(context)
         val id = app.widgetHost.allocateAppWidgetId()
         val bound = runCatching {

@@ -223,6 +223,7 @@ class Prefs(private val context: Context) {
         val AZ_CLEAR_OF_WIDGETS = booleanPreferencesKey("az_clear_of_widgets")
         val WIDGET_HEIGHT_DP = intPreferencesKey("widget_height_dp")
         val WIDGET_IDS = stringPreferencesKey("widget_ids")
+        val EDIT_WIDGETS = stringSetPreferencesKey("edit_widgets_seen")
         val WIDGETS_STACKED = booleanPreferencesKey("widgets_stacked")
         val WIDGET_HEIGHT_AUTO = booleanPreferencesKey("widget_height_auto")
         val WIDGET_SIDE_PADDING_DP = intPreferencesKey("widget_side_padding_dp")
@@ -301,6 +302,8 @@ class Prefs(private val context: Context) {
     private val data get() = context.dataStore.data
 
     companion object {
+        internal val FAVORITES_KEY: Preferences.Key<*> get() = Keys.FAVORITES
+
         /** Every key edit layout writes to, for its undo and cancel. A new one belongs here. */
         internal val LAYOUT_KEYS: List<Preferences.Key<*>>
             get() = listOf(
@@ -324,6 +327,26 @@ class Prefs(private val context: Context) {
     /** One write, so the home screen never shows a half restored layout. */
     suspend fun restoreLayout(snapshot: LayoutSnapshot) {
         context.dataStore.edit { it.restoreLayout(LAYOUT_KEYS, snapshot) }
+    }
+
+    /** Widgets seen while editing, kept on disk so none stays registered if the process dies. */
+    suspend fun noteEditWidgets(ids: Collection<Int>) {
+        context.dataStore.edit {
+            it[Keys.EDIT_WIDGETS] = it[Keys.EDIT_WIDGETS].orEmpty() + ids.map(Int::toString)
+        }
+    }
+
+    /** Forgets the widgets noted while editing, returning those no longer anywhere. */
+    suspend fun takeRemovedEditWidgets(): List<Int> {
+        var removed = emptyList<Int>()
+        context.dataStore.edit { pref ->
+            val seen = pref[Keys.EDIT_WIDGETS] ?: return@edit
+            val kept = readWidgetIds(pref) +
+                foldersFromJson(pref[Keys.FOLDERS]).flatMap { folder -> folder.widgets.map { it.id } }
+            removed = seen.mapNotNull { it.toIntOrNull() } - kept.toSet()
+            pref.remove(Keys.EDIT_WIDGETS)
+        }
+        return removed
     }
 
     /**
@@ -776,6 +799,10 @@ class Prefs(private val context: Context) {
     }
 
     val widgetIds: Flow<List<Int>> = data.map { readWidgetIds(it) }.distinctUntilChanged()
+
+    /** No widget was ever placed; removing them all leaves an empty list behind, not this. */
+    val neverHadWidget: Flow<Boolean> =
+        data.map { it[Keys.WIDGET_IDS] == null && it[Keys.WIDGET_ID] == null }.distinctUntilChanged()
 
     /**
      * The widget's own left/right inset. Absent means it has never been set apart, so it

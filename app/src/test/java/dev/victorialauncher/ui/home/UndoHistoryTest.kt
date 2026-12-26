@@ -72,4 +72,15 @@ class UndoHistoryTest {
         history.record(mapOf("a" to 1, "b" to 0), 1_200)
         assertEquals(mapOf("a" to 0, "b" to 0), history.undo())
     }
+
+    @Test
+    fun `a change from outside is in every state and is not a step`() {
+        val history = UndoHistory(mapOf("order" to "a"))
+        history.record(mapOf("order" to "b"), 0)
+        history.amend { it + ("pinned" to "x") }
+        assertEquals(mapOf("order" to "a", "pinned" to "x"), history.start)
+        assertEquals(mapOf("order" to "a", "pinned" to "x"), history.undo())
+        assertFalse(history.canUndo)
+        assertFalse(history.isChanged)
+    }
 }

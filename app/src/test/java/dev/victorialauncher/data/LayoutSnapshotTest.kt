@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.data
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -43,5 +44,13 @@ class LayoutSnapshotTest {
             ),
             Prefs.LAYOUT_KEYS.map { it.name }.toSet(),
         )
+    }
+
+    @Test
+    fun `entries added to a list are carried into a snapshot once`() {
+        // Pair, not to: a key's own to makes a Preferences.Pair.
+        val snapshot: LayoutSnapshot = mapOf(Pair(order, "a\nb"))
+        assertEquals(listOf("a", "b", "c"), snapshot.withLines(order, listOf("b", "c")).lines(order))
+        assertEquals(listOf("c"), emptyMap<Preferences.Key<*>, Any>().withLines(order, listOf("c")).lines(order))
     }
 }
