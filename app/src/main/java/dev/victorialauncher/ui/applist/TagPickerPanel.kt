@@ -58,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -65,8 +66,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -344,7 +347,21 @@ private fun TagFilterField(value: String, modifier: Modifier, onValueChange: (St
 /** A tag to filter by: its name and how many apps it shows, ticked and filled once chosen. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TagChip(tag: String, count: Int, selected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+internal fun TagChip(
+    tag: String,
+    count: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    /** What it is drawn with until ticked; a chip on the wallpaper takes the list's color. */
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    labelStyle: TextStyle = MaterialTheme.typography.labelLarge,
+    countStyle: TextStyle = MaterialTheme.typography.labelMedium,
+    /** The finger of an edge gesture is resting on this chip. */
+    hovered: () -> Boolean = { false },
+) {
     val colors = MaterialTheme.colorScheme
     val fill by animateColorAsState(
         if (selected) colors.primaryContainer else Color.Transparent,
@@ -352,7 +369,7 @@ private fun TagChip(tag: String, count: Int, selected: Boolean, onClick: () -> U
         label = "tagFill",
     )
     val text by animateColorAsState(
-        if (selected) colors.onPrimaryContainer else colors.onSurface,
+        if (selected) colors.onPrimaryContainer else contentColor,
         tween(MOTION_MS),
         label = "tagText",
     )
@@ -371,15 +388,24 @@ private fun TagChip(tag: String, count: Int, selected: Boolean, onClick: () -> U
         color = fill,
         contentColor = text,
         shape = shape,
-        border = BorderStroke(1.dp, if (selected) Color.Transparent else colors.outlineVariant),
-        modifier = Modifier
+        border = BorderStroke(1.dp, if (selected) Color.Transparent else borderColor),
+        modifier = modifier
             .minimumInteractiveComponentSize()
             .clip(shape)
-            .combinedClickable(onClick = onClick, onLongClickLabel = editLabel, onLongClick = onLongClick)
+            .combinedClickable(
+                role = Role.Button,
+                onClick = onClick,
+                onLongClickLabel = editLabel.takeIf { onLongClick != null },
+                onLongClick = onLongClick,
+            )
             .semantics(mergeDescendants = true) { contentDescription = description },
     ) {
         Row(
-            modifier = Modifier.height(CHIP_HEIGHT).padding(horizontal = 8.dp),
+            modifier = Modifier
+                .heightIn(min = CHIP_HEIGHT)
+                // Read in the draw phase, like the app rows' own highlight.
+                .drawBehind { if (hovered()) drawRect(text.copy(alpha = 0.2f)) }
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(Modifier.width(side))
@@ -390,14 +416,14 @@ private fun TagChip(tag: String, count: Int, selected: Boolean, onClick: () -> U
             }
             Text(
                 tag,
-                style = MaterialTheme.typography.labelLarge,
+                style = labelStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 200.dp),
             )
             Text(
                 count.toString(),
-                style = MaterialTheme.typography.labelMedium,
+                style = countStyle,
                 color = text.copy(alpha = 0.6f),
                 modifier = Modifier.padding(start = 6.dp),
             )

@@ -54,8 +54,7 @@ sealed interface AppListRow {
 
     /**
      * Selectable tag filter rows at the top of a letter's section. Tags sharing an initial
-     * share one row; a row with more than one tag opens a chooser instead of toggling a
-     * single filter.
+     * share one row, as a chip each.
      */
     data class TagGroup(val letter: Char, val tags: List<String>) : AppListRow
 }
@@ -661,6 +660,26 @@ internal fun appSearchRank(
  * The same list reordered by [rank], keeping the order it already had within each band and
  * rebuilding the letter index, which is row positions and cannot survive a reorder.
  */
+/**
+ * A tag filter's results lead with the rows of [full] that hold a [selected] tag, so its chip
+ * can be tapped off again and a neighbor added without leaving the list.
+ */
+internal fun AppListModel.withTagRowsOf(full: AppListModel, selected: List<String>): AppListModel {
+    val kept = full.rows.filterIsInstance<AppListRow.TagGroup>().filter { row ->
+        row.tags.any { tag -> selected.any { it.equals(tag, ignoreCase = true) } }
+    }
+    if (kept.isEmpty()) return this
+    return AppListModel(kept + rows, letterIndex.map { (letter, index) -> letter to index + kept.size })
+}
+
+/** [selected] with [tag] ticked if it was not, and unticked if it was. */
+internal fun toggledTags(selected: List<String>, tag: String): List<String> =
+    if (selected.any { it.equals(tag, ignoreCase = true) }) {
+        selected.filterNot { it.equals(tag, ignoreCase = true) }
+    } else {
+        selected + tag
+    }
+
 fun AppListModel.rankedBy(rank: (AppInfo) -> Int): AppListModel {
     val entries = rows.filterIsInstance<AppListRow.Entry>().filterNot { it.inFolder }
     val sorted = entries.sortedBy { rank(it.app) }

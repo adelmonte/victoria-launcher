@@ -27,6 +27,10 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -86,7 +90,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -440,7 +443,6 @@ fun AppListScreen(
     }
     var selectedTags by remember { mutableStateOf(emptyList<String>()) }
     var tagChoice by remember { mutableStateOf(emptyList<String>()) }
-    var tagGroupChoice by remember { mutableStateOf(emptyList<String>()) }
     var tagPromptedFor by remember { mutableStateOf("") }
     var tagPickerOpen by remember { mutableStateOf(false) }
     // The panel is for picking; once words are being typed the room goes to the results.
@@ -448,27 +450,14 @@ fun AppListScreen(
     val showTagPicker = tagPickerOpen && searchFeatures.tags
     // The panel lies where the edge zones do, so they stand aside while it is up.
     SideEffect { scrub.tagPickerOpen = showTagPicker && visible }
-    val tagCounts = remember(tagOptions, searchTags, allApps, hiddenApps, showTagPicker) {
-        if (!showTagPicker) {
-            emptyMap()
-        } else {
-            tagAppCounts(tagOptions, searchTags, allApps.mapTo(mutableSetOf()) { it.key } - hiddenApps)
-        }
+    // Shown on the picker's chips and on the tag rows'.
+    val tagCounts = remember(tagOptions, searchTags, allApps, hiddenApps) {
+        tagAppCounts(tagOptions, searchTags, allApps.mapTo(mutableSetOf()) { it.key } - hiddenApps)
     }
     val searchBlank = searchOnly && query.isBlank() && selectedTags.isEmpty()
     val showingRecents = searchBlank && recentApps.isNotEmpty()
     val recentLabel = stringResource(R.string.applist_recent_search)
-    val toggleTag: (String) -> Unit = { tag ->
-        selectedTags = if (selectedTags.any { it.equals(tag, ignoreCase = true) }) {
-            selectedTags.filterNot { it.equals(tag, ignoreCase = true) }
-        } else {
-            selectedTags + tag
-        }
-    }
-    // A row of one tag toggles it; a row naming several asks which.
-    val onTagRow: (AppListRow.TagGroup) -> Unit = { row ->
-        if (row.tags.size == 1) toggleTag(row.tags[0]) else tagGroupChoice = row.tags
-    }
+    val toggleTag: (String) -> Unit = { tag -> selectedTags = toggledTags(selectedTags, tag) }
     val addTagAndClear: (String) -> Unit = { tag ->
         if (selectedTags.none { it.equals(tag, ignoreCase = true) }) selectedTags = selectedTags + tag
         onQueryChange("")
@@ -514,7 +503,6 @@ fun AppListScreen(
         if (!visible) {
             selectedTags = emptyList()
             tagChoice = emptyList()
-            tagGroupChoice = emptyList()
             tagPromptedFor = ""
             tagPickerOpen = false
         }
@@ -562,7 +550,7 @@ fun AppListScreen(
                         )
                     }
                 } else {
-                    filtered
+                    filtered.withTagRowsOf(model, selectedTags)
                 }
             }
         }
@@ -747,7 +735,9 @@ fun AppListScreen(
     val currentOnLaunch by rememberUpdatedState(onLaunch)
     var listTopPx by remember { mutableFloatStateOf(0f) }
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
-    val currentOnTagRow by rememberUpdatedState(onTagRow)
+    val currentToggleTag by rememberUpdatedState(toggleTag)
+    // Where each tag row chip was last placed, by tagKey, for the edge gesture to aim at.
+    val tagRowChips = remember { mutableMapOf<String, LayoutCoordinates>() }
     val currentOnToggleFolder by rememberUpdatedState(onToggleFolder)
     DisposableEffect(scrub, listState) {
         fun itemAt(screenY: Float): LazyListItemInfo? {
@@ -763,10 +753,15 @@ fun AppListScreen(
             (currentModel.rows.getOrNull(item.index) as? AppListRow.Entry)?.app
         }
         scrub.settingsAt = { screenY -> itemAt(screenY)?.key == "settings" }
-        scrub.tagRowAt = { screenY ->
-            itemAt(screenY)?.let { currentModel.rows.getOrNull(it.index) as? AppListRow.TagGroup }
+        scrub.tagAt = tagAt@{ screenX, screenY ->
+            val item = itemAt(screenY) ?: return@tagAt null
+            val row = currentModel.rows.getOrNull(item.index) as? AppListRow.TagGroup ?: return@tagAt null
+            val chips = row.tags.mapNotNull { tag ->
+                tagRowChips[tagKey(tag)]?.takeIf { it.isAttached }?.let { tag to it.boundsInRoot() }
+            }
+            nearestTag(screenX, screenY, chips)
         }
-        scrub.selectTagRow = { row -> currentOnTagRow(row) }
+        scrub.selectTag = { tag -> currentToggleTag(tag) }
         scrub.folderRowAt = { screenY ->
             itemAt(screenY)?.let { currentModel.rows.getOrNull(it.index) as? AppListRow.FolderRow }
         }
@@ -776,8 +771,8 @@ fun AppListScreen(
         onDispose {
             scrub.appAt = null
             scrub.settingsAt = null
-            scrub.tagRowAt = null
-            scrub.selectTagRow = null
+            scrub.tagAt = null
+            scrub.selectTag = null
             scrub.folderRowAt = null
             scrub.toggleFolderRow = null
             scrub.launchApp = null
@@ -1090,7 +1085,7 @@ fun AppListScreen(
             // Squared, so the edge of the zone creeps and only its far end hurries.
             // dispatchRawDelta for the same reason the hold walk uses it.
             listState.dispatchRawDelta(depth * kotlin.math.abs(depth) * maxSpeedPx * seconds)
-            scrub.setHover(scrub.hoverAt(scrub.appsFingerY))
+            scrub.setHover(scrub.hoverAt(scrub.appsFingerX, scrub.appsFingerY))
         }
     }
 
@@ -1724,7 +1719,7 @@ fun AppListScreen(
                 }
             }
 
-            if (selectedTags.isNotEmpty() && displayModel.rows.isEmpty()) {
+            if (selectedTags.isNotEmpty() && displayModel.rows.none { it is AppListRow.Entry }) {
                 item(key = "tagempty") {
                     Box(
                         modifier = Modifier
@@ -1780,8 +1775,10 @@ fun AppListScreen(
                         contentColor = contentColor,
                         labelSizeSp = labelSizeSp,
                         alignment = alignment,
-                        hovered = { scrub.hoverKey == rowKey(row) },
-                        onClick = { onTagRow(row) },
+                        counts = tagCounts,
+                        hovered = { tag -> scrub.hoverKey == tagHoverKey(tag) },
+                        onToggleTag = toggleTag,
+                        onChipPlaced = { tag, coordinates -> tagRowChips[tagKey(tag)] = coordinates },
                     )
                     is AppListRow.FolderRow -> FolderListRow(
                         row = row,
@@ -2028,47 +2025,6 @@ fun AppListScreen(
             },
         )
     }
-    tagGroupChoice.takeIf { it.isNotEmpty() }?.let { choices ->
-        AlertDialog(
-            onDismissRequest = { tagGroupChoice = emptyList() },
-            title = { Text(stringResource(R.string.applist_tags)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    choices.forEach { tag ->
-                        val checked = selectedTags.any { it.equals(tag, ignoreCase = true) }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { toggleTag(tag) }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(checked = checked, onCheckedChange = null)
-                            Spacer(Modifier.width(12.dp))
-                            Text(tag)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { tagGroupChoice = emptyList() }) {
-                    Text(stringResource(R.string.action_done))
-                }
-            },
-            dismissButton = if (selectedTags.isNotEmpty()) {
-                {
-                    TextButton(onClick = {
-                        selectedTags = emptyList()
-                        tagGroupChoice = emptyList()
-                    }) {
-                        Text(stringResource(R.string.applist_clear_tags))
-                    }
-                }
-            } else {
-                null
-            },
-        )
-    }
 }
 
 @Composable
@@ -2091,6 +2047,8 @@ private fun SectionHeader(text: String, labelSizeSp: Int, contentColor: Color, a
     }
 }
 
+/** A letter's tags, a chip each; tapping one filters by it, or stops doing so. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TagGroupRow(
     tags: List<String>,
@@ -2098,45 +2056,58 @@ private fun TagGroupRow(
     contentColor: Color,
     labelSizeSp: Int,
     alignment: HomeAlignment,
-    /** The finger of an edge gesture is resting on this row. */
-    hovered: () -> Boolean,
-    onClick: () -> Unit,
+    /** See [tagAppCounts]. */
+    counts: Map<String, Int>,
+    /** The finger of an edge gesture is resting on this tag's chip. */
+    hovered: (String) -> Boolean,
+    onToggleTag: (String) -> Unit,
+    onChipPlaced: (String, LayoutCoordinates) -> Unit,
 ) {
-    val active = tags.any { tag -> selectedTags.any { it.equals(tag, ignoreCase = true) } }
-    val tint = if (active) MaterialTheme.colorScheme.primary else contentColor.copy(alpha = 0.75f)
+    fun selected(tag: String) = selectedTags.any { it.equals(tag, ignoreCase = true) }
+    val tint = if (tags.any(::selected)) MaterialTheme.colorScheme.primary else contentColor.copy(alpha = 0.75f)
+    val textStyle = LocalTextStyle.current
+    val labelStyle = textStyle.copy(fontSize = labelSizeSp.sp, fontWeight = FontWeight.SemiBold)
+    val countStyle = textStyle.copy(fontSize = (labelSizeSp - 2).sp)
+    // A row of one tag stays one target across its width; between several chips is nobody's.
+    val currentOnRowTap by rememberUpdatedState { tags.singleOrNull()?.let(onToggleTag) }
+    val horizontal = when (alignment) {
+        HomeAlignment.LEFT -> Alignment.Start
+        HomeAlignment.CENTER -> Alignment.CenterHorizontally
+        HomeAlignment.RIGHT -> Alignment.End
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .background(
-                color = if (active) contentColor.copy(alpha = 0.12f) else Color.Transparent,
-                shape = RoundedCornerShape(16.dp),
-            )
-            // Read in the draw phase, like the app rows' own highlight.
-            .drawBehind {
-                if (hovered()) {
-                    drawRoundRect(color = contentColor.copy(alpha = 0.15f), cornerRadius = CornerRadius(16.dp.toPx()))
-                }
-            }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = when (alignment) {
-            HomeAlignment.LEFT -> Arrangement.Start
-            HomeAlignment.CENTER -> Arrangement.Center
-            HomeAlignment.RIGHT -> Arrangement.End
-        },
+            .pointerInput(Unit) { detectTapGestures { currentOnRowTap() } }
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, horizontal),
     ) {
-        Icon(Icons.Filled.Label, contentDescription = null, tint = tint)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = tags.joinToString(", "),
-            color = if (active) MaterialTheme.colorScheme.primary else contentColor,
-            fontSize = labelSizeSp.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Level with the first line of chips, however many they wrap to.
+        Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Label, contentDescription = null, tint = tint)
+        }
+        FlowRow(
+            modifier = Modifier.weight(1f, fill = false),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, horizontal),
+        ) {
+            tags.forEach { tag ->
+                val chosen = selected(tag)
+                TagChip(
+                    tag = tag,
+                    count = counts[tagKey(tag)] ?: 0,
+                    selected = chosen,
+                    onClick = { onToggleTag(tag) },
+                    modifier = Modifier.onGloballyPositioned { onChipPlaced(tag, it) },
+                    contentColor = contentColor,
+                    borderColor = contentColor.copy(alpha = 0.4f),
+                    // The wallpaper's legibility shadow only smudges text on a filled chip.
+                    labelStyle = if (chosen) labelStyle.copy(shadow = null) else labelStyle,
+                    countStyle = if (chosen) countStyle.copy(shadow = null) else countStyle,
+                    hovered = { hovered(tag) },
+                )
+            }
+        }
     }
 }
 
