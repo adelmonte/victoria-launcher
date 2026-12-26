@@ -84,9 +84,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.filled.Height
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -321,6 +318,7 @@ fun HomeScreen(
     alignment: HomeAlignment,
     iconSide: IconSide,
     editMode: Boolean,
+    editActions: EditActions = EditActions(),
     onEditModeChange: (Boolean) -> Unit,
     onEditScrubBand: () -> Unit,
     centerFavorites: Boolean,
@@ -414,6 +412,9 @@ fun HomeScreen(
     // The background drag is disabled while a padding is being adjusted; leaving edit mode
     // has to release that or the home screen stops scrolling entirely.
     LaunchedEffect(editMode) { if (!editMode) liveSlot = null }
+    // A value held from the last tap would otherwise hide what an undo put back.
+    LaunchedEffect(editActions.revision) { liveSlot = null }
+    var editBarHeightPx by remember { mutableIntStateOf(0) }
 
     // Show the widget slot when a widget exists, and also in edit mode when there isn't one —
     // that placeholder is the only way back to the picker once a widget has been removed.
@@ -867,6 +868,17 @@ fun HomeScreen(
                 .widthIn(max = MAX_CONTENT_WIDTH)
                 .align(alignment.wideScreenAlignment())
                 .fillMaxWidth()
+                // The overlay draws under the status bar and the edit bar covers the bottom, so
+                // the scrolling stack is held clear of both.
+                .then(
+                    if (editMode) {
+                        Modifier
+                            .windowInsetsPadding(topBarInsets.only(WindowInsetsSides.Top))
+                            .padding(bottom = with(density) { editBarHeightPx.toDp() })
+                    } else {
+                        Modifier
+                    }
+                )
                 .then(
                     // Edit mode roughly doubles the stack's height and its handles are
                     // themselves drag targets, so it needs ordinary scrolling.
@@ -884,53 +896,6 @@ fun HomeScreen(
                 .onSizeChanged { contentHeight = it.height },
         ) {
             if (editMode) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // The overlay draws under the status bar, so without this the Done
-                        // button sits behind the clock — and under the camera cutout when the
-                        // bar is hidden. Top only: the column already keeps clear sideways.
-                        .windowInsetsPadding(topBarInsets.only(WindowInsetsSides.Top))
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Outlined rather than bare text: it opens a mode of its own, and as a
-                    // plain label beside Done it read as a caption rather than something to
-                    // press.
-                    // On their own surface for the same reason the steppers are: over a
-                    // wallpaper that is dark on one side and light on the other, one flat
-                    // content color leaves them unreadable on whichever half matches it.
-                    OutlinedButton(
-                        onClick = onEditScrubBand,
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                    ) {
-                        Icon(
-                            Icons.Filled.Height,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.handle_az_range))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    TextButton(
-                        onClick = { onEditModeChange(false) },
-                        colors = ButtonDefaults.textButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) {
-                        Icon(Icons.Filled.Done, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_done))
-                    }
-                }
                 // Up here only while there are no favorites to put it beside; otherwise it sits
                 // with them, since they are all it moves (#149).
                 if (firstRowIndex < 0) {
@@ -1453,6 +1418,18 @@ fun HomeScreen(
                     cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
                 }
             }
+        }
+
+        if (editMode) {
+            EditBar(
+                actions = editActions,
+                onDone = { onEditModeChange(false) },
+                onEditScrubBand = onEditScrubBand,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .widthIn(max = MAX_CONTENT_WIDTH)
+                    .onSizeChanged { editBarHeightPx = it.height },
+            )
         }
 
         TouchAnchoredMenu(

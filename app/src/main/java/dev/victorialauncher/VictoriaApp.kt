@@ -6,12 +6,14 @@ import dev.victorialauncher.data.AppRepository
 import dev.victorialauncher.data.IconPackRepository
 import dev.victorialauncher.data.CrashLog
 import dev.victorialauncher.data.Prefs
+import dev.victorialauncher.ui.home.releaseRemovedWidgets
 import dev.victorialauncher.widget.ClockWidgetBattery
 import dev.victorialauncher.widget.HostedWidgets
 import dev.victorialauncher.widget.VictoriaAppWidgetHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class VictoriaApp : Application() {
 
@@ -28,7 +30,7 @@ class VictoriaApp : Application() {
     val hostedWidgets = HostedWidgets()
 
     /** Outlives any screen, for work that must finish even as the launcher is left behind. */
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
@@ -40,6 +42,7 @@ class VictoriaApp : Application() {
         widgetHost = VictoriaAppWidgetHost(this, HOST_ID)
         // Nothing else keeps the clock widget's battery line current; see the object.
         ClockWidgetBattery.watch(this)
+        appScope.launch { releaseRemovedWidgets(this@VictoriaApp) }
     }
 
     companion object {
