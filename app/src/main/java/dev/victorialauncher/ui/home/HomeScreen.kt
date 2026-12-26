@@ -18,6 +18,8 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
+import dev.victorialauncher.data.canAddWidget
+import dev.victorialauncher.widget.addWidgetLabel
 import dev.victorialauncher.widget.isVictoriaClock
 import dev.victorialauncher.widget.WidgetPage
 import dev.victorialauncher.data.FolderWidget
@@ -272,6 +274,8 @@ fun HomeScreen(
     widgetPosition: Int,
     widgetHeightDp: Int,
     widgetsStacked: Boolean,
+    /** Whether a stack of widgets stops taking more at [dev.victorialauncher.data.MAX_STACKED_WIDGETS]. */
+    limitWidgets: Boolean,
     widgetHeightAuto: Boolean,
     hapticsEnabled: Boolean,
     nowPlayingEnabled: Boolean,
@@ -1137,6 +1141,7 @@ fun HomeScreen(
                                 // Only out of a slot that would still have one left.
                                 onPlaceAlone = if (slotIds.size > 1) ({ id -> onSetWidgetLone(id, true) }) else null,
                                 reorderable = true,
+                                canAdd = canAddWidget(widgetIds.size, limitWidgets),
                             )
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.
@@ -1189,6 +1194,7 @@ fun HomeScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = (loneWidgetSides[item.id]?.first ?: widgetSidePaddingDp).dp),
                                 onPlaceWithOthers = { id -> onSetWidgetLone(id, false) },
+                                canAdd = canAddWidget(widgetIds.size, limitWidgets),
                             )
                             if (dragHandle != null) {
                                 DragHandle(
@@ -1260,6 +1266,7 @@ fun HomeScreen(
                                     { folderMenuFor = null; show(FavoriteEntry.FolderRef(folder)) }
                                 },
                                 widgetActions = widgetActions,
+                                limitWidgets = limitWidgets,
                                 onOpenApp = { member ->
                                     // Closed as the app starts rather than on the way back: there
                                     // is nothing to come back to yet, and a folder that shuts while
@@ -1465,8 +1472,10 @@ fun HomeScreen(
                 leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
                 onClick = { backgroundMenu = false; onEditModeChange(true) },
             )
+            val canAdd = canAddWidget(widgetIds.size, limitWidgets)
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.widget_add)) },
+                text = { Text(addWidgetLabel(canAdd, R.string.widget_add)) },
+                enabled = canAdd,
                 leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { backgroundMenu = false; widgetActions.onAddWidget() },
             )
@@ -1800,6 +1809,7 @@ private fun FolderRow(
     onDelete: () -> Unit,
     onRemoveFromHome: (() -> Unit)?,
     widgetActions: WidgetSlotActions,
+    limitWidgets: Boolean,
     onOpenApp: (AppInfo) -> Unit,
     onRemoveApp: (AppInfo) -> Unit,
     onMemberAppInfo: (AppInfo) -> Unit,
@@ -1905,8 +1915,10 @@ private fun FolderRow(
                     leadingIcon = { Icon(Icons.Filled.Checklist, contentDescription = null) },
                     onClick = onManage,
                 )
+                val canAdd = canAddWidget(folder.widgets.size, limitWidgets)
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_add)) },
+                    text = { Text(addWidgetLabel(canAdd, R.string.widget_add)) },
+                    enabled = canAdd,
                     leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
                     onClick = { onDismissMenu(); widgetActions.onAddWidgetToFolder(folder.id) },
                 )

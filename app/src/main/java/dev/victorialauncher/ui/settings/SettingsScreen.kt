@@ -516,6 +516,9 @@ fun SettingsScreen(
                 checked = widgetsStacked, onCheckedChange = onSetWidgetsStacked,
             )
         },
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_limit_widgets), "widgets maximum cap four") {
+            LimitWidgetsRow()
+        },
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_status_bar), "status bar") {
             SwitchRow(stringResource(R.string.settings_hide_status_bar), hideStatusBar, onSetHideStatusBar)
         },
@@ -1431,6 +1434,19 @@ private fun ScrollTopOnLockRow() {
         detail = stringResource(R.string.settings_scroll_top_on_lock_detail),
         checked = on,
         onCheckedChange = { v -> scope.launch { prefs.setScrollTopOnLock(v) } },
+    )
+}
+
+@Composable
+private fun LimitWidgetsRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.limitWidgets.collectAsState(initial = false)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_limit_widgets),
+        detail = stringResource(R.string.settings_limit_widgets_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setLimitWidgets(v) } },
     )
 }
 

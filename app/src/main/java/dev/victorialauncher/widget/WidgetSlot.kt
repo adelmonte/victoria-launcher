@@ -2,6 +2,7 @@
 package dev.victorialauncher.widget
 
 import android.content.Context
+import androidx.annotation.StringRes
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.data.MAX_STACKED_WIDGETS
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
 import kotlinx.coroutines.delay
 import dev.victorialauncher.R
@@ -91,6 +93,11 @@ data class WidgetSlotActions(
     /** Trades two widgets' places in the order they were added in (#216). */
     val onSwapWidgets: (a: Int, b: Int) -> Unit = { _, _ -> },
 )
+
+/** An add item's label, or why it is switched off. */
+@Composable
+internal fun addWidgetLabel(canAdd: Boolean, @StringRes label: Int): String =
+    if (canAdd) stringResource(label) else stringResource(R.string.widget_limit_reached, MAX_STACKED_WIDGETS)
 
 /** Whether [widgetId] is Victoria's own clock, the one widget that can size itself to fit. */
 fun isVictoriaClock(context: Context, widgetId: Int): Boolean =
@@ -129,11 +136,15 @@ fun WidgetSlot(
     onPlaceWithOthers: ((Int) -> Unit)? = null,
     /** Offers moving a widget past its neighbors (#216). */
     reorderable: Boolean = false,
+    /** False at the widget limit, where a widget picked and set up would only be thrown away. */
+    canAdd: Boolean = true,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var menuForId by remember { mutableStateOf(-1) }
     val density = LocalDensity.current
+    // Read by the empty box's tap, which outlives the value it was first composed with.
+    val latestCanAdd by rememberUpdatedState(canAdd)
 
     fun openMenu(widgetId: Int, x: Float, y: Float) {
         menuForId = widgetId
@@ -175,7 +186,7 @@ fun WidgetSlot(
                     .padding(8.dp)
                     .pointerInput(Unit) {
                         detectTapGestures(
-                            onTap = { actions.onAddWidget() },
+                            onTap = { if (latestCanAdd) actions.onAddWidget() },
                             onLongPress = { offset -> openMenu(-1, offset.x, offset.y) },
                         )
                     },
@@ -187,8 +198,8 @@ fun WidgetSlot(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.widget_add), tint = Color.White)
-                    Text(stringResource(R.string.widget_add), color = Color.White.copy(alpha = 0.8f))
+                    Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White)
+                    Text(addWidgetLabel(canAdd, R.string.widget_add), color = Color.White.copy(alpha = 0.8f))
                 }
             }
         } else {
@@ -312,7 +323,8 @@ fun WidgetSlot(
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_add_another)) },
+                    text = { Text(addWidgetLabel(canAdd, R.string.widget_add_another)) },
+                    enabled = canAdd,
                     leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     onClick = { menuExpanded = false; actions.onAddWidget() },
                 )
@@ -323,7 +335,8 @@ fun WidgetSlot(
                 )
             } else {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.widget_add)) },
+                    text = { Text(addWidgetLabel(canAdd, R.string.widget_add)) },
+                    enabled = canAdd,
                     leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     onClick = { menuExpanded = false; actions.onAddWidget() },
                 )

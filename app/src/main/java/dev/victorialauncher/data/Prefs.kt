@@ -148,6 +148,12 @@ private val Context.dataStore: DataStore<Preferences>
 /** Bumped only if the shape of an exported file changes, so an old one can be refused. */
 private const val EXPORT_FORMAT = 1
 
+/** Most widgets one stack (the home screen or a folder) may hold while the limit is switched on. */
+const val MAX_STACKED_WIDGETS = 4
+
+/** Whether a stack already holding [count] widgets takes another. */
+fun canAddWidget(count: Int, limited: Boolean): Boolean = !limited || count < MAX_STACKED_WIDGETS
+
 /** [json] to write out, and whether anything belonging to the private space was left out of it. */
 data class ExportResult(val json: String, val omittedPrivateSpace: Boolean)
 
@@ -220,6 +226,7 @@ class Prefs(private val context: Context) {
         val LONE_WIDGET_HEIGHTS = stringPreferencesKey("lone_widget_heights")
         val LONE_WIDGET_SIDES = stringPreferencesKey("lone_widget_sides")
         val SCROLL_TOP_ON_LOCK = booleanPreferencesKey("scroll_top_on_lock")
+        val LIMIT_WIDGETS = booleanPreferencesKey("limit_widgets")
         val AZ_CLEAR_OF_WIDGETS = booleanPreferencesKey("az_clear_of_widgets")
         val WIDGET_HEIGHT_DP = intPreferencesKey("widget_height_dp")
         val WIDGET_IDS = stringPreferencesKey("widget_ids")
@@ -729,6 +736,13 @@ class Prefs(private val context: Context) {
 
     suspend fun setScrollTopOnLock(v: Boolean) {
         context.dataStore.edit { it[Keys.SCROLL_TOP_ON_LOCK] = v }
+    }
+
+    /** Cap the home screen, and each folder, at [MAX_STACKED_WIDGETS] widgets. */
+    val limitWidgets: Flow<Boolean> = data.map { it[Keys.LIMIT_WIDGETS] ?: false }.distinctUntilChanged()
+
+    suspend fun setLimitWidgets(v: Boolean) {
+        context.dataStore.edit { it[Keys.LIMIT_WIDGETS] = v }
     }
 
     /** The automatic A-Z range stays clear of the widgets around the favorites (#209). */
@@ -1349,8 +1363,19 @@ class Prefs(private val context: Context) {
         it.copy(nowPlaying = on)
     }
 
-    suspend fun addFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
-        it.copy(widgets = it.widgets + FolderWidget(widgetId, FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+    /** False if the folder is at the widget limit or gone, leaving the caller to free the id. */
+    suspend fun addFolderWidget(folderId: String, widgetId: Int): Boolean {
+        var added = false
+        context.dataStore.edit { pref ->
+            val limited = pref[Keys.LIMIT_WIDGETS] ?: false
+            val updated = foldersFromJson(pref[Keys.FOLDERS]).map { folder ->
+                if (folder.id != folderId || !canAddWidget(folder.widgets.size, limited)) return@map folder
+                added = true
+                folder.copy(widgets = folder.widgets + FolderWidget(widgetId, FOLDER_WIDGET_DEFAULT_HEIGHT_DP))
+            }
+            pref[Keys.FOLDERS] = foldersToJson(updated)
+        }
+        return added
     }
 
     suspend fun removeFolderWidget(folderId: String, widgetId: Int) = updateFolder(folderId) {
@@ -1570,11 +1595,16 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { it[Keys.WIDGET_HEIGHT_DP] = v }
     }
 
-    suspend fun addWidgetId(id: Int) {
+    /** False if the home screen is at the widget limit, leaving the caller to free the id. */
+    suspend fun addWidgetId(id: Int): Boolean {
+        var taken = true
         context.dataStore.edit { pref ->
             val current = readWidgetIds(pref)
-            if (id !in current) pref.writeWidgetIds(current + id)
+            if (id in current) return@edit
+            taken = canAddWidget(current.size, pref[Keys.LIMIT_WIDGETS] ?: false)
+            if (taken) pref.writeWidgetIds(current + id)
         }
+        return taken
     }
 
     suspend fun swapWidgetIds(a: Int, b: Int) {
