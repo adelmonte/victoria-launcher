@@ -25,4 +25,13 @@ class AppMenuItemsTest {
         assertTrue(menu(EntryKind.SHORTCUT))
         assertTrue(menu(EntryKind.PRIVATE_SPACE))
     }
+
+    @Test
+    fun `any one switchable item is enough to open the menu`() {
+        fun only(item: Int) = hasAppMenuItems(
+            EntryKind.APP, favorite = item == 0, edit = item == 1, appInfo = item == 2,
+            moveToFolder = item == 3, hide = item == 4, removeFromFolder = false,
+        )
+        (0..4).forEach { assertTrue("item $it", only(it)) }
+    }
 }

@@ -945,7 +945,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.GESTURES, stringResource(R.string.settings_popup_long_press),
-            "long press menu favorite edit icon name app info move folder hide",
+            "long press menu add remove favorite keep on home edit icon name app info move folder hide unhide",
         ) { LongPressMenuRow() },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
             QuickLaunchRow(

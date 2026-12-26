@@ -118,7 +118,7 @@
     <string name="swipe_up_recents_needs_accessibility">Для недавних приложений нужно включить Victoria Launcher в Специальных возможностях</string>
     <string name="settings_popup_long_press">Меню долгого нажатия</string>
     <string name="settings_popup_favorite">Добавить / убрать из избранного</string>
-    <string name="settings_popup_edit">Изменить иконку и название</string>
+    <string name="settings_popup_edit">Персонализировать</string>
     <string name="settings_popup_app_info">О приложении</string>
     <string name="settings_popup_move_folder">Переместить в папку</string>
     <string name="settings_popup_hide">Скрыть / показать приложение</string>
