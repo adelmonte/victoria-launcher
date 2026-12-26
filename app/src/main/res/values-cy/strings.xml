@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Gwaelod y stribed A-Z</string>
 
     <string name="applist_search">Chwilio apiau</string>
+    <string name="applist_voice_search">Chwilio llais Google</string>
+    <string name="applist_song_search">Chwilio am gân</string>
+    <string name="applist_google_unavailable">Nid yw ap Google ar gael</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Galluogi Victoria Launcher mewn Gosodiadau → Hygyrchedd i agor hysbysiadau</string>

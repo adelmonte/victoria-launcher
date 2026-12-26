@@ -63,6 +63,9 @@
     <string name="applist_band_bottom">Spodná časť pásu A-Z</string>
 
     <string name="applist_search">Hľadať aplikácie</string>
+    <string name="applist_voice_search">Hlasové vyhľadávanie Google</string>
+    <string name="applist_song_search">Vyhľadať pieseň</string>
+    <string name="applist_google_unavailable">Aplikácia Google nie je dostupná</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Povoľte Victoria Launcher v nastaveniach → prístupnosti na otvorenie upozornení</string>

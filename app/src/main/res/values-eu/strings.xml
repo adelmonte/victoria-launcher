@@ -54,6 +54,9 @@
     <string name="applist_band_top">A-Z barraren goialdea</string>
     <string name="applist_band_bottom">A-Z barraren behealdea</string>
     <string name="applist_search">Bilatu aplikazioak</string>
+    <string name="applist_voice_search">Google ahots bidezko bilaketa</string>
+    <string name="applist_song_search">Abesti bat bilatu</string>
+    <string name="applist_google_unavailable">Google aplikazioa ez dago erabilgarri</string>
     <string name="toast_enable_accessibility_shade">Gaitu Victoria Launcher Ezarpenak → Erabilerraztasuna atalean jakinarazpenak irekitzeko</string>
     <string name="toast_enable_accessibility_lock">Gaitu Victoria Launcher Ezarpenak → Erabilerraztasuna atalean pantaila blokeatzeko</string>
     <string name="settings_title">Victoriaren ezarpenak</string>

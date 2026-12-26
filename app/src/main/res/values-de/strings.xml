@@ -61,6 +61,9 @@
     <string name="applist_band_bottom">Unterer Rand der A-Z-Leiste</string>
 
     <string name="applist_search">Apps suchen</string>
+    <string name="applist_voice_search">Google-Sprachsuche</string>
+    <string name="applist_song_search">Nach einem Lied suchen</string>
+    <string name="applist_google_unavailable">Google-App nicht verfügbar</string>
 
     <!-- Toasts -->
     <string name="toast_enable_accessibility_shade">Aktiviere Victoria Launcher unter Einstellungen → Bedienungshilfen, um Benachrichtigungen zu öffnen</string>

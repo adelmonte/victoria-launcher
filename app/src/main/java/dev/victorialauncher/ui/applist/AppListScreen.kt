@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.applist
 
+import android.content.Context
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -19,6 +26,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -295,6 +303,8 @@ fun AppListScreen(
     markWorkApps: Boolean,
     /** Width of the live edge zone, which rows have to clear whether or not letters show. */
     edgeZoneWidthDp: Int,
+    /** How far the search field's buttons stand off the right edge to stay clear of its zone. */
+    searchTrailingInset: Dp = 0.dp,
     /** Whether the launcher's own text carries a shadow for legibility. */
     textShadow: Boolean,
     /** How strong that shadow is. */
@@ -309,9 +319,23 @@ fun AppListScreen(
     sectionTopPercent: Int,
     query: String,
     onQueryChange: (String) -> Unit,
+    /** Whether the search box carries buttons for Google's voice and song search. */
+    voiceSongButtons: Boolean = false,
+    /** Called as the speech recognizer is put in front, which must not close the list. */
+    onAwaitSpeech: () -> Unit = {},
     alignment: HomeAlignment,
     iconSide: IconSide,
 ) {
+    val context = LocalContext.current
+    val speechRecognizer = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        // It can arrive after the list has gone, when the activity was recreated underneath the
+        // recognizer. A query nobody can see would take the edge strips away with it.
+        if (!visible) return@rememberLauncherForActivityResult
+        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            ?.let(onQueryChange)
+    }
     // Appended at the point of showing rather than stored in the label, so a rename still
     // wins and turning this off needs no re-reading of every app.
     val workSuffix = stringResource(R.string.app_work_suffix)
@@ -1221,6 +1245,12 @@ fun AppListScreen(
                 )
                 .imePadding()
         ) {
+        val onSpeechRecognizer: () -> Boolean = {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.applist_search))
+            runCatching { speechRecognizer.launch(intent) }.isSuccess.also { if (it) onAwaitSpeech() }
+        }
         val onSearchGo: () -> Unit = {
             val first = displayModel.rows.filterIsInstance<AppListRow.Entry>().firstOrNull()
             when {
@@ -1234,6 +1264,7 @@ fun AppListScreen(
             // index the scrub placement works from would shift by one, and the field would
             // disappear the moment you scrolled.
             SearchField(
+                trailingInset = searchTrailingInset,
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
@@ -1241,6 +1272,9 @@ fun AppListScreen(
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
                 onGo = onSearchGo,
+                onDismiss = onDismiss,
+                onSpeechRecognizer = onSpeechRecognizer,
+                voiceSongButtons = voiceSongButtons,
                 modifier = Modifier
                     .onSizeChanged { searchHeightPx = it.height }
                     .focusRequester(searchFocus),
@@ -1488,6 +1522,7 @@ fun AppListScreen(
         }
         if (searchEnabled && searchAtBottom) {
             SearchField(
+                trailingInset = searchTrailingInset,
                 query = query,
                 onQueryChange = onQueryChange,
                 contentColor = contentColor,
@@ -1495,6 +1530,9 @@ fun AppListScreen(
                 showAlphabet = showAlphabet,
                 stripInset = stripInset,
                 onGo = onSearchGo,
+                onDismiss = onDismiss,
+                onSpeechRecognizer = onSpeechRecognizer,
+                voiceSongButtons = voiceSongButtons,
                 atBottom = true,
                 modifier = Modifier.focusRequester(searchFocus),
             )
@@ -1950,9 +1988,37 @@ private fun FolderListRow(
     }
 }
 
+private const val GOOGLE_APP_PACKAGE = "com.google.android.googlequicksearchbox"
+
+private fun startGoogleIntent(context: Context, intents: List<Intent>): Boolean {
+    for (intent in intents) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(intent) }.isSuccess) return true
+    }
+    return false
+}
+
+private fun launchGoogleVoiceSearch(context: Context): Boolean = startGoogleIntent(
+    context,
+    listOf(
+        Intent().setClassName(GOOGLE_APP_PACKAGE, "$GOOGLE_APP_PACKAGE.VoiceSearchActivity"),
+        Intent("$GOOGLE_APP_PACKAGE.VOICE_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
+    ),
+)
+
+private fun launchGoogleSongSearch(context: Context): Boolean = startGoogleIntent(
+    context,
+    listOf(
+        Intent("$GOOGLE_APP_PACKAGE.MUSIC_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
+        Intent("$GOOGLE_APP_PACKAGE.action.SONG_SEARCH").setPackage(GOOGLE_APP_PACKAGE),
+        Intent().setClassName(GOOGLE_APP_PACKAGE, "$GOOGLE_APP_PACKAGE.MusicSearchActivity"),
+    ),
+)
+
 /** The app list's own search box, styled against the wallpaper rather than a surface. */
 @Composable
 private fun SearchField(
+    trailingInset: Dp,
     query: String,
     onQueryChange: (String) -> Unit,
     contentColor: Color,
@@ -1961,6 +2027,10 @@ private fun SearchField(
     showAlphabet: Boolean,
     stripInset: Dp,
     onGo: () -> Unit,
+    onDismiss: () -> Unit,
+    /** The system's recognizer, for a phone without the Google app; false when there is none. */
+    onSpeechRecognizer: () -> Boolean,
+    voiceSongButtons: Boolean,
     atBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -1968,6 +2038,7 @@ private fun SearchField(
     // screen, leaves the cursor after it rather than in front (#224).
     var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
     val value = if (field.text == query) field else TextFieldValue(query, TextRange(query.length))
+    val context = LocalContext.current
     OutlinedTextField(
         value = value,
         onValueChange = {
@@ -1979,18 +2050,61 @@ private fun SearchField(
         // one app you have just finished spelling. Nothing happens when nothing matched.
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { onGo() }),
-        placeholder = { Text(stringResource(R.string.applist_search), color = contentColor.copy(alpha = 0.6f)) },
+        placeholder = {
+            Text(
+                stringResource(R.string.applist_search),
+                color = contentColor.copy(alpha = 0.6f),
+                // The buttons leave it less room; wrapping would make the whole field taller.
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
         leadingIcon = {
             Icon(Icons.Filled.Search, contentDescription = null, tint = contentColor.copy(alpha = 0.7f))
         },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.icon_picker_clear_search),
-                        tint = contentColor.copy(alpha = 0.7f),
-                    )
+            // The edge zone lies over the list while the query is empty, and would take a tap
+            // meant for one of these. Typing removes the zone, and the room goes to the text.
+            Row(
+                modifier = Modifier.padding(end = if (query.isEmpty()) trailingInset else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (voiceSongButtons) {
+                    IconButton(onClick = {
+                        if (launchGoogleVoiceSearch(context)) {
+                            onDismiss()
+                        } else if (!onSpeechRecognizer()) {
+                            Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Icon(
+                            Icons.Filled.Mic,
+                            contentDescription = stringResource(R.string.applist_voice_search),
+                            tint = contentColor.copy(alpha = 0.7f),
+                        )
+                    }
+                    IconButton(onClick = {
+                        if (launchGoogleSongSearch(context)) {
+                            onDismiss()
+                        } else {
+                            Toast.makeText(context, R.string.applist_google_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Icon(
+                            Icons.Filled.MusicNote,
+                            contentDescription = stringResource(R.string.applist_song_search),
+                            tint = contentColor.copy(alpha = 0.7f),
+                        )
+                    }
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.icon_picker_clear_search),
+                            tint = contentColor.copy(alpha = 0.7f),
+                        )
+                    }
                 }
             }
         },
