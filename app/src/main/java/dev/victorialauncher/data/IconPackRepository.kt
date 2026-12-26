@@ -54,10 +54,23 @@ class IconPackRepository(private val context: Context) {
     @Volatile
     private var cache: PackCache? = null
 
+    // How often each package has been invalidated, so that a read one of those overtook is
+    // not kept. Also the lock for that, which a parse never holds: invalidate is on the UI thread.
+    private val revisions = HashMap<String, Int>()
+
+    private fun revisionOf(packPackage: String): Int = synchronized(revisions) { revisions[packPackage] ?: 0 }
+
+    private inline fun keepIfCurrent(packPackage: String, revision: Int, keep: () -> Unit) {
+        synchronized(revisions) { if (revisionOf(packPackage) == revision) keep() }
+    }
+
     /** Forgets what was read from [packPackage], for when it is installed, updated or removed. */
     fun invalidate(packPackage: String) {
-        if (cache?.packPackage == packPackage) cache = null
-        packIconNames.remove(packPackage)
+        synchronized(revisions) {
+            revisions[packPackage] = revisionOf(packPackage) + 1
+            if (cache?.packPackage == packPackage) cache = null
+            packIconNames.remove(packPackage)
+        }
     }
 
     fun isInstalled(packPackage: String): Boolean =
@@ -71,6 +84,7 @@ class IconPackRepository(private val context: Context) {
         cached(packPackage) ?: synchronized(this) { cached(packPackage) ?: parse(packPackage) }
 
     private fun parse(packPackage: String): PackCache {
+        val revision = revisionOf(packPackage)
         val pm = context.packageManager
         val map = mutableMapOf<String, String>()
         var res: Resources? = null
@@ -98,7 +112,9 @@ class IconPackRepository(private val context: Context) {
             // Malformed or unreadable icon pack; fall back to default icons for everything.
         }
         // A pack that is not there is asked for again next time rather than remembered as empty.
-        return PackCache(packPackage, map, res).also { if (res != null) cache = it }
+        return PackCache(packPackage, map, res).also {
+            if (res != null) keepIfCurrent(packPackage, revision) { cache = it }
+        }
     }
 
     /**
@@ -111,13 +127,23 @@ class IconPackRepository(private val context: Context) {
      */
     private val packIconNames = ConcurrentHashMap<String, List<String>>()
 
-    fun getPackIcons(packPackage: String): List<String> = packIconNames[packPackage]
-        ?: readPackIcons(packPackage).also { if (it.isNotEmpty()) packIconNames[packPackage] = it }
+    fun getPackIcons(packPackage: String): List<String> {
+        packIconNames[packPackage]?.let { return it }
+        val revision = revisionOf(packPackage)
+        val names = readPackIcons(packPackage) ?: return emptyList()
+        keepIfCurrent(packPackage, revision) { packIconNames[packPackage] = names }
+        return names
+    }
 
-    private fun readPackIcons(packPackage: String): List<String> {
+    /** Null when the pack cannot be opened, as opposed to opened and offering nothing. */
+    private fun readPackIcons(packPackage: String): List<String>? {
+        val res = try {
+            context.packageManager.getResourcesForApplication(packPackage)
+        } catch (e: Exception) {
+            return null
+        }
         val names = LinkedHashSet<String>()
         try {
-            val res = context.packageManager.getResourcesForApplication(packPackage)
             val drawableXml = res.getIdentifier("drawable", "xml", packPackage)
             if (drawableXml != 0) {
                 val parser = res.getXml(drawableXml)
