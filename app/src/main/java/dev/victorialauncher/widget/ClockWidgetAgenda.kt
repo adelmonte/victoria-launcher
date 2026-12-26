@@ -201,7 +201,7 @@ object ClockWidgetAgenda {
      * instant, an all-day event anywhere west of UTC lands on the evening before and is named
      * as the wrong day — which is a day the owner has nothing on.
      */
-    private fun dayPrefix(context: Context, begin: Long, allDay: Boolean, now: Long): String? {
+    fun dayPrefix(context: Context, begin: Long, allDay: Boolean, now: Long): String? {
         val eventDate = eventDate(begin, allDay, ZoneId.systemDefault())
         val daysAway = daysAway(begin, allDay, now, ZoneId.systemDefault())
         return when {
@@ -236,6 +236,6 @@ object ClockWidgetAgenda {
             eventDate(begin, allDay, local),
         )
 
-    private fun formatClock(context: Context, at: Long): String =
+    fun formatClock(context: Context, at: Long): String =
         DateFormat.getTimeFormat(context).format(Date(at))
 }
