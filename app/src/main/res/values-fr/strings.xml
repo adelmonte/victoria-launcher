@@ -120,6 +120,14 @@
     <string name="settings_font">Police</string>
     <string name="settings_text_color">Couleur du texte</string>
     <string name="settings_text_color_detail">Auto analyse le fond d\'écran et choisit la couleur la plus lisible</string>
+    <string name="settings_theme_preset">Thème prédéfini</string>
+    <string name="theme_preset_system">Système / Material You</string>
+    <string name="theme_preset_ocean">Océan</string>
+    <string name="theme_preset_forest">Forêt</string>
+    <string name="theme_preset_sunset">Coucher de soleil</string>
+    <string name="theme_preset_lavender">Lavande</string>
+    <string name="theme_preset_monochrome">Monochrome</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Afficher les noms des applis à côté des icônes favorites</string>
     <string name="folder_add_now_playing">Ajouter En cours de lecture</string>
     <string name="folder_remove_now_playing">Retirer En cours de lecture</string>

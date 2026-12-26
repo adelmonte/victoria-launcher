@@ -120,6 +120,14 @@
     <string name="settings_font">Písmo</string>
     <string name="settings_text_color">Farba textu</string>
     <string name="settings_text_color_detail">Automaticky načíta tapetu a vyberie tú, ktorá je čitateľná</string>
+    <string name="settings_theme_preset">Predvoľba motívu</string>
+    <string name="theme_preset_system">Systém / Material You</string>
+    <string name="theme_preset_ocean">Oceán</string>
+    <string name="theme_preset_forest">Les</string>
+    <string name="theme_preset_sunset">Západ slnka</string>
+    <string name="theme_preset_lavender">Levanduľa</string>
+    <string name="theme_preset_monochrome">Monochromatické</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Zobraziť názvy aplikácií vedľa obľúbených ikon</string>
     <string name="folder_add_now_playing">Pridať Teraz hrá</string>
     <string name="folder_remove_now_playing">Odstrániť Teraz hrá</string>

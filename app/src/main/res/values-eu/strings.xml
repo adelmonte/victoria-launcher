@@ -107,6 +107,14 @@
     <string name="settings_font">Letra-tipoa</string>
     <string name="settings_text_color">Testuaren kolorea</string>
     <string name="settings_text_color_detail">Automatikoa aukerak horma-papera aztertu eta irakurgarriena dena aukeratzen du</string>
+    <string name="settings_theme_preset">Gai-aurrezarpena</string>
+    <string name="theme_preset_system">Sistema / Material You</string>
+    <string name="theme_preset_ocean">Ozeanoa</string>
+    <string name="theme_preset_forest">Basoa</string>
+    <string name="theme_preset_sunset">Eguzki-sarrera</string>
+    <string name="theme_preset_lavender">Labanda</string>
+    <string name="theme_preset_monochrome">Monokromoa</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Erakutsi aplikazioen izenak gogokoen ikonoen ondoan</string>
     <string name="folder_add_now_playing">Gehitu Orain erreproduzitzen</string>
     <string name="folder_remove_now_playing">Kendu Orain erreproduzitzen</string>

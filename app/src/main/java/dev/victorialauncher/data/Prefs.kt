@@ -24,6 +24,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
+import dev.victorialauncher.ui.theme.ThemePreset
 
 enum class EdgeSide { LEFT, RIGHT, BOTH }
 
@@ -199,6 +200,7 @@ class Prefs(private val context: Context) {
         val DIM_HOME_ALPHA = floatPreferencesKey("dim_home_alpha")
         val SHOW_FAVORITE_LABELS = booleanPreferencesKey("show_favorite_labels")
         val TEXT_COLOR_MODE = stringPreferencesKey("text_color_mode")
+        val THEME_PRESET = stringPreferencesKey("theme_preset")
         val DOUBLE_TAP_TO_LOCK = booleanPreferencesKey("double_tap_to_lock")
         val EDGE_SIDE = stringPreferencesKey("edge_side")
         val STRIP_MIRROR = booleanPreferencesKey("strip_mirror")
@@ -624,6 +626,11 @@ class Prefs(private val context: Context) {
     val textColorMode: Flow<TextColorMode> = data.map {
         runCatching { TextColorMode.valueOf(it[Keys.TEXT_COLOR_MODE] ?: TextColorMode.AUTO.name) }
             .getOrDefault(TextColorMode.AUTO)
+    }.distinctUntilChanged()
+
+    val themePreset: Flow<ThemePreset> = data.map { prefs ->
+        prefs[Keys.THEME_PRESET]?.let { name -> runCatching { ThemePreset.valueOf(name) }.getOrNull() }
+            ?: ThemePreset.SYSTEM
     }.distinctUntilChanged()
 
     val doubleTapToLock: Flow<Boolean> =
@@ -1490,6 +1497,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setTextColorMode(v: TextColorMode) {
         context.dataStore.edit { it[Keys.TEXT_COLOR_MODE] = v.name }
+    }
+
+    suspend fun setThemePreset(v: ThemePreset) {
+        context.dataStore.edit { it[Keys.THEME_PRESET] = v.name }
     }
 
     suspend fun setDoubleTapToLock(v: Boolean) {

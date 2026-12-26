@@ -120,6 +120,14 @@
     <string name="settings_font">Font</string>
     <string name="settings_text_color">Colore del testo</string>
     <string name="settings_text_color_detail">La modalità automatica sceglie il colore più leggibile sullo sfondo.</string>
+    <string name="settings_theme_preset">Tema predefinito</string>
+    <string name="theme_preset_system">Sistema / Material You</string>
+    <string name="theme_preset_ocean">Oceano</string>
+    <string name="theme_preset_forest">Foresta</string>
+    <string name="theme_preset_sunset">Tramonto</string>
+    <string name="theme_preset_lavender">Lavanda</string>
+    <string name="theme_preset_monochrome">Monocromatico</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Mostra i nomi accanto alle icone dei preferiti</string>
     <string name="folder_add_now_playing">Aggiungi il widget \"In riproduzione\"</string>
     <string name="folder_remove_now_playing">Rimuovi il widget \"In riproduzione\"</string>

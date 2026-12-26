@@ -66,6 +66,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
 import dev.victorialauncher.ui.theme.fontFamilyOf
 import dev.victorialauncher.ui.theme.rememberWallpaperPalette
@@ -122,6 +123,7 @@ import dev.victorialauncher.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
+import dev.victorialauncher.ui.theme.ThemePreset
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -419,6 +421,9 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_app_list), "icons") {
             SwitchRow(stringResource(R.string.settings_icons_app_list), showAppIcons, onSetShowAppIcons)
+        },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_theme_preset), "theme colour color material preset amoled") {
+            ThemePresetRow()
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size") {
             SliderRow(
@@ -1724,6 +1729,57 @@ private fun IconShapeRow(selected: IconShape, onSelect: (IconShape) -> Unit) {
                 FilledChip(stringResource(shape.labelRes()), selected == shape) { onSelect(shape) }
             }
         }
+    }
+}
+
+@Composable
+private fun ThemePresetRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val preset by prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+    var open by remember { mutableStateOf(false) }
+    fun labelOf(p: ThemePreset) = when (p) {
+        ThemePreset.SYSTEM -> R.string.theme_preset_system
+        ThemePreset.OCEAN -> R.string.theme_preset_ocean
+        ThemePreset.FOREST -> R.string.theme_preset_forest
+        ThemePreset.SUNSET -> R.string.theme_preset_sunset
+        ThemePreset.LAVENDER -> R.string.theme_preset_lavender
+        ThemePreset.MONOCHROME -> R.string.theme_preset_monochrome
+        ThemePreset.AMOLED -> R.string.theme_preset_amoled
+    }
+    BackupRow(
+        label = stringResource(R.string.settings_theme_preset),
+        detail = stringResource(labelOf(preset)),
+        onClick = { open = true },
+    )
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.settings_theme_preset)) },
+            text = {
+                Column {
+                    ThemePreset.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    open = false
+                                    scope.launch { prefs.setThemePreset(option) }
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = preset == option, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(labelOf(option)), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 }
 

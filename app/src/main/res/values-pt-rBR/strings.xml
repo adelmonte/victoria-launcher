@@ -119,6 +119,14 @@
     <string name="settings_font">Fonte</string>
     <string name="settings_text_color">Cor do texto</string>
     <string name="settings_text_color_detail">Automático analisa o papel de parede e escolhe a opção mais legível</string>
+    <string name="settings_theme_preset">Tema predefinido</string>
+    <string name="theme_preset_system">Sistema / Material You</string>
+    <string name="theme_preset_ocean">Oceano</string>
+    <string name="theme_preset_forest">Floresta</string>
+    <string name="theme_preset_sunset">Pôr do sol</string>
+    <string name="theme_preset_lavender">Lavanda</string>
+    <string name="theme_preset_monochrome">Monocromático</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Mostrar nomes dos apps ao lado dos ícones dos favoritos</string>
     <string name="folder_add_now_playing">Adicionar Tocando agora</string>
     <string name="folder_remove_now_playing">Remover Tocando agora</string>

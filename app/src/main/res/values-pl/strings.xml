@@ -117,6 +117,14 @@
     <string name="settings_font">Czcionka</string>
     <string name="settings_text_color">Kolor tekstu</string>
     <string name="settings_text_color_detail">Automatycznie odczytuje tapetę i wybiera czytelny wariant</string>
+    <string name="settings_theme_preset">Motyw</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Ocean</string>
+    <string name="theme_preset_forest">Las</string>
+    <string name="theme_preset_sunset">Zachód słońca</string>
+    <string name="theme_preset_lavender">Lawenda</string>
+    <string name="theme_preset_monochrome">Monochromatyczny</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Pokaż nazwy obok ikon ulubionych</string>
     <string name="settings_hide_status_bar">Ukryj pasek stanu na ekranie startowym</string>
     <string name="settings_hide_nav_bar">Ukryj pasek nawigacji</string>
