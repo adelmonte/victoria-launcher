@@ -23,8 +23,8 @@ internal data class SwipeUpTravel(val pulled: Float = 0f, val takenBack: Float =
 
 /** Whether a released swipe up runs its action: far enough from where it started, or a flick. */
 internal fun swipeUpRunsAction(
-    pulled: Float,
+    net: Float,
     velocity: Float,
     actionDistance: Float,
     flickDistance: Float,
-): Boolean = pulled > actionDistance || (pulled > flickDistance && velocity < -1200f)
+): Boolean = net > actionDistance || (net > flickDistance && velocity < -1200f)

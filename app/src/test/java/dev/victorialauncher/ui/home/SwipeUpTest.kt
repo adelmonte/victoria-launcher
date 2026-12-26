@@ -12,8 +12,8 @@ class SwipeUpTest {
     private fun drag(vararg deltas: Float) =
         deltas.fold(SwipeUpTravel()) { travel, delta -> travel.moved(delta, counts = true) }
 
-    private fun runs(pulled: Float, velocity: Float) =
-        swipeUpRunsAction(pulled, velocity, actionDistance = 120f, flickDistance = 30f)
+    private fun runs(net: Float, velocity: Float) =
+        swipeUpRunsAction(net, velocity, actionDistance = 120f, flickDistance = 30f)
 
     @Test
     fun `a long enough pull runs the action`() {
