@@ -95,6 +95,17 @@
     <string name="settings_icon_pack_default">Predvolené</string>
     <string name="settings_icons_favorites">Ikony na obľúbených položkách</string>
     <string name="settings_icons_app_list">Ikony v zozname aplikácií</string>
+    <string name="settings_icon_assistant">Asistent ikon</string>
+    <string name="settings_icon_assistant_detail">Nájde aplikácie, ktoré vybraný balík ikon nepokrýva, a priradí im ikonu</string>
+    <string name="settings_icon_assistant_no_pack">Najprv vyberte balík ikon</string>
+    <string name="settings_icon_assistant_checking">Kontrola…</string>
+    <string name="settings_icon_assistant_all_covered">Každá aplikácia má zodpovedajúcu ikonu balíka</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikácia bez ikony balíka</item>
+        <item quantity="few">%1$d aplikácie bez ikony balíka</item>
+        <item quantity="many">%1$d aplikácie bez ikony balíka</item>
+        <item quantity="other">%1$d aplikácií bez ikony balíka</item>
+    </plurals>
     <string name="settings_list_headers">Nadpisy písmen</string>
     <string name="settings_list_headers_detail">Vypnuté zobrazí jeden súvislý zoznam. Pás A-Z stále preskočí na písmeno</string>
     <string name="settings_notification_badges">Počet upozornení na ikonách</string>

@@ -95,6 +95,15 @@
     <string name="settings_icon_pack_default">Defaŭlta</string>
     <string name="settings_icons_favorites">Ikonoj en ŝatatoj</string>
     <string name="settings_icons_app_list">Ikonoj en la aplikaĵlisto</string>
+    <string name="settings_icon_assistant">Ikono-asistanto</string>
+    <string name="settings_icon_assistant_detail">Trovas aplikaĵojn ne kovritajn de la elektita ikonaro kaj donas al ili ikonon</string>
+    <string name="settings_icon_assistant_no_pack">Unue elektu ikonaron</string>
+    <string name="settings_icon_assistant_checking">Kontrolante…</string>
+    <string name="settings_icon_assistant_all_covered">Ĉiu aplikaĵo havas kongruan ikonaran ikonon</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikaĵo sen ikonara ikono</item>
+        <item quantity="other">%1$d aplikaĵoj sen ikonara ikono</item>
+    </plurals>
     <string name="settings_list_headers">Litertitoloj</string>
     <string name="settings_list_headers_detail">Malŝaltita donas unu kontinuan liston. La A-Z-strio ankoraŭ saltas al la litero</string>
     <string name="settings_notification_badges">Sciigaj nombroj sur ikonoj</string>

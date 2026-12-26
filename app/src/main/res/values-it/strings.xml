@@ -95,6 +95,15 @@
     <string name="settings_icon_pack_default">Predefinito</string>
     <string name="settings_icons_favorites">Icone dei preferiti</string>
     <string name="settings_icons_app_list">Icone nell’elenco delle app</string>
+    <string name="settings_icon_assistant">Assistente icone</string>
+    <string name="settings_icon_assistant_detail">Trova le app non coperte dal pacchetto di icone selezionato e assegna loro un\'icona</string>
+    <string name="settings_icon_assistant_no_pack">Scegli prima un pacchetto di icone</string>
+    <string name="settings_icon_assistant_checking">Controllo…</string>
+    <string name="settings_icon_assistant_all_covered">Ogni app ha un\'icona del pacchetto</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d app senza icona del pacchetto</item>
+        <item quantity="other">%1$d app senza icona del pacchetto</item>
+    </plurals>
     <string name="settings_list_headers">Intestazioni per lettera</string>
     <string name="settings_list_headers_detail">Senza intestazioni, l’elenco è continuo. La barra A-Z permette comunque di saltare alla lettera scelta.</string>
     <string name="settings_notification_badges">Numero di notifiche sulle icone</string>

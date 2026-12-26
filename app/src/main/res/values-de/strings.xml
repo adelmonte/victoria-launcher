@@ -254,6 +254,15 @@
     <string name="settings_search_none">Nichts passt dazu</string>
     <string name="settings_icons_favorites">Icons bei Favoriten</string>
     <string name="settings_icons_app_list">Icons in der App-Liste</string>
+    <string name="settings_icon_assistant">Icon-Assistent</string>
+    <string name="settings_icon_assistant_detail">Findet Apps, die das ausgewählte Icon-Paket nicht abdeckt, und weist ihnen ein Icon zu</string>
+    <string name="settings_icon_assistant_no_pack">Wähle zuerst ein Icon-Paket</string>
+    <string name="settings_icon_assistant_checking">Wird geprüft…</string>
+    <string name="settings_icon_assistant_all_covered">Jede App hat ein passendes Paket-Icon</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d App ohne Paket-Icon</item>
+        <item quantity="other">%1$d Apps ohne Paket-Icon</item>
+    </plurals>
     <string name="settings_list_headers">Buchstabenüberschriften</string>
     <string name="settings_list_headers_detail">Aus ergibt eine durchgehende Liste. Die A-Z-Leiste springt trotzdem zum Buchstaben</string>
     <string name="settings_notification_badges">Benachrichtigungszahl auf Icons</string>

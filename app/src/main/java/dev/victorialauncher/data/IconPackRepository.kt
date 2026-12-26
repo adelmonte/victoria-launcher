@@ -60,6 +60,9 @@ class IconPackRepository(private val context: Context) {
         packIconNames.remove(packPackage)
     }
 
+    fun isInstalled(packPackage: String): Boolean =
+        runCatching { context.packageManager.getResourcesForApplication(packPackage) }.isSuccess
+
     private fun cached(packPackage: String): PackCache? = cache?.takeIf { it.packPackage == packPackage }
 
     // One parse however many ask at once: the warm pass runs a thread per core, and each of
@@ -142,6 +145,19 @@ class IconPackRepository(private val context: Context) {
             if (resId == 0) null else res.getDrawable(resId, null)
         } catch (e: Exception) {
             null
+        }
+    }
+
+    /** Whether [packPackage] actually maps this component to a drawable it can load. */
+    fun hasIcon(packPackage: String?, componentName: ComponentName): Boolean {
+        if (packPackage.isNullOrEmpty()) return false
+        return try {
+            val pack = load(packPackage)
+            val drawableName = pack.map[componentName.flattenToString()] ?: return false
+            val res = pack.resources ?: return false
+            res.getIdentifier(drawableName, "drawable", packPackage) != 0
+        } catch (e: Exception) {
+            false
         }
     }
 

@@ -276,6 +276,17 @@
     <string name="settings_search_none">Ничего не найдено</string>
     <string name="settings_icons_favorites">Иконки в избранном</string>
     <string name="settings_icons_app_list">Иконки в списке приложений</string>
+    <string name="settings_icon_assistant">Помощник иконок</string>
+    <string name="settings_icon_assistant_detail">Находит приложения, не покрытые выбранным набором иконок, и назначает им иконку</string>
+    <string name="settings_icon_assistant_no_pack">Сначала выберите набор иконок</string>
+    <string name="settings_icon_assistant_checking">Проверка…</string>
+    <string name="settings_icon_assistant_all_covered">У всех приложений есть подходящая иконка</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d приложение без иконки из набора</item>
+        <item quantity="few">%1$d приложения без иконки из набора</item>
+        <item quantity="many">%1$d приложений без иконки из набора</item>
+        <item quantity="other">%1$d приложения без иконки из набора</item>
+    </plurals>
     <string name="settings_list_headers">Заголовки букв</string>
     <string name="settings_list_headers_detail">Если выключено, список идёт сплошным. Алфавитная волна по-прежнему переходит к букве</string>
     <string name="settings_notification_badges">Счётчик уведомлений на иконках</string>

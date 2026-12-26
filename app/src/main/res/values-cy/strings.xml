@@ -95,6 +95,19 @@
     <string name="settings_icon_pack_default">Rhagosodedig</string>
     <string name="settings_icons_favorites">Eiconau ar ffefrynnau</string>
     <string name="settings_icons_app_list">Eiconau yn y rhestr apiau</string>
+    <string name="settings_icon_assistant">Cynorthwyydd eiconau</string>
+    <string name="settings_icon_assistant_detail">Dod o hyd i apiau nad yw\'r pecyn eiconau dethol yn eu cynnwys a rhoi eicon iddynt</string>
+    <string name="settings_icon_assistant_no_pack">Dewiswch becyn eiconau yn gyntaf</string>
+    <string name="settings_icon_assistant_checking">Yn gwirio…</string>
+    <string name="settings_icon_assistant_all_covered">Mae gan bob ap eicon pecyn cyfatebol</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="zero">%1$d ap heb eicon pecyn</item>
+        <item quantity="one">%1$d ap heb eicon pecyn</item>
+        <item quantity="two">%1$d ap heb eicon pecyn</item>
+        <item quantity="few">%1$d ap heb eicon pecyn</item>
+        <item quantity="many">%1$d ap heb eicon pecyn</item>
+        <item quantity="other">%1$d ap heb eicon pecyn</item>
+    </plurals>
     <string name="settings_list_headers">Penawdau llythyren</string>
     <string name="settings_list_headers_detail">O\'i ddiffodd, ceir un rhestr barhaus. Mae\'r stribed A-Z yn dal i neidio i\'r llythyren</string>
     <string name="settings_notification_badges">Nifer hysbysiadau ar eiconau</string>
