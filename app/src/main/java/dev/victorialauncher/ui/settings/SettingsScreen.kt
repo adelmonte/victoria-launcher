@@ -6,6 +6,11 @@ import dev.victorialauncher.ui.applist.scrubBellDp
 import dev.victorialauncher.ui.applist.scrubBubbleInsetDp
 import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.offset
 import dev.victorialauncher.ui.common.topBarInsets
@@ -90,6 +95,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -1757,16 +1763,17 @@ private fun ThemePresetRow() {
             onDismissRequest = { open = false },
             title = { Text(stringResource(R.string.settings_theme_preset)) },
             text = {
-                Column {
+                // Scrolls, or in landscape the last presets are cut off.
+                Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
                     ThemePreset.entries.forEach { option ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .heightIn(min = 48.dp)
+                                .selectable(selected = preset == option, role = Role.RadioButton) {
                                     open = false
                                     scope.launch { prefs.setThemePreset(option) }
-                                }
-                                .padding(vertical = 4.dp),
+                                },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = preset == option, onClick = null)

@@ -141,7 +141,8 @@ private fun presetColors(preset: ThemePreset, dark: Boolean): ColorScheme? = whe
  * Menus and dialogs are drawn with the container roles, which a preset would otherwise leave at
  * Material's own purple-grays. They are stepped from surface to surfaceVariant; [flat] keeps
  * them on the surface itself, so that on AMOLED they are black too. The secondary container
- * (a slider's inactive track, a selected chip) is tinted with the preset's secondary colour.
+ * (a slider's inactive track, a selected chip) is tinted with the preset's secondary colour, and
+ * the outlines (switches, dividers, text fields) are stepped from its own text color.
  */
 private fun ColorScheme.withContainers(flat: Boolean): ColorScheme {
     fun step(fraction: Float) = if (flat) surface else lerp(surface, surfaceVariant, fraction)
@@ -154,6 +155,8 @@ private fun ColorScheme.withContainers(flat: Boolean): ColorScheme {
         surfaceTint = if (flat) surface else surfaceTint,
         secondaryContainer = lerp(if (flat) surface else surfaceVariant, secondary, 0.35f),
         onSecondaryContainer = onSurface,
+        outline = lerp(surface, onSurfaceVariant, 0.65f),
+        outlineVariant = lerp(surface, onSurfaceVariant, 0.3f),
     )
 }
 
