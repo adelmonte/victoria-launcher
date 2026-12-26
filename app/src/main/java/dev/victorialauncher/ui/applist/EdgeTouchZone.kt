@@ -401,17 +401,10 @@ fun EdgeTouchZone(
                     cancelHold()
                     scope.launch { state.release() }
 
-                    // Let go over the apps: the one under the finger opens, and anywhere else
-                    // that is not an app closes the list.
+                    // Let go over the apps: the row under the finger does what a tap on it would,
+                    // and anywhere else closes the list.
                     if (onApps) {
-                        val app = state.appAt?.invoke(fingerY)
-                        val launch = state.launchApp
-                        val settings = state.openSettings
-                        when {
-                            app != null && launch != null -> launch(app)
-                            settings != null && state.settingsAt?.invoke(fingerY) == true -> settings()
-                            else -> currentDismiss()
-                        }
+                        if (!state.releaseAt(fingerY)) currentDismiss()
                         return@awaitEachGesture
                     }
 

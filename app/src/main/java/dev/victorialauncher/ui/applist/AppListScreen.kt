@@ -465,6 +465,10 @@ fun AppListScreen(
             selectedTags + tag
         }
     }
+    // A row of one tag toggles it; a row naming several asks which.
+    val onTagRow: (AppListRow.TagGroup) -> Unit = { row ->
+        if (row.tags.size == 1) toggleTag(row.tags[0]) else tagGroupChoice = row.tags
+    }
     val addTagAndClear: (String) -> Unit = { tag ->
         if (selectedTags.none { it.equals(tag, ignoreCase = true) }) selectedTags = selectedTags + tag
         onQueryChange("")
@@ -743,6 +747,7 @@ fun AppListScreen(
     val currentOnLaunch by rememberUpdatedState(onLaunch)
     var listTopPx by remember { mutableFloatStateOf(0f) }
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val currentOnTagRow by rememberUpdatedState(onTagRow)
     DisposableEffect(scrub, listState) {
         fun itemAt(screenY: Float): LazyListItemInfo? {
             // Item offsets are measured from where the content starts, below the top content
@@ -757,11 +762,17 @@ fun AppListScreen(
             (currentModel.rows.getOrNull(item.index) as? AppListRow.Entry)?.app
         }
         scrub.settingsAt = { screenY -> itemAt(screenY)?.key == "settings" }
+        scrub.tagRowAt = { screenY ->
+            itemAt(screenY)?.let { currentModel.rows.getOrNull(it.index) as? AppListRow.TagGroup }
+        }
+        scrub.selectTagRow = { row -> currentOnTagRow(row) }
         scrub.launchApp = { app -> currentOnLaunch(app) }
         scrub.openSettings = { currentOnOpenSettings() }
         onDispose {
             scrub.appAt = null
             scrub.settingsAt = null
+            scrub.tagRowAt = null
+            scrub.selectTagRow = null
             scrub.launchApp = null
             scrub.openSettings = null
         }
@@ -1762,10 +1773,8 @@ fun AppListScreen(
                         contentColor = contentColor,
                         labelSizeSp = labelSizeSp,
                         alignment = alignment,
-                        onClick = {
-                            if (row.tags.size == 1) toggleTag(row.tags[0])
-                            else tagGroupChoice = row.tags
-                        },
+                        hovered = { scrub.hoverKey == rowKey(row) },
+                        onClick = { onTagRow(row) },
                     )
                     is AppListRow.FolderRow -> FolderListRow(
                         row = row,
@@ -2081,6 +2090,8 @@ private fun TagGroupRow(
     contentColor: Color,
     labelSizeSp: Int,
     alignment: HomeAlignment,
+    /** The finger of an edge gesture is resting on this row. */
+    hovered: () -> Boolean,
     onClick: () -> Unit,
 ) {
     val active = tags.any { tag -> selectedTags.any { it.equals(tag, ignoreCase = true) } }
@@ -2093,6 +2104,12 @@ private fun TagGroupRow(
                 color = if (active) contentColor.copy(alpha = 0.12f) else Color.Transparent,
                 shape = RoundedCornerShape(16.dp),
             )
+            // Read in the draw phase, like the app rows' own highlight.
+            .drawBehind {
+                if (hovered()) {
+                    drawRoundRect(color = contentColor.copy(alpha = 0.15f), cornerRadius = CornerRadius(16.dp.toPx()))
+                }
+            }
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2363,7 +2380,7 @@ private fun AppRow(
     }
 }
 
-private fun rowKey(row: AppListRow): String = when (row) {
+internal fun rowKey(row: AppListRow): String = when (row) {
     is AppListRow.Header -> "header:${row.text}"
     is AppListRow.TagGroup -> "tagrow:${row.letter}"
     is AppListRow.FolderRow -> "folderrow:${row.folder.id}"
