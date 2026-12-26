@@ -111,10 +111,15 @@ class ScrubState {
     var tagRowAt: ((Float) -> AppListRow.TagGroup?)? = null
     var selectTagRow: ((AppListRow.TagGroup) -> Unit)? = null
 
-    /** What is under the finger while [onApps]: an app's, a tag row's or the settings row's key, or null. */
+    /** Registered by the list: the folder row at a screen y, so it opens on release too. */
+    var folderRowAt: ((Float) -> AppListRow.FolderRow?)? = null
+    var toggleFolderRow: ((AppListRow.FolderRow) -> Unit)? = null
+
+    /** What is under the finger while [onApps]: an app's, a tag, folder or settings row's key, or null. */
     fun hoverAt(y: Float): String? =
         appAt?.invoke(y)?.key
             ?: tagRowAt?.invoke(y)?.let { rowKey(it) }
+            ?: folderRowAt?.invoke(y)?.let { rowKey(it) }
             ?: SETTINGS_HOVER_KEY.takeIf { settingsAt?.invoke(y) == true }
 
     /** Does what a tap on the row at [y] would; false when nothing there can be opened. */
@@ -129,6 +134,12 @@ class ScrubState {
         val select = selectTagRow
         if (tagRow != null && select != null) {
             select(tagRow)
+            return true
+        }
+        val folderRow = folderRowAt?.invoke(y)
+        val toggle = toggleFolderRow
+        if (folderRow != null && toggle != null) {
+            toggle(folderRow)
             return true
         }
         val settings = openSettings

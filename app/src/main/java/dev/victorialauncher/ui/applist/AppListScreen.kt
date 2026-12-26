@@ -748,6 +748,7 @@ fun AppListScreen(
     var listTopPx by remember { mutableFloatStateOf(0f) }
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnTagRow by rememberUpdatedState(onTagRow)
+    val currentOnToggleFolder by rememberUpdatedState(onToggleFolder)
     DisposableEffect(scrub, listState) {
         fun itemAt(screenY: Float): LazyListItemInfo? {
             // Item offsets are measured from where the content starts, below the top content
@@ -766,6 +767,10 @@ fun AppListScreen(
             itemAt(screenY)?.let { currentModel.rows.getOrNull(it.index) as? AppListRow.TagGroup }
         }
         scrub.selectTagRow = { row -> currentOnTagRow(row) }
+        scrub.folderRowAt = { screenY ->
+            itemAt(screenY)?.let { currentModel.rows.getOrNull(it.index) as? AppListRow.FolderRow }
+        }
+        scrub.toggleFolderRow = { row -> currentOnToggleFolder(row.folder) }
         scrub.launchApp = { app -> currentOnLaunch(app) }
         scrub.openSettings = { currentOnOpenSettings() }
         onDispose {
@@ -773,6 +778,8 @@ fun AppListScreen(
             scrub.settingsAt = null
             scrub.tagRowAt = null
             scrub.selectTagRow = null
+            scrub.folderRowAt = null
+            scrub.toggleFolderRow = null
             scrub.launchApp = null
             scrub.openSettings = null
         }
@@ -1787,6 +1794,7 @@ fun AppListScreen(
                         menuExpanded = menuForKey == rowKey(row),
                         menuOffset = menuOffset,
                         touchPosition = touchPosition,
+                        hovered = { scrub.hoverKey == rowKey(row) },
                         onToggle = { onToggleFolder(row.folder) },
                         onLongPress = { offset -> menuOffset = offset; menuForKey = rowKey(row) },
                         onDismissMenu = { menuForKey = null },
@@ -2403,6 +2411,8 @@ private fun FolderListRow(
     menuExpanded: Boolean,
     menuOffset: DpOffset,
     touchPosition: MutableState<Offset>,
+    /** The finger of an edge gesture is resting on this row. */
+    hovered: () -> Boolean,
     onToggle: () -> Unit,
     onLongPress: (DpOffset) -> Unit,
     onDismissMenu: () -> Unit,
@@ -2424,6 +2434,12 @@ private fun FolderListRow(
                     color = if (pressed) contentColor.copy(alpha = 0.15f) else Color.Transparent,
                     shape = RoundedCornerShape(18.dp),
                 )
+                // Read in the draw phase, like the app rows' own highlight.
+                .drawBehind {
+                    if (hovered()) {
+                        drawRoundRect(color = contentColor.copy(alpha = 0.15f), cornerRadius = CornerRadius(18.dp.toPx()))
+                    }
+                }
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = null,
