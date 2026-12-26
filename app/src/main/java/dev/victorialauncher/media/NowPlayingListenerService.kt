@@ -67,7 +67,7 @@ class NowPlayingListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         NotificationCountBus.canceller = { key -> cancelNotification(key) }
-        NotificationCountBus.replier = { key, text -> replyTo(key, text) }
+        NotificationCountBus.replier = { line, text -> replyTo(line, text) }
         publishCounts()
         sessionManager = getSystemService(MediaSessionManager::class.java)
         componentName = ComponentName(this, NowPlayingListenerService::class.java)
@@ -141,6 +141,7 @@ class NowPlayingListenerService : NotificationListenerService() {
                         conversation = conversationOf(sbn),
                         postTime = sbn.postTime,
                         replyLabel = replyLabelOf(sbn.notification),
+                        replyRecipient = replyRecipientOf(sbn.notification),
                     )
                 }
             }
@@ -178,20 +179,38 @@ class NowPlayingListenerService : NotificationListenerService() {
     }
 
     /**
-     * The action that takes typed text, with the inputs that take it. One offering only set
-     * choices, or only data, would accept free text and drop it without saying so.
+     * The action that takes typed text, with the inputs that take it: the one marked as the
+     * reply where there is one, since a note or a snooze reason can take text too. One offering
+     * only set choices, or only data, would accept free text and drop it without saying so.
      */
-    private fun replyActionOf(notification: Notification): Pair<Notification.Action, Array<RemoteInput>>? =
-        notification.actions.orEmpty().firstNotNullOfOrNull { action ->
+    private fun replyActionOf(notification: Notification): Pair<Notification.Action, Array<RemoteInput>>? {
+        val takingText = notification.actions.orEmpty().mapNotNull { action ->
             val typed = action.remoteInputs.orEmpty().filter { it.allowFreeFormInput }
             if (typed.isEmpty()) null else action to typed.toTypedArray()
         }
+        return takingText.firstOrNull { (action, _) -> isMarkedReply(action) } ?: takingText.firstOrNull()
+    }
+
+    private fun isMarkedReply(action: Notification.Action): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            action.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY
+
+    private fun replyRecipientOf(notification: Notification): String? {
+        notification.shortcutId?.let { return it }
+        val extras = notification.extras ?: return null
+        val title = extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)
+            ?: extras.getCharSequence(Notification.EXTRA_TITLE)
+        return title?.toString()
+    }
 
     /** Routes a reply through the notification's own RemoteInput action. */
-    private fun replyTo(key: String, text: String): Boolean {
-        val sbn = runCatching { activeNotifications }.getOrNull()
-            ?.firstOrNull { it.key == key } ?: return false
-        val (action, inputs) = sbn.notification?.let { replyActionOf(it) } ?: return false
+    private fun replyTo(line: NotificationLine, text: String): Boolean {
+        val notification = runCatching { activeNotifications }.getOrNull()
+            ?.firstOrNull { it.key == line.key }?.notification ?: return false
+        // An app may reuse one notification for whoever wrote last, and a reply written to one
+        // chat must not reach another.
+        if (replyRecipientOf(notification) != line.replyRecipient) return false
+        val (action, inputs) = replyActionOf(notification) ?: return false
         val intent = Intent()
         val results = Bundle()
         inputs.forEach { input -> results.putCharSequence(input.resultKey, text) }

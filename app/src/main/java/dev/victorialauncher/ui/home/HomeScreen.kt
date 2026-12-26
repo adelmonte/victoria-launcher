@@ -2440,10 +2440,29 @@ private fun NotificationLines(
             val offset = remember { Animatable(0f) }
             val scope = rememberCoroutineScope()
             var width by remember { mutableStateOf(1) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val replies = interactive && config.notificationLineReply && line.replyLabel != null
+            val fade = 1f - (abs(offset.value) / width).coerceIn(0f, 1f)
+            val replyButton: @Composable () -> Unit = {
+                IconButton(onClick = { onReply(line) }, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        contentDescription = stringResource(R.string.notification_reply),
+                        tint = contentColor.copy(alpha = 0.6f * fade),
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+            // The button goes with its line when swiped, and keeps the text lined up with the
+            // name above: before it when right-aligned, balanced by a gap when centered.
+            Row(
+                modifier = Modifier.graphicsLayer { translationX = offset.value },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (replies && alignment == HomeAlignment.RIGHT) replyButton()
+                if (replies && alignment == HomeAlignment.CENTER) Spacer(Modifier.width(28.dp))
                 Text(
                     line.text,
-                    color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
+                    color = contentColor.copy(alpha = 0.6f * fade),
                     fontSize = sizeSp.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -2451,7 +2470,6 @@ private fun NotificationLines(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .onSizeChanged { width = it.width.coerceAtLeast(1) }
-                        .graphicsLayer { translationX = offset.value }
                         .then(
                             if (!interactive) Modifier else Modifier
                                 .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
@@ -2471,16 +2489,7 @@ private fun NotificationLines(
                                 )
                         ),
                 )
-                if (interactive && config.notificationLineReply && line.replyLabel != null) {
-                    IconButton(onClick = { onReply(line) }, modifier = Modifier.size(28.dp)) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Send,
-                            contentDescription = stringResource(R.string.notification_reply),
-                            tint = contentColor.copy(alpha = 0.6f),
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                }
+                if (replies && alignment != HomeAlignment.RIGHT) replyButton()
             }
         }
     }

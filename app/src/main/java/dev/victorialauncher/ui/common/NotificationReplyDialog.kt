@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import dev.victorialauncher.R
 import dev.victorialauncher.media.NotificationCountBus
 import dev.victorialauncher.media.NotificationLine
@@ -32,11 +33,10 @@ fun NotificationReplyDialog(line: NotificationLine, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var reply by remember(line.key) { mutableStateOf("") }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(line.key) { runCatching { focus.requestFocus() } }
 
     fun send() {
         if (reply.isBlank()) return
-        if (NotificationCountBus.reply(line.key, reply)) {
+        if (NotificationCountBus.reply(line, reply)) {
             onDismiss()
         } else {
             Toast.makeText(context, R.string.notification_reply_failed, Toast.LENGTH_SHORT).show()
@@ -48,7 +48,8 @@ fun NotificationReplyDialog(line: NotificationLine, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.notification_reply_title)) },
         text = {
             Column {
-                Text(line.text, modifier = Modifier.fillMaxWidth())
+                // Capped, or a long message leaves the field no room.
+                Text(line.text, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     value = reply,
                     onValueChange = { reply = it },
@@ -60,6 +61,9 @@ fun NotificationReplyDialog(line: NotificationLine, onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .focusRequester(focus),
                 )
+                // Inside the dialog's own content, which is composed after the caller's: asked
+                // from outside, the field is not there yet to take the focus.
+                LaunchedEffect(line.key) { runCatching { focus.requestFocus() } }
             }
         },
         confirmButton = {
