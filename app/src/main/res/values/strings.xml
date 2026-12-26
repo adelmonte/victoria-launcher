@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -269,6 +269,8 @@
     <string name="text_color_pick">Pick a color</string>
     <string name="settings_swipe_shortcuts">Swipe an app for its shortcuts</string>
     <string name="settings_swipe_shortcuts_detail">Swipe a favorite or a row in the app list. Apps that publish none do nothing</string>
+    <string name="settings_folder_swipe_menu" tools:ignore="MissingTranslation">Swipe a folder for its apps</string>
+    <string name="settings_folder_swipe_menu_detail" tools:ignore="MissingTranslation">Swipe in the app shortcuts direction to open an app without opening the folder</string>
     <string name="shortcut_swipe_off">Off</string>
     <string name="shortcut_swipe_right">Swipe right</string>
     <string name="shortcut_swipe_left">Swipe left</string>

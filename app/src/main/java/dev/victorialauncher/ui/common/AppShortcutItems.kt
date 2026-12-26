@@ -171,3 +171,26 @@ fun AppShortcutMenu(app: AppInfo, expanded: Boolean, labelSizeSp: Int, onDismiss
         AppShortcutItems(app, expanded, labelSizeSp) { onDismiss() }
     }
 }
+
+/**
+ * A folder's apps as a menu, so one can be started without opening the folder first. Opened by
+ * the same swipe as an app's shortcuts, and anchored to the row for the same reason.
+ */
+@Composable
+fun FolderSwipeMenu(
+    members: List<AppInfo>,
+    expanded: Boolean,
+    labelSizeSp: Int,
+    labelOf: (AppInfo) -> String,
+    onOpen: (AppInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        members.forEach { member ->
+            DropdownMenuItem(
+                text = { Text(labelOf(member), fontSize = labelSizeSp.sp) },
+                onClick = { onOpen(member) },
+            )
+        }
+    }
+}

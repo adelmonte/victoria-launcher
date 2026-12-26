@@ -188,6 +188,7 @@ class Prefs(private val context: Context) {
         val ALLOW_ROTATION = booleanPreferencesKey("allow_rotation")
         val SWIPE_FOR_SHORTCUTS = booleanPreferencesKey("swipe_for_shortcuts")
         val SHORTCUT_SWIPE = stringPreferencesKey("shortcut_swipe")
+        val FOLDER_SWIPE_MENU = booleanPreferencesKey("folder_swipe_menu")
         val THEMED_ICONS = booleanPreferencesKey("themed_icons")
         val ICON_SHAPE = stringPreferencesKey("icon_shape")
         val HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
@@ -540,6 +541,10 @@ class Prefs(private val context: Context) {
 
     /** Absolute path of the typeface the user supplied, once it has been copied in. */
     val fontFile: Flow<String?> = data.map { it[Keys.FONT_FILE] }.distinctUntilChanged()
+
+    /** Whether swiping a folder lists its apps, the same way round as [shortcutSwipe]. */
+    val folderSwipeMenu: Flow<Boolean> =
+        data.map { it[Keys.FOLDER_SWIPE_MENU] ?: false }.distinctUntilChanged()
 
     /**
      * Whether swiping a row sideways offers the shortcuts its app publishes.
@@ -1494,6 +1499,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setDoubleTapToLock(v: Boolean) {
         context.dataStore.edit { it[Keys.DOUBLE_TAP_TO_LOCK] = v }
+    }
+
+    suspend fun setFolderSwipeMenu(v: Boolean) {
+        context.dataStore.edit { it[Keys.FOLDER_SWIPE_MENU] = v }
     }
 
     suspend fun setHapticsEnabled(v: Boolean) {

@@ -201,6 +201,8 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
+    /** Swiping a folder lists its apps. */
+    val folderSwipeMenu: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
