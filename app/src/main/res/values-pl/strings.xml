@@ -95,6 +95,17 @@
     <string name="settings_icon_pack_default">Domyślny</string>
     <string name="settings_icons_favorites">Ikony w ulubionych</string>
     <string name="settings_icons_app_list">Ikony na liście aplikacji</string>
+    <string name="settings_icon_assistant">Asystent ikon</string>
+    <string name="settings_icon_assistant_detail">Znajduje aplikacje nieobsługiwane przez wybrany zestaw ikon i nadaje im ikonę</string>
+    <string name="settings_icon_assistant_no_pack">Najpierw wybierz zestaw ikon</string>
+    <string name="settings_icon_assistant_checking">Sprawdzanie…</string>
+    <string name="settings_icon_assistant_all_covered">Każda aplikacja ma pasującą ikonę z zestawu</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikacja bez ikony zestawu</item>
+        <item quantity="few">%1$d aplikacje bez ikony zestawu</item>
+        <item quantity="many">%1$d aplikacji bez ikony zestawu</item>
+        <item quantity="other">%1$d aplikacji bez ikony zestawu</item>
+    </plurals>
     <string name="settings_list_headers">Nagłówki liter</string>
     <string name="settings_list_headers_detail">Wyłączenie daje jedną ciągłą listę. Pasek A–Z nadal przenosi do odpowiedniej litery</string>
     <string name="settings_notification_badges">Licznik powiadomień na ikonach</string>

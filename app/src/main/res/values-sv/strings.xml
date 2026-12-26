@@ -95,6 +95,15 @@
     <string name="settings_icon_pack_default">Standard</string>
     <string name="settings_icons_favorites">Ikoner för favoriter</string>
     <string name="settings_icons_app_list">Ikoner i applistan</string>
+    <string name="settings_icon_assistant">Ikonassistent</string>
+    <string name="settings_icon_assistant_detail">Hittar appar som det valda ikonpaketet inte täcker och ger dem en ikon</string>
+    <string name="settings_icon_assistant_no_pack">Välj ett ikonpaket först</string>
+    <string name="settings_icon_assistant_checking">Kontrollerar…</string>
+    <string name="settings_icon_assistant_all_covered">Alla appar har en matchande ikon i paketet</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d app utan paketikon</item>
+        <item quantity="other">%1$d appar utan paketikon</item>
+    </plurals>
     <string name="settings_list_headers">Bokstavsrubriker</string>
     <string name="settings_list_headers_detail">Av ger en sammanhängande lista. A-Z-remsan hoppar fortfarande till bokstaven.</string>
     <string name="settings_notification_badges">Aviseringsräknare på ikonerna</string>

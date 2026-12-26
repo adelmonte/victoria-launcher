@@ -82,6 +82,15 @@
     <string name="settings_icon_pack_default">Lehenetsia</string>
     <string name="settings_icons_favorites">Ikonoak gogokoetan</string>
     <string name="settings_icons_app_list">Ikonoak aplikazioen zerrendan</string>
+    <string name="settings_icon_assistant">Ikono-laguntzailea</string>
+    <string name="settings_icon_assistant_detail">Hautatutako ikono-paketeak estaltzen ez dituen aplikazioak aurkitu eta ikono bat ematen die</string>
+    <string name="settings_icon_assistant_no_pack">Hautatu ikono-pakete bat lehenengo</string>
+    <string name="settings_icon_assistant_checking">Egiaztatzen…</string>
+    <string name="settings_icon_assistant_all_covered">Aplikazio guztiek dute paketeko ikono egokia</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplikazio pakete-ikonorik gabe</item>
+        <item quantity="other">%1$d aplikazio pakete-ikonorik gabe</item>
+    </plurals>
     <string name="settings_list_headers">Letra-goiburuak</string>
     <string name="settings_list_headers_detail">Desaktibatuta, zerrenda jarraitua da. A-Z barrak letrara jauzi egiten jarraitzen du</string>
     <string name="settings_notification_badges">Jakinarazpen kopurua ikonoetan</string>

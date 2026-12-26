@@ -286,6 +286,15 @@
     <string name="settings_search_none">No hay resultados</string>
     <string name="settings_icons_favorites">Iconos en favoritos</string>
     <string name="settings_icons_app_list">Iconos en la lista de aplicaciones</string>
+    <string name="settings_icon_assistant">Asistente de iconos</string>
+    <string name="settings_icon_assistant_detail">Busca aplicaciones que el paquete de iconos seleccionado no cubre y les asigna un icono</string>
+    <string name="settings_icon_assistant_no_pack">Elige primero un paquete de iconos</string>
+    <string name="settings_icon_assistant_checking">Comprobando…</string>
+    <string name="settings_icon_assistant_all_covered">Todas las aplicaciones tienen un icono del paquete</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d aplicación sin icono del paquete</item>
+        <item quantity="other">%1$d aplicaciones sin icono del paquete</item>
+    </plurals>
     <string name="settings_list_headers">Encabezados de letra</string>
     <string name="settings_list_headers_detail">Desactivado, la lista es continua. La barra A-Z sigue saltando a la letra</string>
     <string name="settings_notification_badges">Número de notificaciones en los iconos</string>

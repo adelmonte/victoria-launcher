@@ -95,6 +95,15 @@
     <string name="settings_icon_pack_default">Par défaut</string>
     <string name="settings_icons_favorites">Icônes sur les favoris</string>
     <string name="settings_icons_app_list">Icônes dans la liste des applis</string>
+    <string name="settings_icon_assistant">Assistant d\'icônes</string>
+    <string name="settings_icon_assistant_detail">Trouve les applis non couvertes par le pack d\'icônes choisi et leur attribue une icône</string>
+    <string name="settings_icon_assistant_no_pack">Choisissez d\'abord un pack d\'icônes</string>
+    <string name="settings_icon_assistant_checking">Vérification…</string>
+    <string name="settings_icon_assistant_all_covered">Toutes les applis ont une icône du pack</string>
+    <plurals name="settings_icon_assistant_missing">
+        <item quantity="one">%1$d appli sans icône du pack</item>
+        <item quantity="other">%1$d applis sans icône du pack</item>
+    </plurals>
     <string name="settings_list_headers">Titres de lettres</string>
     <string name="settings_list_headers_detail">Désactivé, la liste est continue. La bande A-Z permet toujours de sauter à la lettre</string>
     <string name="settings_notification_badges">Nombre de notifications sur les icônes</string>
