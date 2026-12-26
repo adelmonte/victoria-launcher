@@ -101,8 +101,8 @@
     <string name="settings_icon_assistant_checking">Kontrollerar…</string>
     <string name="settings_icon_assistant_all_covered">Alla appar har en matchande ikon i paketet</string>
     <plurals name="settings_icon_assistant_missing">
-        <item quantity="one">%1$d app utan paketikonen</item>
-        <item quantity="other">%1$d appar utan paketikonen</item>
+        <item quantity="one">%1$d app utan paketikon</item>
+        <item quantity="other">%1$d appar utan paketikon</item>
     </plurals>
     <string name="settings_list_headers">Bokstavsrubriker</string>
     <string name="settings_list_headers_detail">Av ger en sammanhängande lista. A-Z-remsan hoppar fortfarande till bokstaven.</string>

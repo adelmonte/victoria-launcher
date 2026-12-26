@@ -843,6 +843,7 @@ fun VictoriaNavHost(
             val iconPacks = remember { app.iconPackRepository.getInstalledIconPacks() }
             val listenerEnabled = remember(homeIntentTick) { isListenerEnabled(context) }
             SettingsScreen(
+                allApps = allApps,
                 hiddenCount = hiddenShownCount,
                 iconPacks = iconPacks,
                 iconPackPackage = iconPackPackage,

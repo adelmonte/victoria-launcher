@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -134,6 +135,7 @@ import dev.victorialauncher.ui.theme.SHADOW_STRENGTH_RANGE
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
+    allApps: List<AppInfo>,
     hiddenCount: Int,
     iconPacks: List<IconPackRepository.IconPackInfo>,
     iconPackPackage: String?,
@@ -429,7 +431,7 @@ fun SettingsScreen(
             SwitchRow(stringResource(R.string.settings_icons_app_list), showAppIcons, onSetShowAppIcons)
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_assistant), "icon pack missing fallback assistant") {
-            IconAssistantRow()
+            IconAssistantRow(allApps)
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size") {
             SliderRow(
@@ -1823,7 +1825,7 @@ private class SettingsEntry(
 
 /** Finds apps an icon pack does not cover and lets each be fixed without leaving settings. */
 @Composable
-private fun IconAssistantRow() {
+private fun IconAssistantRow(allApps: List<AppInfo>) {
     val context = LocalContext.current
     val app = context.applicationContext as VictoriaApp
     val prefs = app.prefs
@@ -1834,17 +1836,34 @@ private fun IconAssistantRow() {
     var checking by remember { mutableStateOf(false) }
     var missing by remember { mutableStateOf<List<AppInfo>?>(null) }
     var selected by remember { mutableStateOf<AppInfo?>(null) }
+    val markWorkApps by prefs.markWorkApps.collectAsState(initial = true)
+    val workSuffix = stringResource(R.string.app_work_suffix)
+    fun displayName(info: AppInfo): String {
+        val base = nameOverrides[info.key] ?: info.label
+        return if (markWorkApps && info.work) base + workSuffix else base
+    }
+    // Held here rather than in the dialog, which goes away while the picker is open.
+    var listState by remember { mutableStateOf(LazyListState()) }
+    // The launcher's own list drops a private space's apps the moment it locks, and these
+    // must go with them.
+    val currentKeys = remember(allApps) { allApps.mapTo(HashSet()) { it.key } }
+    // Saved apart from [selected]: the Activity can be rebuilt while the gallery is open, and
+    // the picture chosen there still has to reach the app it was chosen for.
+    var galleryTarget by rememberSaveable { mutableStateOf<String?>(null) }
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val target = selected
-        if (uri != null && target != null) {
+        val key = galleryTarget
+        // Backing out of the gallery leaves the icon picker open.
+        if (uri != null && key != null) {
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            scope.launch { prefs.setIconOverride(target.key, uri.toString()) }
+            scope.launch { prefs.setIconOverride(key, uri.toString()) }
+            selected = null
         }
-        selected = null
+        galleryTarget = null
     }
     fun scan() {
+        if (checking) return
         val chosen = pack
         if (chosen == null) {
             Toast.makeText(context, R.string.settings_icon_assistant_no_pack, Toast.LENGTH_SHORT).show()
@@ -1865,6 +1884,7 @@ private fun IconAssistantRow() {
                         !app.iconPackRepository.hasIcon(chosen, info.componentName)
                 }
             }
+            listState = LazyListState()
             missing = list
             checking = false
         }
@@ -1880,8 +1900,9 @@ private fun IconAssistantRow() {
     )
     // Kept while the picker is open and shown again after it, so fixing many apps takes one
     // scan. An app drops off as soon as it has an icon of its own.
-    missing?.takeIf { selected == null }?.let { scanned ->
-        val list = scanned.filterNot { it.key in overrides }
+    val target = selected?.takeIf { it.key in currentKeys }
+    missing?.takeIf { target == null }?.let { scanned ->
+        val list = scanned.filter { it.key in currentKeys && it.key !in overrides }
         AlertDialog(
             onDismissRequest = { missing = null },
             title = {
@@ -1894,7 +1915,7 @@ private fun IconAssistantRow() {
                 if (list.isEmpty()) {
                     Text(stringResource(R.string.settings_icon_assistant_all_covered))
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                    LazyColumn(state = listState, modifier = Modifier.heightIn(max = 420.dp)) {
                         items(list, key = { it.key }) { info ->
                             Row(
                                 modifier = Modifier
@@ -1906,7 +1927,7 @@ private fun IconAssistantRow() {
                                 AppIcon(app = info, sizeDp = 36)
                                 Spacer(Modifier.width(12.dp))
                                 Text(
-                                    nameOverrides[info.key] ?: info.label,
+                                    displayName(info),
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -1920,7 +1941,7 @@ private fun IconAssistantRow() {
             },
         )
     }
-    selected?.let { target ->
+    if (target != null) {
         Dialog(
             onDismissRequest = { selected = null },
             properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -1931,7 +1952,10 @@ private fun IconAssistantRow() {
                     scope.launch { prefs.setIconOverride(target.key, encodePackOverride(packPkg, drawableName)) }
                     selected = null
                 },
-                onPickFromGallery = { galleryPicker.launch(arrayOf("image/*")) },
+                onPickFromGallery = {
+                    galleryTarget = target.key
+                    galleryPicker.launch(arrayOf("image/*"))
+                },
                 onResetIcon = {
                     scope.launch { prefs.setIconOverride(target.key, null) }
                     selected = null
