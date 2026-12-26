@@ -396,8 +396,10 @@ class Prefs(private val context: Context) {
     }
 
     /** Favorites are stored as one newline-joined string; these are the only two readers. */
-    private fun readFavorites(pref: Preferences): List<String> =
-        pref[Keys.FAVORITES]?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
+    private fun readFavorites(pref: Preferences): List<String> = nonBlankLines(pref[Keys.FAVORITES])
+
+    private fun nonBlankLines(text: String?): List<String> =
+        text?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
 
     private fun MutablePreferences.writeFavorites(list: List<String>) {
         this[Keys.FAVORITES] = list.joinToString("\n")
@@ -424,19 +426,19 @@ class Prefs(private val context: Context) {
         data.map { it[Keys.HIDDEN_APPS] ?: emptySet() }.distinctUntilChanged()
 
     val favorites: Flow<List<String>> =
-        data.map { pref -> readFavorites(pref) }.distinctUntilChanged()
+        data.parsed({ it[Keys.FAVORITES] }) { nonBlankLines(it) }
 
     val folders: Flow<List<Folder>> =
-        data.map { pref -> foldersFromJson(pref[Keys.FOLDERS]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.FOLDERS] }) { foldersFromJson(it) }
 
     val nameOverrides: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.NAME_OVERRIDES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.NAME_OVERRIDES] }) { jsonToMap(it) }
 
     /** Favorites that show on the home screen only while something is connected (#233), by token. */
     val contextRules: Flow<Map<String, List<ContextRule>>> =
-        data.map { pref ->
-            jsonToMap(pref[Keys.CONTEXT_RULES]).mapValues { (_, v) -> ContextRule.parseAll(v) }.filterValues { it.isNotEmpty() }
-        }.distinctUntilChanged()
+        data.parsed({ it[Keys.CONTEXT_RULES] }) { raw ->
+            jsonToMap(raw).mapValues { (_, v) -> ContextRule.parseAll(v) }.filterValues { it.isNotEmpty() }
+        }
 
     suspend fun setContextRules(token: String, rules: List<ContextRule>) {
         context.dataStore.edit { pref ->
@@ -497,14 +499,14 @@ class Prefs(private val context: Context) {
 
     /** Other names search finds an app by, never shown (#206). */
     val searchNicknames: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.SEARCH_NICKNAMES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.SEARCH_NICKNAMES] }) { jsonToMap(it) }
 
     val iconOverrides: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.ICON_OVERRIDES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.ICON_OVERRIDES] }) { jsonToMap(it) }
 
     /** Icons that apply on the home screen only, over [iconOverrides] there (#234). */
     val homeIconOverrides: Flow<Map<String, String>> =
-        data.map { pref -> jsonToMap(pref[Keys.HOME_ICON_OVERRIDES]) }.distinctUntilChanged()
+        data.parsed({ it[Keys.HOME_ICON_OVERRIDES] }) { jsonToMap(it) }
 
     suspend fun setHomeIconOverride(componentKey: String, uri: String?) {
         context.dataStore.edit { pref ->
@@ -694,27 +696,27 @@ class Prefs(private val context: Context) {
     val homeLayout: Flow<String?> = data.map { it[Keys.HOME_LAYOUT] }.distinctUntilChanged()
 
     /** Heights of the widgets given a place of their own, by widget id. */
-    val loneWidgetHeights: Flow<Map<Int, Int>> = data.map { pref ->
-        jsonToMap(pref[Keys.LONE_WIDGET_HEIGHTS]).mapNotNull { (k, v) ->
+    val loneWidgetHeights: Flow<Map<Int, Int>> = data.parsed({ it[Keys.LONE_WIDGET_HEIGHTS] }) { raw ->
+        jsonToMap(raw).mapNotNull { (k, v) ->
             val id = k.toIntOrNull() ?: return@mapNotNull null
             val h = v.toIntOrNull() ?: return@mapNotNull null
             id to h
         }.toMap()
-    }.distinctUntilChanged()
+    }
 
     /**
      * Side padding and sideways shift of the widgets given a place of their own, by widget id
      * (#235). A widget with none here follows the shared widget padding and shift.
      */
-    val loneWidgetSides: Flow<Map<Int, Pair<Int, Int>>> = data.map { pref ->
-        jsonToMap(pref[Keys.LONE_WIDGET_SIDES]).mapNotNull { (k, v) ->
+    val loneWidgetSides: Flow<Map<Int, Pair<Int, Int>>> = data.parsed({ it[Keys.LONE_WIDGET_SIDES] }) { raw ->
+        jsonToMap(raw).mapNotNull { (k, v) ->
             val id = k.toIntOrNull() ?: return@mapNotNull null
             val parts = v.split(',')
             val pad = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
             val offset = parts.getOrNull(1)?.toIntOrNull() ?: 0
             id to (pad.coerceIn(0, 96) to offset.coerceIn(-200, 200))
         }.toMap()
-    }.distinctUntilChanged()
+    }
 
     suspend fun setLoneWidgetSides(id: Int, paddingDp: Int, offsetXDp: Int) {
         context.dataStore.edit { pref ->
@@ -794,9 +796,9 @@ class Prefs(private val context: Context) {
     val sortByIconColor: Flow<Boolean> =
         data.map { it[Keys.SORT_BY_ICON_COLOR] ?: false }.distinctUntilChanged()
 
-    val launchCounts: Flow<Map<String, Int>> = data.map { pref ->
-        jsonToMap(pref[Keys.LAUNCH_COUNTS]).mapValues { (_, v) -> v.toIntOrNull() ?: 0 }
-    }.distinctUntilChanged()
+    val launchCounts: Flow<Map<String, Int>> = data.parsed({ it[Keys.LAUNCH_COUNTS] }) { raw ->
+        jsonToMap(raw).mapValues { (_, v) -> v.toIntOrNull() ?: 0 }
+    }
 
     /** Width of the invisible strip at each screen edge that opens the app list. */
     val edgeZoneWidthDp: Flow<Int> = data.map { it[Keys.EDGE_ZONE_WIDTH_DP] ?: 56 }.distinctUntilChanged()
