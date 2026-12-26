@@ -242,7 +242,8 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
         }
         return
     }
-    if (config.dots) {
+    // Not the private space row: its padlock is all that says whether the space is locked.
+    if (config.dots && app.kind != EntryKind.PRIVATE_SPACE) {
         DotIcon(app, sizeDp, modifier)
         return
     }
@@ -308,7 +309,7 @@ private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
     val cached = remember(app.key, app.componentName.className, config.pack, override, generation) {
         cachedDotColorArgb(app, config.pack, override)
     }
-    val argb by produceState(
+    val loaded by produceState(
         initialValue = cached ?: UNKNOWN_DOT_ARG,
         app.key,
         app.componentName.className,
@@ -321,6 +322,8 @@ private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
                 .getOrDefault(UNKNOWN_DOT_ARG)
         }
     }
+    // A reused slot still holds the last app's colour until the producer has run.
+    val argb = cached ?: loaded
     val badge = notificationBadgeCount(app)
     Box(modifier = modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
         Box(

@@ -532,8 +532,12 @@ fun VictoriaNavHost(
     LaunchedEffect(
         allApps, iconPackPackage, iconOverrides, listIconPx, priorityKeys, iconStyle, cacheGeneration, iconCfg.dots,
     ) {
-        // Dots are drawn in place of the icons, so there is nothing to have ready.
-        if (iconCfg.dots) return@LaunchedEffect
+        // Dots are drawn in place of the icons, so only their colours are read ahead, or each
+        // row would show grey before its own.
+        if (iconCfg.dots) {
+            iconColorKeys(context, allApps, iconPackPackage, iconOverrides)
+            return@LaunchedEffect
+        }
         warmIconCache(context, allApps, iconPackPackage, iconOverrides, listIconPx, iconStyle, priorityKeys)
     }
     // Only worked out while the list is sorted by color; null puts it back to A-Z.
