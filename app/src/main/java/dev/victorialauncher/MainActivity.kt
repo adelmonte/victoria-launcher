@@ -31,6 +31,7 @@ import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import dev.victorialauncher.ui.theme.widgetTypeface
 import kotlinx.coroutines.delay
+import dev.victorialauncher.ui.theme.ThemePreset
 
 /** One keystroke taken on the home screen; a null character is a backspace. */
 data class TypedKey(val seq: Long, val char: Char?)
@@ -140,6 +141,7 @@ class MainActivity : ComponentActivity() {
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
+            val themePreset by app.prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
@@ -164,7 +166,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            VictoriaTheme(font = font, fontFile = fontFile) {
+            VictoriaTheme(font = font, fontFile = fontFile, preset = themePreset) {
                 CompositionLocalProvider(LocalIconConfig provides iconConfig) {
                     VictoriaNavHost(
                         app = app,

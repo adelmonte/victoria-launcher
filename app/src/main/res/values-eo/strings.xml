@@ -120,6 +120,14 @@
     <string name="settings_font">Tiparo</string>
     <string name="settings_text_color">Tekstakoloro</string>
     <string name="settings_text_color_detail">\"Aŭtomata\" legas la ekranfonon kaj elektas tiun, kiu estas legebla</string>
+    <string name="settings_theme_preset">Etos-antaŭagordo</string>
+    <string name="theme_preset_system">Sistemo / Material You</string>
+    <string name="theme_preset_ocean">Oceano</string>
+    <string name="theme_preset_forest">Arbaro</string>
+    <string name="theme_preset_sunset">Sunsubiro</string>
+    <string name="theme_preset_lavender">Lavendo</string>
+    <string name="theme_preset_monochrome">Unukolora</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Montri aplikaĵnomojn apud ikonoj de ŝatatoj</string>
     <string name="folder_add_now_playing">Aldoni \"Nun ludata\"</string>
     <string name="folder_remove_now_playing">Forigi \"Nun ludata\"</string>

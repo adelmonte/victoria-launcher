@@ -120,6 +120,14 @@
     <string name="settings_font">Ffont</string>
     <string name="settings_text_color">Lliw testun</string>
     <string name="settings_text_color_detail">Mae Awtomatig yn darllen y papur wal ac yn dewis pa un bynnag sy\'n ddarllenadwy</string>
+    <string name="settings_theme_preset">Rhagosodiad thema</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Cefnfor</string>
+    <string name="theme_preset_forest">Coedwig</string>
+    <string name="theme_preset_sunset">Machlud</string>
+    <string name="theme_preset_lavender">Lafant</string>
+    <string name="theme_preset_monochrome">Unlliw</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Dangos enwau ap wrth ymyl hoff eiconau</string>
     <string name="folder_add_now_playing">Ychwanegu Yn Chwarae Nawr</string>
     <string name="folder_remove_now_playing">Dileu Yn Chwarae Nawr</string>

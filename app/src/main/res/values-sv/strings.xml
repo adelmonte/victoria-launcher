@@ -120,6 +120,14 @@
     <string name="settings_font">Teckensnitt</string>
     <string name="settings_text_color">Textfärg</string>
     <string name="settings_text_color_detail">Auto läser av bakgrundsbilden och väljer den som är läsbar</string>
+    <string name="settings_theme_preset">Temapreset</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Hav</string>
+    <string name="theme_preset_forest">Skog</string>
+    <string name="theme_preset_sunset">Solnedgång</string>
+    <string name="theme_preset_lavender">Lavendel</string>
+    <string name="theme_preset_monochrome">Monokrom</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Visa appnamn bredvid favoritikonerna</string>
     <string name="folder_add_now_playing">Lägg till Nu spelas</string>
     <string name="folder_remove_now_playing">Ta bort Nu spelas</string>

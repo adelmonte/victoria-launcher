@@ -120,6 +120,14 @@
     <string name="settings_font">Font</string>
     <string name="settings_text_color">Text color</string>
     <string name="settings_text_color_detail">Auto reads the wallpaper and picks whichever is legible</string>
+    <string name="settings_theme_preset">Theme preset</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Ocean</string>
+    <string name="theme_preset_forest">Forest</string>
+    <string name="theme_preset_sunset">Sunset</string>
+    <string name="theme_preset_lavender">Lavender</string>
+    <string name="theme_preset_monochrome">Monochrome</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Show app names beside favorite icons</string>
     <string name="folder_add_now_playing">Add Now Playing</string>
     <string name="folder_remove_now_playing">Remove Now Playing</string>

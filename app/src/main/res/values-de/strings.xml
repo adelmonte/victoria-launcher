@@ -85,6 +85,14 @@
     <string name="settings_font">Schriftart</string>
     <string name="settings_text_color">Textfarbe</string>
     <string name="settings_text_color_detail">„Automatisch“ liest das Hintergrundbild aus und wählt die besser lesbare Farbe</string>
+    <string name="settings_theme_preset">Design-Vorlage</string>
+    <string name="theme_preset_system">System / Material You</string>
+    <string name="theme_preset_ocean">Ozean</string>
+    <string name="theme_preset_forest">Wald</string>
+    <string name="theme_preset_sunset">Sonnenuntergang</string>
+    <string name="theme_preset_lavender">Lavendel</string>
+    <string name="theme_preset_monochrome">Monochrom</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">App-Namen neben Favoritensymbolen anzeigen</string>
     <string name="settings_hide_status_bar">Statusleiste auf dem Startbildschirm ausblenden</string>
     <string name="settings_hide_nav_bar">Navigationsleiste ausblenden</string>

@@ -87,6 +87,14 @@
     <string name="settings_font">Шрифт</string>
     <string name="settings_text_color">Цвет текста</string>
     <string name="settings_text_color_detail">При автоматическом режиме система считывает обои и выбирает наилучший вариант читаемости.</string>
+    <string name="settings_theme_preset">Пресет темы</string>
+    <string name="theme_preset_system">Система / Material You</string>
+    <string name="theme_preset_ocean">Океан</string>
+    <string name="theme_preset_forest">Лес</string>
+    <string name="theme_preset_sunset">Закат</string>
+    <string name="theme_preset_lavender">Лаванда</string>
+    <string name="theme_preset_monochrome">Монохромная</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Отображать названия приложений рядом с иконками</string>
     <string name="settings_hide_status_bar">Скрыть строку состояния на главном экране</string>
     <string name="settings_hide_nav_bar">Скрыть панель навигации</string>

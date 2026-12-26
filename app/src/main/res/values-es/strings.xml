@@ -87,6 +87,14 @@
     <string name="settings_font">Fuente</string>
     <string name="settings_text_color">Color del texto</string>
     <string name="settings_text_color_detail">Automático analiza el fondo de pantalla y elige el que se lea mejor</string>
+    <string name="settings_theme_preset">Tema predefinido</string>
+    <string name="theme_preset_system">Sistema / Material You</string>
+    <string name="theme_preset_ocean">Océano</string>
+    <string name="theme_preset_forest">Bosque</string>
+    <string name="theme_preset_sunset">Atardecer</string>
+    <string name="theme_preset_lavender">Lavanda</string>
+    <string name="theme_preset_monochrome">Monocromo</string>
+    <string name="theme_preset_amoled">AMOLED</string>
     <string name="settings_show_names">Mostrar los nombres junto a los iconos de favoritos</string>
     <string name="settings_hide_status_bar">Ocultar la barra de estado en la pantalla de inicio</string>
     <string name="settings_hide_nav_bar">Ocultar la barra de navegación</string>
