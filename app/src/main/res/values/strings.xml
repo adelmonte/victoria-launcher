@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Victoria Launcher</string>
     <string name="accessibility_description">Lets the swipe-down gesture open the notification shade. Victoria Launcher does not read or act on screen content.</string>
 
@@ -425,6 +425,7 @@
     <string name="widget_clock_battery_opacity">Battery opacity</string>
     <string name="widget_add_another">Add another widget</string>
     <string name="widget_remove_this">Remove this widget</string>
+    <string name="widget_remove_title" tools:ignore="MissingTranslation">Remove this widget?</string>
     <string name="widget_unavailable">This widget is no longer available</string>
     <string name="widget_change_settings">Change widget settings</string>
     <string name="widget_place_alone">Give it its own spot</string>
