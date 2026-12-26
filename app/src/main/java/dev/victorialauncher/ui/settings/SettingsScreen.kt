@@ -1049,6 +1049,9 @@ fun SettingsScreen(
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
         },
         SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_only_live), "media music hide empty prompt",
+        ) { NowPlayingOnlyLiveRow() },
+        SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
             visible = nowPlayingEnabled || notificationBadges || notificationPreviews,
         ) {
@@ -1431,6 +1434,19 @@ private fun ScrollTopOnLockRow() {
         detail = stringResource(R.string.settings_scroll_top_on_lock_detail),
         checked = on,
         onCheckedChange = { v -> scope.launch { prefs.setScrollTopOnLock(v) } },
+    )
+}
+
+@Composable
+private fun NowPlayingOnlyLiveRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val on by prefs.nowPlayingOnlyLive.collectAsState(initial = false)
+    SwitchRowWithDetail(
+        label = stringResource(R.string.settings_now_playing_only_live),
+        detail = stringResource(R.string.settings_now_playing_only_live_detail),
+        checked = on,
+        onCheckedChange = { v -> scope.launch { prefs.setNowPlayingOnlyLive(v) } },
     )
 }
 

@@ -67,11 +67,21 @@ import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import dev.victorialauncher.data.HomeAlignment
+import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.R
 import androidx.compose.ui.res.stringResource
 
 fun isListenerEnabled(context: Context) =
     NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+
+/** The system screen where notification access is granted. */
+fun openListenerSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
 
 /**
  * Brings up whatever is playing, and reports whether anything could be.
@@ -133,7 +143,7 @@ fun NowPlayingWidget(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    if (!listenerEnabled) {
+    if (!listenerEnabled && !LocalIconConfig.current.nowPlayingOnlyLive) {
         Surface(
             modifier = modifier
                 .fillMaxWidth()
@@ -153,12 +163,7 @@ fun NowPlayingWidget(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                IconButton(onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }) {
+                IconButton(onClick = { openListenerSettings(context) }) {
                     Icon(
                         Icons.Filled.MusicNote,
                         contentDescription = stringResource(R.string.settings_open_settings),

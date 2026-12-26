@@ -201,6 +201,8 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
+    /** Draw Now Playing only while something is playing. */
+    val nowPlayingOnlyLive: Boolean = false,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {
