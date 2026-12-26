@@ -73,6 +73,7 @@ import dev.victorialauncher.data.TextColorMode
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.R
 import dev.victorialauncher.data.folderIdFromToken
+import dev.victorialauncher.data.folderToken
 import dev.victorialauncher.data.stripsOtherProfiles
 import dev.victorialauncher.media.isListenerEnabled
 import dev.victorialauncher.service.SystemUi
@@ -769,6 +770,9 @@ fun VictoriaNavHost(
                     ?.let { appsByKey[it] },
                 cornerButtonIsSearch = cornerButtonKey == EntryKeys.SEARCH,
                 cornerButtonIsAssistant = cornerButtonKey == EntryKeys.ASSISTANT,
+                cornerButtonFolder = cornerButtonKey
+                    ?.let { folderIdFromToken(it) }
+                    ?.let { id -> foldersById[id] },
                 autoKeyboard = autoKeyboard,
                 lastLetterToLine = lastLetterToLine,
                 app = app,
@@ -1058,7 +1062,11 @@ fun VictoriaNavHost(
                     null -> null
                     EntryKeys.SEARCH -> stringResource(R.string.settings_corner_search)
                     EntryKeys.ASSISTANT -> stringResource(R.string.settings_corner_assistant)
-                    else -> appsByKey[cornerButtonKey]?.let { nameOverrides[it.key] ?: it.label }
+                    else -> cornerButtonKey?.let { key ->
+                        folderIdFromToken(key)
+                            ?.let { id -> foldersById[id]?.name }
+                            ?: appsByKey[key]?.let { nameOverrides[it.key] ?: it.label }
+                    }
                 },
                 onOpenCornerPicker = { navController.navigate("cornerpicker") },
                 autoKeyboard = autoKeyboard,
@@ -1246,7 +1254,7 @@ fun VictoriaNavHost(
                 extraChoices = listOf(
                     EntryKeys.SEARCH to stringResource(R.string.settings_corner_search),
                     EntryKeys.ASSISTANT to stringResource(R.string.settings_corner_assistant),
-                ),
+                ) + folders.map { folder -> folderToken(folder.id) to folder.name },
                 onPickExtra = { key ->
                     scope.launch { app.prefs.setCornerButton(key) }
                     navController.popBackStack()

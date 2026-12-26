@@ -1270,6 +1270,7 @@ class Prefs(private val context: Context) {
             pref[Keys.FOLDERS] = foldersToJson(
                 folders.filterNot { it.id == id }.map { it.copy(apps = it.apps - token) }
             )
+            if (pref[Keys.CORNER_BUTTON_KEY] == token) pref.remove(Keys.CORNER_BUTTON_KEY)
             val favorites = readFavorites(pref).filterNot { it == token }
             pref.writeFavorites(favorites + orphans.filterNot { it in favorites })
         }
