@@ -6,6 +6,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+composeCompiler {
+    stabilityConfigurationFile = layout.projectDirectory.file("compose_stability.conf")
+    // ./gradlew compileDebugKotlin -PcomposeReports says what skips and why not.
+    if (providers.gradleProperty("composeReports").isPresent) {
+        reportsDestination = layout.buildDirectory.dir("compose_compiler")
+        metricsDestination = layout.buildDirectory.dir("compose_compiler")
+    }
+}
+
 // Release signing is read from a gitignored keystore.properties so a fresh clone
 // still builds: without it the release APK is simply left unsigned.
 val keystoreProperties = Properties().apply {
