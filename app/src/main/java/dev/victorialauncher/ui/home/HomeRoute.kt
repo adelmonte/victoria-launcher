@@ -1090,11 +1090,11 @@ fun HomeRoute(
                             }
                         }
                     },
-                    onSwipeUpEnd = { velocity, draggedBack ->
+                    onSwipeUpEnd = { velocity ->
                         if (swipeUpToSearchBox) {
                             val pulled = swipeUpPull
                             swipeUpPull = 0f
-                            if (swipeUpOpensSearch(pulled, draggedBack, velocity, openDistancePx)) {
+                            if (swipeUpOpensSearch(pulled, velocity, openDistancePx)) {
                                 directSearch = true
                                 swipeScrolledList = false
                                 appListVisible = true
