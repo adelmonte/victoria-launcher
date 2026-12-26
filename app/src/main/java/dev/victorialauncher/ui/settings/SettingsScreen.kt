@@ -8,6 +8,7 @@ import dev.victorialauncher.ui.applist.stripSidesToKeepClear
 import dev.victorialauncher.data.SCRUB_REACH_RANGE
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.offset
+import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.topBarInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1053,7 +1054,9 @@ fun SettingsScreen(
         ) { NowPlayingOnlyLiveRow() },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
-            visible = nowPlayingEnabled || notificationBadges || notificationPreviews,
+            // With only-while-playing on, a folder has no card to ask for access from.
+            visible = nowPlayingEnabled || notificationBadges || notificationPreviews ||
+                LocalIconConfig.current.nowPlayingOnlyLive,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
