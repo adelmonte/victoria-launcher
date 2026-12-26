@@ -257,6 +257,11 @@ class Prefs(private val context: Context) {
         val RECENT_SECTION = booleanPreferencesKey("recent_section")
         val RECENT_SECTION_COUNT = intPreferencesKey("recent_section_count")
         val SHOW_APP_ICONS = booleanPreferencesKey("show_app_icons")
+        val POPUP_SHOW_FAVORITE = booleanPreferencesKey("popup_show_favorite")
+        val POPUP_SHOW_EDIT = booleanPreferencesKey("popup_show_edit")
+        val POPUP_SHOW_APP_INFO = booleanPreferencesKey("popup_show_app_info")
+        val POPUP_SHOW_MOVE_FOLDER = booleanPreferencesKey("popup_show_move_folder")
+        val POPUP_SHOW_HIDE = booleanPreferencesKey("popup_show_hide")
         val SHOW_FAVORITE_ICONS = booleanPreferencesKey("show_favorite_icons")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -831,6 +836,22 @@ class Prefs(private val context: Context) {
     val quickLaunchLeft: Flow<String?> = data.map { it[Keys.QUICK_LAUNCH_LEFT] }.distinctUntilChanged()
 
     val quickLaunchRight: Flow<String?> = data.map { it[Keys.QUICK_LAUNCH_RIGHT] }.distinctUntilChanged()
+
+    // What a long press on an app offers. Everything is offered until it is switched off.
+    val popupShowFavorite: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_FAVORITE] ?: true }.distinctUntilChanged()
+
+    val popupShowEdit: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_EDIT] ?: true }.distinctUntilChanged()
+
+    val popupShowAppInfo: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_APP_INFO] ?: true }.distinctUntilChanged()
+
+    val popupShowMoveFolder: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_MOVE_FOLDER] ?: true }.distinctUntilChanged()
+
+    val popupShowHide: Flow<Boolean> =
+        data.map { it[Keys.POPUP_SHOW_HIDE] ?: true }.distinctUntilChanged()
 
     /** Drawing icons at all; off leaves text-only rows everywhere. */
     val showAppIcons: Flow<Boolean> = data.map { it[Keys.SHOW_APP_ICONS] ?: true }.distinctUntilChanged()
@@ -1719,6 +1740,26 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { pref ->
             if (componentKey.isNullOrBlank()) pref.remove(key) else pref[key] = componentKey
         }
+    }
+
+    suspend fun setPopupShowFavorite(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_FAVORITE] = v }
+    }
+
+    suspend fun setPopupShowEdit(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_EDIT] = v }
+    }
+
+    suspend fun setPopupShowAppInfo(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_APP_INFO] = v }
+    }
+
+    suspend fun setPopupShowMoveFolder(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_MOVE_FOLDER] = v }
+    }
+
+    suspend fun setPopupShowHide(v: Boolean) {
+        context.dataStore.edit { it[Keys.POPUP_SHOW_HIDE] = v }
     }
 
     suspend fun setShowAppIcons(v: Boolean) {

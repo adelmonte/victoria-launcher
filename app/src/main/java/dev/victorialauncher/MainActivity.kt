@@ -140,6 +140,11 @@ class MainActivity : ComponentActivity() {
             val notificationTextSp by app.prefs.notificationTextSp.collectAsState(initial = 12)
             val badgeColor by app.prefs.notificationBadgeColor.collectAsState(initial = null)
             val iconShape by app.prefs.iconShape.collectAsState(initial = IconShape.SYSTEM)
+            val popupShowFavorite by app.prefs.popupShowFavorite.collectAsState(initial = true)
+            val popupShowEdit by app.prefs.popupShowEdit.collectAsState(initial = true)
+            val popupShowAppInfo by app.prefs.popupShowAppInfo.collectAsState(initial = true)
+            val popupShowMoveFolder by app.prefs.popupShowMoveFolder.collectAsState(initial = true)
+            val popupShowHide by app.prefs.popupShowHide.collectAsState(initial = true)
             val iconConfig = remember(
                 iconPackPackage,
                 iconOverrides,
@@ -150,6 +155,11 @@ class MainActivity : ComponentActivity() {
                 notificationTextSp,
                 badgeColor,
                 iconShape,
+                popupShowFavorite,
+                popupShowEdit,
+                popupShowAppInfo,
+                popupShowMoveFolder,
+                popupShowHide,
             ) {
                 IconConfig(
                     pack = iconPackPackage,
@@ -161,6 +171,11 @@ class MainActivity : ComponentActivity() {
                     notificationTextSp = notificationTextSp,
                     badgeColor = badgeColor,
                     shape = iconShape,
+                    popupShowFavorite = popupShowFavorite,
+                    popupShowEdit = popupShowEdit,
+                    popupShowAppInfo = popupShowAppInfo,
+                    popupShowMoveFolder = popupShowMoveFolder,
+                    popupShowHide = popupShowHide,
                 )
             }
 

@@ -183,6 +183,12 @@
     <string name="swipe_up_app_list">Abrir a lista de apps</string>
     <string name="swipe_up_recents">Apps recentes</string>
     <string name="swipe_up_recents_needs_accessibility">Apps recentes precisa do Victoria Launcher ativado em Acessibilidade</string>
+    <string name="settings_popup_long_press">Menu de toque longo</string>
+    <string name="settings_popup_favorite">Adicionar / remover favorito</string>
+    <string name="settings_popup_edit">Editar ícone e nome</string>
+    <string name="settings_popup_app_info">Informações do app</string>
+    <string name="settings_popup_move_folder">Mover para pasta</string>
+    <string name="settings_popup_hide">Ocultar / mostrar app</string>
     <string name="settings_quick_launch_left">Deslizar para a esquerda na parte inferior</string>
     <string name="settings_quick_launch_right">Deslizar para a direita na parte inferior</string>
     <string name="settings_quick_launch_none">Nenhum</string>

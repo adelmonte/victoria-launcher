@@ -1637,6 +1637,7 @@ private fun AppRow(
     /** Set for an app listed inside an open folder. */
     onRemoveFromFolder: (() -> Unit)? = null,
 ) {
+    val popupConfig = LocalIconConfig.current
     // Same press treatment as the home screen: the stock ripple all but vanishes against a
     // wallpaper, and without any feedback a tap that did register reads as one that didn't.
     val interaction = remember { MutableInteractionSource() }
@@ -1736,11 +1737,21 @@ private fun AppRow(
 
         AppShortcutMenu(app, shortcutMenu, labelSizeSp) { shortcutMenu = false }
 
-        DropdownMenu(expanded = menuExpanded, onDismissRequest = onDismissMenu, offset = menuOffset) {
+        // With every switch off there is nothing to list, and an empty card would still open.
+        val hasItems = hasAppMenuItems(
+            app.kind,
+            favorite = favoritesEditable && popupConfig.popupShowFavorite,
+            edit = popupConfig.popupShowEdit,
+            appInfo = popupConfig.popupShowAppInfo,
+            moveToFolder = popupConfig.popupShowMoveFolder,
+            hide = popupConfig.popupShowHide,
+            removeFromFolder = onRemoveFromFolder != null,
+        )
+        DropdownMenu(expanded = menuExpanded && hasItems, onDismissRequest = onDismissMenu, offset = menuOffset) {
             // Not offered while the favorites keep themselves. Starring an app wrote to a list
             // nothing was drawing, so the app never appeared and there was nothing on screen to
             // say why — which is what #77 reported as favorites being broken.
-            if (favoritesEditable) {
+            if (favoritesEditable && popupConfig.popupShowFavorite) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (isFavorite) R.string.applist_remove_favorite else R.string.applist_add_favorite)) },
                     leadingIcon = {
@@ -1752,15 +1763,17 @@ private fun AppRow(
                     onClick = { onDismissMenu(); onSetFavorite(!isFavorite) },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
-                leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
-                onClick = { onDismissMenu(); onEdit() },
-            )
+            if (popupConfig.popupShowEdit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
+                    leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                    onClick = { onDismissMenu(); onEdit() },
+                )
+            }
             // Only an installed app has a settings screen to open; a row that stands for
             // something else — a shortcut, the private space — would send the system looking
             // for a package that is not there.
-            if (app.kind == EntryKind.APP) {
+            if (app.kind == EntryKind.APP && popupConfig.popupShowAppInfo) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_app_info)) },
                     leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
@@ -1804,11 +1817,13 @@ private fun AppRow(
                     onClick = { onDismissMenu(); onUnpin() },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_move_to_folder)) },
-                leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                onClick = { onDismissMenu(); onMoveToFolder() },
-            )
+            if (popupConfig.popupShowMoveFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_to_folder)) },
+                    leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                    onClick = { onDismissMenu(); onMoveToFolder() },
+                )
+            }
             onRemoveFromFolder?.let { remove ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.home_folder_remove_app)) },
@@ -1816,22 +1831,24 @@ private fun AppRow(
                     onClick = { onDismissMenu(); remove() },
                 )
             }
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (isHidden) R.string.applist_unhide else R.string.applist_hide
+            if (popupConfig.popupShowHide) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (isHidden) R.string.applist_unhide else R.string.applist_hide
+                            )
                         )
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        if (isHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                        contentDescription = null,
-                    )
-                },
-                onClick = { onDismissMenu(); onHide() },
-            )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            if (isHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = { onDismissMenu(); onHide() },
+                )
+            }
         }
     }
 }

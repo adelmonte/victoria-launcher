@@ -201,6 +201,12 @@ data class IconConfig(
     /** What the count is drawn in; null for the theme's accent. */
     val badgeColor: Int?,
     val shape: IconShape,
+    /** The items of an app's long-press menu that can be switched off. */
+    val popupShowFavorite: Boolean = true,
+    val popupShowEdit: Boolean = true,
+    val popupShowAppInfo: Boolean = true,
+    val popupShowMoveFolder: Boolean = true,
+    val popupShowHide: Boolean = true,
 )
 
 val LocalIconConfig = staticCompositionLocalOf {

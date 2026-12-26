@@ -943,6 +943,10 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },
+        SettingsEntry(
+            SettingsSection.GESTURES, stringResource(R.string.settings_popup_long_press),
+            "long press menu add remove favorite keep on home edit icon name app info move folder hide unhide",
+        ) { LongPressMenuRow() },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_quick_launch_left),
@@ -1432,6 +1436,33 @@ private fun ScrollTopOnLockRow() {
         checked = on,
         onCheckedChange = { v -> scope.launch { prefs.setScrollTopOnLock(v) } },
     )
+}
+
+/** Which items a long press on an app offers. Reads and writes its own settings. */
+@Composable
+private fun LongPressMenuRow() {
+    val prefs = (LocalContext.current.applicationContext as VictoriaApp).prefs
+    val scope = rememberCoroutineScope()
+    val favorite by prefs.popupShowFavorite.collectAsState(initial = true)
+    val edit by prefs.popupShowEdit.collectAsState(initial = true)
+    val appInfo by prefs.popupShowAppInfo.collectAsState(initial = true)
+    val moveFolder by prefs.popupShowMoveFolder.collectAsState(initial = true)
+    val hide by prefs.popupShowHide.collectAsState(initial = true)
+    Column {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+            Text(stringResource(R.string.settings_popup_long_press), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.settings_popup_long_press_detail),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            )
+        }
+        SwitchRow(stringResource(R.string.settings_popup_favorite), favorite) { scope.launch { prefs.setPopupShowFavorite(it) } }
+        SwitchRow(stringResource(R.string.settings_popup_edit), edit) { scope.launch { prefs.setPopupShowEdit(it) } }
+        SwitchRow(stringResource(R.string.settings_popup_app_info), appInfo) { scope.launch { prefs.setPopupShowAppInfo(it) } }
+        SwitchRow(stringResource(R.string.settings_popup_move_folder), moveFolder) { scope.launch { prefs.setPopupShowMoveFolder(it) } }
+        SwitchRow(stringResource(R.string.settings_popup_hide), hide) { scope.launch { prefs.setPopupShowHide(it) } }
+    }
 }
 
 /** Lets apps like Tasker flip favorites' switches (#233), with the key they need to do it. */
