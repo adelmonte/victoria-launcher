@@ -360,6 +360,7 @@ fun VictoriaNavHost(
     val widgetPosition by app.prefs.widgetPosition.collectAsState(initial = 0)
     val widgetHeightDp by app.prefs.widgetHeightDp.collectAsState(initial = 180)
     val widgetsStacked by app.prefs.widgetsStacked.collectAsState(initial = false)
+    val limitWidgets by app.prefs.limitWidgets.collectAsState(initial = false)
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
     val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = false)
     val folders by app.prefs.folders.collectAsState(initial = emptyList())
@@ -689,7 +690,9 @@ fun VictoriaNavHost(
         if (result.resultCode == RESULT_OK) {
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
             // Appended rather than replacing: picking a widget now adds a page.
-            if (id != -1) scope.launch { app.prefs.addWidgetId(id) }
+            if (id != -1) scope.launch {
+                if (!app.prefs.addWidgetId(id)) app.widgetHost.deleteAppWidgetId(id)
+            }
         }
     }
 
@@ -701,7 +704,9 @@ fun VictoriaNavHost(
         folderWidgetTarget = null
         if (result.resultCode == RESULT_OK && folderId != null) {
             val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
-            if (id != -1) scope.launch { app.prefs.addFolderWidget(folderId, id) }
+            if (id != -1) scope.launch {
+                if (!app.prefs.addFolderWidget(folderId, id)) app.widgetHost.deleteAppWidgetId(id)
+            }
         }
     }
 
@@ -788,6 +793,7 @@ fun VictoriaNavHost(
                 widgetPosition = widgetPosition,
                 widgetHeightDp = widgetHeightDp,
                 widgetsStacked = widgetsStacked,
+                limitWidgets = limitWidgets,
                 widgetHeightAuto = widgetHeightAuto,
                 widgetActions = widgetActions,
                 launchCounts = launchCounts,

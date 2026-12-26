@@ -522,4 +522,7 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="settings_limit_widgets">Limit widgets to 4</string>
+    <string name="settings_limit_widgets_detail">At most four on the home screen, and four in each folder</string>
+    <string name="widget_limit_reached">Widget limit reached (%1$d)</string>
 </resources>
