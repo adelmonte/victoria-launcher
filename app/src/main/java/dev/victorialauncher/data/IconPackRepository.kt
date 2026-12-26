@@ -97,8 +97,9 @@ class IconPackRepository(private val context: Context) {
         } catch (e: Exception) {
             // Malformed or unreadable icon pack; fall back to default icons for everything.
         }
-        // A pack that could not be read is asked again next time rather than remembered as empty.
-        return PackCache(packPackage, map, res).also { if (map.isNotEmpty()) cache = it }
+        // A pack that is not there is asked for again next time rather than remembered as empty.
+        // One that is there but names no apps is kept, or every icon would read it again.
+        return PackCache(packPackage, map, res).also { if (res != null) cache = it }
     }
 
     /**
