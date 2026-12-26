@@ -22,6 +22,9 @@ object ClockWidgetGlance {
     enum class BatteryNote { CHARGING, LOW }
 
     private const val LOW_PERCENT = 20
+
+    /** How far into the list to look past events already running. */
+    private const val EVENT_CANDIDATES = 20
     private const val SEPARATOR = "  |  "
 
     /** Whether the battery is worth a mention, and why. */
@@ -34,39 +37,49 @@ object ClockWidgetGlance {
     /**
      * The line, most pressing first, so that is what survives when it is cut short.
      *
-     * The alarm and the events are left out where the widget already has rows for them, and
-     * are not even read then.
+     * The alarm, the battery and the events are left out where the widget already has rows for
+     * them. The alarm and the events are not even read then.
      */
     internal fun compose(
         hasAlarmRow: Boolean,
+        hasBatteryRow: Boolean,
         hasAgenda: Boolean,
         alarm: () -> String?,
         battery: String?,
         event: () -> String?,
     ): String = listOfNotNull(
         if (hasAlarmRow) null else alarm(),
-        battery,
+        if (hasBatteryRow) null else battery,
         if (hasAgenda) null else event(),
     ).joinToString(SEPARATOR)
 
     /** What one widget's line says right now; empty when nothing applies. */
     fun line(context: Context, config: ClockWidgetConfig): String = compose(
         hasAlarmRow = config.showAlarm,
+        hasBatteryRow = config.showBattery,
         hasAgenda = config.showAgenda,
         alarm = { alarm(context) },
         battery = battery(context),
         // A clock time rather than "in 20 minutes", which would go stale between draws. Reads
         // nothing without the calendar permission, and never asks for it.
         event = {
-            ClockWidgetAgenda.events(
+            val events = ClockWidgetAgenda.events(
                 context,
-                limit = 1,
+                limit = EVENT_CANDIDATES,
                 lookaheadHours = config.agendaLookaheadHours,
                 relative = false,
                 hiddenCalendars = config.agendaHiddenCalendars,
-            ).firstOrNull()?.text
+            )
+            nextUp(events, System.currentTimeMillis())?.text
         },
     )
+
+    /**
+     * The next event to start, else the first of those already running: a week's holiday
+     * would otherwise hide every meeting inside it. [events] is in order of start.
+     */
+    internal fun nextUp(events: List<ClockWidgetAgenda.Entry>, now: Long): ClockWidgetAgenda.Entry? =
+        events.firstOrNull { it.begin >= now } ?: events.firstOrNull()
 
     /** "Alarm 7:30", with the day in front when it is not today. */
     private fun alarm(context: Context): String? = runCatching {

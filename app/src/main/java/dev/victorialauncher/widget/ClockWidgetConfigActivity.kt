@@ -204,7 +204,9 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onSize = { config = config.copy(timeSizeSp = it) },
                                 onOpacity = { config = config.copy(timeOpacity = it) },
                             )
-                            config.datePattern?.let { pattern ->
+                            // The glance line is drawn in the date's size and opacity, so these stay
+                            // while it is on, date or not.
+                            (config.datePattern ?: ClockWidgetConfig.DEFAULT_DATE.takeIf { config.showGlance })?.let { pattern ->
                                 TextSection(
                                     sizeLabel = stringResource(R.string.widget_clock_date_size),
                                     opacityLabel = stringResource(R.string.widget_clock_date_opacity),
@@ -217,7 +219,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                     color = config.textColor,
                                     onSize = { config = config.copy(dateSizeSp = it) },
                                     onOpacity = { config = config.copy(dateOpacity = it) },
-                                    gap = config.dateGapDp,
+                                    gap = config.dateGapDp.takeIf { config.datePattern != null },
                                     gapLabel = stringResource(R.string.widget_clock_date_gap),
                                     onGap = { config = config.copy(dateGapDp = it) },
                                 )
@@ -814,6 +816,10 @@ private fun AgendaSection(
                     onColors(false)
                 }
             }
+        }
+        // The at-a-glance line reads the same calendars over the same stretch.
+        val readsEvents = config.showAgenda || config.showGlance
+        if (readsEvents) {
             // Only worth asking with more than one to choose from.
             if (calendars.size > 1) {
                 Text(stringResource(R.string.widget_clock_agenda_calendars), style = MaterialTheme.typography.bodySmall)
@@ -841,6 +847,8 @@ private fun AgendaSection(
                     }
                 }
             }
+        }
+        if (config.showAgenda) {
             SliderRow(
                 label = stringResource(R.string.widget_clock_agenda_count),
                 value = config.agendaCount.toFloat(),
@@ -849,6 +857,8 @@ private fun AgendaSection(
                 valueLabel = config.agendaCount.toString(),
                 onValueChange = { onCount(it.toInt()) },
             )
+        }
+        if (readsEvents) {
             SliderRow(
                 label = stringResource(R.string.widget_clock_agenda_hours),
                 value = config.agendaLookaheadHours.toFloat(),
@@ -857,6 +867,8 @@ private fun AgendaSection(
                 valueLabel = config.agendaLookaheadHours.toString(),
                 onValueChange = { onHours(it.toInt()) },
             )
+        }
+        if (config.showAgenda) {
             Text(
                 stringResource(R.string.widget_clock_agenda_hint),
                 style = MaterialTheme.typography.bodySmall,
