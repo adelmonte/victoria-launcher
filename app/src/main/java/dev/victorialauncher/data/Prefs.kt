@@ -257,6 +257,7 @@ class Prefs(private val context: Context) {
         val RECENT_SECTION = booleanPreferencesKey("recent_section")
         val RECENT_SECTION_COUNT = intPreferencesKey("recent_section_count")
         val SHOW_APP_ICONS = booleanPreferencesKey("show_app_icons")
+        val DOTS_MODE = booleanPreferencesKey("dots_mode")
         val SHOW_FAVORITE_ICONS = booleanPreferencesKey("show_favorite_icons")
         val FAVORITES_SOURCE = stringPreferencesKey("favorites_source")
         val FREQUENT_COUNT = intPreferencesKey("frequent_count")
@@ -834,6 +835,9 @@ class Prefs(private val context: Context) {
 
     /** Drawing icons at all; off leaves text-only rows everywhere. */
     val showAppIcons: Flow<Boolean> = data.map { it[Keys.SHOW_APP_ICONS] ?: true }.distinctUntilChanged()
+
+    /** Draw each app as a dot in its icon's dominant colour instead of the icon itself. */
+    val dotsMode: Flow<Boolean> = data.map { it[Keys.DOTS_MODE] ?: false }.distinctUntilChanged()
 
     /**
      * Falls back to the one switch these two were split out of, so anyone who had turned icons
@@ -1723,6 +1727,10 @@ class Prefs(private val context: Context) {
 
     suspend fun setShowAppIcons(v: Boolean) {
         context.dataStore.edit { it[Keys.SHOW_APP_ICONS] = v }
+    }
+
+    suspend fun setDotsMode(v: Boolean) {
+        context.dataStore.edit { it[Keys.DOTS_MODE] = v }
     }
 
     suspend fun setShowFavoriteIcons(v: Boolean) {

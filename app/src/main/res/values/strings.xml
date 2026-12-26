@@ -522,4 +522,6 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="settings_dots_mode">Dots instead of icons</string>
+    <string name="settings_dots_mode_detail">Show each app as a dot in its icon\'s main colour</string>
 </resources>
