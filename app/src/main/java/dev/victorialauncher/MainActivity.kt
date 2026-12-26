@@ -134,6 +134,7 @@ class MainActivity : ComponentActivity() {
             val iconPackPackage by app.prefs.iconPackPackage.collectAsState(initial = null)
             val iconOverrides by app.prefs.iconOverrides.collectAsState(initial = emptyMap())
             val showAppIcons by app.prefs.showAppIcons.collectAsState(initial = true)
+            val dotsMode by app.prefs.dotsMode.collectAsState(initial = false)
             val themedIcons by app.prefs.themedIcons.collectAsState(initial = false)
             val notificationBadges by app.prefs.notificationBadges.collectAsState(initial = false)
             val notificationPreviews by app.prefs.notificationPreviews.collectAsState(initial = false)
@@ -144,6 +145,7 @@ class MainActivity : ComponentActivity() {
                 iconPackPackage,
                 iconOverrides,
                 showAppIcons,
+                dotsMode,
                 themedIcons,
                 notificationBadges,
                 notificationPreviews,
@@ -155,6 +157,7 @@ class MainActivity : ComponentActivity() {
                     pack = iconPackPackage,
                     overrides = iconOverrides,
                     showIcons = showAppIcons,
+                    dots = dotsMode,
                     themed = themedIcons,
                     notificationBadges = notificationBadges,
                     notificationPreviews = notificationPreviews,

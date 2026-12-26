@@ -420,6 +420,9 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_app_list), "icons") {
             SwitchRow(stringResource(R.string.settings_icons_app_list), showAppIcons, onSetShowAppIcons)
         },
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_dots_mode), "dots icons colour color") {
+            DotsModeRow()
+        },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size") {
             SliderRow(
                 label = stringResource(R.string.settings_icon_size),
@@ -1470,6 +1473,23 @@ private fun ExternalSwitchesRow(onCopy: (String) -> Unit) {
             }
         }
     }
+}
+
+/**
+ * Dots-mode toggle. Kept self-contained rather than threaded through the settings call: that
+ * call already carries every other setting and sits at the JVM's method-size limit.
+ */
+@Composable
+private fun DotsModeRow() {
+    val app = LocalContext.current.applicationContext as VictoriaApp
+    val dots by app.prefs.dotsMode.collectAsState(initial = false)
+    val scope = rememberCoroutineScope()
+    SwitchRowWithDetail(
+        stringResource(R.string.settings_dots_mode),
+        stringResource(R.string.settings_dots_mode_detail),
+        dots,
+        { scope.launch { app.prefs.setDotsMode(it) } },
+    )
 }
 
 @Composable

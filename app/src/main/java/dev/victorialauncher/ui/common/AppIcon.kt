@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -191,6 +194,8 @@ data class IconConfig(
     val overrides: Map<String, String>,
     /** False draws no icons at all, for people who want the list to be nothing but names. */
     val showIcons: Boolean,
+    /** Draw each app as a dot in its icon's dominant colour rather than the icon itself. */
+    val dots: Boolean,
     /** Draw the monochrome layer, tinted, instead of the app's own colors. */
     val themed: Boolean,
     /** Whether an app showing notifications is badged with how many. */
@@ -208,6 +213,7 @@ val LocalIconConfig = staticCompositionLocalOf {
         pack = null,
         overrides = emptyMap(),
         showIcons = true,
+        dots = false,
         themed = false,
         notificationBadges = false,
         notificationPreviews = false,
@@ -234,6 +240,11 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
                     .background(badgeFill(), CircleShape)
             )
         }
+        return
+    }
+    // Not the private space row: its padlock is all that says whether the space is locked.
+    if (config.dots && app.kind != EntryKind.PRIVATE_SPACE) {
+        DotIcon(app, sizeDp, modifier)
         return
     }
     val iconPackPackage = config.pack
@@ -280,6 +291,54 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
         if (badge > 0) NotificationBadge(badge, sizeDp, Modifier.align(Alignment.TopEnd))
     }
 }
+
+/**
+ * The app as one dot in its icon's dominant colour, in place of the icon.
+ *
+ * The colour is read from the icon off the main thread and cached with it, so a screenful of
+ * dots is one pass over icons that the color key already read, not a second. The dot is drawn
+ * inside the icon's own box, so labels and alignment do not move when the mode is switched on.
+ */
+@Composable
+private fun DotIcon(app: AppInfo, sizeDp: Int, modifier: Modifier) {
+    val context = LocalContext.current
+    val config = LocalIconConfig.current
+    val override = config.overrides[app.key]
+    val generation by iconCacheGeneration.collectAsState()
+    // Read straight away when it is already known, or a row scrolling into view flashes grey.
+    val cached = remember(app.key, app.componentName.className, config.pack, override, generation) {
+        cachedDotColorArgb(app, config.pack, override)
+    }
+    val loaded by produceState(
+        initialValue = cached ?: UNKNOWN_DOT_ARG,
+        app.key,
+        app.componentName.className,
+        config.pack,
+        override,
+        generation,
+    ) {
+        value = cached ?: withContext(Dispatchers.Default) {
+            runCatching { dotColorArgb(context, app, config.pack, override) }
+                .getOrDefault(UNKNOWN_DOT_ARG)
+        }
+    }
+    // A reused slot still holds the last app's colour until the producer has run.
+    val argb = cached ?: loaded
+    val badge = notificationBadgeCount(app)
+    Box(modifier = modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size((sizeDp * 0.52f).dp)
+                // Named as the icon it stands in for, or with labels off it is announced as nothing.
+                .semantics { contentDescription = app.label }
+                .background(Color(if (app.unavailable) unavailableDotArgb(argb) else argb), CircleShape)
+        )
+        if (badge > 0) NotificationBadge(badge, sizeDp, Modifier.align(Alignment.TopEnd))
+    }
+}
+
+/** A neutral grey until the icon's own colour has been read. */
+private val UNKNOWN_DOT_ARG = 0xFF9E9E9E.toInt()
 
 private val GreyedOut = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 

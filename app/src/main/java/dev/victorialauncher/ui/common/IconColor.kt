@@ -9,6 +9,7 @@ import dev.victorialauncher.data.AppInfo
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -52,7 +53,7 @@ suspend fun iconColorKeys(
     val victoriaApp = context.applicationContext as VictoriaApp
     fun keyOf(app: AppInfo): Int {
         val override = overrides[app.key]
-        val cacheKey = "${app.key}|${app.componentName.className}|$iconPack|$override"
+        val cacheKey = colorCacheKey(app, iconPack, override)
         colorCache[cacheKey]?.let { return it }
         val color = runCatching {
             iconColorKey(resolveDrawable(context, victoriaApp, app, iconPack, override))
@@ -130,4 +131,55 @@ internal fun colorKeyOf(pixels: IntArray): Int {
     }
     val hue = (Math.toDegrees(atan2(y, x)) + 360.0) % 360.0
     return (hue * 10).toInt().coerceIn(0, 3599)
+}
+
+/**
+ * A dot colour for [key]: the icon's dominant hue at a steady, readable saturation, or a grey
+ * for an icon with no colour worth the name. Kept in step with the dot's own brightness so a
+ * row of dots is legible against both light and dark wallpapers.
+ */
+internal fun dotColorArgb(key: Int): Int {
+    if (key < ACHROMATIC_BASE) {
+        val hue = key / 10f
+        return android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.62f, 0.82f))
+    }
+    val darkness = ((key - ACHROMATIC_BASE) / 1000f).coerceIn(0f, 1f)
+    val grey = ((1f - darkness) * 200f).toInt().coerceIn(60, 200)
+    return android.graphics.Color.rgb(grey, grey, grey)
+}
+
+/** A dot for an app that cannot be opened: greyed and faded as its full icon would be. */
+internal fun unavailableDotArgb(argb: Int): Int {
+    val r = (argb shr 16) and 0xFF
+    val g = (argb shr 8) and 0xFF
+    val b = argb and 0xFF
+    // The weights a saturation of zero uses, so dots and icons grey alike.
+    val grey = (0.213f * r + 0.715f * g + 0.072f * b).roundToInt().coerceIn(0, 255)
+    val alpha = ((argb ushr 24) * 0.6f).roundToInt()
+    return (alpha shl 24) or (grey shl 16) or (grey shl 8) or grey
+}
+
+/** [app]'s dot colour if its icon has already been read, without waiting for it. */
+internal fun cachedDotColorArgb(app: AppInfo, iconPack: String?, override: String?): Int? =
+    colorCache[colorCacheKey(app, iconPack, override)]?.let { dotColorArgb(it) }
+
+private fun colorCacheKey(app: AppInfo, iconPack: String?, override: String?) =
+    "${app.key}|${app.componentName.className}|$iconPack|$override"
+
+/**
+ * [app]'s dot colour as it is shown: an icon pack's or a chosen override where there is one.
+ * Shares [colorCache] with [iconColorKeys], so a dot costs no second look at the icon.
+ */
+internal suspend fun dotColorArgb(
+    context: Context,
+    app: AppInfo,
+    iconPack: String?,
+    override: String?,
+): Int {
+    val victoriaApp = context.applicationContext as VictoriaApp
+    val cacheKey = colorCacheKey(app, iconPack, override)
+    val key = colorCache[cacheKey] ?: runCatching {
+        iconColorKey(resolveDrawable(context, victoriaApp, app, iconPack, override))
+    }.getOrDefault(UNKNOWN_ICON_COLOR).also { colorCache[cacheKey] = it }
+    return dotColorArgb(key)
 }
