@@ -158,6 +158,8 @@ fun HomeRoute(
     cornerButtonIsSearch: Boolean,
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean,
+    /** The folder the corner button opens as a menu, or null when it opens something else. */
+    cornerButtonFolder: Folder? = null,
     /** Whether opening the app list puts the cursor in its search box. */
     autoKeyboard: Boolean,
     /** Whether the last letters reach the same line as the first. */
@@ -793,6 +795,7 @@ fun HomeRoute(
                     onOpenCornerApp = { launchEntry(it) },
                     cornerButtonIsSearch = cornerButtonIsSearch,
                     cornerButtonIsAssistant = cornerButtonIsAssistant,
+                    cornerButtonFolder = cornerButtonFolder,
                     onOpenCornerAssistant = {
                         if (!SystemUi.startVoiceAssistant(context)) {
                             Toast.makeText(context, R.string.corner_assistant_missing, Toast.LENGTH_SHORT).show()
