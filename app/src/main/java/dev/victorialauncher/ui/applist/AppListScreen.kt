@@ -1719,24 +1719,6 @@ fun AppListScreen(
                 }
             }
 
-            if (selectedTags.isNotEmpty() && displayModel.rows.none { it is AppListRow.Entry }) {
-                item(key = "tagempty") {
-                    Box(
-                        modifier = Modifier
-                            .animateItem(fadeInSpec = tween(MOTION_MS), placementSpec = null, fadeOutSpec = tween(MOTION_MS))
-                            .fillMaxWidth()
-                            .padding(horizontal = 28.dp, vertical = 24.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(R.string.applist_no_tag_matches),
-                            color = contentColor.copy(alpha = 0.7f),
-                            fontSize = (labelSizeSp + 1).sp,
-                        )
-                    }
-                }
-            }
-
             itemsIndexed(
                 items = displayModel.rows,
                 // The section is part of the key because the same app legitimately appears
@@ -1843,6 +1825,24 @@ fun AppListScreen(
                             ?.let { folder -> { onRemoveFromFolder(folder, row.app) } },
                     ) }
                 }
+                }
+            }
+
+            if (selectedTags.isNotEmpty() && displayModel.rows.none { it is AppListRow.Entry }) {
+                item(key = "tagempty") {
+                    Box(
+                        modifier = Modifier
+                            .animateItem(fadeInSpec = tween(MOTION_MS), placementSpec = null, fadeOutSpec = tween(MOTION_MS))
+                            .fillMaxWidth()
+                            .padding(horizontal = 28.dp, vertical = 24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(R.string.applist_no_tag_matches),
+                            color = contentColor.copy(alpha = 0.7f),
+                            fontSize = (labelSizeSp + 1).sp,
+                        )
+                    }
                 }
             }
 
