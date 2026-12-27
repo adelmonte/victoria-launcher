@@ -45,6 +45,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, ids: IntArray) {
         ids.forEach { ClockWidgetConfig.forget(context, it) }
         syncWeatherReceiver(context)
+        ClockWidgetGlance.sync(context)
     }
 
     companion object {
@@ -137,6 +138,17 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     setCharSequence(R.id.widget_date, "setFormat24Hour", date)
                     setTextViewTextSize(R.id.widget_date, TypedValue.COMPLEX_UNIT_SP, config.dateSizeSp.toFloat())
                     setTextColor(R.id.widget_date, config.colorAt(config.dateOpacity))
+                }
+
+                // Visible even with nothing to say, so the rows below do not move when
+                // something turns up or goes.
+                if (!config.showGlance) {
+                    setViewVisibility(R.id.widget_glance, View.GONE)
+                } else {
+                    setViewVisibility(R.id.widget_glance, View.VISIBLE)
+                    setTextViewText(R.id.widget_glance, ClockWidgetGlance.line(context, config))
+                    setTextViewTextSize(R.id.widget_glance, TypedValue.COMPLEX_UNIT_SP, config.dateSizeSp.toFloat())
+                    setTextColor(R.id.widget_glance, config.colorAt(config.dateOpacity))
                 }
 
                 // Read on each draw rather than followed: a RemoteViews can be told to keep up

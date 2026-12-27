@@ -141,6 +141,14 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onSelect = { config = config.copy(datePattern = it) },
                                 onCustom = { editingDateFormat = true },
                             )
+                            GlanceSection(
+                                config = config,
+                                hasCalendarPermission = calendarGranted,
+                                onShow = { config = config.copy(showGlance = it) },
+                                onAskPermission = {
+                                    askCalendar.launch(Manifest.permission.READ_CALENDAR)
+                                },
+                            )
                             BatterySection(config) { config = config.copy(showBattery = it) }
                             WeatherSection(
                                 config,
@@ -196,7 +204,9 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onSize = { config = config.copy(timeSizeSp = it) },
                                 onOpacity = { config = config.copy(timeOpacity = it) },
                             )
-                            config.datePattern?.let { pattern ->
+                            // The glance line is drawn in the date's size and opacity, so these stay
+                            // while it is on, date or not.
+                            (config.datePattern ?: ClockWidgetConfig.DEFAULT_DATE.takeIf { config.showGlance })?.let { pattern ->
                                 TextSection(
                                     sizeLabel = stringResource(R.string.widget_clock_date_size),
                                     opacityLabel = stringResource(R.string.widget_clock_date_opacity),
@@ -209,7 +219,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                     color = config.textColor,
                                     onSize = { config = config.copy(dateSizeSp = it) },
                                     onOpacity = { config = config.copy(dateOpacity = it) },
-                                    gap = config.dateGapDp,
+                                    gap = config.dateGapDp.takeIf { config.datePattern != null },
                                     gapLabel = stringResource(R.string.widget_clock_date_gap),
                                     onGap = { config = config.copy(dateGapDp = it) },
                                 )
@@ -349,6 +359,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
         // Weather arrives by broadcast, and the receiver for it exists only while something
         // wants it. This is the moment that can have changed.
         ClockWidgetProvider.syncWeatherReceiver(this)
+        ClockWidgetGlance.sync(this)
         setResult(Activity.RESULT_OK, resultIntent())
         finish()
     }
@@ -805,6 +816,10 @@ private fun AgendaSection(
                     onColors(false)
                 }
             }
+        }
+        // The at-a-glance line reads the same calendars over the same stretch.
+        val readsEvents = config.showAgenda || config.showGlance
+        if (readsEvents) {
             // Only worth asking with more than one to choose from.
             if (calendars.size > 1) {
                 Text(stringResource(R.string.widget_clock_agenda_calendars), style = MaterialTheme.typography.bodySmall)
@@ -832,6 +847,8 @@ private fun AgendaSection(
                     }
                 }
             }
+        }
+        if (config.showAgenda) {
             SliderRow(
                 label = stringResource(R.string.widget_clock_agenda_count),
                 value = config.agendaCount.toFloat(),
@@ -840,6 +857,8 @@ private fun AgendaSection(
                 valueLabel = config.agendaCount.toString(),
                 onValueChange = { onCount(it.toInt()) },
             )
+        }
+        if (readsEvents) {
             SliderRow(
                 label = stringResource(R.string.widget_clock_agenda_hours),
                 value = config.agendaLookaheadHours.toFloat(),
@@ -848,6 +867,8 @@ private fun AgendaSection(
                 valueLabel = config.agendaLookaheadHours.toString(),
                 onValueChange = { onHours(it.toInt()) },
             )
+        }
+        if (config.showAgenda) {
             Text(
                 stringResource(R.string.widget_clock_agenda_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -880,6 +901,37 @@ private fun NotificationsSection(config: ClockWidgetConfig, onSelect: (Boolean) 
                 stringResource(R.string.widget_clock_notifications_hide),
                 !config.showNotifications,
             ) { onSelect(false) }
+        }
+    }
+}
+
+/** The at-a-glance line. Its events need the calendar, which is offered here and nowhere else. */
+@Composable
+private fun GlanceSection(
+    config: ClockWidgetConfig,
+    hasCalendarPermission: Boolean,
+    onShow: (Boolean) -> Unit,
+    onAskPermission: () -> Unit,
+) {
+    Column {
+        Text(stringResource(R.string.widget_clock_glance), style = MaterialTheme.typography.bodyMedium)
+        Chips {
+            FilledChip(stringResource(R.string.widget_clock_battery_show), config.showGlance) {
+                onShow(true)
+            }
+            FilledChip(stringResource(R.string.widget_clock_battery_hide), !config.showGlance) {
+                onShow(false)
+            }
+        }
+        Text(
+            stringResource(R.string.widget_clock_glance_detail),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        // With the agenda on, its own section does the asking.
+        if (config.showGlance && !config.showAgenda && !hasCalendarPermission) {
+            TextButton(onClick = onAskPermission) {
+                Text(stringResource(R.string.widget_clock_agenda_permission))
+            }
         }
     }
 }
