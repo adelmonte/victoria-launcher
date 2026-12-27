@@ -1,0 +1,2 @@
+• Clock widget: the weather can sit beside the date, and event times can line up on the right (both in the widget's settings)
+• A swipe up can be taken back by dragging down before letting go (thanks Madhurg2002!)
