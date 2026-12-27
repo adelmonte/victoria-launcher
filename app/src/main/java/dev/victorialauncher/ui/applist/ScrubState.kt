@@ -101,9 +101,35 @@ class ScrubState {
     var settingsAt: ((Float) -> Boolean)? = null
     var openSettings: (() -> Unit)? = null
 
-    /** What is under the finger while [onApps]: an app's key, the settings row's, or null. */
+    /** Registered by the list: the folder row at a screen y, so it opens on release too. */
+    var folderRowAt: ((Float) -> AppListRow.FolderRow?)? = null
+    var toggleFolderRow: ((AppListRow.FolderRow) -> Unit)? = null
+
+    /** What is under the finger while [onApps]: an app's, a folder row's or the settings row's key, or null. */
     fun hoverAt(y: Float): String? =
-        appAt?.invoke(y)?.key ?: SETTINGS_HOVER_KEY.takeIf { settingsAt?.invoke(y) == true }
+        appAt?.invoke(y)?.key
+            ?: folderRowAt?.invoke(y)?.let { rowKey(it) }
+            ?: SETTINGS_HOVER_KEY.takeIf { settingsAt?.invoke(y) == true }
+
+    /** Does what a tap on the row at [y] would; false when nothing there can be opened. */
+    fun releaseAt(y: Float): Boolean {
+        val app = appAt?.invoke(y)
+        val launch = launchApp
+        if (app != null && launch != null) {
+            launch(app)
+            return true
+        }
+        val folderRow = folderRowAt?.invoke(y)
+        val toggle = toggleFolderRow
+        if (folderRow != null && toggle != null) {
+            toggle(folderRow)
+            return true
+        }
+        val settings = openSettings
+        if (settings == null || settingsAt?.invoke(y) != true) return false
+        settings()
+        return true
+    }
 
     fun updateOnApps(value: Boolean) {
         if (onApps != value) onApps = value
