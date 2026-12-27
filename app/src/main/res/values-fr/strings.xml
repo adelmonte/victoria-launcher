@@ -526,4 +526,9 @@
     <string name="widget_clock_minutes_same">Comme les heures</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">Thème du système</string>
+    <string name="widget_clock_glance">En un coup d\'œil</string>
+    <string name="widget_clock_glance_detail">Une ligne avec la prochaine alarme, la batterie en charge ou faible, et votre prochain événement</string>
+    <string name="widget_clock_glance_charging">En charge · %1$d %%</string>
+    <string name="widget_clock_glance_low">Batterie faible · %1$d %%</string>
+    <string name="widget_remove_title">Retirer ce widget ?</string>
 </resources>

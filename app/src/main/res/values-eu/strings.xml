@@ -487,4 +487,9 @@
     <string name="widget_clock_minutes_same">Orduen berdina</string>
     <string name="widget_clock_minutes_accent">Azentua</string>
     <string name="widget_clock_minutes_system">Sistemaren gaia</string>
+    <string name="widget_clock_glance">Begirada batean</string>
+    <string name="widget_clock_glance_detail">Lerro bat hurrengo alarmarekin, bateria kargatzen edo baxu dagoenean, eta zure hurrengo gertaerarekin</string>
+    <string name="widget_clock_glance_charging">Kargatzen · %%%1$d</string>
+    <string name="widget_clock_glance_low">Bateria baxu · %%%1$d</string>
+    <string name="widget_remove_title">Widget hau kendu?</string>
 </resources>

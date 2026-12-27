@@ -528,4 +528,11 @@
     <string name="widget_clock_minutes_same">Ako hodiny</string>
     <string name="widget_clock_minutes_accent">Akcent</string>
     <string name="widget_clock_minutes_system">Motív systému</string>
+    <string name="widget_clock_glance">Na prvý pohľad</string>
+    <string name="widget_clock_glance_detail">Riadok s ďalším budíkom, batériou pri nabíjaní alebo keď je slabá a vašou ďalšou udalosťou</string>
+    <string name="widget_clock_glance_charging">Nabíja sa · %1$d %%</string>
+    <string name="widget_clock_glance_low">Slabá batéria · %1$d %%</string>
+    <string name="widget_remove_title">Odstrániť tento widget?</string>
+    <string name="settings_sort_by_color">Zoradiť podľa farby ikony</string>
+    <string name="settings_sort_by_color_detail">Zoradí aplikácie podľa farby ich ikon, s farebným pásom namiesto A–Z: dúha, potom od bielej po čiernu</string>
 </resources>

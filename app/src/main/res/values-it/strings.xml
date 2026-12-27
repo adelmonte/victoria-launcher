@@ -522,4 +522,9 @@
     <string name="widget_clock_minutes_same">Come le ore</string>
     <string name="widget_clock_minutes_accent">Accento</string>
     <string name="widget_clock_minutes_system">Tema di sistema</string>
+    <string name="widget_clock_glance">A colpo d\'occhio</string>
+    <string name="widget_clock_glance_detail">Una riga con la prossima sveglia, la batteria in carica o scarica e il tuo prossimo evento</string>
+    <string name="widget_clock_glance_charging">In carica · %1$d%%</string>
+    <string name="widget_clock_glance_low">Batteria scarica · %1$d%%</string>
+    <string name="widget_remove_title">Rimuovere questo widget?</string>
 </resources>

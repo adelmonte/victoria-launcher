@@ -529,4 +529,11 @@
     <string name="widget_clock_minutes_same">Jak godziny</string>
     <string name="widget_clock_minutes_accent">Akcent</string>
     <string name="widget_clock_minutes_system">Motyw systemu</string>
+    <string name="widget_clock_glance">W skrócie</string>
+    <string name="widget_clock_glance_detail">Wiersz z najbliższym alarmem, baterią podczas ładowania lub gdy jest słaba i najbliższym wydarzeniem</string>
+    <string name="widget_clock_glance_charging">Ładowanie · %1$d%%</string>
+    <string name="widget_clock_glance_low">Słaba bateria · %1$d%%</string>
+    <string name="widget_remove_title">Usunąć ten widżet?</string>
+    <string name="settings_sort_by_color">Sortuj według koloru ikony</string>
+    <string name="settings_sort_by_color_detail">Układa aplikacje według koloru ikon, z paskiem kolorów zamiast A–Z: tęcza, a potem od bieli do czerni</string>
 </resources>

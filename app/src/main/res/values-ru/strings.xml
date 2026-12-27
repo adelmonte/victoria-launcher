@@ -526,5 +526,10 @@
     <string name="widget_clock_minutes_same">Как у часов</string>
     <string name="widget_clock_minutes_accent">Акцент</string>
     <string name="widget_clock_minutes_system">Тема системы</string>
+    <string name="widget_clock_glance">Кратко</string>
+    <string name="widget_clock_glance_detail">Строка со следующим будильником, зарядом при зарядке или низком уровне и ближайшим событием</string>
+    <string name="widget_clock_glance_charging">Заряжается · %1$d%%</string>
+    <string name="widget_clock_glance_low">Низкий заряд · %1$d%%</string>
+    <string name="widget_remove_title">Удалить этот виджет?</string>
 </resources>
 

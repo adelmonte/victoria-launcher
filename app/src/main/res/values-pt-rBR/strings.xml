@@ -520,4 +520,11 @@
     <string name="widget_clock_minutes_same">Igual às horas</string>
     <string name="widget_clock_minutes_accent">Destaque</string>
     <string name="widget_clock_minutes_system">Tema do sistema</string>
+    <string name="widget_clock_glance">Visão rápida</string>
+    <string name="widget_clock_glance_detail">Uma linha com o próximo alarme, a bateria carregando ou fraca e seu próximo evento</string>
+    <string name="widget_clock_glance_charging">Carregando · %1$d%%</string>
+    <string name="widget_clock_glance_low">Bateria fraca · %1$d%%</string>
+    <string name="widget_remove_title">Remover este widget?</string>
+    <string name="settings_sort_by_color">Ordenar pela cor do ícone</string>
+    <string name="settings_sort_by_color_detail">Ordena os apps pela cor dos ícones, com uma faixa de cores no lugar do A–Z: o arco-íris, depois do branco ao preto</string>
 </resources>

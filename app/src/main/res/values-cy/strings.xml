@@ -538,4 +538,9 @@
     <string name="widget_clock_minutes_same">Yr un fath â\'r oriau</string>
     <string name="widget_clock_minutes_accent">Lliw acen</string>
     <string name="widget_clock_minutes_system">Thema\'r system</string>
+    <string name="widget_clock_glance">Ar yr olwg gyntaf</string>
+    <string name="widget_clock_glance_detail">Llinell gyda\'r larwm nesaf, batri\'n gwefru neu\'n isel, a\'ch digwyddiad nesaf</string>
+    <string name="widget_clock_glance_charging">Yn gwefru · %1$d%%</string>
+    <string name="widget_clock_glance_low">Batri\'n isel · %1$d%%</string>
+    <string name="widget_remove_title">Tynnu\'r teclyn hwn?</string>
 </resources>

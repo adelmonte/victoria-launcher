@@ -753,6 +753,10 @@ class Prefs(private val context: Context) {
 
     val widgetIds: Flow<List<Int>> = data.map { readWidgetIds(it) }.distinctUntilChanged()
 
+    /** No widget was ever placed; removing them all leaves an empty list behind, not this. */
+    val neverHadWidget: Flow<Boolean> =
+        data.map { it[Keys.WIDGET_IDS] == null && it[Keys.WIDGET_ID] == null }.distinctUntilChanged()
+
     /**
      * The widget's own left/right inset. Absent means it has never been set apart, so it
      * follows the favorites and nothing moves the first time this key appears.

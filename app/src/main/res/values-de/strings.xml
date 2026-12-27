@@ -516,4 +516,11 @@
     <string name="widget_clock_minutes_same">Wie die Stunden</string>
     <string name="widget_clock_minutes_accent">Akzent</string>
     <string name="widget_clock_minutes_system">Systemdesign</string>
+    <string name="widget_clock_glance">Auf einen Blick</string>
+    <string name="widget_clock_glance_detail">Eine Zeile mit dem nächsten Wecker, dem Akku beim Laden oder wenn er fast leer ist, und deinem nächsten Termin</string>
+    <string name="widget_clock_glance_charging">Lädt · %1$d%%</string>
+    <string name="widget_clock_glance_low">Akku schwach · %1$d%%</string>
+    <string name="widget_remove_title">Dieses Widget entfernen?</string>
+    <string name="settings_sort_by_color">Nach Symbolfarbe sortieren</string>
+    <string name="settings_sort_by_color_detail">Sortiert die Apps nach der Farbe ihrer Symbole, mit einem Farbstreifen statt A–Z: der Regenbogen, dann Weiß bis Schwarz</string>
 </resources>

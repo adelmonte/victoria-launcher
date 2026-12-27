@@ -522,4 +522,9 @@
     <string name="widget_clock_minutes_same">Samma som timmarna</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">Systemtema</string>
+    <string name="widget_clock_glance">I korthet</string>
+    <string name="widget_clock_glance_detail">En rad med nästa alarm, batteriet vid laddning eller när det är lågt, och din nästa händelse</string>
+    <string name="widget_clock_glance_charging">Laddar · %1$d %%</string>
+    <string name="widget_clock_glance_low">Lågt batteri · %1$d %%</string>
+    <string name="widget_remove_title">Ta bort den här widgeten?</string>
 </resources>

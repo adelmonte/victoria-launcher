@@ -522,4 +522,9 @@
     <string name="widget_clock_minutes_same">Kiel la horoj</string>
     <string name="widget_clock_minutes_accent">Akcento</string>
     <string name="widget_clock_minutes_system">Sistema etoso</string>
+    <string name="widget_clock_glance">Unurigarde</string>
+    <string name="widget_clock_glance_detail">Linio kun la sekva alarmo, ŝarĝiĝanta aŭ malalta baterio, kaj via sekva evento</string>
+    <string name="widget_clock_glance_charging">Ŝarĝiĝas · %1$d%%</string>
+    <string name="widget_clock_glance_low">Baterio malalta · %1$d%%</string>
+    <string name="widget_remove_title">Forigi ĉi tiun fenestraĵon?</string>
 </resources>
