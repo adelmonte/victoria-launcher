@@ -678,6 +678,7 @@ fun HomeRoute(
             val homeIconConfig = remember(iconConfig, homeIconOverrides) {
                 if (homeIconOverrides.isEmpty()) iconConfig else iconConfig.copy(overrides = iconConfig.overrides + homeIconOverrides)
             }
+            val foldersById = remember(folders) { folders.associateBy { it.id } }
             CompositionLocalProvider(LocalIconConfig provides homeIconConfig) {
                 HomeScreen(
                     stripInsetSide = if (!stripAlwaysVisible) null else stripSide,
@@ -778,7 +779,7 @@ fun HomeRoute(
                         scope.launch { app.prefs.removeAppFromFolder(folder.id, appInfo.key) }
                     },
                     appsByKey = appsByKey,
-                    foldersById = folders.associateBy { it.id },
+                    foldersById = foldersById,
                     onMoveFolder = { folderMoveFor = it },
                     onMoveFolderToHome = { folder -> scope.launch { app.prefs.moveFolder(folder.id, null) } },
                     onMoveToFolder = { folderPickerFrom = null; folderPickerFor = it },
