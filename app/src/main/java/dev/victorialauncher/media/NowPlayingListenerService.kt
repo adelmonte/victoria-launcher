@@ -5,6 +5,7 @@ import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.os.Build
+import android.os.UserManager
 import android.provider.Settings
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -135,6 +136,10 @@ class NowPlayingListenerService : NotificationListenerService() {
                         autoCancel = sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0,
                         conversation = conversationOf(sbn),
                         postTime = sbn.postTime,
+                        // Negative for one posted to every user, which has no serial of its own.
+                        userSerial = getSystemService(UserManager::class.java)
+                            ?.getSerialNumberForUser(sbn.user)
+                            ?.takeIf { it >= 0 },
                     )
                 }
             }
