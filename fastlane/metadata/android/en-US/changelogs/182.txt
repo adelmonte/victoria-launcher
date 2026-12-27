@@ -1,0 +1,7 @@
+• The clock widget no longer comes back after removing the last widget
+• Removing a widget in Edit layout asks first; Home leaves Edit layout, keeping changes
+• Search in Choose favorites and Manage folder
+• Optional "At a glance" line on the clock widget: next alarm, battery, next event
+• Fixes: corner button icon with list icons off, icon pack updates, work notifications on personal apps, folders with Release to open
+• Smoother home screen and settings
+Thanks to Madhurg2002 and chiajlingvoj!
