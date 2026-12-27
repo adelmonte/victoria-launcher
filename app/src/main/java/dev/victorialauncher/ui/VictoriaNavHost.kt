@@ -214,15 +214,27 @@ fun VictoriaNavHost(
             }
         }
 
+        // An icon pack's own changes also mean reading it again, not only redrawing from it.
+        fun refreshPackage(packageName: String?) {
+            packageName?.let(app.iconPackRepository::invalidate)
+            refresh()
+        }
+
         // LauncherApps reports package changes across every profile. The PACKAGE_* broadcasts
         // only ever describe the profile we run in, so an app installed into a work profile or
         // a private space would never reach the list.
         val callback = object : LauncherApps.Callback() {
-            override fun onPackageAdded(packageName: String?, user: UserHandle?) = refresh()
-            override fun onPackageRemoved(packageName: String?, user: UserHandle?) = refresh()
-            override fun onPackageChanged(packageName: String?, user: UserHandle?) = refresh()
-            override fun onPackagesAvailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) = refresh()
-            override fun onPackagesUnavailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) = refresh()
+            override fun onPackageAdded(packageName: String?, user: UserHandle?) = refreshPackage(packageName)
+            override fun onPackageRemoved(packageName: String?, user: UserHandle?) = refreshPackage(packageName)
+            override fun onPackageChanged(packageName: String?, user: UserHandle?) = refreshPackage(packageName)
+            override fun onPackagesAvailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) {
+                names?.forEach(app.iconPackRepository::invalidate)
+                refresh()
+            }
+            override fun onPackagesUnavailable(names: Array<out String>?, user: UserHandle?, replacing: Boolean) {
+                names?.forEach(app.iconPackRepository::invalidate)
+                refresh()
+            }
             override fun onPackagesSuspended(names: Array<out String>?, user: UserHandle?) = refresh()
             override fun onPackagesUnsuspended(names: Array<out String>?, user: UserHandle?) = refresh()
             // A shortcut can be added, renamed, re-iconed or switched off while we are
