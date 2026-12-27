@@ -192,15 +192,6 @@ fun HomeRoute(
     onNavigate: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    // Read here because the models are built off the main thread, where a string resource
-    // cannot be asked for.
-    val privateSectionLabel = stringResource(R.string.applist_private_space_section)
-        .takeIf { settings.privateSpaceSection }
-    val recentSectionArg = if (settings.recentSection) {
-        stringResource(R.string.applist_recent_section) to settings.recentSectionCount
-    } else {
-        null
-    }
     // Asked once: whether anything on this phone handles a web search at all.
     val webSearchAvailable = remember(context) {
         runCatching {
@@ -210,110 +201,24 @@ fun HomeRoute(
     val view = LocalView.current
     val scope = rememberCoroutineScope()
 
-    // Hidden apps are left out of the model the list draws from, so reaching them by name
-    // needs a model of its own. Only built when the setting asks for it, and it falls back to
-    // the list's own model otherwise, so nothing is grouped and sorted twice for nothing.
-    val includeHiddenInSearch = settings.appListSearchHidden && hiddenApps.isNotEmpty()
-
-    // Folders filed in the list, and which of them are open there. Kept apart from the home
-    // screen's own open folders: the two are different places to have left one open.
-    val listFolders = if (settings.foldersInAppList) folders else emptyList()
-    var listOpenFolders by remember { mutableStateOf(setOf<String>()) }
-    val foldersSection = stringResource(R.string.applist_folders_section).takeIf { settings.foldersAtTop }
-    // Left out from under their letters, they are still found by a search, which needs a
-    // model of its own for it, as hidden apps do.
-    val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
-    val separateSearch = includeHiddenInSearch || hideFolderApps
-
-    // Read from the configuration so a change of language, which recreates this, is picked up.
-    val japanese = LocalConfiguration.current.locales[0].language == "ja"
     // The edges the strip may show on, which is not necessarily the edge that opens the list:
     // the two settings are separate, and a mirrored strip can sit across the screen from the
     // hand that opens it. Room is reserved on the side it shows on, never on the opening edge.
     val stripSide = stripSidesToKeepClear(settings.edgeSide, settings.stripMirror)
 
-    // Grouping, sorting and flattening every installed app is too much to do in composition,
-    // and it re-runs whenever a name override changes.
-    val builtListModel by produceState(
-        initialValue = AppListModel(emptyList(), emptyList()),
-        appsByKey,
-        hiddenApps,
-        nameOverrides,
-        // Empty unless the sort is on, so an ordinary launch doesn't rebuild the whole list.
-        if (settings.sortByUsage) launchCounts else emptyMap(),
-        settings.showListHeaders,
-        listFolders,
-        listOpenFolders,
-        foldersSection,
-        hideFolderApps,
-        settings.iconColors,
-    ) {
-        val apps = appsByKey.values.toList()
-        val counts = if (settings.sortByUsage) launchCounts else emptyMap()
-        value = withContext(Dispatchers.Default) {
-            buildAppListModel(
-                apps,
-                hiddenApps,
-                { nameOverrides[it.key] ?: it.label },
-                counts,
-                englishName = { app.appRepository.englishLabel(it) },
-                showHeaders = settings.showListHeaders,
-                renamed = { it.key in nameOverrides },
-                privateSectionLabel = privateSectionLabel,
-                recentSection = recentSectionArg,
-                japanese = japanese,
-                folders = listFolders,
-                expandedFolders = listOpenFolders,
-                foldersSection = foldersSection,
-                hideFolderApps = hideFolderApps,
-                iconColors = settings.iconColors,
-            )
-        }
-    }
-
-    val hiddenSearchModel by produceState<AppListModel?>(
-        initialValue = null,
-        appsByKey,
-        nameOverrides,
-        includeHiddenInSearch,
-        separateSearch,
-        hiddenApps,
-        if (settings.sortByUsage) launchCounts else emptyMap(),
-        settings.showListHeaders,
-        listFolders,
-        listOpenFolders,
-        settings.iconColors,
-    ) {
-        val apps = appsByKey.values.toList()
-        val counts = if (settings.sortByUsage) launchCounts else emptyMap()
-        value = if (!separateSearch) {
-            null
-        } else {
-            withContext(Dispatchers.Default) {
-                buildAppListModel(
-                    apps,
-                    if (includeHiddenInSearch) emptySet() else hiddenApps,
-                    { nameOverrides[it.key] ?: it.label },
-                    counts,
-                    englishName = { app.appRepository.englishLabel(it) },
-                    showHeaders = settings.showListHeaders,
-                    renamed = { it.key in nameOverrides },
-                    privateSectionLabel = privateSectionLabel,
-                    recentSection = recentSectionArg,
-                    japanese = japanese,
-                    folders = listFolders,
-                    expandedFolders = listOpenFolders,
-                    iconColors = settings.iconColors,
-                )
-            }
-        }
-    }
-    // A long private space section otherwise stands between the strip and the settings row,
-    // which pushing past the last letter can then no longer reach (#221).
-    val listModel = remember(builtListModel, settings.showSettingsRow) {
-        if (settings.showSettingsRow) builtListModel.withSettingsMark() else builtListModel
-    }
-    val searchModel = hiddenSearchModel ?: listModel
+    // Folders filed in the list, and which of them are open there. Kept apart from the home
+    // screen's own open folders: the two are different places to have left one open.
+    var listOpenFolders by remember { mutableStateOf(setOf<String>()) }
+    val (listModel, searchModel) = rememberListModels(
+        app = app,
+        appsByKey = appsByKey,
+        hiddenApps = hiddenApps,
+        nameOverrides = nameOverrides,
+        launchCounts = launchCounts,
+        settings = settings,
+        folders = folders,
+        listOpenFolders = listOpenFolders,
+    )
 
     var appListVisible by remember { mutableStateOf(false) }
     var cornerButtonBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -1397,6 +1302,129 @@ fun HomeRoute(
             }
         }
     }
+}
+
+/**
+ * The app list's model, and the one a search draws from. Built apart from [HomeRoute] because
+ * with all of this inside it, debug builds compiled it to code the runtime's verifier rejects.
+ */
+@Composable
+private fun rememberListModels(
+    app: VictoriaApp,
+    appsByKey: Map<String, AppInfo>,
+    hiddenApps: Set<String>,
+    nameOverrides: Map<String, String>,
+    launchCounts: Map<String, Int>,
+    settings: HomeSettings,
+    folders: List<Folder>,
+    listOpenFolders: Set<String>,
+): Pair<AppListModel, AppListModel> {
+    // Read here because the models are built off the main thread, where a string resource
+    // cannot be asked for.
+    val privateSectionLabel = stringResource(R.string.applist_private_space_section)
+        .takeIf { settings.privateSpaceSection }
+    val recentSectionArg = if (settings.recentSection) {
+        stringResource(R.string.applist_recent_section) to settings.recentSectionCount
+    } else {
+        null
+    }
+    // Hidden apps are left out of the model the list draws from, so reaching them by name
+    // needs a model of its own. Only built when the setting asks for it, and it falls back to
+    // the list's own model otherwise, so nothing is grouped and sorted twice for nothing.
+    val includeHiddenInSearch = settings.appListSearchHidden && hiddenApps.isNotEmpty()
+
+    val listFolders = if (settings.foldersInAppList) folders else emptyList()
+    val foldersSection = stringResource(R.string.applist_folders_section).takeIf { settings.foldersAtTop }
+    // Left out from under their letters, they are still found by a search, which needs a
+    // model of its own for it, as hidden apps do.
+    val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
+    val separateSearch = includeHiddenInSearch || hideFolderApps
+
+    // Read from the configuration so a change of language, which recreates this, is picked up.
+    val japanese = LocalConfiguration.current.locales[0].language == "ja"
+
+    // Grouping, sorting and flattening every installed app is too much to do in composition,
+    // and it re-runs whenever a name override changes.
+    val builtListModel by produceState(
+        initialValue = AppListModel(emptyList(), emptyList()),
+        appsByKey,
+        hiddenApps,
+        nameOverrides,
+        // Empty unless the sort is on, so an ordinary launch doesn't rebuild the whole list.
+        if (settings.sortByUsage) launchCounts else emptyMap(),
+        settings.showListHeaders,
+        listFolders,
+        listOpenFolders,
+        foldersSection,
+        hideFolderApps,
+        settings.iconColors,
+    ) {
+        val apps = appsByKey.values.toList()
+        val counts = if (settings.sortByUsage) launchCounts else emptyMap()
+        value = withContext(Dispatchers.Default) {
+            buildAppListModel(
+                apps,
+                hiddenApps,
+                { nameOverrides[it.key] ?: it.label },
+                counts,
+                englishName = { app.appRepository.englishLabel(it) },
+                showHeaders = settings.showListHeaders,
+                renamed = { it.key in nameOverrides },
+                privateSectionLabel = privateSectionLabel,
+                recentSection = recentSectionArg,
+                japanese = japanese,
+                folders = listFolders,
+                expandedFolders = listOpenFolders,
+                foldersSection = foldersSection,
+                hideFolderApps = hideFolderApps,
+                iconColors = settings.iconColors,
+            )
+        }
+    }
+
+    val hiddenSearchModel by produceState<AppListModel?>(
+        initialValue = null,
+        appsByKey,
+        nameOverrides,
+        includeHiddenInSearch,
+        separateSearch,
+        hiddenApps,
+        if (settings.sortByUsage) launchCounts else emptyMap(),
+        settings.showListHeaders,
+        listFolders,
+        listOpenFolders,
+        settings.iconColors,
+    ) {
+        val apps = appsByKey.values.toList()
+        val counts = if (settings.sortByUsage) launchCounts else emptyMap()
+        value = if (!separateSearch) {
+            null
+        } else {
+            withContext(Dispatchers.Default) {
+                buildAppListModel(
+                    apps,
+                    if (includeHiddenInSearch) emptySet() else hiddenApps,
+                    { nameOverrides[it.key] ?: it.label },
+                    counts,
+                    englishName = { app.appRepository.englishLabel(it) },
+                    showHeaders = settings.showListHeaders,
+                    renamed = { it.key in nameOverrides },
+                    privateSectionLabel = privateSectionLabel,
+                    recentSection = recentSectionArg,
+                    japanese = japanese,
+                    folders = listFolders,
+                    expandedFolders = listOpenFolders,
+                    iconColors = settings.iconColors,
+                )
+            }
+        }
+    }
+    // A long private space section otherwise stands between the strip and the settings row,
+    // which pushing past the last letter can then no longer reach (#221).
+    val listModel = remember(builtListModel, settings.showSettingsRow) {
+        if (settings.showSettingsRow) builtListModel.withSettingsMark() else builtListModel
+    }
+    return listModel to (hiddenSearchModel ?: listModel)
 }
 
 private fun iconPickerRoute(key: String) = "iconpicker/" + Uri.encode(key)
