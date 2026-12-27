@@ -1450,7 +1450,14 @@ fun HomeScreen(
                         modifier = Modifier.size(iconSizeDp.dp),
                     )
                 } else {
-                    cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
+                    cornerButtonApp?.let {
+                        // Drawn whatever the icon settings say: the icon is all there is to this
+                        // button, and without it an invisible target is left behind.
+                        val iconConfig = remember(baseIconConfig) { baseIconConfig.copy(showIcons = true) }
+                        CompositionLocalProvider(LocalIconConfig provides iconConfig) {
+                            AppIcon(app = it, sizeDp = iconSizeDp)
+                        }
+                    }
                 }
             }
         }
