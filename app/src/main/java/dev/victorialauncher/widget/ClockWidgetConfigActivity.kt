@@ -155,6 +155,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onShow = { config = config.copy(showWeather = it) },
                                 onFahrenheit = { config = config.copy(weatherFahrenheit = it) },
                                 onIcons = { config = config.copy(weatherIcons = it) },
+                                onBesideDate = { config = config.copy(weatherBesideDate = it) },
                                 onPickApp = { pickingWeatherApp = true },
                             )
                             NotificationsSection(config) {
@@ -181,6 +182,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
                                 onHours = { config = config.copy(agendaLookaheadHours = it) },
                                 onAlarm = { config = config.copy(showAlarm = it) },
                                 onColors = { config = config.copy(agendaColors = it) },
+                                onColumns = { config = config.copy(agendaColumns = it) },
                                 onAskPermission = {
                                     askCalendar.launch(Manifest.permission.READ_CALENDAR)
                                 },
@@ -659,6 +661,7 @@ private fun WeatherSection(
     onShow: (Boolean) -> Unit,
     onFahrenheit: (Boolean) -> Unit,
     onIcons: (ClockWidgetConfig.WeatherIcons) -> Unit,
+    onBesideDate: (Boolean) -> Unit,
     onPickApp: () -> Unit,
 ) {
     Column {
@@ -695,6 +698,14 @@ private fun WeatherSection(
                     stringResource(R.string.widget_clock_weather_icons_color),
                     config.weatherIcons == ClockWidgetConfig.WeatherIcons.COLOR,
                 ) { onIcons(ClockWidgetConfig.WeatherIcons.COLOR) }
+            }
+            Chips {
+                FilledChip(stringResource(R.string.widget_clock_weather_own_line), !config.weatherBesideDate) {
+                    onBesideDate(false)
+                }
+                FilledChip(stringResource(R.string.widget_clock_weather_beside_date), config.weatherBesideDate) {
+                    onBesideDate(true)
+                }
             }
             TextButton(onClick = onPickApp) {
                 Text(stringResource(R.string.widget_clock_weather_opens))
@@ -782,6 +793,7 @@ private fun AgendaSection(
     onHours: (Int) -> Unit,
     onAlarm: (Boolean) -> Unit,
     onColors: (Boolean) -> Unit,
+    onColumns: (Boolean) -> Unit,
     onAskPermission: () -> Unit,
 ) {
     Column {
@@ -814,6 +826,14 @@ private fun AgendaSection(
                 }
                 FilledChip(stringResource(R.string.widget_clock_agenda_colors_hide), !config.agendaColors) {
                     onColors(false)
+                }
+            }
+            Chips {
+                FilledChip(stringResource(R.string.widget_clock_agenda_time_first), !config.agendaColumns) {
+                    onColumns(false)
+                }
+                FilledChip(stringResource(R.string.widget_clock_agenda_time_right), config.agendaColumns) {
+                    onColumns(true)
                 }
             }
         }

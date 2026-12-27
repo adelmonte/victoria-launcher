@@ -527,4 +527,8 @@
     <string name="widget_clock_glance_charging">Laddar · %1$d %%</string>
     <string name="widget_clock_glance_low">Lågt batteri · %1$d %%</string>
     <string name="widget_remove_title">Ta bort den här widgeten?</string>
+    <string name="widget_clock_weather_own_line">På egen rad</string>
+    <string name="widget_clock_weather_beside_date">Bredvid datumet</string>
+    <string name="widget_clock_agenda_time_first">Tiden först</string>
+    <string name="widget_clock_agenda_time_right">Tiden till höger</string>
 </resources>

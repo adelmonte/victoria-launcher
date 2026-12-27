@@ -98,6 +98,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_clock).apply {
                 setViewPadding(R.id.widget_date, 0, gap(config.dateGapDp), 0, 0)
                 setViewPadding(R.id.widget_weather_row, 0, gap(config.weatherGapDp), 0, 0)
+                // No indent when there is no date for it to sit beside.
+                setViewPadding(R.id.widget_weather_inline_row, if (config.datePattern == null) 0 else gap(16), 0, 0, 0)
                 setViewPadding(R.id.widget_notifications, 0, gap(config.notificationsGapDp), 0, 0)
                 setViewPadding(R.id.widget_battery, 0, gap(config.batteryGapDp), 0, 0)
                 when (config.hourFormat) {
@@ -165,25 +167,30 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
                 // Whatever another app last told us, if it is recent enough to still be true.
                 val weather = if (config.showWeather) ClockWidgetWeather.current(context) else null
-                if (weather == null) {
-                    setViewVisibility(R.id.widget_weather_row, View.GONE)
+                val (weatherRow, weatherIcon, weatherText) = if (config.weatherBesideDate) {
+                    Triple(R.id.widget_weather_inline_row, R.id.widget_weather_inline_icon, R.id.widget_weather_inline)
                 } else {
-                    setViewVisibility(R.id.widget_weather_row, View.VISIBLE)
+                    Triple(R.id.widget_weather_row, R.id.widget_weather_icon, R.id.widget_weather)
+                }
+                setViewVisibility(R.id.widget_weather_row, View.GONE)
+                setViewVisibility(R.id.widget_weather_inline_row, View.GONE)
+                if (weather != null) {
+                    setViewVisibility(weatherRow, View.VISIBLE)
                     val icon = ClockWidgetWeather.icon(weather, config.weatherIcons)?.let { res ->
                         weatherIconBitmap(context, res, config.weatherSizeSp, config.colorAt(config.weatherOpacity), config.weatherIcons)
                     }
                     if (icon == null) {
-                        setViewVisibility(R.id.widget_weather_icon, View.GONE)
+                        setViewVisibility(weatherIcon, View.GONE)
                     } else {
-                        setImageViewBitmap(R.id.widget_weather_icon, icon)
-                        setViewVisibility(R.id.widget_weather_icon, View.VISIBLE)
+                        setImageViewBitmap(weatherIcon, icon)
+                        setViewVisibility(weatherIcon, View.VISIBLE)
                     }
                     setTextViewText(
-                        R.id.widget_weather,
+                        weatherText,
                         ClockWidgetWeather.formatted(weather, config.weatherFahrenheit),
                     )
-                    setTextViewTextSize(R.id.widget_weather, TypedValue.COMPLEX_UNIT_SP, config.weatherSizeSp.toFloat())
-                    setTextColor(R.id.widget_weather, config.colorAt(config.weatherOpacity))
+                    setTextViewTextSize(weatherText, TypedValue.COMPLEX_UNIT_SP, config.weatherSizeSp.toFloat())
+                    setTextColor(weatherText, config.colorAt(config.weatherOpacity))
                 }
 
                 // A count and nothing else, for the same reason the badges carry no text: what
@@ -224,26 +231,34 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     emptyList()
                 }
                 EVENT_ROWS.forEachIndexed { index, viewId ->
+                    val rowId = EVENT_ROW_GROUPS[index]
+                    val whenId = EVENT_WHEN[index]
                     val entry = events.getOrNull(index)
                     if (entry == null) {
-                        setViewVisibility(viewId, View.GONE)
+                        setViewVisibility(rowId, View.GONE)
                     } else {
-                        setViewVisibility(viewId, View.VISIBLE)
+                        setViewVisibility(rowId, View.VISIBLE)
+                        val columns = config.agendaColumns && entry.whenText.isNotEmpty()
+                        val text = if (columns) entry.title else entry.text
                         val color = entry.color
                         setTextViewText(
                             viewId,
                             if (config.agendaColors && color != null) {
-                                SpannableString("\u25CF  " + entry.text).apply {
+                                SpannableString("\u25CF  " + text).apply {
                                     setSpan(ForegroundColorSpan(color), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                                 }
                             } else {
-                                entry.text
+                                text
                             },
                         )
-                        setTextViewTextSize(viewId, TypedValue.COMPLEX_UNIT_SP, config.agendaSizeSp.toFloat())
-                        setTextColor(viewId, config.colorAt(config.agendaOpacity))
+                        setViewVisibility(whenId, if (columns) View.VISIBLE else View.GONE)
+                        if (columns) setTextViewText(whenId, entry.whenText)
+                        listOf(viewId, whenId).forEach {
+                            setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, config.agendaSizeSp.toFloat())
+                            setTextColor(it, config.colorAt(config.agendaOpacity))
+                        }
                         setOnClickPendingIntent(
-                            viewId,
+                            rowId,
                             // Every row opens the same calendar, so rows past the third share its code
                             // rather than reaching into the next widget's range.
                             open(context, calendarIntent(), widgetId * 8 + 4 + index.coerceAtMost(2)),
@@ -253,8 +268,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
                 val alarm = if (config.showAlarm) ClockWidgetAgenda.nextAlarm(context) else null
                 // Above the group rather than every row in it: the events read as one list.
-                val agendaRows = EVENT_ROWS.toList() + R.id.widget_alarm
-                val firstAgendaRow = if (events.isNotEmpty()) R.id.widget_event_1 else R.id.widget_alarm
+                val agendaRows = EVENT_ROW_GROUPS.toList() + R.id.widget_alarm
+                val firstAgendaRow = if (events.isNotEmpty()) R.id.widget_event_1_row else R.id.widget_alarm
                 agendaRows.forEach { viewId ->
                     setViewPadding(viewId, 0, if (viewId == firstAgendaRow) gap(config.agendaGapDp) else 0, 0, 0)
                 }
@@ -300,6 +315,16 @@ class ClockWidgetProvider : AppWidgetProvider() {
             R.id.widget_event_1, R.id.widget_event_2, R.id.widget_event_3, R.id.widget_event_4,
             R.id.widget_event_5, R.id.widget_event_6, R.id.widget_event_7, R.id.widget_event_8,
             R.id.widget_event_9, R.id.widget_event_10,
+        )
+        private val EVENT_ROW_GROUPS = intArrayOf(
+            R.id.widget_event_1_row, R.id.widget_event_2_row, R.id.widget_event_3_row, R.id.widget_event_4_row,
+            R.id.widget_event_5_row, R.id.widget_event_6_row, R.id.widget_event_7_row, R.id.widget_event_8_row,
+            R.id.widget_event_9_row, R.id.widget_event_10_row,
+        )
+        private val EVENT_WHEN = intArrayOf(
+            R.id.widget_event_1_when, R.id.widget_event_2_when, R.id.widget_event_3_when, R.id.widget_event_4_when,
+            R.id.widget_event_5_when, R.id.widget_event_6_when, R.id.widget_event_7_when, R.id.widget_event_8_when,
+            R.id.widget_event_9_when, R.id.widget_event_10_when,
         )
 
         private fun launchIntentFor(context: Context, pkg: String): Intent? = runCatching {

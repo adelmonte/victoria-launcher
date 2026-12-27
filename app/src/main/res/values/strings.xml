@@ -527,4 +527,8 @@
     <string name="widget_clock_minutes_same">Same as hours</string>
     <string name="widget_clock_minutes_accent">Accent</string>
     <string name="widget_clock_minutes_system">System theme</string>
+    <string name="widget_clock_weather_own_line">On its own line</string>
+    <string name="widget_clock_weather_beside_date">Beside the date</string>
+    <string name="widget_clock_agenda_time_first">Time first</string>
+    <string name="widget_clock_agenda_time_right">Time on the right</string>
 </resources>

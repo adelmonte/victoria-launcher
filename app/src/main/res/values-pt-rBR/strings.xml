@@ -527,4 +527,8 @@
     <string name="widget_remove_title">Remover este widget?</string>
     <string name="settings_sort_by_color">Ordenar pela cor do ícone</string>
     <string name="settings_sort_by_color_detail">Ordena os apps pela cor dos ícones, com uma faixa de cores no lugar do A–Z: o arco-íris, depois do branco ao preto</string>
+    <string name="widget_clock_weather_own_line">Em linha própria</string>
+    <string name="widget_clock_weather_beside_date">Ao lado da data</string>
+    <string name="widget_clock_agenda_time_first">Horário primeiro</string>
+    <string name="widget_clock_agenda_time_right">Horário à direita</string>
 </resources>

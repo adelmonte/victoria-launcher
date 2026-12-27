@@ -536,4 +536,8 @@
     <string name="widget_remove_title">Usunąć ten widżet?</string>
     <string name="settings_sort_by_color">Sortuj według koloru ikony</string>
     <string name="settings_sort_by_color_detail">Układa aplikacje według koloru ikon, z paskiem kolorów zamiast A–Z: tęcza, a potem od bieli do czerni</string>
+    <string name="widget_clock_weather_own_line">W osobnym wierszu</string>
+    <string name="widget_clock_weather_beside_date">Obok daty</string>
+    <string name="widget_clock_agenda_time_first">Najpierw godzina</string>
+    <string name="widget_clock_agenda_time_right">Godzina po prawej</string>
 </resources>

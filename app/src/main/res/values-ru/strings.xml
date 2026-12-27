@@ -531,5 +531,9 @@
     <string name="widget_clock_glance_charging">Заряжается · %1$d%%</string>
     <string name="widget_clock_glance_low">Низкий заряд · %1$d%%</string>
     <string name="widget_remove_title">Удалить этот виджет?</string>
+    <string name="widget_clock_weather_own_line">Отдельной строкой</string>
+    <string name="widget_clock_weather_beside_date">Рядом с датой</string>
+    <string name="widget_clock_agenda_time_first">Сначала время</string>
+    <string name="widget_clock_agenda_time_right">Время справа</string>
 </resources>
 

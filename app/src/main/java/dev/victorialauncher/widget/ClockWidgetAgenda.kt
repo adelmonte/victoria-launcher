@@ -30,7 +30,14 @@ import java.util.concurrent.TimeUnit
 object ClockWidgetAgenda {
 
     /** Title and when, already in the form the widget draws, and its calendar's color. */
-    data class Entry(val text: String, val color: Int? = null, val begin: Long = 0L)
+    data class Entry(
+        val text: String,
+        val color: Int? = null,
+        val begin: Long = 0L,
+        /** The two halves of [text], for drawing the time in a column of its own (#273). */
+        val title: String = text,
+        val whenText: String = "",
+    )
 
     /** One of the phone's calendars, for choosing which the widget shows (#204). */
     data class Source(val id: Long, val name: String, val account: String, val color: Int)
@@ -115,7 +122,11 @@ object ClockWidgetAgenda {
                     val begin = cursor.getLong(1)
                     val allDay = cursor.getInt(2) == 1
                     val color = if (cursor.isNull(3)) null else cursor.getInt(3) or 0xFF000000.toInt()
-                    out += Entry(describe(context, title, begin, allDay, relative, now), color, begin)
+                    out += Entry(
+                        describe(context, title, begin, allDay, relative, now), color, begin, title,
+                        // The same wording with no title in it, so every language keeps its own.
+                        describe(context, "", begin, allDay, relative, now).trim(),
+                    )
                 }
                 out
             }.orEmpty()

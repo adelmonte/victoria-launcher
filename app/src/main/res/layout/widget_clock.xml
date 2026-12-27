@@ -46,21 +46,61 @@
         android:visibility="gone"
         android:contentDescription="@string/widget_clock_time" />
 
-    <TextClock
-        android:id="@+id/widget_date"
+    <!-- The weather can sit beside the date rather than under it (#273). -->
+    <LinearLayout
+        android:id="@+id/widget_date_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:format12Hour="EEEE, d MMMM"
-        android:format24Hour="EEEE, d MMMM"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="16sp"
-        android:maxLines="1"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_date" />
+        android:orientation="horizontal">
+
+        <TextClock
+            android:id="@+id/widget_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEEE, d MMMM"
+            android:format24Hour="EEEE, d MMMM"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="16sp"
+            android:maxLines="1"
+            android:gravity="start"
+            android:shadowColor="#80000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:contentDescription="@string/widget_clock_date" />
+
+        <LinearLayout
+            android:id="@+id/widget_weather_inline_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:baselineAlignedChildIndex="1"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/widget_weather_inline_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingEnd="6dp"
+                android:visibility="gone"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/widget_weather_inline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/widget_clock_text"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4"
+                android:contentDescription="@string/widget_clock_weather" />
+        </LinearLayout>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_glance"
@@ -126,165 +166,386 @@
         android:shadowRadius="4"
         android:contentDescription="@string/widget_clock_notifications" />
 
-    <TextView
-        android:id="@+id/widget_event_1"
+    <!-- Each event is a title and, when asked for, its time in a column on the right (#273). -->
+    <LinearLayout
+        android:id="@+id/widget_event_1_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
+        android:orientation="horizontal"
         android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        android:contentDescription="@string/widget_clock_agenda">
 
-    <TextView
-        android:id="@+id/widget_event_2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        <TextView
+            android:id="@+id/widget_event_1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
 
-    <TextView
-        android:id="@+id/widget_event_3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        <TextView
+            android:id="@+id/widget_event_1_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_event_4"
+    <LinearLayout
+        android:id="@+id/widget_event_2_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
+        android:orientation="horizontal"
         android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        android:contentDescription="@string/widget_clock_agenda">
 
-    <TextView
-        android:id="@+id/widget_event_5"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        <TextView
+            android:id="@+id/widget_event_2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
 
-    <TextView
-        android:id="@+id/widget_event_6"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        <TextView
+            android:id="@+id/widget_event_2_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_event_7"
+    <LinearLayout
+        android:id="@+id/widget_event_3_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
+        android:orientation="horizontal"
         android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        android:contentDescription="@string/widget_clock_agenda">
 
-    <TextView
-        android:id="@+id/widget_event_8"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        <TextView
+            android:id="@+id/widget_event_3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
 
-    <TextView
-        android:id="@+id/widget_event_9"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        <TextView
+            android:id="@+id/widget_event_3_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_event_10"
+    <LinearLayout
+        android:id="@+id/widget_event_4_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/widget_clock_text"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
+        android:orientation="horizontal"
         android:visibility="gone"
-        android:gravity="start"
-        android:shadowColor="#80000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:contentDescription="@string/widget_clock_agenda" />
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_4"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_4_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_event_5_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_5_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_event_6_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_6_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_event_7_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_7"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_7_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_event_8_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_8"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_8_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_event_9_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_9"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_9_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_event_10_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_clock_agenda">
+
+        <TextView
+            android:id="@+id/widget_event_10"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="start"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/widget_event_10_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:textColor="@color/widget_clock_text"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:visibility="gone"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_alarm"

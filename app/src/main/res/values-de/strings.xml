@@ -523,4 +523,8 @@
     <string name="widget_remove_title">Dieses Widget entfernen?</string>
     <string name="settings_sort_by_color">Nach Symbolfarbe sortieren</string>
     <string name="settings_sort_by_color_detail">Sortiert die Apps nach der Farbe ihrer Symbole, mit einem Farbstreifen statt A–Z: der Regenbogen, dann Weiß bis Schwarz</string>
+    <string name="widget_clock_weather_own_line">Eigene Zeile</string>
+    <string name="widget_clock_weather_beside_date">Neben dem Datum</string>
+    <string name="widget_clock_agenda_time_first">Zeit zuerst</string>
+    <string name="widget_clock_agenda_time_right">Zeit rechts</string>
 </resources>

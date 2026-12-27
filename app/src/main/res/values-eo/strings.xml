@@ -527,4 +527,8 @@
     <string name="widget_clock_glance_charging">Ŝarĝiĝas · %1$d%%</string>
     <string name="widget_clock_glance_low">Baterio malalta · %1$d%%</string>
     <string name="widget_remove_title">Forigi ĉi tiun fenestraĵon?</string>
+    <string name="widget_clock_weather_own_line">En propra linio</string>
+    <string name="widget_clock_weather_beside_date">Apud la dato</string>
+    <string name="widget_clock_agenda_time_first">Tempo unue</string>
+    <string name="widget_clock_agenda_time_right">Tempo dekstre</string>
 </resources>

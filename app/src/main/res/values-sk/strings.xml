@@ -535,4 +535,8 @@
     <string name="widget_remove_title">Odstrániť tento widget?</string>
     <string name="settings_sort_by_color">Zoradiť podľa farby ikony</string>
     <string name="settings_sort_by_color_detail">Zoradí aplikácie podľa farby ich ikon, s farebným pásom namiesto A–Z: dúha, potom od bielej po čiernu</string>
+    <string name="widget_clock_weather_own_line">Na vlastnom riadku</string>
+    <string name="widget_clock_weather_beside_date">Vedľa dátumu</string>
+    <string name="widget_clock_agenda_time_first">Najprv čas</string>
+    <string name="widget_clock_agenda_time_right">Čas vpravo</string>
 </resources>

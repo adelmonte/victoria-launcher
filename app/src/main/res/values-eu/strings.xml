@@ -492,4 +492,8 @@
     <string name="widget_clock_glance_charging">Kargatzen · %%%1$d</string>
     <string name="widget_clock_glance_low">Bateria baxu · %%%1$d</string>
     <string name="widget_remove_title">Widget hau kendu?</string>
+    <string name="widget_clock_weather_own_line">Bere lerroan</string>
+    <string name="widget_clock_weather_beside_date">Dataren ondoan</string>
+    <string name="widget_clock_agenda_time_first">Ordua lehenik</string>
+    <string name="widget_clock_agenda_time_right">Ordua eskuinean</string>
 </resources>

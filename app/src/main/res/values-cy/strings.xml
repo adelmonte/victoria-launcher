@@ -543,4 +543,8 @@
     <string name="widget_clock_glance_charging">Yn gwefru · %1$d%%</string>
     <string name="widget_clock_glance_low">Batri\'n isel · %1$d%%</string>
     <string name="widget_remove_title">Tynnu\'r teclyn hwn?</string>
+    <string name="widget_clock_weather_own_line">Ar ei linell ei hun</string>
+    <string name="widget_clock_weather_beside_date">Wrth ymyl y dyddiad</string>
+    <string name="widget_clock_agenda_time_first">Amser yn gyntaf</string>
+    <string name="widget_clock_agenda_time_right">Amser ar y dde</string>
 </resources>

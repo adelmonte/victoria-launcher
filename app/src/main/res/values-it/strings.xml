@@ -527,4 +527,8 @@
     <string name="widget_clock_glance_charging">In carica · %1$d%%</string>
     <string name="widget_clock_glance_low">Batteria scarica · %1$d%%</string>
     <string name="widget_remove_title">Rimuovere questo widget?</string>
+    <string name="widget_clock_weather_own_line">Su una riga a sé</string>
+    <string name="widget_clock_weather_beside_date">Accanto alla data</string>
+    <string name="widget_clock_agenda_time_first">Prima l\'ora</string>
+    <string name="widget_clock_agenda_time_right">Ora a destra</string>
 </resources>
