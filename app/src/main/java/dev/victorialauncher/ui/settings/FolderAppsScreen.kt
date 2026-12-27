@@ -3,14 +3,18 @@ package dev.victorialauncher.ui.settings
 
 import dev.victorialauncher.ui.common.topBarInsets
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Checkbox
@@ -23,6 +27,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,19 +89,32 @@ fun FolderAppsScreen(
     }
     val shownMembers = remember(members, conceal) { members.filterNot(conceal) }
 
+    var query by remember { mutableStateOf("") }
+    val searching = query.isNotBlank()
+    // Every app while searching, ticked or not; otherwise the ones still to be added.
+    val listed = remember(allApps, query, nameOverrides, memberSet) {
+        if (searching) searchApps(allApps, query, nameOverrides) else allApps.filterNot { it.key in memberSet }
+    }
+    val listState = rememberLazyListState()
+    // Back to the top on every change, or the list holds on to whichever row it was showing.
+    LaunchedEffect(query) { listState.scrollToItem(0) }
+
     Scaffold(
         containerColor = surface,
         topBar = {
-            TopAppBar(
-                windowInsets = topBarInsets,
-                title = { Text(folder?.name ?: stringResource(R.string.folder_title_fallback)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = surface),
-            )
+            Column {
+                TopAppBar(
+                    windowInsets = topBarInsets,
+                    title = { Text(folder?.name ?: stringResource(R.string.folder_title_fallback)) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = surface),
+                )
+                if (folder != null) AppSearchField(query) { query = it }
+            }
         },
     ) { padding ->
         if (folder == null) {
@@ -101,12 +122,17 @@ fun FolderAppsScreen(
             return@Scaffold
         }
 
-        LazyColumn(contentPadding = PaddingValues(vertical = 8.dp), modifier = Modifier.padding(padding)) {
-            item {
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(vertical = 8.dp),
+            // Clear of the keyboard, or the last results cannot be scrolled out from under it.
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+        ) {
+            if (!searching) item {
                 ListSectionLabel(stringResource(R.string.folder_member_count, shownMembers.size))
             }
 
-            item {
+            if (!searching) item {
                 ReorderableRows(
                     keys = shownMembers,
                     // Put back what was left out, by the rule that left it out, or the first
@@ -148,15 +174,16 @@ fun FolderAppsScreen(
                 }
             }
 
-            item {
+            if (!searching) item {
                 ListSectionLabel(stringResource(R.string.folder_add_apps))
             }
 
-            items(allApps.filterNot { it.key in memberSet }, key = { it.key }) { app ->
+            items(listed, key = { it.key }) { app ->
+                val checked = app.key in memberSet
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSetInFolder(app, true) }
+                        .clickable { onSetInFolder(app, !checked) }
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -167,7 +194,7 @@ fun FolderAppsScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    Checkbox(checked = false, onCheckedChange = { onSetInFolder(app, true) })
+                    Checkbox(checked = checked, onCheckedChange = { onSetInFolder(app, !checked) })
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             }

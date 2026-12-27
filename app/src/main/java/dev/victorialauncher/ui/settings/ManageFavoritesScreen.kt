@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
@@ -25,6 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
@@ -89,30 +96,45 @@ fun ManageFavoritesScreen(
     }
     val shownKeys = remember(favoriteKeys, conceal) { favoriteKeys.filterNot(conceal) }
 
+    var query by remember { mutableStateOf("") }
+    val searching = query.isNotBlank()
+    // Every app while searching, ticked or not; otherwise the ones still to be added.
+    val listed = remember(allApps, query, nameOverrides, favorites) {
+        if (searching) searchApps(allApps, query, nameOverrides) else allApps.filterNot { it.key in favorites }
+    }
+    val listState = rememberLazyListState()
+    // Back to the top on every change, or the list holds on to whichever row it was showing.
+    LaunchedEffect(query) { listState.scrollToItem(0) }
+
     Scaffold(
         containerColor = surface,
         topBar = {
-            TopAppBar(
-                windowInsets = topBarInsets,
-                title = { Text(stringResource(R.string.favorites_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = surface),
-            )
+            Column {
+                TopAppBar(
+                    windowInsets = topBarInsets,
+                    title = { Text(stringResource(R.string.favorites_title)) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = surface),
+                )
+                AppSearchField(query) { query = it }
+            }
         },
     ) { padding ->
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(vertical = 8.dp),
-            modifier = Modifier.padding(padding),
+            // Clear of the keyboard, or the last results cannot be scrolled out from under it.
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
         ) {
-            item {
+            if (!searching) item {
                 ListSectionLabel(stringResource(R.string.favorites_count, shownKeys.size))
             }
 
-            item {
+            if (!searching) item {
                 ReorderableRows(
                     keys = shownKeys,
                     // What was left out goes back where it was, by the rule that left it
@@ -168,15 +190,16 @@ fun ManageFavoritesScreen(
                 }
             }
 
-            item {
+            if (!searching) item {
                 ListSectionLabel(stringResource(R.string.folder_add_apps))
             }
 
-            items(allApps.filterNot { it.key in favorites }, key = { it.key }) { app ->
+            items(listed, key = { it.key }) { app ->
+                val checked = app.key in favorites
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSetFavorite(app, true) }
+                        .clickable { onSetFavorite(app, !checked) }
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -185,7 +208,7 @@ fun ManageFavoritesScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(nameOverrides[app.key] ?: app.label, style = MaterialTheme.typography.bodyLarge)
                     }
-                    Checkbox(checked = false, onCheckedChange = { onSetFavorite(app, true) })
+                    Checkbox(checked = checked, onCheckedChange = { onSetFavorite(app, !checked) })
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             }
