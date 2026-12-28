@@ -560,4 +560,5 @@
     <string name="edit_discard_title">Taflu newidiadau\'r cynllun?</string>
     <string name="edit_keep">Dal ati i olygu</string>
     <string name="edit_undo">Dadwneud</string>
+    <string name="widget_clock_hour_hidden">Dim amser</string>
 </resources>

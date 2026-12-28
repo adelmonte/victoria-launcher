@@ -544,4 +544,5 @@
     <string name="edit_discard_title">Kasta ändringarna i layouten?</string>
     <string name="edit_keep">Fortsätt redigera</string>
     <string name="edit_undo">Ångra</string>
+    <string name="widget_clock_hour_hidden">Ingen tid</string>
 </resources>

@@ -71,7 +71,7 @@ data class ClockWidgetConfig(
     /** One line under the date for what matters now; see [ClockWidgetGlance]. */
     val showGlance: Boolean = false,
 ) {
-    enum class HourFormat { SYSTEM, TWELVE, TWENTY_FOUR }
+    enum class HourFormat { SYSTEM, TWELVE, TWENTY_FOUR, HIDDEN }
 
     /** The color as one row should draw it, since each row is faded on its own. */
     fun colorAt(opacity: Int): Int = opacityOf(textColor, opacity)

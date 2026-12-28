@@ -509,4 +509,5 @@
     <string name="edit_discard_title">Diseinuaren aldaketak baztertu?</string>
     <string name="edit_keep">Jarraitu editatzen</string>
     <string name="edit_undo">Desegin</string>
+    <string name="widget_clock_hour_hidden">Ordurik ez</string>
 </resources>

@@ -548,5 +548,6 @@
     <string name="edit_discard_title">Отменить изменения раскладки?</string>
     <string name="edit_keep">Продолжить</string>
     <string name="edit_undo">Отменить действие</string>
+    <string name="widget_clock_hour_hidden">Без времени</string>
 </resources>
 

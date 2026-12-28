@@ -544,4 +544,5 @@
     <string name="edit_discard_title">Descartar as alterações do layout?</string>
     <string name="edit_keep">Continuar editando</string>
     <string name="edit_undo">Desfazer</string>
+    <string name="widget_clock_hour_hidden">Sem hora</string>
 </resources>

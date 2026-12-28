@@ -552,4 +552,5 @@
     <string name="edit_discard_title">Zahodiť zmeny rozloženia?</string>
     <string name="edit_keep">Pokračovať v úpravách</string>
     <string name="edit_undo">Späť</string>
+    <string name="widget_clock_hour_hidden">Bez času</string>
 </resources>

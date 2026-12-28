@@ -540,4 +540,5 @@
     <string name="edit_discard_title">Layoutänderungen verwerfen?</string>
     <string name="edit_keep">Weiter bearbeiten</string>
     <string name="edit_undo">Rückgängig</string>
+    <string name="widget_clock_hour_hidden">Keine Uhrzeit</string>
 </resources>

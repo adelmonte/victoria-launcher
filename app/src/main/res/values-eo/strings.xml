@@ -544,4 +544,5 @@
     <string name="edit_discard_title">Ĉu forĵeti la aranĝajn ŝanĝojn?</string>
     <string name="edit_keep">Daŭre redakti</string>
     <string name="edit_undo">Malfari</string>
+    <string name="widget_clock_hour_hidden">Neniu horo</string>
 </resources>

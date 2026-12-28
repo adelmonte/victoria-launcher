@@ -103,7 +103,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 setViewPadding(R.id.widget_notifications, 0, gap(config.notificationsGapDp), 0, 0)
                 setViewPadding(R.id.widget_battery, 0, gap(config.batteryGapDp), 0, 0)
                 when (config.hourFormat) {
-                    ClockWidgetConfig.HourFormat.SYSTEM -> {
+                    ClockWidgetConfig.HourFormat.SYSTEM, ClockWidgetConfig.HourFormat.HIDDEN -> {
                         setCharSequence(R.id.widget_time, "setFormat12Hour", twelve)
                         setCharSequence(R.id.widget_time, "setFormat24Hour", twentyFour)
                     }
@@ -120,7 +120,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 setTextColor(R.id.widget_time, config.colorAt(config.timeOpacity))
 
                 val styleLayout = config.clockStyle.layout
-                if (styleLayout == null) {
+                if (config.hourFormat == ClockWidgetConfig.HourFormat.HIDDEN) {
+                    setViewVisibility(R.id.widget_time, View.GONE)
+                    setViewVisibility(R.id.widget_time_styled, View.GONE)
+                    removeAllViews(R.id.widget_time_styled)
+                } else if (styleLayout == null) {
                     setViewVisibility(R.id.widget_time, View.VISIBLE)
                     setViewVisibility(R.id.widget_time_styled, View.GONE)
                     removeAllViews(R.id.widget_time_styled)
@@ -398,7 +402,7 @@ private fun weatherIconBitmap(
 private fun styledTime(context: Context, config: ClockWidgetConfig, layout: Int): RemoteViews =
     RemoteViews(context.packageName, layout).apply {
         val (hours12, hours24) = when (config.hourFormat) {
-            ClockWidgetConfig.HourFormat.SYSTEM -> "h" to "HH"
+            ClockWidgetConfig.HourFormat.SYSTEM, ClockWidgetConfig.HourFormat.HIDDEN -> "h" to "HH"
             ClockWidgetConfig.HourFormat.TWELVE -> "h" to "h"
             ClockWidgetConfig.HourFormat.TWENTY_FOUR -> "HH" to "HH"
         }

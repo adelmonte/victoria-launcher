@@ -410,6 +410,9 @@ private fun HourSection(
             FilledChip(stringResource(R.string.widget_clock_hour_24), config.hourFormat == ClockWidgetConfig.HourFormat.TWENTY_FOUR) {
                 onSelect(ClockWidgetConfig.HourFormat.TWENTY_FOUR)
             }
+            FilledChip(stringResource(R.string.widget_clock_hour_hidden), config.hourFormat == ClockWidgetConfig.HourFormat.HIDDEN) {
+                onSelect(ClockWidgetConfig.HourFormat.HIDDEN)
+            }
         }
         Chips {
             FilledChip(stringResource(R.string.widget_clock_seconds_show), config.showSeconds) {

@@ -553,4 +553,5 @@
     <string name="edit_discard_title">Odrzucić zmiany układu?</string>
     <string name="edit_keep">Edytuj dalej</string>
     <string name="edit_undo">Cofnij</string>
+    <string name="widget_clock_hour_hidden">Brak godziny</string>
 </resources>
