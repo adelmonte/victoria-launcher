@@ -39,7 +39,6 @@
     <string name="handle_widget_height_auto">Altuera automatikoa (Victoriaren erlojua)</string>
     <string name="handle_widget_side_padding">Widgetaren alboko marjina</string>
     <string name="handle_widget_offset_x">Widgeta ezkerrera / eskuinera</string>
-    <string name="handle_az_range">A-Z barraren tartea</string>
     <string name="edit_value_range">%1$d eta %2$d dp artean</string>
     <string name="handle_favorites_top">Gogokoen goiko marjina</string>
     <string name="handle_favorites_bottom">Gogokoen beheko marjina</string>

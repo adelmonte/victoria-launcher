@@ -44,7 +44,6 @@
     <string name="handle_widget_height_auto">Altezza automatica (orologio Victoria Launcher)</string>
     <string name="handle_widget_side_padding">Margini laterali dei widget</string>
     <string name="handle_widget_offset_x">Spostamento orizzontale</string>
-    <string name="handle_az_range">Estensione della barra A-Z</string>
     <string name="edit_value_range">Da %1$d a %2$d dp</string>
     <string name="handle_favorites_top">Spazio sopra i preferiti</string>
     <string name="handle_favorites_bottom">Spazio sotto i preferiti</string>
