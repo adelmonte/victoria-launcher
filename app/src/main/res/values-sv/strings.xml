@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Andra namn som sökningen hittar den under, visas aldrig</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Sidoutfyllnad</string>
-    <string name="handle_widget_top">Widgetens överkant</string>
-    <string name="handle_widget_bottom">Widgetens nederkant</string>
     <string name="handle_widget_height">Widgetens höjd</string>
     <string name="handle_widget_height_auto">Automatisk höjd (Victoria-klockan)</string>
-    <string name="handle_widget_side_padding">Widgetens sidoutfyllnad</string>
-    <string name="handle_widget_offset_x">Widgetens vänster / höger</string>
     <string name="edit_value_range">%1$d till %2$d dp</string>
-    <string name="handle_favorites_top">Favoriternas överkant</string>
-    <string name="handle_favorites_bottom">Favoriternas nederkant</string>
-    <string name="handle_now_playing_top">Nu spelas överkant</string>
-    <string name="handle_now_playing_bottom">Nu spelas nederkant</string>
-    <string name="handle_now_playing_height">Nu spelas höjd</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Lägg till i favoriter</string>

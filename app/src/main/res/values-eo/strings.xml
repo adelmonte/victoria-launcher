@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Aliaj nomoj, per kiuj serĉo trovas ĝin; neniam montrataj</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Flanka marĝeno</string>
-    <string name="handle_widget_top">Supro de fenestraĵo</string>
-    <string name="handle_widget_bottom">Subo de fenestraĵo</string>
     <string name="handle_widget_height">Fenestraĵa alto</string>
     <string name="handle_widget_height_auto">Aŭtomata alto (Victoria horloĝo)</string>
-    <string name="handle_widget_side_padding">Flanka marĝeno de fenestraĵo</string>
-    <string name="handle_widget_offset_x">Fenestraĵo maldekstre / dekstre</string>
     <string name="edit_value_range">%1$d ĝis %2$d dp</string>
-    <string name="handle_favorites_top">Ŝatatoj supre</string>
-    <string name="handle_favorites_bottom">Ŝatatoj sube</string>
-    <string name="handle_now_playing_top">\"Nun ludata\" supre</string>
-    <string name="handle_now_playing_bottom">\"Nun ludata\" sube</string>
-    <string name="handle_now_playing_height">Alto de \"Nun ludata\"</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Aldoni al ŝatatoj</string>

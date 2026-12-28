@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.victorialauncher.ui.home
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -49,7 +48,7 @@ const val PADDING_STEP_DP = 1
 const val HEIGHT_STEP_DP = 1
 
 /** Widest a padding can be pushed; roughly a phone screen. */
-private val PADDING_RANGE = 0..400
+val PADDING_RANGE = 0..400
 
 /** How long a press waits before it starts repeating, then how fast it repeats. */
 private const val REPEAT_DELAY_MS = 450L
@@ -94,6 +93,8 @@ fun StepperRow(
      *  surface of its own. */
     contentColor: Color,
     modifier: Modifier = Modifier,
+    /** False where the value has no effect, which greys the whole row out. */
+    enabled: Boolean = true,
 ) {
     // Drawn on a surface of its own rather than in the text color picked for the wallpaper.
     // That color is one flat answer for the whole screen, and a wallpaper that is dark down one
@@ -103,8 +104,8 @@ fun StepperRow(
     val surface = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
     var typing by remember { mutableStateOf(false) }
-    val canDecrease = value > range.first
-    val canIncrease = value < range.last
+    val canDecrease = enabled && value > range.first
+    val canIncrease = enabled && value < range.last
 
     fun nudge(by: Int) = onChange((value + by).coerceIn(range.first, range.last))
 
@@ -117,8 +118,8 @@ fun StepperRow(
     ) {
         Text(
             label,
-            color = onSurface,
-            fontSize = 11.sp,
+            color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+            fontSize = 14.sp,
             modifier = Modifier.weight(1f).padding(start = 12.dp),
         )
         StepButton(
@@ -129,10 +130,10 @@ fun StepperRow(
         ) { multiplier -> nudge(-step * multiplier) }
         Text(
             "${value}dp",
-            color = onSurface,
-            fontSize = 12.sp,
+            color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+            fontSize = 14.sp,
             modifier = Modifier
-                .clickable { typing = true }
+                .clickable(enabled = enabled) { typing = true }
                 .padding(horizontal = 6.dp, vertical = 4.dp),
         )
         StepButton(
@@ -171,7 +172,7 @@ fun CheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit
         Text(
             label,
             color = onSurface,
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             modifier = Modifier.weight(1f).padding(start = 12.dp),
         )
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
@@ -268,35 +269,4 @@ private fun ValueEntryDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
-}
-
-/**
- * The gap above or below a home block. Out of edit mode it is only that gap; in edit mode the
- * gap doubles as the control that sets it, so the stepper sits exactly where its effect shows.
- */
-@Composable
-fun PaddingHandle(
-    editMode: Boolean,
-    @StringRes label: Int,
-    value: Int,
-    onChange: (Int) -> Unit,
-    contentColor: Color,
-) {
-    if (!editMode) {
-        Spacer(Modifier.height(value.dp))
-        return
-    }
-    Box(
-        modifier = Modifier.fillMaxWidth().height(maxOf(value, 40).dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        StepperRow(
-            label = stringResource(label),
-            value = value,
-            range = PADDING_RANGE,
-            step = PADDING_STEP_DP,
-            onChange = onChange,
-            contentColor = contentColor,
-        )
-    }
 }
