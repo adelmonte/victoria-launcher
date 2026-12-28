@@ -554,4 +554,10 @@
     <string name="widget_clock_weather_beside_date">Wrth ymyl y dyddiad</string>
     <string name="widget_clock_agenda_time_first">Amser yn gyntaf</string>
     <string name="widget_clock_agenda_time_right">Amser ar y dde</string>
+    <string name="context_rule_switch_names_hint">Gwahanwch sawl un â choma, fel cerddoriaeth, car</string>
+    <string name="edit_az_range">Ystod A-Y</string>
+    <string name="edit_discard">Taflu</string>
+    <string name="edit_discard_title">Taflu newidiadau\'r cynllun?</string>
+    <string name="edit_keep">Dal ati i olygu</string>
+    <string name="edit_undo">Dadwneud</string>
 </resources>

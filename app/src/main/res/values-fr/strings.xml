@@ -542,4 +542,10 @@
     <string name="widget_clock_weather_beside_date">À côté de la date</string>
     <string name="widget_clock_agenda_time_first">Heure d\'abord</string>
     <string name="widget_clock_agenda_time_right">Heure à droite</string>
+    <string name="context_rule_switch_names_hint">Séparez-en plusieurs par des virgules, comme musique, voiture</string>
+    <string name="edit_az_range">Plage A-Z</string>
+    <string name="edit_discard">Abandonner</string>
+    <string name="edit_discard_title">Abandonner les modifications de la disposition ?</string>
+    <string name="edit_keep">Continuer</string>
+    <string name="edit_undo">Défaire</string>
 </resources>

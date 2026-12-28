@@ -546,4 +546,10 @@
     <string name="widget_clock_weather_beside_date">Vedľa dátumu</string>
     <string name="widget_clock_agenda_time_first">Najprv čas</string>
     <string name="widget_clock_agenda_time_right">Čas vpravo</string>
+    <string name="context_rule_switch_names_hint">Viac oddeľte čiarkami, napr. hudba, auto</string>
+    <string name="edit_az_range">Rozsah A–Z</string>
+    <string name="edit_discard">Zahodiť</string>
+    <string name="edit_discard_title">Zahodiť zmeny rozloženia?</string>
+    <string name="edit_keep">Pokračovať v úpravách</string>
+    <string name="edit_undo">Späť</string>
 </resources>

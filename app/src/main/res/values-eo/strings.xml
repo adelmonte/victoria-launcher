@@ -538,4 +538,10 @@
     <string name="widget_clock_weather_beside_date">Apud la dato</string>
     <string name="widget_clock_agenda_time_first">Tempo unue</string>
     <string name="widget_clock_agenda_time_right">Tempo dekstre</string>
+    <string name="context_rule_switch_names_hint">Apartigu plurajn per komoj, ekz. muziko, aŭto</string>
+    <string name="edit_az_range">A–Z-intervalo</string>
+    <string name="edit_discard">Forĵeti</string>
+    <string name="edit_discard_title">Ĉu forĵeti la aranĝajn ŝanĝojn?</string>
+    <string name="edit_keep">Daŭre redakti</string>
+    <string name="edit_undo">Malfari</string>
 </resources>

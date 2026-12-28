@@ -60,7 +60,7 @@ internal fun ContextRuleDialog(
     }
     var switchOn by remember { mutableStateOf(current.any { it is ContextRule.Switch }) }
     var switchName by remember {
-        mutableStateOf(current.filterIsInstance<ContextRule.Switch>().firstOrNull()?.name.orEmpty())
+        mutableStateOf(current.filterIsInstance<ContextRule.Switch>().joinToString(", ") { it.name })
     }
     // Bumped when a prompt comes back, so the permission checks below are asked again.
     var permissionTick by remember { mutableIntStateOf(0) }
@@ -99,11 +99,14 @@ internal fun ContextRuleDialog(
     } else {
         emptyList()
     }
-    val switchRule = switchName.trim().takeIf { switchOn && it.isNotEmpty() }?.let(ContextRule::Switch)
-    val result = listOfNotNull(ContextRule.Vpn.takeIf { vpn }) + bluetoothRules + wifiRules + listOfNotNull(switchRule)
+    // Several names, comma separated, each its own rule, so any one of them shows the app.
+    val switchRules = if (!switchOn) emptyList() else {
+        switchName.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct().map(ContextRule::Switch)
+    }
+    val result = listOfNotNull(ContextRule.Vpn.takeIf { vpn }) + bluetoothRules + wifiRules + switchRules
     // A ticked condition with nothing chosen under it would quietly save as "always".
     val ready = (!bluetoothOn || bluetoothRules.isNotEmpty()) && (!wifiOn || wifiRules.isNotEmpty()) &&
-        (!switchOn || switchRule != null)
+        (!switchOn || switchRules.isNotEmpty())
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -172,6 +175,7 @@ internal fun ContextRuleDialog(
                             onValueChange = { switchName = it },
                             singleLine = true,
                             label = { Text(stringResource(R.string.context_rule_switch_name)) },
+                            supportingText = { Text(stringResource(R.string.context_rule_switch_names_hint)) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }

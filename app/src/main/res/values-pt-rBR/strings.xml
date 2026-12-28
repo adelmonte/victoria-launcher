@@ -538,4 +538,10 @@
     <string name="widget_clock_weather_beside_date">Ao lado da data</string>
     <string name="widget_clock_agenda_time_first">Horário primeiro</string>
     <string name="widget_clock_agenda_time_right">Horário à direita</string>
+    <string name="context_rule_switch_names_hint">Separe vários com vírgulas, como música, carro</string>
+    <string name="edit_az_range">Faixa A-Z</string>
+    <string name="edit_discard">Descartar</string>
+    <string name="edit_discard_title">Descartar as alterações do layout?</string>
+    <string name="edit_keep">Continuar editando</string>
+    <string name="edit_undo">Desfazer</string>
 </resources>

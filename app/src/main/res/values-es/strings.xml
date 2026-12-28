@@ -538,4 +538,10 @@
     <string name="widget_clock_weather_beside_date">Junto a la fecha</string>
     <string name="widget_clock_agenda_time_first">Hora primero</string>
     <string name="widget_clock_agenda_time_right">Hora a la derecha</string>
+    <string name="context_rule_switch_names_hint">Separa varios con comas, como música, coche</string>
+    <string name="edit_az_range">Rango A-Z</string>
+    <string name="edit_discard">Descartar</string>
+    <string name="edit_discard_title">¿Descartar los cambios del diseño?</string>
+    <string name="edit_keep">Seguir editando</string>
+    <string name="edit_undo">Deshacer</string>
 </resources>

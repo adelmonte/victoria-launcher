@@ -44,11 +44,11 @@
     <string name="handle_widget_height_auto">Auto height (Victoria clock)</string>
     <string name="handle_widget_side_padding">Widget side padding</string>
     <string name="handle_widget_offset_x">Widget left / right</string>
-    <string name="edit_az_range" tools:ignore="MissingTranslation">A-Z range</string>
-    <string name="edit_undo" tools:ignore="MissingTranslation">Undo</string>
-    <string name="edit_discard_title" tools:ignore="MissingTranslation">Discard layout changes?</string>
-    <string name="edit_discard" tools:ignore="MissingTranslation">Discard</string>
-    <string name="edit_keep" tools:ignore="MissingTranslation">Keep editing</string>
+    <string name="edit_az_range">A-Z range</string>
+    <string name="edit_undo">Undo</string>
+    <string name="edit_discard_title">Discard layout changes?</string>
+    <string name="edit_discard">Discard</string>
+    <string name="edit_keep">Keep editing</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
     <string name="handle_favorites_top">Favorites top</string>
     <string name="handle_favorites_bottom">Favorites bottom</string>
@@ -543,4 +543,5 @@
     <string name="widget_clock_weather_beside_date">Beside the date</string>
     <string name="widget_clock_agenda_time_first">Time first</string>
     <string name="widget_clock_agenda_time_right">Time on the right</string>
+    <string name="context_rule_switch_names_hint">Separate several with commas, like music, car</string>
 </resources>

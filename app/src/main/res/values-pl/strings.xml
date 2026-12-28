@@ -547,4 +547,10 @@
     <string name="widget_clock_weather_beside_date">Obok daty</string>
     <string name="widget_clock_agenda_time_first">Najpierw godzina</string>
     <string name="widget_clock_agenda_time_right">Godzina po prawej</string>
+    <string name="context_rule_switch_names_hint">Kilka oddziel przecinkami, np. muzyka, auto</string>
+    <string name="edit_az_range">Zakres A-Z</string>
+    <string name="edit_discard">Odrzuć</string>
+    <string name="edit_discard_title">Odrzucić zmiany układu?</string>
+    <string name="edit_keep">Edytuj dalej</string>
+    <string name="edit_undo">Cofnij</string>
 </resources>

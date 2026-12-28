@@ -503,4 +503,10 @@
     <string name="widget_clock_weather_beside_date">Dataren ondoan</string>
     <string name="widget_clock_agenda_time_first">Ordua lehenik</string>
     <string name="widget_clock_agenda_time_right">Ordua eskuinean</string>
+    <string name="context_rule_switch_names_hint">Bereizi hainbat komekin, adibidez musika, autoa</string>
+    <string name="edit_az_range">A-Z tartea</string>
+    <string name="edit_discard">Baztertu</string>
+    <string name="edit_discard_title">Diseinuaren aldaketak baztertu?</string>
+    <string name="edit_keep">Jarraitu editatzen</string>
+    <string name="edit_undo">Desegin</string>
 </resources>

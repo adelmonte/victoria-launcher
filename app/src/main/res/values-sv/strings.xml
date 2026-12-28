@@ -538,4 +538,10 @@
     <string name="widget_clock_weather_beside_date">Bredvid datumet</string>
     <string name="widget_clock_agenda_time_first">Tiden först</string>
     <string name="widget_clock_agenda_time_right">Tiden till höger</string>
+    <string name="context_rule_switch_names_hint">Skilj flera åt med kommatecken, som musik, bil</string>
+    <string name="edit_az_range">A-Z-område</string>
+    <string name="edit_discard">Kasta</string>
+    <string name="edit_discard_title">Kasta ändringarna i layouten?</string>
+    <string name="edit_keep">Fortsätt redigera</string>
+    <string name="edit_undo">Ångra</string>
 </resources>

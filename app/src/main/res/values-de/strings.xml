@@ -534,4 +534,10 @@
     <string name="widget_clock_weather_beside_date">Neben dem Datum</string>
     <string name="widget_clock_agenda_time_first">Zeit zuerst</string>
     <string name="widget_clock_agenda_time_right">Zeit rechts</string>
+    <string name="context_rule_switch_names_hint">Mehrere mit Kommas trennen, etwa musik, auto</string>
+    <string name="edit_az_range">A–Z-Bereich</string>
+    <string name="edit_discard">Verwerfen</string>
+    <string name="edit_discard_title">Layoutänderungen verwerfen?</string>
+    <string name="edit_keep">Weiter bearbeiten</string>
+    <string name="edit_undo">Rückgängig</string>
 </resources>
