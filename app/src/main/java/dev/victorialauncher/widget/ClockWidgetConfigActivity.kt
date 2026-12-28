@@ -68,6 +68,8 @@ import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.ui.settings.SliderRow
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import java.util.Date
+import androidx.compose.runtime.collectAsState
+import dev.victorialauncher.ui.theme.ThemePreset
 
 /**
  * The clock widget's own settings, reached from the widget's menu.
@@ -94,7 +96,8 @@ class ClockWidgetConfigActivity : ComponentActivity() {
         setResult(Activity.RESULT_CANCELED, resultIntent())
 
         setContent {
-            VictoriaTheme {
+            val preset by (application as VictoriaApp).prefs.themePreset.collectAsState(initial = ThemePreset.SYSTEM)
+            VictoriaTheme(preset = preset) {
                 var config by remember { mutableStateOf(ClockWidgetConfig.read(this, widgetId)) }
                 var pickingWeatherApp by remember { mutableStateOf(false) }
                 var editingDateFormat by remember { mutableStateOf(false) }
