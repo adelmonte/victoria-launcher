@@ -106,7 +106,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -162,7 +161,6 @@ import dev.victorialauncher.ui.common.recordTouchPosition
 import dev.victorialauncher.widget.WidgetSlot
 import dev.victorialauncher.widget.WidgetSlotActions
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import dev.victorialauncher.R
@@ -544,7 +542,7 @@ fun HomeScreen(
     var favBounds by remember { mutableStateOf<Pair<Float, Float>?>(null) }
 
     /** Recomputed after each row reports, against the list as it is now rather than as it was. */
-    var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>?>(null) }
+    var widgetBlocks by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
 
     fun refreshFavBounds() {
         val blocks = displayItems.filter { it.layoutToken != null }.mapNotNull { item ->
@@ -565,17 +563,11 @@ fun HomeScreen(
         }
     }
 
-    // Read in effects only: every row reports on every frame of a drag or bounce, and reading
-    // these in composition recomposed the screen for the length of it.
-    val latestOnFavoritesBounds by rememberUpdatedState(onFavoritesBoundsChanged)
-    val latestOnBlocks by rememberUpdatedState(onBlocksChanged)
-    LaunchedEffect(Unit) {
-        snapshotFlow { favBounds }.filterNotNull()
-            .collect { (top, bottom) -> latestOnFavoritesBounds(top, bottom) }
+    LaunchedEffect(favBounds) {
+        val (top, bottom) = favBounds ?: return@LaunchedEffect
+        onFavoritesBoundsChanged(top, bottom)
     }
-    LaunchedEffect(Unit) {
-        snapshotFlow { widgetBlocks }.filterNotNull().collect { latestOnBlocks(it) }
-    }
+    LaunchedEffect(widgetBlocks) { onBlocksChanged(widgetBlocks) }
 
     val peekPullPx = with(density) { 30.dp.toPx() }
     val deepPullPx = with(density) { 200.dp.toPx() }
@@ -714,21 +706,21 @@ fun HomeScreen(
     }
     val editScrollState = rememberScrollState()
 
-    LaunchedEffect(centerFavorites, viewportHeight, rootY, paddings) {
-        if (!centerFavorites || viewportHeight <= 0) return@LaunchedEffect
-        snapshotFlow { favBounds }.filterNotNull().collect { (top, bottom) ->
-            if (bottom <= top) return@collect
-            val blockHeight = bottom - top
-            val appliedTopPx = with(density) { padOf(PaddingSlot.FAVORITES_TOP).dp.toPx() }
-            // Everything stacked above the favorites' own gap — a widget, Now Playing, their
-            // paddings — measured rather than assumed, so this works whatever is up there.
-            val above = (top - rootY - offsetY.value) - appliedTopPx
-            val desiredPx = ((viewportHeight - blockHeight) / 2f - above).coerceAtLeast(0f)
-            val desiredDp = with(density) { desiredPx.toDp().value.roundToInt() }
-            // Subtracting the applied gap makes this idempotent, so it settles in one pass; the
-            // guard only stops a rounding wobble from looping.
-            if (abs(desiredDp - centeredFavTopDp) > 1) centeredFavTopDp = desiredDp
+    LaunchedEffect(centerFavorites, favBounds, viewportHeight, rootY) {
+        val (top, bottom) = favBounds ?: return@LaunchedEffect
+        if (!centerFavorites || viewportHeight <= 0 || bottom <= top) {
+            return@LaunchedEffect
         }
+        val blockHeight = bottom - top
+        val appliedTopPx = with(density) { padOf(PaddingSlot.FAVORITES_TOP).dp.toPx() }
+        // Everything stacked above the favorites' own gap — a widget, Now Playing, their
+        // paddings — measured rather than assumed, so this works whatever is up there.
+        val above = (top - rootY - offsetY.value) - appliedTopPx
+        val desiredPx = ((viewportHeight - blockHeight) / 2f - above).coerceAtLeast(0f)
+        val desiredDp = with(density) { desiredPx.toDp().value.roundToInt() }
+        // Subtracting the applied gap makes this idempotent, so it settles in one pass; the
+        // guard only stops a rounding wobble from looping.
+        if (abs(desiredDp - centeredFavTopDp) > 1) centeredFavTopDp = desiredDp
     }
 
     // The rows take their style from the ambient one rather than naming it, so the shadow can
