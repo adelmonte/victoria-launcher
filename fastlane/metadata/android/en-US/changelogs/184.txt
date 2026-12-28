@@ -1,0 +1,5 @@
+• Edit layout has a bar with Undo and Cancel
+• Theme presets for Victoria's own screens: Ocean, Forest, Sunset, Lavender, Monochrome and AMOLED
+• "Switched by another app" takes several names, separated by commas
+• Smoother swipe up and fade back home
+Thanks to Madhurg2002!
