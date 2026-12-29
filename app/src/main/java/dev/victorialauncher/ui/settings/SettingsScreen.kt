@@ -1506,7 +1506,7 @@ private fun ExternalSwitchesRow(onCopy: (String) -> Unit) {
 }
 
 @Composable
-private fun SwitchRowWithDetail(
+internal fun SwitchRowWithDetail(
     label: String,
     detail: String,
     checked: Boolean,
@@ -2127,7 +2127,7 @@ private fun QuickLaunchRow(label: String, value: String?, onClick: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AlignmentRow(label: String, selected: HomeAlignment, onSelect: (HomeAlignment) -> Unit) {
+internal fun AlignmentRow(label: String, selected: HomeAlignment, onSelect: (HomeAlignment) -> Unit) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
