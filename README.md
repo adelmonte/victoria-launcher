@@ -34,7 +34,7 @@ you.
 Everything else lives in Settings, which has a search box over the whole of it.
 
 Two things are worth knowing before you go looking. Double-tapping the A-Z strip
-to lock the screen needs an accessibility service, and if that toggle is greyed
+or an empty part of the home screen to lock the screen needs an accessibility service, and if that toggle is greyed
 out you have to allow restricted settings from App info first — Android blocks it
 for anything installed outside a store. And **Export settings** is how you keep
 your setup: Android's own backup deliberately skips this app, because the file

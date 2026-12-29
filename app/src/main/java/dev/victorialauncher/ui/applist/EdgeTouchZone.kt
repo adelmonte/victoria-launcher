@@ -64,8 +64,8 @@ private const val MAX_PULL_DP = 400f
 private const val ON_APPS_ENTER_DP = 48f
 private const val ON_APPS_EXIT_DP = 24f
 
-/** How close two taps on the strip have to be to count as one gesture. */
-private const val DOUBLE_TAP_WINDOW_MS = 300L
+/** How close two taps on the strip, or on bare wallpaper, have to be to count as one gesture. */
+internal const val DOUBLE_TAP_WINDOW_MS = 300L
 
 /**
  * The invisible strip along a screen edge that opens the app list and then scrubs it, so one

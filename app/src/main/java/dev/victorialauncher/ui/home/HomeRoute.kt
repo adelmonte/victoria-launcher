@@ -358,7 +358,7 @@ fun HomeRoute(
     fun ScrubBand.clearOfGestures() = within(safeTopPx, viewportHeightPx - safeBottomPx, minBandHeightPx)
     val band = liveBand ?: storedBand ?: favBand?.clearOfGestures() ?: ScrubBand.fallbackFor(viewportHeightPx)
 
-    /** Locking is a strip gesture now, so the toast that explains it lives with the strip. */
+    /** Shared by the double tap on the strip and the one on bare wallpaper. */
     fun lockOrExplain() {
         if (!SystemUi.lockScreen()) {
             Toast.makeText(
@@ -741,6 +741,7 @@ fun HomeRoute(
                         searchFocusTick++
                     },
                     onCornerButtonBounds = { cornerButtonBounds = it },
+                    onDoubleTapEmpty = if (settings.doubleTapToLock) ({ lockOrExplain() }) else null,
                     favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                     shortcutSwipe = settings.shortcutSwipe,
                     // Edit layout shows every favorite, so one waiting on its network can still be moved.

@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.Context
 import android.content.BroadcastReceiver
 import dev.victorialauncher.ui.common.topBarInsets
+import android.os.SystemClock
+import android.view.ViewConfiguration
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -356,6 +358,8 @@ fun HomeScreen(
     onOpenCornerAssistant: () -> Unit = {},
     /** Where the corner button is in the window, or null when there is none to keep clear. */
     onCornerButtonBounds: (Rect?) -> Unit = {},
+    /** A double tap on bare wallpaper; null for nothing. */
+    onDoubleTapEmpty: (() -> Unit)? = null,
 ) {    // Appended at the point of showing rather than stored in the label, so a rename still
     // wins and turning this off needs no re-reading of every app.
     val workSuffix = stringResource(R.string.app_work_suffix)
@@ -637,6 +641,8 @@ fun HomeScreen(
         if (start == 0.dp && end == 0.dp) Modifier else Modifier.padding(start = start, end = end)
     }
 
+    val currentDoubleTapEmpty by rememberUpdatedState(onDoubleTapEmpty)
+
     // Free vertical drag with spring bounce at both ends, outside edit mode.
     val offsetY = remember { Animatable(0f) }
     var viewportHeight by remember { mutableIntStateOf(0) }
@@ -857,7 +863,22 @@ fun HomeScreen(
             // the home screen that answered nothing at all.
             .pointerInput(editMode) {
                 if (editMode) return@pointerInput
+                val doubleTap = DoubleTapDetector(
+                    viewConfiguration.touchSlop,
+                    ViewConfiguration.get(lockContext).scaledDoubleTapSlop.toFloat(),
+                )
+                var downAt = 0L
+                var downPosition = Offset.Zero
                 detectTapGestures(
+                    // Timed and placed from the press, as the A-Z strip does. Not onDoubleTap,
+                    // which has its own window and takes two taps however far apart.
+                    onPress = { offset ->
+                        downAt = SystemClock.uptimeMillis()
+                        downPosition = offset
+                    },
+                    onTap = { offset ->
+                        if (doubleTap.tap(downAt, downPosition, offset)) currentDoubleTapEmpty?.invoke()
+                    },
                     onLongPress = { offset ->
                         backgroundMenuOffset = with(density) { DpOffset(offset.x.toDp(), offset.y.toDp()) }
                         backgroundMenu = true

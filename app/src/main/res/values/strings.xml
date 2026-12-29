@@ -168,7 +168,7 @@
     <string name="settings_ripple_stiffness">Follow strength</string>
     <string name="settings_ripple_reset">Reset ripple to defaults</string>
     <string name="settings_double_tap_lock">Double-tap to lock screen</string>
-    <string name="settings_double_tap_lock_detail">Tap the A-Z strip twice</string>
+    <string name="settings_double_tap_lock_detail">Tap the A-Z strip or an empty part of the home screen twice</string>
     <string name="settings_lock_needs_accessibility">Needs Victoria Launcher enabled under Accessibility. If that switch is greyed out, open App info and allow restricted settings from the ⋮ menu first.</string>
     <string name="settings_az_visibility">Show A-Z on the home screen</string>
     <string name="settings_az_clear_widgets">Keep the letters clear of widgets</string>
