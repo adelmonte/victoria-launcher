@@ -1455,7 +1455,6 @@ private fun rememberListModels(
         listFolders,
         listOpenFolders,
         settings.iconColors,
-        cornerFolder,
     ) {
         val apps = appsByKey.values.toList()
         val counts = if (settings.sortByUsage) launchCounts else emptyMap()
