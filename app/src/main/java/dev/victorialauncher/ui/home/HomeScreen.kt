@@ -169,6 +169,8 @@ import dev.victorialauncher.media.profileLines
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 private sealed interface HomeItem {
     data object Widget : HomeItem
@@ -354,6 +356,9 @@ fun HomeScreen(
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean = false,
     onOpenCornerAssistant: () -> Unit = {},
+    /** The folder the corner button opens in the app list, or null when it opens something else. */
+    cornerButtonFolder: Folder? = null,
+    onOpenCornerFolder: (String) -> Unit = {},
     /** Where the corner button is in the window, or null when there is none to keep clear. */
     onCornerButtonBounds: (Rect?) -> Unit = {},
 ) {    // Appended at the point of showing rather than stored in the label, so a rename still
@@ -1259,9 +1264,7 @@ fun HomeScreen(
                                     },
                                     order = folder.apps,
                                     hasSubfolders = subs.isNotEmpty(),
-                                    notifyMembers = folderAndDescendants(folder.id, foldersById)
-                                        .flatMap { id -> foldersById[id]?.apps.orEmpty() }
-                                        .mapNotNull { appsByKey[it] },
+                                    notifyMembers = folderNotifyMembers(folder.id, foldersById, appsByKey),
                                     onMoveToFolder = onMoveFolder?.let { move -> { move(folder) } },
                                     onMoveToHome = if (parent == null) null else onMoveFolderToHome?.let { move -> { move(folder) } },
                                 )
@@ -1390,7 +1393,9 @@ fun HomeScreen(
         // A button in the corner nearest the thumb, for the one app reached often enough to
         // deserve a target rather than a gesture. Nothing is drawn without an app chosen for
         // it, and it steps aside in edit mode, where that corner belongs to Done.
-        if ((cornerButtonApp != null || cornerButtonIsSearch || cornerButtonIsAssistant) && !editMode) {
+        val hasCornerButton = cornerButtonApp != null || cornerButtonIsSearch ||
+            cornerButtonIsAssistant || cornerButtonFolder != null
+        if (hasCornerButton && !editMode) {
             val corner = if (alignment == HomeAlignment.RIGHT) Alignment.BottomStart else Alignment.BottomEnd
             DisposableEffect(Unit) { onDispose { onCornerButtonBounds(null) } }
             Box(
@@ -1406,6 +1411,7 @@ fun HomeScreen(
                         when {
                             cornerButtonIsSearch -> onOpenCornerSearch()
                             cornerButtonIsAssistant -> onOpenCornerAssistant()
+                            cornerButtonFolder != null -> onOpenCornerFolder(cornerButtonFolder.id)
                             else -> cornerButtonApp?.let { onOpenCornerApp(it) }
                         }
                     }
@@ -1426,12 +1432,25 @@ fun HomeScreen(
                         modifier = Modifier.size(iconSizeDp.dp),
                     )
                 } else {
-                    cornerButtonApp?.let {
-                        // Drawn whatever the icon settings say: the icon is all there is to this
-                        // button, and without it an invisible target is left behind.
-                        val iconConfig = remember(baseIconConfig) { baseIconConfig.copy(showIcons = true) }
-                        CompositionLocalProvider(LocalIconConfig provides iconConfig) {
-                            AppIcon(app = it, sizeDp = iconSizeDp)
+                    // Drawn whatever the icon settings say: the icon is all there is to this
+                    // button, and without it an invisible target is left behind.
+                    val iconConfig = remember(baseIconConfig) { baseIconConfig.copy(showIcons = true) }
+                    CompositionLocalProvider(LocalIconConfig provides iconConfig) {
+                        if (cornerButtonFolder != null) {
+                            // Named for a screen reader: a folder's icon says nothing.
+                            Box(Modifier.semantics { contentDescription = cornerButtonFolder.name }) {
+                                FolderIcon(
+                                    cornerButtonFolder.apps.mapNotNull { appsByKey[it] },
+                                    iconSizeDp,
+                                    contentColor,
+                                    cornerButtonFolder.icon,
+                                    badge = notificationBadgeCount(
+                                        folderNotifyMembers(cornerButtonFolder.id, foldersById, appsByKey),
+                                    ),
+                                )
+                            }
+                        } else {
+                            cornerButtonApp?.let { AppIcon(app = it, sizeDp = iconSizeDp) }
                         }
                     }
                 }
@@ -1512,6 +1531,15 @@ fun HomeScreen(
     }
     }
 }
+
+/** The apps of folder [id] and of every folder inside it, which its count is summed over (#181). */
+private fun folderNotifyMembers(
+    id: String,
+    foldersById: Map<String, Folder>,
+    appsByKey: Map<String, AppInfo>,
+): List<AppInfo> = folderAndDescendants(id, foldersById)
+    .flatMap { foldersById[it]?.apps.orEmpty() }
+    .mapNotNull { appsByKey[it] }
 
 /** One favorite: icon, optional name, press highlight and its context menu. */
 @Composable

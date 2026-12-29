@@ -237,6 +237,11 @@ fun AppListScreen(
     band: ScrubBand,
     viewportHeightPx: Int,
     visible: Boolean,
+    /** A folder to bring into view once the list holds it open, or null. */
+    revealFolder: String? = null,
+    onFolderRevealed: () -> Unit = {},
+    /** False where the list shows a folder only for the corner button, with no way to put it back. */
+    canRemoveFoldersFromHome: Boolean = true,
     favoriteKeys: Set<String>,
     onLaunch: (AppInfo) -> Unit,
     onSetFavorite: (AppInfo, Boolean) -> Unit,
@@ -551,7 +556,8 @@ fun AppListScreen(
         if (searchFocusTick > 0 && searchEnabled) runCatching { searchFocus.requestFocus() }
     }
     LaunchedEffect(visible, autoKeyboard, searchEnabled) {
-        if (visible && autoKeyboard && searchEnabled) {
+        // Not over a folder the corner button asked for: the keyboard would cover its apps.
+        if (visible && autoKeyboard && searchEnabled && revealFolder == null) {
             runCatching { searchFocus.requestFocus() }
         }
     }
@@ -574,7 +580,16 @@ fun AppListScreen(
         // then woke on the same layout pass and raced for the scroll mutex, and when the stale
         // one landed second the list opened at A having been told to go to N. Only ever on the
         // first open after the launcher started, because only then is one left pending.
-        if (scrub.placement == null) listState.scrollToItem(0)
+        if (scrub.placement == null && revealFolder == null) listState.scrollToItem(0)
+    }
+
+    // The corner button's folder goes to the line a scrubbed letter does, within reach. The
+    // row is only there once the list has been rebuilt with the folder open.
+    val revealRow = revealFolder?.let { displayModel.openFolderRow(it) } ?: -1
+    LaunchedEffect(revealFolder, revealRow >= 0) {
+        if (revealRow < 0) return@LaunchedEffect
+        listState.scrollToItem(revealRow, idleTopPaddingPx - sectionTopPx)
+        onFolderRevealed()
     }
 
     // How much of the scrub placement padding is still sitting on screen at each end, over and
@@ -1390,6 +1405,7 @@ fun AppListScreen(
                         iconSizeDp = iconSizeDp,
                         labelSizeSp = labelSizeSp,
                         onHome = favoriteKeys.contains(folderToken(row.folder.id)),
+                        canLeaveHome = canRemoveFoldersFromHome,
                         menuExpanded = menuForKey == rowKey(row),
                         menuOffset = menuOffset,
                         touchPosition = touchPosition,
@@ -1867,6 +1883,7 @@ private fun FolderListRow(
     iconSizeDp: Int,
     labelSizeSp: Int,
     onHome: Boolean,
+    canLeaveHome: Boolean,
     menuExpanded: Boolean,
     menuOffset: DpOffset,
     touchPosition: MutableState<Offset>,
@@ -1954,13 +1971,15 @@ private fun FolderListRow(
                 leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
                 onClick = onManage,
             )
-            DropdownMenuItem(
-                text = {
-                    Text(stringResource(if (onHome) R.string.folder_remove_from_home else R.string.folder_add_to_home))
-                },
-                leadingIcon = { Icon(if (onHome) Icons.Filled.StarBorder else Icons.Filled.Star, contentDescription = null) },
-                onClick = { onSetOnHome(!onHome) },
-            )
+            if (!onHome || canLeaveHome) {
+                DropdownMenuItem(
+                    text = {
+                        Text(stringResource(if (onHome) R.string.folder_remove_from_home else R.string.folder_add_to_home))
+                    },
+                    leadingIcon = { Icon(if (onHome) Icons.Filled.StarBorder else Icons.Filled.Star, contentDescription = null) },
+                    onClick = { onSetOnHome(!onHome) },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.home_folder_delete)) },
                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
