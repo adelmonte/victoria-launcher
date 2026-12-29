@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.Context
 import android.content.BroadcastReceiver
 import dev.victorialauncher.ui.common.topBarInsets
-import android.os.SystemClock
 import android.view.ViewConfiguration
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -31,6 +30,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.draggable
@@ -111,6 +112,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
@@ -642,6 +644,8 @@ fun HomeScreen(
     }
 
     val currentDoubleTapEmpty by rememberUpdatedState(onDoubleTapEmpty)
+    // The last press to reach the wallpaper, which a tap there is timed and placed from.
+    val wallpaperPress = remember { arrayOfNulls<PointerInputChange>(1) }
 
     // Free vertical drag with spring bounce at both ends, outside edit mode.
     val offsetY = remember { Animatable(0f) }
@@ -858,6 +862,11 @@ fun HomeScreen(
                     Modifier
                 }
             )
+            // Noted off the event itself, taking nothing. detectTapGestures' onPress is only
+            // launched, so a tap delivered in one go finishes before it has run.
+            .pointerInput(Unit) {
+                awaitEachGesture { wallpaperPress[0] = awaitFirstDown(requireUnconsumed = false) }
+            }
             // Rows, the widget and the edge zones all claim their own presses, so the only
             // thing that reaches this is bare wallpaper — which until now was the one part of
             // the home screen that answered nothing at all.
@@ -867,17 +876,12 @@ fun HomeScreen(
                     viewConfiguration.touchSlop,
                     ViewConfiguration.get(lockContext).scaledDoubleTapSlop.toFloat(),
                 )
-                var downAt = 0L
-                var downPosition = Offset.Zero
                 detectTapGestures(
-                    // Timed and placed from the press, as the A-Z strip does. Not onDoubleTap,
-                    // which has its own window and takes two taps however far apart.
-                    onPress = { offset ->
-                        downAt = SystemClock.uptimeMillis()
-                        downPosition = offset
-                    },
+                    // Not onDoubleTap, which holds every single tap back for its window and
+                    // takes two taps however far apart.
                     onTap = { offset ->
-                        if (doubleTap.tap(downAt, downPosition, offset)) currentDoubleTapEmpty?.invoke()
+                        val press = wallpaperPress[0] ?: return@detectTapGestures
+                        if (doubleTap.tap(press.uptimeMillis, press.position, offset)) currentDoubleTapEmpty?.invoke()
                     },
                     onLongPress = { offset ->
                         backgroundMenuOffset = with(density) { DpOffset(offset.x.toDp(), offset.y.toDp()) }
