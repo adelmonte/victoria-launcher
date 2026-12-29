@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.victorialauncher.R
@@ -95,6 +96,9 @@ fun StepperRow(
     modifier: Modifier = Modifier,
     /** False where the value has no effect, which greys the whole row out. */
     enabled: Boolean = true,
+    /** The row in a folder is tighter than the ones in edit layout's panels. */
+    labelSize: TextUnit = 11.sp,
+    valueSize: TextUnit = 12.sp,
 ) {
     // Drawn on a surface of its own rather than in the text color picked for the wallpaper.
     // That color is one flat answer for the whole screen, and a wallpaper that is dark down one
@@ -119,7 +123,7 @@ fun StepperRow(
         Text(
             label,
             color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-            fontSize = 14.sp,
+            fontSize = labelSize,
             modifier = Modifier.weight(1f).padding(start = 12.dp),
         )
         StepButton(
@@ -131,7 +135,7 @@ fun StepperRow(
         Text(
             "${value}dp",
             color = onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-            fontSize = 14.sp,
+            fontSize = valueSize,
             modifier = Modifier
                 .clickable(enabled = enabled) { typing = true }
                 .padding(horizontal = 6.dp, vertical = 4.dp),

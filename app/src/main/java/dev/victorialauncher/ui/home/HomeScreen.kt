@@ -898,8 +898,8 @@ fun HomeScreen(
                     }
                 )
                 .then(
-                    // Edit mode roughly doubles the stack's height and its handles are
-                    // themselves drag targets, so it needs ordinary scrolling.
+                    // Edit layout has the bar and a panel over its lower part and drags
+                    // rows by their handles, so it needs ordinary scrolling.
                     if (editMode) {
                         Modifier.verticalScroll(editScrollState)
                     } else {
@@ -1365,88 +1365,91 @@ fun HomeScreen(
                 // Only for a panel on screen: one whose section has gone must not eat a Back.
                 BackHandler(enabled = shown != null) { openSection = null }
                 if (shown != null) {
-                    EditPanel(title = sectionTitle(shown), onClose = { openSection = null }) {
-                        when (shown) {
-                            EditSection.Widgets -> {
-                                SpacingSettings(
-                                    above = padOf(PaddingSlot.WIDGET_TOP),
-                                    below = padOf(PaddingSlot.WIDGET_BOTTOM),
-                                    onAbove = { setPadding(PaddingSlot.WIDGET_TOP, it) },
-                                    onBelow = { setPadding(PaddingSlot.WIDGET_BOTTOM, it) },
-                                )
-                                WidgetSizeSettings(
-                                    ids = slotIds,
-                                    heightDp = widgetHeightDp,
-                                    onHeight = widgetActions.onResize,
-                                    autoHeight = widgetHeightAuto,
-                                    onSetAutoHeight = widgetActions.onSetAutoHeight,
-                                    sidePaddingDp = widgetSidePaddingDp,
-                                    onSidePadding = onSetWidgetSidePadding,
-                                    offsetXDp = widgetOffsetXDp,
-                                    onOffsetX = onSetWidgetOffsetX,
-                                )
-                                slotIds.forEach { id ->
+                    // A panel of its own per section, or it opens scrolled to where the last one was.
+                    key(shown) {
+                        EditPanel(title = sectionTitle(shown), onClose = { openSection = null }) {
+                            when (shown) {
+                                EditSection.Widgets -> {
+                                    SpacingSettings(
+                                        above = padOf(PaddingSlot.WIDGET_TOP),
+                                        below = padOf(PaddingSlot.WIDGET_BOTTOM),
+                                        onAbove = { setPadding(PaddingSlot.WIDGET_TOP, it) },
+                                        onBelow = { setPadding(PaddingSlot.WIDGET_BOTTOM, it) },
+                                    )
+                                    WidgetSizeSettings(
+                                        ids = slotIds,
+                                        heightDp = widgetHeightDp,
+                                        onHeight = widgetActions.onResize,
+                                        autoHeight = widgetHeightAuto,
+                                        onSetAutoHeight = widgetActions.onSetAutoHeight,
+                                        sidePaddingDp = widgetSidePaddingDp,
+                                        onSidePadding = onSetWidgetSidePadding,
+                                        offsetXDp = widgetOffsetXDp,
+                                        onOffsetX = onSetWidgetOffsetX,
+                                    )
+                                    slotIds.forEach { id ->
+                                        WidgetPanelActions(
+                                            widgetId = id,
+                                            slotIds = slotIds,
+                                            stacked = widgetsStacked,
+                                            actions = widgetActions,
+                                            // Only out of a slot that would still have one left.
+                                            placeLabel = R.string.widget_place_alone.takeIf { slotIds.size > 1 },
+                                            onPlace = { onSetWidgetLone(id, true) },
+                                        )
+                                    }
+                                    AddWidgetButton(widgetActions.onAddWidget)
+                                }
+
+                                is EditSection.LoneWidget -> {
+                                    val id = shown.id
+                                    val sides = loneWidgetSides[id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
+                                    WidgetSizeSettings(
+                                        ids = listOf(id),
+                                        heightDp = loneWidgetHeights[id] ?: widgetHeightDp,
+                                        onHeight = { onSetLoneWidgetHeight(id, it) },
+                                        autoHeight = widgetHeightAuto,
+                                        onSetAutoHeight = widgetActions.onSetAutoHeight,
+                                        sidePaddingDp = sides.first,
+                                        onSidePadding = { onSetLoneWidgetSides(id, it, sides.second) },
+                                        offsetXDp = sides.second,
+                                        onOffsetX = { onSetLoneWidgetSides(id, sides.first, it) },
+                                    )
                                     WidgetPanelActions(
                                         widgetId = id,
-                                        slotIds = slotIds,
+                                        slotIds = listOf(id),
                                         stacked = widgetsStacked,
                                         actions = widgetActions,
-                                        // Only out of a slot that would still have one left.
-                                        placeLabel = R.string.widget_place_alone.takeIf { slotIds.size > 1 },
-                                        onPlace = { onSetWidgetLone(id, true) },
+                                        placeLabel = R.string.widget_place_with_others,
+                                        onPlace = {
+                                            onSetWidgetLone(id, false)
+                                            openSection = EditSection.Widgets
+                                        },
                                     )
+                                    AddWidgetButton(widgetActions.onAddWidget)
                                 }
-                                AddWidgetButton(widgetActions.onAddWidget)
-                            }
 
-                            is EditSection.LoneWidget -> {
-                                val id = shown.id
-                                val sides = loneWidgetSides[id] ?: (widgetSidePaddingDp to widgetOffsetXDp)
-                                WidgetSizeSettings(
-                                    ids = listOf(id),
-                                    heightDp = loneWidgetHeights[id] ?: widgetHeightDp,
-                                    onHeight = { onSetLoneWidgetHeight(id, it) },
-                                    autoHeight = widgetHeightAuto,
-                                    onSetAutoHeight = widgetActions.onSetAutoHeight,
-                                    sidePaddingDp = sides.first,
-                                    onSidePadding = { onSetLoneWidgetSides(id, it, sides.second) },
-                                    offsetXDp = sides.second,
-                                    onOffsetX = { onSetLoneWidgetSides(id, sides.first, it) },
-                                )
-                                WidgetPanelActions(
-                                    widgetId = id,
-                                    slotIds = listOf(id),
-                                    stacked = widgetsStacked,
-                                    actions = widgetActions,
-                                    placeLabel = R.string.widget_place_with_others,
-                                    onPlace = {
-                                        onSetWidgetLone(id, false)
-                                        openSection = EditSection.Widgets
-                                    },
-                                )
-                                AddWidgetButton(widgetActions.onAddWidget)
-                            }
+                                EditSection.NowPlaying -> {
+                                    SpacingSettings(
+                                        above = padOf(PaddingSlot.NOW_PLAYING_TOP),
+                                        below = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
+                                        onAbove = { setPadding(PaddingSlot.NOW_PLAYING_TOP, it) },
+                                        onBelow = { setPadding(PaddingSlot.NOW_PLAYING_BOTTOM, it) },
+                                    )
+                                    NowPlayingHeightSetting(nowPlayingHeightDp, onResizeNowPlaying)
+                                    // With no favorites there is no other panel to reach it from.
+                                    if (firstRowIndex < 0) SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                                }
 
-                            EditSection.NowPlaying -> {
-                                SpacingSettings(
-                                    above = padOf(PaddingSlot.NOW_PLAYING_TOP),
-                                    below = padOf(PaddingSlot.NOW_PLAYING_BOTTOM),
-                                    onAbove = { setPadding(PaddingSlot.NOW_PLAYING_TOP, it) },
-                                    onBelow = { setPadding(PaddingSlot.NOW_PLAYING_BOTTOM, it) },
-                                )
-                                NowPlayingHeightSetting(nowPlayingHeightDp, onResizeNowPlaying)
-                                // With no favorites there is no other panel to reach it from.
-                                if (firstRowIndex < 0) SideMarginSetting(sidePaddingDp, onSetSidePadding)
-                            }
-
-                            EditSection.Favorites -> {
-                                SpacingSettings(
-                                    above = padOf(PaddingSlot.FAVORITES_TOP),
-                                    below = padOf(PaddingSlot.FAVORITES_BOTTOM),
-                                    onAbove = { setPadding(PaddingSlot.FAVORITES_TOP, it) },
-                                    onBelow = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
-                                )
-                                SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                                EditSection.Favorites -> {
+                                    SpacingSettings(
+                                        above = padOf(PaddingSlot.FAVORITES_TOP),
+                                        below = padOf(PaddingSlot.FAVORITES_BOTTOM),
+                                        onAbove = { setPadding(PaddingSlot.FAVORITES_TOP, it) },
+                                        onBelow = { setPadding(PaddingSlot.FAVORITES_BOTTOM, it) },
+                                    )
+                                    SideMarginSetting(sidePaddingDp, onSetSidePadding)
+                                }
                             }
                         }
                     }

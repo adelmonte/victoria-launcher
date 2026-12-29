@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.victorialauncher.R
 import dev.victorialauncher.widget.WidgetSlotActions
 import dev.victorialauncher.widget.isVictoriaClock
@@ -89,6 +90,8 @@ private fun Setting(
         onChange = onChange,
         contentColor = MaterialTheme.colorScheme.onSurface,
         enabled = enabled,
+        labelSize = 14.sp,
+        valueSize = 14.sp,
     )
 }
 
