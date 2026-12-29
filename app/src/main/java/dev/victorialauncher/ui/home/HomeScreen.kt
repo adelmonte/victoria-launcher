@@ -145,6 +145,13 @@ import dev.victorialauncher.media.NowPlayingWidget
 import dev.victorialauncher.media.openNowPlayingApp
 import dev.victorialauncher.service.HapticUtil
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layout
 import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.common.NotificationBadge
 import dev.victorialauncher.ui.common.badgeFill
@@ -169,6 +176,7 @@ import dev.victorialauncher.media.profileLines
 import dev.victorialauncher.media.MAX_NOTIFICATION_LINES
 import dev.victorialauncher.media.conversationKey
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 
 private sealed interface HomeItem {
     data object Widget : HomeItem
@@ -2362,15 +2370,13 @@ private fun RowScope.AlignedIconLabel(
     // with its icon on the left put the two at opposite ends of the screen. This way the
     // label takes only the width it needs, still yielding when a long name would overflow,
     // and the Row's arrangement moves icon and label together as one.
-    val labelModifier = Modifier.weight(1f, fill = false)
+    val weighted = Modifier.weight(1f, fill = false)
     // Centering measures the pair, so the text would sit off the middle by half an icon;
     // balancing the icon on the label's far side puts the text itself on the center line.
-    val balance: @Composable () -> Unit = {
-        if (centered && showLabel && showIcons) Spacer(Modifier.width(iconWidth + gap))
-    }
+    val labelModifier =
+        if (centered && showIcons) weighted.balanceIcon(iconWidth + gap, iconSide) else weighted
 
     if (iconSide == IconSide.RIGHT) {
-        balance()
         if (showLabel) {
             label(labelModifier)
             Spacer(Modifier.width(gap))
@@ -2382,8 +2388,35 @@ private fun RowScope.AlignedIconLabel(
             Spacer(Modifier.width(gap))
             label(labelModifier)
         }
-        balance()
     }
+}
+
+/**
+ * Holds [balance] clear on the far side of a centered label, out of the room the name can spare.
+ *
+ * As a fixed spacer it was taken before the name was measured, and on a phone, with the edge
+ * zone held clear on both sides, that left so little that names broke in the middle of a word.
+ */
+private fun Modifier.balanceIcon(balance: Dp, iconSide: IconSide) = layout { measurable, constraints ->
+    val spare = constraints.maxWidth - measurable.maxIntrinsicWidth(constraints.maxHeight)
+    val pad = balance.roundToPx().coerceAtMost(spare).coerceAtLeast(0)
+    val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth - pad))
+    layout(placeable.width + pad, placeable.height) {
+        placeable.placeRelative(if (iconSide == IconSide.RIGHT) pad else 0, 0)
+    }
+}
+
+/**
+ * Leaves a line out of its label's natural width: a long notification is cut short anyway,
+ * and must not push a centered name off the center line.
+ */
+private object NoIntrinsicWidth : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = 0
 }
 
 private fun HomeAlignment.boxAlignment() = when (this) {
@@ -2424,7 +2457,7 @@ private fun NotificationLines(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = alignment.textAlign(),
-                modifier = Modifier
+                modifier = NoIntrinsicWidth
                     .onSizeChanged { width = it.width.coerceAtLeast(1) }
                     .graphicsLayer { translationX = offset.value }
                     .then(
