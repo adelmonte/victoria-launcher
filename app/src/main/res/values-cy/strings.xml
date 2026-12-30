@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Enwau eraill i ddod o hyd iddo wrth chwilio; ni chânt eu dangos byth</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Padin ochr</string>
-    <string name="handle_widget_top">Brig y teclyn</string>
-    <string name="handle_widget_bottom">Gwaelod y teclyn</string>
     <string name="handle_widget_height">Uchder teclyn</string>
     <string name="handle_widget_height_auto">Uchder awtomatig (cloc Victoria)</string>
-    <string name="handle_widget_side_padding">Padin ochr teclyn</string>
-    <string name="handle_widget_offset_x">Teclyn i\'r chwith / i\'r dde</string>
     <string name="edit_value_range">%1$d i %2$d dp</string>
-    <string name="handle_favorites_top">Ffefrynnau top</string>
-    <string name="handle_favorites_bottom">Ffefrynnau gwaelod</string>
-    <string name="handle_now_playing_top">Yn Chwarae Nawr - brig</string>
-    <string name="handle_now_playing_bottom">Yn Chwarae Nawr - gwaelod</string>
-    <string name="handle_now_playing_height">Yn Chwarae Nawr - uchder</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Ychwanegu at ffefrynnau</string>

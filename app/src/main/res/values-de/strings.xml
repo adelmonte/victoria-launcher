@@ -36,19 +36,9 @@
     <string name="search_nickname_hint">Weitere Namen, unter denen die Suche es findet; werden nie angezeigt</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Seitenabstand</string>
-    <string name="handle_widget_top">Widget oben</string>
-    <string name="handle_widget_bottom">Widget unten</string>
     <string name="handle_widget_height">Widget-Höhe</string>
     <string name="handle_widget_height_auto">Automatische Höhe (Victoria-Uhr)</string>
-    <string name="handle_widget_side_padding">Widget-Seitenabstand</string>
-    <string name="handle_widget_offset_x">Widget links / rechts</string>
     <string name="edit_value_range">%1$d bis %2$d dp</string>
-    <string name="handle_favorites_top">Favoriten oben</string>
-    <string name="handle_favorites_bottom">Favoriten unten</string>
-    <string name="handle_now_playing_top">Now Playing oben</string>
-    <string name="handle_now_playing_bottom">Now Playing unten</string>
-    <string name="handle_now_playing_height">Now Playing-Höhe</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Zu Favoriten hinzufügen</string>

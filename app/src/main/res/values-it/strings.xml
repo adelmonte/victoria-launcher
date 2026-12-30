@@ -37,19 +37,9 @@
     <string name="search_nickname_hint">Servono solo a trovare l’app e non vengono mostrati</string>
 
     <!-- Edit-mode drag handles -->
-    <string name="handle_side_padding">Margini laterali</string>
-    <string name="handle_widget_top">Spazio sopra i widget</string>
-    <string name="handle_widget_bottom">Spazio sotto i widget</string>
     <string name="handle_widget_height">Altezza dei widget</string>
     <string name="handle_widget_height_auto">Altezza automatica (orologio Victoria Launcher)</string>
-    <string name="handle_widget_side_padding">Margini laterali dei widget</string>
-    <string name="handle_widget_offset_x">Spostamento orizzontale</string>
     <string name="edit_value_range">Da %1$d a %2$d dp</string>
-    <string name="handle_favorites_top">Spazio sopra i preferiti</string>
-    <string name="handle_favorites_bottom">Spazio sotto i preferiti</string>
-    <string name="handle_now_playing_top">Spazio sopra \"In riproduzione\"</string>
-    <string name="handle_now_playing_bottom">Spazio sotto \"In riproduzione\"</string>
-    <string name="handle_now_playing_height">Altezza di \"In riproduzione\"</string>
 
     <!-- App list -->
     <string name="applist_add_favorite">Aggiungi ai preferiti</string>
