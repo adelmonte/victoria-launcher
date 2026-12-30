@@ -554,5 +554,6 @@
     <string name="edit_side_margin">Боковой отступ</string>
     <string name="edit_side_margin_page">Боковой отступ, вся страница</string>
     <string name="edit_shift">Сдвиг в сторону</string>
+    <string name="edit_look">Вид</string>
 </resources>
 

@@ -550,4 +550,5 @@
     <string name="edit_side_margin">Flanka marĝeno</string>
     <string name="edit_side_margin_page">Flanka marĝeno, tuta paĝo</string>
     <string name="edit_shift">Ŝovi flanken</string>
+    <string name="edit_look">Aspekto</string>
 </resources>

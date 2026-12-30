@@ -550,4 +550,5 @@
     <string name="edit_side_margin">Margem lateral</string>
     <string name="edit_side_margin_page">Margem lateral, página inteira</string>
     <string name="edit_shift">Deslocar para o lado</string>
+    <string name="edit_look">Aparência</string>
 </resources>

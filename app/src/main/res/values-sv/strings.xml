@@ -550,4 +550,5 @@
     <string name="edit_side_margin">Sidomarginal</string>
     <string name="edit_side_margin_page">Sidomarginal, hela sidan</string>
     <string name="edit_shift">Flytta i sidled</string>
+    <string name="edit_look">Utseende</string>
 </resources>

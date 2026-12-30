@@ -566,4 +566,5 @@
     <string name="edit_side_margin">Ymyl ochr</string>
     <string name="edit_side_margin_page">Ymyl ochr, y dudalen gyfan</string>
     <string name="edit_shift">Symud i’r ochr</string>
+    <string name="edit_look">Golwg</string>
 </resources>

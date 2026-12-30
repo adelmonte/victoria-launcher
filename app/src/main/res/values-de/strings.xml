@@ -546,4 +546,5 @@
     <string name="edit_side_margin">Seitenrand</string>
     <string name="edit_side_margin_page">Seitenrand, ganze Seite</string>
     <string name="edit_shift">Seitlich verschieben</string>
+    <string name="edit_look">Aussehen</string>
 </resources>

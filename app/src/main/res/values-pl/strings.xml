@@ -559,4 +559,5 @@
     <string name="edit_side_margin">Margines boczny</string>
     <string name="edit_side_margin_page">Margines boczny, cała strona</string>
     <string name="edit_shift">Przesuń w bok</string>
+    <string name="edit_look">Wygląd</string>
 </resources>

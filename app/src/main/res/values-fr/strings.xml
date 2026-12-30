@@ -554,4 +554,5 @@
     <string name="edit_side_margin">Marge latérale</string>
     <string name="edit_side_margin_page">Marge latérale, toute la page</string>
     <string name="edit_shift">Décaler sur le côté</string>
+    <string name="edit_look">Apparence</string>
 </resources>

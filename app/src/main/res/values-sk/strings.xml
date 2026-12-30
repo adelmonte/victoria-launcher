@@ -558,4 +558,5 @@
     <string name="edit_side_margin">Bočný okraj</string>
     <string name="edit_side_margin_page">Bočný okraj, celá stránka</string>
     <string name="edit_shift">Posun do strany</string>
+    <string name="edit_look">Vzhľad</string>
 </resources>
