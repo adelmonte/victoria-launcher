@@ -539,4 +539,15 @@
     <string name="settings_search_box_only_detail">Att svepa uppåt för att söka, eller sökknappen, visar bara sökrutan tills du skriver</string>
     <string name="settings_recent_in_search">Senaste appar i sökningen</string>
     <string name="settings_recent_in_search_detail">Den tomma sökrutan listar apparna du senast öppnade från Victoria</string>
+    <string name="edit_hint">Tryck på något för att justera det</string>
+    <string name="edit_close">Stäng</string>
+    <string name="edit_widgets">Widgetar</string>
+    <string name="edit_favorites">Favoriter</string>
+    <string name="edit_now_playing">Nu spelas</string>
+    <string name="edit_space_above">Utrymme ovanför</string>
+    <string name="edit_space_below">Utrymme nedanför</string>
+    <string name="edit_height">Höjd</string>
+    <string name="edit_side_margin">Sidomarginal</string>
+    <string name="edit_side_margin_page">Sidomarginal, hela sidan</string>
+    <string name="edit_shift">Flytta i sidled</string>
 </resources>

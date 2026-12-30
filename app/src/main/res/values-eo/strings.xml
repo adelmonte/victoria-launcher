@@ -539,4 +539,15 @@
     <string name="settings_search_box_only_detail">Ŝovi supren por serĉi, aŭ la serĉbutono, montras nur la serĉkampon ĝis vi tajpas</string>
     <string name="settings_recent_in_search">Lastatempaj aplikaĵoj en serĉo</string>
     <string name="settings_recent_in_search_detail">La malplena serĉkampo listigas la aplikaĵojn, kiujn vi laste malfermis el Victoria</string>
+    <string name="edit_hint">Tuŝetu ion por ĝustigi ĝin</string>
+    <string name="edit_close">Fermi</string>
+    <string name="edit_widgets">Fenestraĵoj</string>
+    <string name="edit_favorites">Ŝatatoj</string>
+    <string name="edit_now_playing">Nun ludata</string>
+    <string name="edit_space_above">Spaco supre</string>
+    <string name="edit_space_below">Spaco malsupre</string>
+    <string name="edit_height">Alto</string>
+    <string name="edit_side_margin">Flanka marĝeno</string>
+    <string name="edit_side_margin_page">Flanka marĝeno, tuta paĝo</string>
+    <string name="edit_shift">Ŝovi flanken</string>
 </resources>

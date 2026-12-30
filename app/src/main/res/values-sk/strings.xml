@@ -547,4 +547,15 @@
     <string name="settings_search_box_only_detail">Potiahnutie nahor na hľadanie alebo tlačidlo hľadania zobrazí len vyhľadávacie pole, kým nezačnete písať</string>
     <string name="settings_recent_in_search">Nedávne aplikácie vo vyhľadávaní</string>
     <string name="settings_recent_in_search_detail">Prázdne vyhľadávacie pole zobrazí aplikácie naposledy otvorené z Victorie</string>
+    <string name="edit_hint">Ťuknite na niečo a upravte to</string>
+    <string name="edit_close">Zavrieť</string>
+    <string name="edit_widgets">Miniaplikácie</string>
+    <string name="edit_favorites">Obľúbené</string>
+    <string name="edit_now_playing">Teraz hrá</string>
+    <string name="edit_space_above">Medzera nad</string>
+    <string name="edit_space_below">Medzera pod</string>
+    <string name="edit_height">Výška</string>
+    <string name="edit_side_margin">Bočný okraj</string>
+    <string name="edit_side_margin_page">Bočný okraj, celá stránka</string>
+    <string name="edit_shift">Posun do strany</string>
 </resources>

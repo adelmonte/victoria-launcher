@@ -539,4 +539,15 @@
     <string name="settings_search_box_only_detail">Deslizar para cima para pesquisar, ou o botão de pesquisa, mostra só a caixa de pesquisa até você digitar</string>
     <string name="settings_recent_in_search">Apps recentes na pesquisa</string>
     <string name="settings_recent_in_search_detail">A caixa de pesquisa vazia lista os apps que você abriu por último pelo Victoria</string>
+    <string name="edit_hint">Toque em algo para ajustar</string>
+    <string name="edit_close">Fechar</string>
+    <string name="edit_widgets">Widgets</string>
+    <string name="edit_favorites">Favoritos</string>
+    <string name="edit_now_playing">Tocando agora</string>
+    <string name="edit_space_above">Espaço acima</string>
+    <string name="edit_space_below">Espaço abaixo</string>
+    <string name="edit_height">Altura</string>
+    <string name="edit_side_margin">Margem lateral</string>
+    <string name="edit_side_margin_page">Margem lateral, página inteira</string>
+    <string name="edit_shift">Deslocar para o lado</string>
 </resources>

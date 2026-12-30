@@ -543,5 +543,16 @@
     <string name="settings_search_box_only_detail">Свайп вверх для поиска или кнопка поиска показывает только поле поиска, пока вы не начнёте печатать</string>
     <string name="settings_recent_in_search">Недавние приложения в поиске</string>
     <string name="settings_recent_in_search_detail">Пустое поле поиска показывает приложения, недавно открытые из Victoria</string>
+    <string name="edit_hint">Нажмите на элемент, чтобы настроить его</string>
+    <string name="edit_close">Закрыть</string>
+    <string name="edit_widgets">Виджеты</string>
+    <string name="edit_favorites">Избранное</string>
+    <string name="edit_now_playing">Сейчас играет</string>
+    <string name="edit_space_above">Отступ сверху</string>
+    <string name="edit_space_below">Отступ снизу</string>
+    <string name="edit_height">Высота</string>
+    <string name="edit_side_margin">Боковой отступ</string>
+    <string name="edit_side_margin_page">Боковой отступ, вся страница</string>
+    <string name="edit_shift">Сдвиг в сторону</string>
 </resources>
 

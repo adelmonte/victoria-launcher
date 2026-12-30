@@ -548,4 +548,15 @@
     <string name="settings_search_box_only_detail">Przesunięcie w górę, aby szukać, lub przycisk wyszukiwania pokazuje tylko pole wyszukiwania, dopóki nie zaczniesz pisać</string>
     <string name="settings_recent_in_search">Ostatnie aplikacje w wyszukiwaniu</string>
     <string name="settings_recent_in_search_detail">Puste pole wyszukiwania pokazuje aplikacje ostatnio otwarte z Victorii</string>
+    <string name="edit_hint">Dotknij czegoś, aby to dostosować</string>
+    <string name="edit_close">Zamknij</string>
+    <string name="edit_widgets">Widżety</string>
+    <string name="edit_favorites">Ulubione</string>
+    <string name="edit_now_playing">Teraz odtwarzane</string>
+    <string name="edit_space_above">Odstęp nad</string>
+    <string name="edit_space_below">Odstęp pod</string>
+    <string name="edit_height">Wysokość</string>
+    <string name="edit_side_margin">Margines boczny</string>
+    <string name="edit_side_margin_page">Margines boczny, cała strona</string>
+    <string name="edit_shift">Przesuń w bok</string>
 </resources>

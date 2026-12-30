@@ -555,4 +555,15 @@
     <string name="settings_search_box_only_detail">Wrth lusgo i fyny i chwilio, neu’r botwm chwilio, dim ond y blwch chwilio sy’n ymddangos nes i chi deipio</string>
     <string name="settings_recent_in_search">Apiau diweddar wrth chwilio</string>
     <string name="settings_recent_in_search_detail">Mae’r blwch chwilio gwag yn rhestru’r apiau a agoroch ddiwethaf o Victoria</string>
+    <string name="edit_hint">Tapiwch rywbeth i’w addasu</string>
+    <string name="edit_close">Cau</string>
+    <string name="edit_widgets">Teclynnau</string>
+    <string name="edit_favorites">Ffefrynnau</string>
+    <string name="edit_now_playing">Yn Chwarae Nawr</string>
+    <string name="edit_space_above">Lle uwchben</string>
+    <string name="edit_space_below">Lle oddi tano</string>
+    <string name="edit_height">Uchder</string>
+    <string name="edit_side_margin">Ymyl ochr</string>
+    <string name="edit_side_margin_page">Ymyl ochr, y dudalen gyfan</string>
+    <string name="edit_shift">Symud i’r ochr</string>
 </resources>

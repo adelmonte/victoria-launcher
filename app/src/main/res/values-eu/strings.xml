@@ -504,4 +504,15 @@
     <string name="settings_search_box_only_detail">Bilatzeko gora irristatzean, edo bilaketa-botoiarekin, bilaketa-koadroa bakarrik agertzen da idatzi arte</string>
     <string name="settings_recent_in_search">Azken aplikazioak bilaketan</string>
     <string name="settings_recent_in_search_detail">Bilaketa-koadro hutsak Victoriatik azken aldiz ireki dituzun aplikazioak zerrendatzen ditu</string>
+    <string name="edit_hint">Sakatu zerbait doitzeko</string>
+    <string name="edit_close">Itxi</string>
+    <string name="edit_widgets">Widgetak</string>
+    <string name="edit_favorites">Gogokoak</string>
+    <string name="edit_now_playing">Orain erreproduzitzen</string>
+    <string name="edit_space_above">Tartea goian</string>
+    <string name="edit_space_below">Tartea behean</string>
+    <string name="edit_height">Altuera</string>
+    <string name="edit_side_margin">Alboko marjina</string>
+    <string name="edit_side_margin_page">Alboko marjina, orri osoa</string>
+    <string name="edit_shift">Mugitu alboetara</string>
 </resources>

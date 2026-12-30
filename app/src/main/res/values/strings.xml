@@ -44,17 +44,17 @@
     <string name="edit_discard_title">Discard layout changes?</string>
     <string name="edit_discard">Discard</string>
     <string name="edit_keep">Keep editing</string>
-    <string name="edit_hint" tools:ignore="MissingTranslation">Tap something to adjust it</string>
-    <string name="edit_close" tools:ignore="MissingTranslation">Close</string>
-    <string name="edit_widgets" tools:ignore="MissingTranslation">Widgets</string>
-    <string name="edit_favorites" tools:ignore="MissingTranslation">Favorites</string>
-    <string name="edit_now_playing" tools:ignore="MissingTranslation">Now Playing</string>
-    <string name="edit_space_above" tools:ignore="MissingTranslation">Space above</string>
-    <string name="edit_space_below" tools:ignore="MissingTranslation">Space below</string>
-    <string name="edit_height" tools:ignore="MissingTranslation">Height</string>
-    <string name="edit_side_margin" tools:ignore="MissingTranslation">Side margin</string>
-    <string name="edit_side_margin_page" tools:ignore="MissingTranslation">Side margin, whole page</string>
-    <string name="edit_shift" tools:ignore="MissingTranslation">Shift sideways</string>
+    <string name="edit_hint">Tap something to adjust it</string>
+    <string name="edit_close">Close</string>
+    <string name="edit_widgets">Widgets</string>
+    <string name="edit_favorites">Favorites</string>
+    <string name="edit_now_playing">Now Playing</string>
+    <string name="edit_space_above">Space above</string>
+    <string name="edit_space_below">Space below</string>
+    <string name="edit_height">Height</string>
+    <string name="edit_side_margin">Side margin</string>
+    <string name="edit_side_margin_page">Side margin, whole page</string>
+    <string name="edit_shift">Shift sideways</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
 
     <!-- App list -->

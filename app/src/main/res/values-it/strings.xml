@@ -539,4 +539,15 @@
     <string name="settings_search_box_only_detail">Scorrere verso l\'alto per cercare, o il pulsante di ricerca, mostra solo la casella di ricerca finché non digiti</string>
     <string name="settings_recent_in_search">App recenti nella ricerca</string>
     <string name="settings_recent_in_search_detail">La casella di ricerca vuota elenca le app aperte di recente da Victoria</string>
+    <string name="edit_hint">Tocca un elemento per regolarlo</string>
+    <string name="edit_close">Chiudi</string>
+    <string name="edit_widgets">Widget</string>
+    <string name="edit_favorites">Preferiti</string>
+    <string name="edit_now_playing">In riproduzione</string>
+    <string name="edit_space_above">Spazio sopra</string>
+    <string name="edit_space_below">Spazio sotto</string>
+    <string name="edit_height">Altezza</string>
+    <string name="edit_side_margin">Margine laterale</string>
+    <string name="edit_side_margin_page">Margine laterale, tutta la pagina</string>
+    <string name="edit_shift">Sposta di lato</string>
 </resources>
