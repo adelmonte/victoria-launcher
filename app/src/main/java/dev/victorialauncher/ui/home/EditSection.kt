@@ -19,12 +19,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/** A part of the home screen edit layout has settings for. */
+/** Something edit layout has a panel of settings for. */
 sealed interface EditSection {
     data object Widgets : EditSection
     data class LoneWidget(val id: Int) : EditSection
     data object Favorites : EditSection
     data object NowPlaying : EditSection
+    /** Not a block of the screen: opened from the edit bar. */
+    data object Look : EditSection
 }
 
 /**

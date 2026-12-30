@@ -41,6 +41,8 @@ class LayoutSnapshotTest {
                 "side_padding_dp", "widget_side_padding_dp", "widget_offset_x_dp", "lone_widget_sides",
                 "lone_widget_heights", "widget_height_dp", "widget_height_auto", "now_playing_height_dp",
                 "az_band_top_fraction", "az_band_height_fraction",
+                "icon_size_dp", "label_size_sp", "item_spacing_dp", "alignment", "align_right",
+                "widgets_stacked",
             ),
             Prefs.LAYOUT_KEYS.map { it.name }.toSet(),
         )

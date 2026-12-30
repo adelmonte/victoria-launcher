@@ -326,6 +326,9 @@ class Prefs(private val context: Context) {
                 Keys.WIDGET_HEIGHT_AUTO, Keys.NOW_PLAYING_HEIGHT_DP,
                 // The A-Z strip range.
                 Keys.AZ_BAND_TOP_FRACTION, Keys.AZ_BAND_HEIGHT_FRACTION,
+                // The Look panel.
+                Keys.ICON_SIZE_DP, Keys.LABEL_SIZE_SP, Keys.ITEM_SPACING_DP, Keys.ALIGNMENT,
+                Keys.ALIGN_RIGHT, Keys.WIDGETS_STACKED,
             )
     }
 

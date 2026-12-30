@@ -55,6 +55,7 @@
     <string name="edit_side_margin">Side margin</string>
     <string name="edit_side_margin_page">Side margin, whole page</string>
     <string name="edit_shift">Shift sideways</string>
+    <string name="edit_look" tools:ignore="MissingTranslation">Look</string>
     <string name="edit_value_range">%1$d to %2$d dp</string>
 
     <!-- App list -->
