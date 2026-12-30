@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
+import dev.victorialauncher.data.folderAndDescendants
 import android.icu.text.Transliterator
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -293,6 +294,8 @@ fun buildAppListModel(
      * have no one color, go after them unless [foldersSection] puts them above.
      */
     iconColors: Map<String, Int>? = null,
+    /** A folder whose row is listed even with nothing in it to show: the corner button asked for it. */
+    keptFolder: String? = null,
 ): AppListModel {
     val byColor = iconColors != null
     fun colorOf(app: AppInfo) = iconColors?.get(app.key) ?: UNKNOWN_ICON_COLOR
@@ -311,7 +314,7 @@ fun buildAppListModel(
     val visibleByKey = visible.associateBy { it.key }
     val folderRows = folders.mapNotNull { folder ->
         val members = folder.apps.mapNotNull { visibleByKey[it] }
-        if (members.isEmpty()) null else AppListRow.FolderRow(folder, members, folder.id in expandedFolders)
+        if (members.isEmpty() && folder.id != keptFolder) null else AppListRow.FolderRow(folder, members, folder.id in expandedFolders)
     }
     val inFolders = if (hideFolderApps) folderRows.flatMap { row -> row.members.map { it.key } }.toSet() else emptySet()
 
@@ -386,6 +389,21 @@ fun buildAppListModel(
 
     return AppListModel(rows, letterIndex, tailStart)
 }
+
+/**
+ * The folders the list files: all of them when it shows folders, and otherwise only
+ * [cornerFolder], the one the corner button opened it for, with the folders inside that one.
+ */
+fun listedFolders(folders: List<Folder>, showFolders: Boolean, cornerFolder: String?): List<Folder> {
+    if (showFolders) return folders
+    if (cornerFolder == null) return emptyList()
+    val wanted = folderAndDescendants(cornerFolder, folders.associateBy { it.id })
+    return folders.filter { it.id in wanted }
+}
+
+/** The row of folder [id] once the list holds it open, or -1. */
+fun AppListModel.openFolderRow(id: String): Int =
+    rows.indexOfFirst { it is AppListRow.FolderRow && it.expanded && it.folder.id == id }
 
 /**
  * Gives the settings row, which follows the last row, a mark at the end of the strip. Only

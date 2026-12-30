@@ -92,6 +92,7 @@ import dev.victorialauncher.data.EntryKeys
 import dev.victorialauncher.service.SystemUi
 import dev.victorialauncher.service.VictoriaAccessibilityService
 import dev.victorialauncher.ui.applist.AppListModel
+import dev.victorialauncher.ui.applist.listedFolders
 import dev.victorialauncher.ui.applist.withSettingsMark
 import dev.victorialauncher.ui.applist.AppListScreen
 import dev.victorialauncher.ui.applist.BandEditOverlay
@@ -158,6 +159,8 @@ fun HomeRoute(
     cornerButtonIsSearch: Boolean,
     /** True when the corner starts the voice assistant listening. */
     cornerButtonIsAssistant: Boolean,
+    /** The folder the corner button opens in the app list, or null when it opens something else. */
+    cornerButtonFolder: Folder? = null,
     /** Whether opening the app list puts the cursor in its search box. */
     autoKeyboard: Boolean,
     /** Whether the last letters reach the same line as the first. */
@@ -209,6 +212,10 @@ fun HomeRoute(
     // Folders filed in the list, and which of them are open there. Kept apart from the home
     // screen's own open folders: the two are different places to have left one open.
     var listOpenFolders by remember { mutableStateOf(setOf<String>()) }
+    // The folder the corner button opened the list for: listed while the list is up, and
+    // scrolled to once.
+    var cornerFolder by remember { mutableStateOf<String?>(null) }
+    var folderToReveal by remember { mutableStateOf<String?>(null) }
     val (listModel, searchModel) = rememberListModels(
         app = app,
         appsByKey = appsByKey,
@@ -218,6 +225,7 @@ fun HomeRoute(
         settings = settings,
         folders = folders,
         listOpenFolders = listOpenFolders,
+        cornerFolder = cornerFolder,
     )
 
     var appListVisible by remember { mutableStateOf(false) }
@@ -285,8 +293,10 @@ fun HomeRoute(
 
     // The chats on the home screen, in a folder or not, so their notifications show on them
     // rather than on the app (#181).
-    LaunchedEffect(favorites, folders) {
-        NotificationCountBus.pinnedConversations.value = favorites.flatMap { entry ->
+    LaunchedEffect(favorites, folders, cornerButtonFolder) {
+        // The corner button's folder shows a count too, whether or not it is on the home screen.
+        val cornerEntry = listOfNotNull(cornerButtonFolder?.let { FavoriteEntry.FolderRef(it) })
+        NotificationCountBus.pinnedConversations.value = (favorites + cornerEntry).flatMap { entry ->
             when (entry) {
                 is FavoriteEntry.App -> listOf(entry.app)
                 is FavoriteEntry.FolderRef -> folderAndDescendants(entry.folder.id, folders.associateBy { it.id })
@@ -487,6 +497,10 @@ fun HomeRoute(
     LaunchedEffect(appListVisible) { onAppListVisibleChange(appListVisible) }
     LaunchedEffect(appListVisible) {
         if (!appListVisible && settings.closeListFolders) listOpenFolders = emptySet()
+        if (!appListVisible) {
+            cornerFolder = null
+            folderToReveal = null
+        }
     }
     // Leaving the home destination entirely takes the overlay with it.
     DisposableEffect(Unit) { onDispose { onAppListVisibleChange(false) } }
@@ -740,6 +754,16 @@ fun HomeRoute(
                         scope.launch { openAnim.snapTo(openDistancePx) }
                         searchFocusTick++
                     },
+                    cornerButtonFolder = cornerButtonFolder,
+                    onOpenCornerFolder = { id ->
+                        // Opened in the list just as tapping its row there opens it.
+                        listOpenFolders = listOpenFolders + id
+                        cornerFolder = id
+                        folderToReveal = id
+                        appListVisible = true
+                        appListQuery = ""
+                        scope.launch { openAnim.snapTo(openDistancePx) }
+                    },
                     onCornerButtonBounds = { cornerButtonBounds = it },
                     favoritesReorderable = settings.favoritesSource == FavoritesSource.MANUAL,
                     shortcutSwipe = settings.shortcutSwipe,
@@ -991,6 +1015,9 @@ fun HomeRoute(
                 band = band,
                 viewportHeightPx = viewportHeightPx,
                 visible = appListVisible,
+                revealFolder = folderToReveal,
+                onFolderRevealed = { folderToReveal = null },
+                canRemoveFoldersFromHome = settings.foldersInAppList,
                 // Against the computed favorites, Add to favorites is what keeps an app there.
                 favoriteKeys = remember(favoriteKeys, frequentPinned, settings.favoritesSource) {
                     if (settings.favoritesSource == FavoritesSource.FREQUENT) frequentPinned else favoriteKeys.toSet()
@@ -1348,6 +1375,7 @@ private fun rememberListModels(
     settings: HomeSettings,
     folders: List<Folder>,
     listOpenFolders: Set<String>,
+    cornerFolder: String?,
 ): Pair<AppListModel, AppListModel> {
     // Read here because the models are built off the main thread, where a string resource
     // cannot be asked for.
@@ -1363,11 +1391,12 @@ private fun rememberListModels(
     // the list's own model otherwise, so nothing is grouped and sorted twice for nothing.
     val includeHiddenInSearch = settings.appListSearchHidden && hiddenApps.isNotEmpty()
 
-    val listFolders = if (settings.foldersInAppList) folders else emptyList()
-    val foldersSection = stringResource(R.string.applist_folders_section).takeIf { settings.foldersAtTop }
+    val listFolders = listedFolders(folders, settings.foldersInAppList, cornerFolder)
+    val foldersSection = stringResource(R.string.applist_folders_section)
+        .takeIf { settings.foldersInAppList && settings.foldersAtTop }
     // Left out from under their letters, they are still found by a search, which needs a
     // model of its own for it, as hidden apps do.
-    val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
+    val hideFolderApps = settings.foldersInAppList && settings.hideFolderApps && listFolders.isNotEmpty()
     val separateSearch = includeHiddenInSearch || hideFolderApps
 
     // Read from the configuration so a change of language, which recreates this, is picked up.
@@ -1388,6 +1417,7 @@ private fun rememberListModels(
         foldersSection,
         hideFolderApps,
         settings.iconColors,
+        cornerFolder,
     ) {
         val apps = appsByKey.values.toList()
         val counts = if (settings.sortByUsage) launchCounts else emptyMap()
@@ -1408,6 +1438,7 @@ private fun rememberListModels(
                 foldersSection = foldersSection,
                 hideFolderApps = hideFolderApps,
                 iconColors = settings.iconColors,
+                keptFolder = cornerFolder,
             )
         }
     }
