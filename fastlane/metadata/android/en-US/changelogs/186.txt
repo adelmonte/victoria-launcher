@@ -1,0 +1,5 @@
+• Search without the list: swiping up to search shows just the box until you type (Settings → App list)
+• Recent apps in search: the empty box lists the apps you last opened
+• The corner button can open a folder
+• Centered favorite names no longer break mid-word
+Thanks to Roxra and Madhurg2002!
