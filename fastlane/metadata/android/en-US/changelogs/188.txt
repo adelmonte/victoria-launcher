@@ -1,0 +1,3 @@
+• The A-Z strip no longer grows when a folder on the home screen opens
+• A newly added widget slides into view instead of waiting on a page you can't see
+• "Show only when…" is in the app list's long-press menu too, for favorites its rule is hiding
