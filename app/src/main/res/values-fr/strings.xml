@@ -549,4 +549,8 @@
     <string name="edit_keep">Continuer</string>
     <string name="edit_undo">Défaire</string>
     <string name="widget_clock_hour_hidden">Pas d\'heure</string>
+    <string name="settings_search_box_only">Rechercher sans la liste</string>
+    <string name="settings_search_box_only_detail">Balayer vers le haut pour rechercher, ou le bouton de recherche, n\'affiche que le champ de recherche jusqu\'à ce que vous tapiez</string>
+    <string name="settings_recent_in_search">Applis récentes dans la recherche</string>
+    <string name="settings_recent_in_search_detail">Le champ de recherche vide liste les applis ouvertes récemment depuis Victoria</string>
 </resources>

@@ -545,4 +545,8 @@
     <string name="edit_keep">Seguir editando</string>
     <string name="edit_undo">Deshacer</string>
     <string name="widget_clock_hour_hidden">Sin hora</string>
+    <string name="settings_search_box_only">Buscar sin la lista</string>
+    <string name="settings_search_box_only_detail">Deslizar hacia arriba para buscar, o el botón de búsqueda, muestra solo el cuadro de búsqueda hasta que escribas</string>
+    <string name="settings_recent_in_search">Apps recientes en la búsqueda</string>
+    <string name="settings_recent_in_search_detail">El cuadro de búsqueda vacío muestra las apps que abriste por última vez desde Victoria</string>
 </resources>

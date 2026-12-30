@@ -339,6 +339,9 @@ fun VictoriaNavHost(
     val edgeZoneInsetAuto by app.prefs.edgeZoneInsetAuto.collectAsState(initial = true)
     val webSearchFallback by app.prefs.webSearchFallback.collectAsState(initial = false)
     val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = false)
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val recentInSearch by app.prefs.recentInSearch.collectAsState(initial = false)
+    val recentLaunches by app.prefs.recentLaunches.collectAsState(initial = emptyList())
     val holdScrollSpeed by app.prefs.holdScrollSpeed.collectAsState(initial = 4)
     // Noted the first time there is one, and never unset. Whether the hint is still wanted is a
     // question about whether someone has done this before, not about the list being empty now.
@@ -656,6 +659,8 @@ fun VictoriaNavHost(
         edgeZoneInsetAuto = edgeZoneInsetAuto,
         webSearchFallback = webSearchFallback,
         swipeUpOpensSearch = swipeUpOpensSearch,
+        searchBoxOnly = searchBoxOnly,
+        recentInSearch = recentInSearch,
         holdScrollSpeed = holdScrollSpeed,
         favoritesSource = favoritesSource,
         appListSearchHidden = appListSearchHidden,
@@ -806,6 +811,7 @@ fun VictoriaNavHost(
                 widgetHeightAuto = widgetHeightAuto,
                 widgetActions = widgetActions,
                 launchCounts = launchCounts,
+                recentLaunches = if (searchBoxOnly && recentInSearch) recentLaunches else emptyList(),
                 // Both flows start at a value that shows nothing, so the dialog can't flash
                 // before the stored answer arrives. A legacy install is stamped 0 and never
                 // qualifies.

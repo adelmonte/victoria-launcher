@@ -183,6 +183,7 @@ fun HomeRoute(
     widgetHeightAuto: Boolean,
     widgetActions: WidgetSlotActions,
     launchCounts: Map<String, Int>,
+    recentLaunches: List<String>,
     showWelcome: Boolean,
     onWelcomeDismissed: () -> Unit,
     scrubBandFractions: Pair<Float, Float>?,
@@ -403,6 +404,8 @@ fun HomeRoute(
     // Bumped to ask the list for the cursor, for the openings that are a search rather than
     // a look — the corner button set to it. A count because the same request can come twice.
     var searchFocusTick by remember { mutableIntStateOf(0) }
+    // Opened to search, so only the box shows until something is typed.
+    var boxOnlyOpen by remember { mutableStateOf(false) }
 
     // A keystroke on the home screen opens the list already searching for it. Only when there
     // is a search field to type into: without one the query filters a list showing no sign of
@@ -500,6 +503,7 @@ fun HomeRoute(
         if (!appListVisible) {
             cornerFolder = null
             folderToReveal = null
+            boxOnlyOpen = false
         }
     }
     // Leaving the home destination entirely takes the overlay with it.
@@ -746,6 +750,7 @@ fun HomeRoute(
                         }
                     },
                     onOpenCornerSearch = {
+                        boxOnlyOpen = settings.searchBoxOnly
                         appListVisible = true
                         appListQuery = ""
                         // Opened the whole way, as tapping the edge does. Marking it visible is
@@ -898,6 +903,7 @@ fun HomeRoute(
                         else -> { { runGestureAction(action) } }
                     },
                     onSwipeUpDrag = { total, delta ->
+                        if (!appListVisible) boxOnlyOpen = settings.searchBoxOnly && settings.swipeUpOpensSearch
                         appListVisible = true
                         scope.launch { openAnim.snapTo(total.coerceAtMost(openDistancePx)) }
                         // Once it is all the way in the finger is usually still moving, so the
@@ -915,7 +921,8 @@ fun HomeRoute(
                                 // arriving mid-animation fights the list for the same space. Nearly
                                 // rather than fully, because the spring's last few pixels take most
                                 // of a second, and that was the keyboard's delay (#151).
-                                val wantsSearch = settings.swipeUpOpensSearch && !swipeScrolledList
+                                // Nothing to scroll past in a box on its own, so that still asks.
+                                val wantsSearch = settings.swipeUpOpensSearch && (!swipeScrolledList || boxOnlyOpen)
                                 var asked = false
                                 openAnim.animateTo(
                                     targetValue = openDistancePx,
@@ -1129,6 +1136,10 @@ fun HomeRoute(
                 enterPullPx = { openDistancePx - openAnim.value },
                 query = appListQuery,
                 onQueryChange = { appListQuery = it },
+                boxOnly = boxOnlyOpen,
+                recentKeys = remember(recentLaunches, hiddenApps) {
+                    recentLaunches.filter { it !in hiddenApps }.take(RECENT_IN_SEARCH_COUNT)
+                },
                 alignment = settings.appListAlignment,
                 iconSide = settings.iconSide,
             )
@@ -1549,6 +1560,8 @@ data class HomeSettings(
     val stayAfterPrivateUnlock: Boolean,
     val webSearchFallback: Boolean,
     val swipeUpOpensSearch: Boolean,
+    val searchBoxOnly: Boolean,
+    val recentInSearch: Boolean,
     val favoritesSource: FavoritesSource,
     val appListSearchHidden: Boolean,
     val hideStatusBarAppList: Boolean,
@@ -1570,3 +1583,6 @@ data class HomeSettings(
 
 /** How long a private space unlock has to put the system's lock screen up before giving up. */
 private const val PRIVATE_UNLOCK_PROMPT_MS = 1500L
+
+/** As many as a phone shows above the keyboard. */
+private const val RECENT_IN_SEARCH_COUNT = 8

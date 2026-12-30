@@ -334,6 +334,8 @@ fun SettingsScreen(
     val app = context.applicationContext as VictoriaApp
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
+    val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val recentInSearch by app.prefs.recentInSearch.collectAsState(initial = false)
     val clipboard = remember(context) {
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
@@ -594,6 +596,26 @@ fun SettingsScreen(
             visible = appListSearch,
         ) {
             SwitchRow(stringResource(R.string.settings_search_bar_bottom), appListSearchBottom, onSetAppListSearchBottom)
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_search_box_only), "search box only list",
+            visible = appListSearch,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_search_box_only),
+                detail = stringResource(R.string.settings_search_box_only_detail),
+                checked = searchBoxOnly, onCheckedChange = { scope.launch { app.prefs.setSearchBoxOnly(it) } },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.APP_LIST, stringResource(R.string.settings_recent_in_search), "recent apps search",
+            visible = appListSearch && searchBoxOnly,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_recent_in_search),
+                detail = stringResource(R.string.settings_recent_in_search_detail),
+                checked = recentInSearch, onCheckedChange = { scope.launch { app.prefs.setRecentInSearch(it) } },
+            )
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_search_hidden), "search hidden",

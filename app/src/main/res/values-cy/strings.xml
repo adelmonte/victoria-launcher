@@ -561,4 +561,8 @@
     <string name="edit_keep">Dal ati i olygu</string>
     <string name="edit_undo">Dadwneud</string>
     <string name="widget_clock_hour_hidden">Dim amser</string>
+    <string name="settings_search_box_only">Chwilio heb y rhestr</string>
+    <string name="settings_search_box_only_detail">Wrth lusgo i fyny i chwilio, neu’r botwm chwilio, dim ond y blwch chwilio sy’n ymddangos nes i chi deipio</string>
+    <string name="settings_recent_in_search">Apiau diweddar wrth chwilio</string>
+    <string name="settings_recent_in_search_detail">Mae’r blwch chwilio gwag yn rhestru’r apiau a agoroch ddiwethaf o Victoria</string>
 </resources>

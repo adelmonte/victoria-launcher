@@ -554,4 +554,8 @@
     <string name="edit_keep">Edytuj dalej</string>
     <string name="edit_undo">Cofnij</string>
     <string name="widget_clock_hour_hidden">Brak godziny</string>
+    <string name="settings_search_box_only">Szukaj bez listy</string>
+    <string name="settings_search_box_only_detail">Przesunięcie w górę, aby szukać, lub przycisk wyszukiwania pokazuje tylko pole wyszukiwania, dopóki nie zaczniesz pisać</string>
+    <string name="settings_recent_in_search">Ostatnie aplikacje w wyszukiwaniu</string>
+    <string name="settings_recent_in_search_detail">Puste pole wyszukiwania pokazuje aplikacje ostatnio otwarte z Victorii</string>
 </resources>

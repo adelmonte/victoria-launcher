@@ -549,5 +549,9 @@
     <string name="edit_keep">Продолжить</string>
     <string name="edit_undo">Отменить действие</string>
     <string name="widget_clock_hour_hidden">Без времени</string>
+    <string name="settings_search_box_only">Поиск без списка</string>
+    <string name="settings_search_box_only_detail">Свайп вверх для поиска или кнопка поиска показывает только поле поиска, пока вы не начнёте печатать</string>
+    <string name="settings_recent_in_search">Недавние приложения в поиске</string>
+    <string name="settings_recent_in_search_detail">Пустое поле поиска показывает приложения, недавно открытые из Victoria</string>
 </resources>
 

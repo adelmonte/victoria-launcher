@@ -237,6 +237,9 @@ fun AppListScreen(
     band: ScrubBand,
     viewportHeightPx: Int,
     visible: Boolean,
+    /** Opened to search: only the box, or [recentKeys]' apps, until something is typed. */
+    boxOnly: Boolean = false,
+    recentKeys: List<String> = emptyList(),
     /** A folder to bring into view once the list holds it open, or null. */
     revealFolder: String? = null,
     onFolderRevealed: () -> Unit = {},
@@ -354,11 +357,21 @@ fun AppListScreen(
     // Searching is a different mode from scrubbing: the letters shrink to whatever matched,
     // so the strip is hidden and placement stays out of it until the query is cleared.
     val searching = searchEnabled && query.isNotBlank()
+    val boxOnlyShown = searchEnabled && boxOnly && !searching
+    // Laid out as a search result either way: no strip, and no letters to park.
+    val searchLayout = searching || boxOnlyShown
     // The touch zone is there with the letters hidden, so what has to be cleared is its
     // width, never mind whether anything is drawn in it.
     val stripInset = maxOf(STRIP_INSET, edgeZoneWidthDp.dp)
-    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames) {
-        if (!searching) {
+    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames, boxOnlyShown, recentKeys) {
+        if (boxOnlyShown) {
+            val order = recentKeys.withIndex().associate { (i, key) -> key to i }
+            if (order.isEmpty()) {
+                AppListModel(emptyList(), emptyList())
+            } else {
+                searchModel.filtered { it.key in order }.rankedBy { order.getValue(it.key) }
+            }
+        } else if (!searching) {
             model
         } else {
             val term = query.trim()
@@ -1316,7 +1329,7 @@ fun AppListScreen(
             // only there while one is: at rest the list ends where its content does.
             contentPadding = with(density) {
                 val top = when {
-                    searching -> SEARCH_EDGE_PADDING
+                    searchLayout -> SEARCH_EDGE_PADDING
                     scrubLetter != null || !highlightRange.isEmpty() -> sectionTopPx.toDp()
                     else -> restingTopPadding
                 }
@@ -1331,7 +1344,7 @@ fun AppListScreen(
                     end = if (stripSide != EdgeSide.LEFT) stripInset else 0.dp,
                     top = top,
                     bottom = when {
-                        searching -> SEARCH_EDGE_PADDING
+                        searchLayout -> SEARCH_EDGE_PADDING
                         // Whatever is left of the screen below the line, so the last letters
                         // have something to be scrolled up into.
                         //
@@ -1466,7 +1479,7 @@ fun AppListScreen(
             // Settings shortcut, pinned after Z. Optional: it is the one row in a list of
             // apps that is not an app, and someone who knows the long press is there has no
             // use for it.
-            if (showSettingsRow) item(key = "settings", contentType = "settings") {
+            if (showSettingsRow && !boxOnlyShown) item(key = "settings", contentType = "settings") {
                 // Set apart from the apps above it: it is the one row here that is not one.
                 Spacer(Modifier.height(SETTINGS_ROW_GAP))
                 Row(
@@ -1529,7 +1542,7 @@ fun AppListScreen(
         }
         }
 
-        if (showAlphabet && !searching) {
+        if (showAlphabet && !searchLayout) {
             EdgeScrubber(
                 letters = displayModel.letters,
                 scrubY = scrubY,

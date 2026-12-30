@@ -28,6 +28,7 @@ internal const val PREF_SEARCH_NICKNAMES = "search_nicknames_json"
 internal const val PREF_ICON_OVERRIDES = "icon_overrides_json"
 internal const val PREF_HOME_ICON_OVERRIDES = "home_icon_overrides_json"
 internal const val PREF_LAUNCH_COUNTS = "launch_counts_json"
+internal const val PREF_RECENT_LAUNCHES = "recent_launches"
 internal const val PREF_CONTEXT_RULES = "context_rules_json"
 internal const val PREF_QUICK_LAUNCH_LEFT = "quick_launch_left_key"
 internal const val PREF_QUICK_LAUNCH_RIGHT = "quick_launch_right_key"
@@ -68,7 +69,7 @@ fun stripPrivateSpaceFromExport(name: String, value: Any, stripOtherProfiles: Bo
     val isPrivate = { key: String -> EntryKeys.userSerial(key) != 0L }
 
     return when (name) {
-        PREF_FAVORITES -> (value as? String)?.let { stripNewlineList(it, isPrivate) } ?: value
+        PREF_FAVORITES, PREF_RECENT_LAUNCHES -> (value as? String)?.let { stripNewlineList(it, isPrivate) } ?: value
         PREF_HIDDEN_APPS, PREF_FREQUENT_EXCLUDED, PREF_FREQUENT_PINNED ->
             (value as? Set<*>)?.let { stripStringSet(it, isPrivate) } ?: value
         PREF_FOLDERS -> (value as? String)?.let { stripFoldersJson(it, isPrivate) } ?: value

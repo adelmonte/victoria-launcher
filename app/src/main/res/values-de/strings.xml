@@ -541,4 +541,8 @@
     <string name="edit_keep">Weiter bearbeiten</string>
     <string name="edit_undo">Rückgängig</string>
     <string name="widget_clock_hour_hidden">Keine Uhrzeit</string>
+    <string name="settings_search_box_only">Suche ohne Liste</string>
+    <string name="settings_search_box_only_detail">Nach oben wischen zum Suchen oder die Suchtaste zeigt nur das Suchfeld, bis du tippst</string>
+    <string name="settings_recent_in_search">Zuletzt genutzte Apps in der Suche</string>
+    <string name="settings_recent_in_search_detail">Das leere Suchfeld zeigt die Apps, die du zuletzt aus Victoria geöffnet hast</string>
 </resources>

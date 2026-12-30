@@ -545,4 +545,8 @@
     <string name="edit_keep">Continua a modificare</string>
     <string name="edit_undo">Annulla modifica</string>
     <string name="widget_clock_hour_hidden">Senza ora</string>
+    <string name="settings_search_box_only">Cerca senza l\'elenco</string>
+    <string name="settings_search_box_only_detail">Scorrere verso l\'alto per cercare, o il pulsante di ricerca, mostra solo la casella di ricerca finché non digiti</string>
+    <string name="settings_recent_in_search">App recenti nella ricerca</string>
+    <string name="settings_recent_in_search_detail">La casella di ricerca vuota elenca le app aperte di recente da Victoria</string>
 </resources>

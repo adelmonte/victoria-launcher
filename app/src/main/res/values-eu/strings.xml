@@ -510,4 +510,8 @@
     <string name="edit_keep">Jarraitu editatzen</string>
     <string name="edit_undo">Desegin</string>
     <string name="widget_clock_hour_hidden">Ordurik ez</string>
+    <string name="settings_search_box_only">Bilatu zerrendarik gabe</string>
+    <string name="settings_search_box_only_detail">Bilatzeko gora irristatzean, edo bilaketa-botoiarekin, bilaketa-koadroa bakarrik agertzen da idatzi arte</string>
+    <string name="settings_recent_in_search">Azken aplikazioak bilaketan</string>
+    <string name="settings_recent_in_search_detail">Bilaketa-koadro hutsak Victoriatik azken aldiz ireki dituzun aplikazioak zerrendatzen ditu</string>
 </resources>

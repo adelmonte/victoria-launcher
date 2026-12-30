@@ -84,6 +84,9 @@ enum class FavoritesSource { MANUAL, FREQUENT }
 /** Enough to be a shortlist, not so many that the section becomes the app list again. */
 val FREQUENT_RANGE = 3..12
 
+/** Kept beyond what an empty search shows, so hidden or uninstalled ones leave enough behind. */
+private const val MAX_RECENT_LAUNCHES = 20
+
 /**
  * How far down the viewport a scrubbed letter may be parked.
  *
@@ -237,6 +240,7 @@ class Prefs(private val context: Context) {
         val SORT_BY_USAGE = booleanPreferencesKey("sort_by_usage")
         val SORT_BY_ICON_COLOR = booleanPreferencesKey("sort_by_icon_color")
         val LAUNCH_COUNTS = stringPreferencesKey(PREF_LAUNCH_COUNTS)
+        val RECENT_LAUNCHES = stringPreferencesKey(PREF_RECENT_LAUNCHES)
         val EDGE_ZONE_WIDTH_DP = intPreferencesKey("edge_zone_width_dp")
         val EDGE_ZONE_INSET_DP = intPreferencesKey("edge_zone_inset_dp")
         val EDGE_ZONE_INSET_AUTO = booleanPreferencesKey("edge_zone_inset_auto")
@@ -282,6 +286,8 @@ class Prefs(private val context: Context) {
         val RELEASE_TO_LAUNCH = booleanPreferencesKey("release_to_launch")
         val WEB_SEARCH_FALLBACK = booleanPreferencesKey("web_search_fallback")
         val SWIPE_UP_OPENS_SEARCH = booleanPreferencesKey("swipe_up_opens_search")
+        val SEARCH_BOX_ONLY = booleanPreferencesKey("search_box_only")
+        val RECENT_IN_SEARCH = booleanPreferencesKey("recent_in_search")
         val HOLD_SCROLL_SPEED = intPreferencesKey("hold_scroll_speed")
         val ALIGNMENT = stringPreferencesKey("alignment")
         val APPLIST_ALIGNMENT = stringPreferencesKey("applist_alignment")
@@ -1014,6 +1020,18 @@ class Prefs(private val context: Context) {
     val swipeUpOpensSearch: Flow<Boolean> =
         data.map { it[Keys.SWIPE_UP_OPENS_SEARCH] ?: false }.distinctUntilChanged()
 
+    /** Whether opening the list to search shows only the box until something is typed. */
+    val searchBoxOnly: Flow<Boolean> =
+        data.map { it[Keys.SEARCH_BOX_ONLY] ?: false }.distinctUntilChanged()
+
+    /** Whether that empty box lists the apps last opened from the launcher. */
+    val recentInSearch: Flow<Boolean> =
+        data.map { it[Keys.RECENT_IN_SEARCH] ?: false }.distinctUntilChanged()
+
+    /** Apps opened from the launcher, newest first. */
+    val recentLaunches: Flow<List<String>> =
+        data.map { it[Keys.RECENT_LAUNCHES].orEmpty().split("\n").filter(String::isNotBlank) }.distinctUntilChanged()
+
     /**
      * Whether the private space's apps get a section of their own below the alphabet.
      *
@@ -1256,6 +1274,9 @@ class Prefs(private val context: Context) {
 
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             if (componentKey in counts) pref[Keys.LAUNCH_COUNTS] = mapToJson(counts - componentKey)
+            pref[Keys.RECENT_LAUNCHES]?.let { raw ->
+                pref[Keys.RECENT_LAUNCHES] = raw.split("\n").filter { it != componentKey }.joinToString("\n")
+            }
 
             // A quick-launch slot that still points at this key would otherwise swipe to
             // nothing once the row is gone for good.
@@ -1303,6 +1324,9 @@ class Prefs(private val context: Context) {
             pref[Keys.HOME_ICON_OVERRIDES] = mapToJson(homeIcons.toMutableMap().apply { follow() })
             pref[Keys.HIDDEN_APPS] = hidden.map(::moved).toSet()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
+            pref[Keys.RECENT_LAUNCHES]?.let { raw ->
+                pref[Keys.RECENT_LAUNCHES] = raw.split("\n").map(::moved).distinct().joinToString("\n")
+            }
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }
         }
     }
@@ -1776,6 +1800,8 @@ class Prefs(private val context: Context) {
             val map = jsonToMap(pref[Keys.LAUNCH_COUNTS]).toMutableMap()
             map[componentKey] = ((map[componentKey]?.toIntOrNull() ?: 0) + 1).toString()
             pref[Keys.LAUNCH_COUNTS] = mapToJson(map)
+            val recent = pref[Keys.RECENT_LAUNCHES].orEmpty().split("\n").filter { it.isNotBlank() && it != componentKey }
+            pref[Keys.RECENT_LAUNCHES] = (listOf(componentKey) + recent).take(MAX_RECENT_LAUNCHES).joinToString("\n")
         }
     }
 
@@ -1856,6 +1882,14 @@ class Prefs(private val context: Context) {
 
     suspend fun setSwipeUpOpensSearch(v: Boolean) {
         context.dataStore.edit { it[Keys.SWIPE_UP_OPENS_SEARCH] = v }
+    }
+
+    suspend fun setSearchBoxOnly(v: Boolean) {
+        context.dataStore.edit { it[Keys.SEARCH_BOX_ONLY] = v }
+    }
+
+    suspend fun setRecentInSearch(v: Boolean) {
+        context.dataStore.edit { it[Keys.RECENT_IN_SEARCH] = v }
     }
 
     /**
