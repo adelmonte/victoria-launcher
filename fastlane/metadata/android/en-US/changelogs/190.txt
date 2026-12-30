@@ -1,0 +1,1 @@
+• A new widget gets its own spot below the one you have, instead of hiding behind it as a page. Edit layout → "Put it with the others" turns it back into a page. Thanks AceDenghar!
