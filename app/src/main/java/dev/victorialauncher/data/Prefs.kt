@@ -1671,6 +1671,22 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /**
+     * A widget picked for the home screen. Into the widget slot while that is empty, and
+     * otherwise a place of its own just below it, rather than a page out of sight behind the
+     * one already there (#276). Either can be undone from edit layout.
+     */
+    suspend fun addHomeWidget(id: Int) {
+        context.dataStore.edit { pref ->
+            val current = readWidgetIds(pref)
+            if (id in current) return@edit
+            val layout = HomeLayout.parse(pref[Keys.HOME_LAYOUT], pref[Keys.WIDGET_POSITION] ?: 0, hasWidget = true)
+            val slotted = current - HomeLayout.loneIds(layout).toSet()
+            pref.writeWidgetIds(current + id)
+            if (slotted.isNotEmpty()) pref[Keys.HOME_LAYOUT] = HomeLayout.encode(HomeLayout.detach(layout, id))
+        }
+    }
+
     suspend fun swapWidgetIds(a: Int, b: Int) {
         context.dataStore.edit { pref ->
             val ids = readWidgetIds(pref).toMutableList()
