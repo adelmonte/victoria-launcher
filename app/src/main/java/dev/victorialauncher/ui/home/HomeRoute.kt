@@ -1025,6 +1025,7 @@ fun HomeRoute(
                 revealFolder = folderToReveal,
                 onFolderRevealed = { folderToReveal = null },
                 canRemoveFoldersFromHome = settings.foldersInAppList,
+                onShowOnlyWhen = { contextRuleFor = it },
                 // Against the computed favorites, Add to favorites is what keeps an app there.
                 favoriteKeys = remember(favoriteKeys, frequentPinned, settings.favoritesSource) {
                     if (settings.favoritesSource == FavoritesSource.FREQUENT) frequentPinned else favoriteKeys.toSet()

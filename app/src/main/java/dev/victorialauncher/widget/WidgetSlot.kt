@@ -201,6 +201,14 @@ fun WidgetSlot(
                     pagerState.animateScrollToPage(0)
                 }
             }
+            // A new widget is added at the end, out of sight, so it is brought into view rather
+            // than left for a swipe to find (#276).
+            var knownIds by remember { mutableStateOf(widgetIds.toSet()) }
+            LaunchedEffect(widgetIds) {
+                val added = widgetIds.lastOrNull { it !in knownIds }
+                knownIds = widgetIds.toSet()
+                if (added != null) pagerState.animateScrollToPage(widgetIds.indexOf(added))
+            }
             HorizontalPager(
                 state = pagerState,
                 // Keyed by widget id so adding or removing one doesn't rebuild every host

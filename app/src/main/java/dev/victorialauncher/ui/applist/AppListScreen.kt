@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.Column
@@ -133,6 +134,7 @@ import dev.victorialauncher.data.ScrubBubbleShape
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
 import dev.victorialauncher.data.folderToken
+import dev.victorialauncher.ui.home.FavoriteEntry
 import dev.victorialauncher.ui.home.FolderIcon
 import androidx.compose.material.icons.filled.Delete
 import dev.victorialauncher.data.PRIVATE_SPACE_UNLOCKED_CLASS
@@ -246,6 +248,8 @@ fun AppListScreen(
     /** False where the list shows a folder only for the corner button, with no way to put it back. */
     canRemoveFoldersFromHome: Boolean = true,
     favoriteKeys: Set<String>,
+    /** A favorite's "Show only when", reachable here too: one its rule hides has no row on home to hold. */
+    onShowOnlyWhen: ((FavoriteEntry) -> Unit)? = null,
     onLaunch: (AppInfo) -> Unit,
     onSetFavorite: (AppInfo, Boolean) -> Unit,
     onSetName: (AppInfo, String?) -> Unit,
@@ -1429,6 +1433,9 @@ fun AppListScreen(
                         onManage = { menuForKey = null; onManageFolder(row.folder) },
                         onEdit = { menuForKey = null; onEditFolder(row.folder) },
                         onSetOnHome = { menuForKey = null; onSetFolderOnHome(row.folder, it) },
+                        onShowOnlyWhen = onShowOnlyWhen?.let { show ->
+                            { menuForKey = null; show(FavoriteEntry.FolderRef(row.folder)) }
+                        },
                         onDelete = { menuForKey = null; onDeleteFolder(row.folder) },
                     )
                     is AppListRow.Entry -> Box(
@@ -1456,6 +1463,7 @@ fun AppListScreen(
                         onLongPress = { offset -> menuOffset = offset; menuForKey = rowKey(row) },
                         onDismissMenu = { menuForKey = null },
                         onSetFavorite = { onSetFavorite(row.app, it) },
+                        onShowOnlyWhen = onShowOnlyWhen?.let { show -> { show(FavoriteEntry.App(row.app)) } },
                         onEdit = { editDialogFor = row.app },
                         onAppInfo = { onAppInfo(row.app) },
                         onUnpin = { onUnpinShortcut(row.app) },
@@ -1660,6 +1668,7 @@ private fun AppRow(
     iconSizeDp: Int,
     labelSizeSp: Int,
     isFavorite: Boolean,
+    onShowOnlyWhen: (() -> Unit)? = null,
     /** The finger of an edge gesture is resting on this row. */
     hovered: () -> Boolean,
     menuExpanded: Boolean,
@@ -1793,6 +1802,7 @@ private fun AppRow(
                     onClick = { onDismissMenu(); onSetFavorite(!isFavorite) },
                 )
             }
+            if (isFavorite) ShowOnlyWhenItem(onShowOnlyWhen?.let { show -> { onDismissMenu(); show() } })
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_edit_icon_and_name)) },
                 leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
@@ -1909,6 +1919,7 @@ private fun FolderListRow(
     onSetOnHome: (Boolean) -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit = {},
+    onShowOnlyWhen: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1993,6 +2004,7 @@ private fun FolderListRow(
                     onClick = { onSetOnHome(!onHome) },
                 )
             }
+            if (onHome) ShowOnlyWhenItem(onShowOnlyWhen)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.home_folder_delete)) },
                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
@@ -2086,5 +2098,15 @@ private fun SearchField(
                 top = if (atBottom) 8.dp else 12.dp,
                 bottom = if (atBottom) 12.dp else 8.dp,
             ),
+    )
+}
+
+@Composable
+private fun ShowOnlyWhenItem(onClick: (() -> Unit)?) {
+    if (onClick == null) return
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.action_show_only_when)) },
+        leadingIcon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
+        onClick = onClick,
     )
 }

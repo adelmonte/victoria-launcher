@@ -484,6 +484,8 @@ fun HomeScreen(
     // is the same and the mix-up is invisible; a folder and an app are different heights, which
     // is why reordering the two together threw them about and reordering either alone did not.
     val itemHeights = remember { HashMap<String, Int>() }
+    // Each folder's height while closed, so opening one does not stretch the A-Z strip (#283).
+    val closedFolderHeights = remember { HashMap<String, Int>() }
     val itemTops = remember { HashMap<String, Float>() }
 
     val homeItems = remember(favorites, layout, showWidgetSlot, showNowPlaying, loneIds) {
@@ -580,8 +582,13 @@ fun HomeScreen(
         val first = displayItems.firstOrNull { it.layoutToken == null } ?: return
         val last = displayItems.lastOrNull { it.layoutToken == null } ?: return
         val top = itemTops[measureKey(first)] ?: return
+        val opened = displayItems.sumOf { item ->
+            if (item !is HomeItem.FolderItem || item.folder.id !in expandedFolders) return@sumOf 0
+            val key = measureKey(item)
+            ((itemHeights[key] ?: 0) - (closedFolderHeights[key] ?: return@sumOf 0)).coerceAtLeast(0)
+        }
         val bottom = (itemTops[measureKey(last)] ?: return) +
-            (itemHeights[measureKey(last)] ?: return)
+            (itemHeights[measureKey(last)] ?: return) - opened
         if (bottom <= top) return
         val current = favBounds
         if (current == null || abs(current.first - top) > 0.5f || abs(current.second - bottom) > 0.5f) {
@@ -1064,6 +1071,9 @@ fun HomeScreen(
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
+                            if (item is HomeItem.FolderItem && item.folder.id !in expandedFolders) {
+                                closedFolderHeights[measured] = coords.size.height
+                            }
                             // Edit layout scrolls, so every row moves every frame; working the
                             // spans out then redrew the whole screen per frame (#236). Nothing
                             // reads them until edit layout closes, and that moves the rows anyway.
