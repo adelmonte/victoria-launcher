@@ -484,8 +484,8 @@ fun HomeScreen(
     // is the same and the mix-up is invisible; a folder and an app are different heights, which
     // is why reordering the two together threw them about and reordering either alone did not.
     val itemHeights = remember { HashMap<String, Int>() }
-    // Each folder's height while closed, so opening one does not stretch the A-Z strip (#283).
-    val closedFolderHeights = remember { HashMap<String, Int>() }
+    // How far each folder has unfolded, so opening one does not stretch the A-Z strip (#283).
+    val openedFolderHeights = remember { HashMap<String, Int>() }
     val itemTops = remember { HashMap<String, Float>() }
 
     val homeItems = remember(favorites, layout, showWidgetSlot, showNowPlaying, loneIds) {
@@ -583,9 +583,7 @@ fun HomeScreen(
         val last = displayItems.lastOrNull { it.layoutToken == null } ?: return
         val top = itemTops[measureKey(first)] ?: return
         val opened = displayItems.sumOf { item ->
-            if (item !is HomeItem.FolderItem || item.folder.id !in expandedFolders) return@sumOf 0
-            val key = measureKey(item)
-            ((itemHeights[key] ?: 0) - (closedFolderHeights[key] ?: return@sumOf 0)).coerceAtLeast(0)
+            if (item is HomeItem.FolderItem) openedFolderHeights[measureKey(item)] ?: 0 else 0
         }
         val bottom = (itemTops[measureKey(last)] ?: return) +
             (itemHeights[measureKey(last)] ?: return) - opened
@@ -1071,9 +1069,6 @@ fun HomeScreen(
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
-                            if (item is HomeItem.FolderItem && item.folder.id !in expandedFolders) {
-                                closedFolderHeights[measured] = coords.size.height
-                            }
                             // Edit layout scrolls, so every row moves every frame; working the
                             // spans out then redrew the whole screen per frame (#236). Nothing
                             // reads them until edit layout closes, and that moves the rows anyway.
@@ -1179,6 +1174,12 @@ fun HomeScreen(
                             fun FolderTree(folder: Folder, depth: Int, parent: Folder?, path: Set<String>) {
                                 val subs = folder.subfolderIds.filter { it !in path }.mapNotNull { foldersById[it] }
                                 FolderRow(
+                                // A folder inside this one unfolds within its parent's measure.
+                                onOpenedHeight = if (depth == 0) {
+                                    { height -> openedFolderHeights[measureKey(item)] = height }
+                                } else {
+                                    null
+                                },
                                 compactTapArea = compactTapArea,
                                 shortcutSwipe = shortcutSwipe,
                                 folder = folder,
@@ -1887,18 +1888,23 @@ private fun FolderRow(
     /** Set for a folder inside another, to take it back out onto the home screen. */
     onMoveToHome: (() -> Unit)? = null,
     onShowOnlyWhen: (() -> Unit)? = null,
+    /** How much taller than its own row the folder is, frame by frame as it opens and closes. */
+    onOpenedHeight: ((Int) -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
+    val rowHeight = remember { IntArray(1) }
     // Which member is showing its menu, and where the press that opened it landed.
     var memberMenuFor by remember { mutableStateOf<String?>(null) }
     var memberMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val memberTouch = remember { mutableStateOf(Offset.Zero) }
     var memberShortcutFor by remember { mutableStateOf<String?>(null) }
 
-    Column {
-        Box(Modifier.fillMaxWidth()) {
+    Column(
+        if (onOpenedHeight == null) Modifier else Modifier.onSizeChanged { onOpenedHeight((it.height - rowHeight[0]).coerceAtLeast(0)) },
+    ) {
+        Box(Modifier.fillMaxWidth().onSizeChanged { rowHeight[0] = it.height }) {
             Row(
                 modifier = Modifier
                     .then(if (compactTapArea) Modifier.align(alignment.boxAlignment()) else Modifier.fillMaxWidth())
