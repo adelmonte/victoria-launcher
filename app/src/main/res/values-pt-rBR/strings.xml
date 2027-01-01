@@ -551,4 +551,6 @@
     <string name="edit_side_margin_page">Margem lateral, página inteira</string>
     <string name="edit_shift">Deslocar para o lado</string>
     <string name="edit_look">Aparência</string>
+    <string name="settings_now_playing_keep_space">Manter o espaço quando nada toca</string>
+    <string name="settings_now_playing_keep_space_detail">O resto da tela inicial fica parado quando a música começa e para</string>
 </resources>

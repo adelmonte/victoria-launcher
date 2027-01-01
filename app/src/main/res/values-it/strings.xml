@@ -551,4 +551,6 @@
     <string name="edit_side_margin_page">Margine laterale, tutta la pagina</string>
     <string name="edit_shift">Sposta di lato</string>
     <string name="edit_look">Aspetto</string>
+    <string name="settings_now_playing_keep_space">Mantieni il suo spazio quando non suona nulla</string>
+    <string name="settings_now_playing_keep_space_detail">Il resto della schermata Home resta fermo quando la musica parte e si ferma</string>
 </resources>

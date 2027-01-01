@@ -551,4 +551,6 @@
     <string name="edit_side_margin_page">Flanka marĝeno, tuta paĝo</string>
     <string name="edit_shift">Ŝovi flanken</string>
     <string name="edit_look">Aspekto</string>
+    <string name="settings_now_playing_keep_space">Teni ĝian spacon kiam nenio ludas</string>
+    <string name="settings_now_playing_keep_space_detail">La resto de la hejmekrano restas senmova kiam muziko komenciĝas kaj haltas</string>
 </resources>

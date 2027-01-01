@@ -555,5 +555,7 @@
     <string name="edit_side_margin_page">Боковой отступ, вся страница</string>
     <string name="edit_shift">Сдвиг в сторону</string>
     <string name="edit_look">Вид</string>
+    <string name="settings_now_playing_keep_space">Сохранять место, когда ничего не играет</string>
+    <string name="settings_now_playing_keep_space_detail">Остальной домашний экран не сдвигается, когда музыка начинается и останавливается</string>
 </resources>
 

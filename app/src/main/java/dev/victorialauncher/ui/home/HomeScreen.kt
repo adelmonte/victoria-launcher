@@ -290,6 +290,7 @@ fun HomeScreen(
     widgetHeightAuto: Boolean,
     hapticsEnabled: Boolean,
     nowPlayingEnabled: Boolean,
+    nowPlayingKeepSpace: Boolean = false,
     nowPlayingHeightDp: Int,
     onResizeNowPlaying: (Int) -> Unit,
     widgetActions: WidgetSlotActions,
@@ -454,7 +455,7 @@ fun HomeScreen(
     // Kept in edit layout whether or not anything is playing: it has a height and paddings to
     // set, and silence is no reason to be unable to set them. It is most often adjusted when it
     // is in the way, which is exactly when the music has stopped.
-    val showNowPlaying = nowPlayingHasContent || (editMode && nowPlayingEnabled)
+    val showNowPlaying = nowPlayingHasContent || (nowPlayingEnabled && (editMode || nowPlayingKeepSpace))
 
     // Reordering runs against a local copy and is committed once on release; going through
     // storage on every swap would lag behind the finger.
@@ -1119,7 +1120,14 @@ fun HomeScreen(
                             }
                         }
 
-                        HomeItem.NowPlaying -> Column {
+                        HomeItem.NowPlaying -> if (!nowPlayingHasContent && !editMode) {
+                            // Held empty, the card's height and its spacing, so nothing moves when music starts.
+                            Spacer(
+                                Modifier.height(
+                                    (padOf(PaddingSlot.NOW_PLAYING_TOP) + nowPlayingHeightDp + padOf(PaddingSlot.NOW_PLAYING_BOTTOM)).dp,
+                                ),
+                            )
+                        } else Column {
                             NowPlayingBlock(
                                 showPlaceholder = editMode,
                                 heightDp = nowPlayingHeightDp,

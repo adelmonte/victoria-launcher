@@ -516,4 +516,6 @@
     <string name="edit_side_margin_page">Alboko marjina, orri osoa</string>
     <string name="edit_shift">Mugitu alboetara</string>
     <string name="edit_look">Itxura</string>
+    <string name="settings_now_playing_keep_space">Gorde bere tokia ezer jotzen ez denean</string>
+    <string name="settings_now_playing_keep_space_detail">Hasierako pantailaren gainerakoa ez da mugitzen musika hasi eta gelditzean</string>
 </resources>

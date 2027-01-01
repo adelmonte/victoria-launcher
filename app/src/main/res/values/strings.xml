@@ -551,4 +551,6 @@
     <string name="settings_search_box_only_detail">Swiping up to search, or the search button, shows only the search box until you type</string>
     <string name="settings_recent_in_search">Recent apps in search</string>
     <string name="settings_recent_in_search_detail">The empty search box lists the apps you last opened from Victoria</string>
+    <string name="settings_now_playing_keep_space">Keep its space when nothing plays</string>
+    <string name="settings_now_playing_keep_space_detail">The rest of the home screen stays put when music starts and stops</string>
 </resources>

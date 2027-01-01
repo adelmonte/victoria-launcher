@@ -551,4 +551,6 @@
     <string name="edit_side_margin_page">Sidomarginal, hela sidan</string>
     <string name="edit_shift">Flytta i sidled</string>
     <string name="edit_look">Utseende</string>
+    <string name="settings_now_playing_keep_space">Behåll platsen när inget spelas</string>
+    <string name="settings_now_playing_keep_space_detail">Resten av hemskärmen står still när musik startar och slutar</string>
 </resources>

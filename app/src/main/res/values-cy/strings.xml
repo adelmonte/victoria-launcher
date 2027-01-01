@@ -567,4 +567,6 @@
     <string name="edit_side_margin_page">Ymyl ochr, y dudalen gyfan</string>
     <string name="edit_shift">Symud i’r ochr</string>
     <string name="edit_look">Golwg</string>
+    <string name="settings_now_playing_keep_space">Cadw ei le pan nad oes dim yn chwarae</string>
+    <string name="settings_now_playing_keep_space_detail">Mae gweddill y sgrin gartref yn aros yn ei le pan fydd cerddoriaeth yn dechrau ac yn stopio</string>
 </resources>

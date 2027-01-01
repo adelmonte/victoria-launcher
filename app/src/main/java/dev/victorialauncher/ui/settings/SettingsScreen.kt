@@ -335,6 +335,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
     val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val nowPlayingKeepSpace by app.prefs.nowPlayingKeepSpace.collectAsState(initial = false)
     val recentInSearch by app.prefs.recentInSearch.collectAsState(initial = false)
     val clipboard = remember(context) {
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -1080,6 +1081,17 @@ fun SettingsScreen(
         },
         SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_show), "media music") {
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
+        },
+        SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_keep_space), "media music space gap",
+            visible = nowPlayingEnabled,
+        ) {
+            SwitchRowWithDetail(
+                label = stringResource(R.string.settings_now_playing_keep_space),
+                detail = stringResource(R.string.settings_now_playing_keep_space_detail),
+                checked = nowPlayingKeepSpace,
+                onCheckedChange = { scope.launch { app.prefs.setNowPlayingKeepSpace(it) } },
+            )
         },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",

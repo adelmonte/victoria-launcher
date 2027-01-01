@@ -560,4 +560,6 @@
     <string name="edit_side_margin_page">Margines boczny, cała strona</string>
     <string name="edit_shift">Przesuń w bok</string>
     <string name="edit_look">Wygląd</string>
+    <string name="settings_now_playing_keep_space">Zachowaj miejsce, gdy nic nie gra</string>
+    <string name="settings_now_playing_keep_space_detail">Reszta ekranu głównego się nie przesuwa, gdy muzyka startuje i się zatrzymuje</string>
 </resources>

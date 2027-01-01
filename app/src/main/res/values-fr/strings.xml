@@ -555,4 +555,6 @@
     <string name="edit_side_margin_page">Marge latérale, toute la page</string>
     <string name="edit_shift">Décaler sur le côté</string>
     <string name="edit_look">Apparence</string>
+    <string name="settings_now_playing_keep_space">Garder sa place quand rien ne joue</string>
+    <string name="settings_now_playing_keep_space_detail">Le reste de l\'écran d\'accueil ne bouge pas quand la musique démarre et s\'arrête</string>
 </resources>

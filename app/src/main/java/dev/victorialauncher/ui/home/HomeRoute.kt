@@ -241,6 +241,7 @@ fun HomeRoute(
     val homeIconOverrides by app.prefs.homeIconOverrides.collectAsState(initial = emptyMap())
     val scrollTopOnLock by app.prefs.scrollTopOnLock.collectAsState(initial = true)
     val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
+    val nowPlayingKeepSpace by app.prefs.nowPlayingKeepSpace.collectAsState(initial = false)
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
     val switchesEnabled by app.prefs.externalSwitchesEnabled.collectAsState(initial = false)
@@ -799,6 +800,7 @@ fun HomeRoute(
                     widgetHeightAuto = widgetHeightAuto,
                     hapticsEnabled = settings.hapticsEnabled,
                     nowPlayingEnabled = settings.nowPlayingEnabled,
+                    nowPlayingKeepSpace = nowPlayingKeepSpace,
                     nowPlayingHeightDp = settings.nowPlayingHeightDp,
                     onResizeNowPlaying = { scope.launch { app.prefs.setNowPlayingHeightDp(it) } },
                     widgetActions = homeWidgetActions,

@@ -547,4 +547,6 @@
     <string name="edit_side_margin_page">Seitenrand, ganze Seite</string>
     <string name="edit_shift">Seitlich verschieben</string>
     <string name="edit_look">Aussehen</string>
+    <string name="settings_now_playing_keep_space">Platz freihalten, wenn nichts läuft</string>
+    <string name="settings_now_playing_keep_space_detail">Der Rest des Startbildschirms bleibt, wo er ist, wenn Musik startet und stoppt</string>
 </resources>
