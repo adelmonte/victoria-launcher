@@ -1,0 +1,1 @@
+• Now Playing can keep its space while nothing plays, so the home screen stays put (Settings → Notifications). Thanks mfrogner!
