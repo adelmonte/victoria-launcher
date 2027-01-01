@@ -562,4 +562,12 @@
     <string name="edit_look">Wygląd</string>
     <string name="settings_now_playing_keep_space">Zachowaj miejsce, gdy nic nie gra</string>
     <string name="settings_now_playing_keep_space_detail">Reszta ekranu głównego się nie przesuwa, gdy muzyka startuje i się zatrzymuje</string>
+    <string name="settings_corner_more">Przytrzymaj, aby zobaczyć więcej aplikacji</string>
+    <string name="corner_more_count">%1$d pokazane nad przyciskiem, gdy go przytrzymasz — przeciągnij, aby zmienić kolejność</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d aplikacja</item>
+        <item quantity="few">%d aplikacje</item>
+        <item quantity="many">%d aplikacji</item>
+        <item quantity="other">%d aplikacji</item>
+    </plurals>
 </resources>

@@ -70,6 +70,8 @@ fun FolderAppsScreen(
     foldersById: Map<String, Folder> = emptyMap(),
     /** Takes a folder out of this one and back onto the home screen. */
     onMoveFolderOut: (String) -> Unit = {},
+    /** What the members are counted as, for a list that is not a folder (#284). */
+    countRes: Int = R.string.folder_member_count,
 ) {
     val surface = MaterialTheme.colorScheme.surface
     // Apps and the folders kept inside this one (#188), in one order to drag them in.
@@ -129,7 +131,7 @@ fun FolderAppsScreen(
             modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
         ) {
             if (!searching) item {
-                ListSectionLabel(stringResource(R.string.folder_member_count, shownMembers.size))
+                ListSectionLabel(stringResource(countRes, shownMembers.size))
             }
 
             if (!searching) item {

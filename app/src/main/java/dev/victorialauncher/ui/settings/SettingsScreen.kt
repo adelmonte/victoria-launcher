@@ -301,7 +301,8 @@ fun SettingsScreen(
     quickLaunchRightLabel: String?,
     onOpenQuickLaunchPicker: (QuickLaunchSlot) -> Unit,
     cornerButtonLabel: String?,
-    onOpenCornerPicker: () -> Unit,
+    /** With true, the apps holding the button lists rather than the button itself. */
+    onOpenCornerPicker: (Boolean) -> Unit,
     autoKeyboard: Boolean,
     onSetAutoKeyboard: (Boolean) -> Unit,
     lastLetterToLine: Boolean,
@@ -335,6 +336,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val stripMirror by app.prefs.stripMirror.collectAsState(initial = false)
     val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val cornerMoreApps by app.prefs.cornerMoreApps.collectAsState(initial = emptyList())
     val nowPlayingKeepSpace by app.prefs.nowPlayingKeepSpace.collectAsState(initial = false)
     val recentInSearch by app.prefs.recentInSearch.collectAsState(initial = false)
     val clipboard = remember(context) {
@@ -995,7 +997,18 @@ fun SettingsScreen(
             QuickLaunchRow(
                 label = stringResource(R.string.settings_corner_button),
                 value = cornerButtonLabel,
-                onClick = onOpenCornerPicker,
+                onClick = { onOpenCornerPicker(false) },
+            )
+        },
+        SettingsEntry(
+            SettingsSection.HOME, stringResource(R.string.settings_corner_more), "button corner hold apps list",
+            visible = cornerButtonLabel != null,
+        ) {
+            QuickLaunchRow(
+                label = stringResource(R.string.settings_corner_more),
+                value = cornerMoreApps.size.takeIf { it > 0 }
+                    ?.let { pluralStringResource(R.plurals.corner_more_apps, it, it) },
+                onClick = { onOpenCornerPicker(true) },
             )
         },
         SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_double_tap_lock), "lock screen") {

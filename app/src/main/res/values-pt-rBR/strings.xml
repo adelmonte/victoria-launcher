@@ -553,4 +553,10 @@
     <string name="edit_look">Aparência</string>
     <string name="settings_now_playing_keep_space">Manter o espaço quando nada toca</string>
     <string name="settings_now_playing_keep_space_detail">O resto da tela inicial fica parado quando a música começa e para</string>
+    <string name="settings_corner_more">Segure para mais apps</string>
+    <string name="corner_more_count">%1$d aparecem acima do botão enquanto você o segura — arraste para reordenar</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

@@ -553,4 +553,10 @@
     <string name="settings_recent_in_search_detail">The empty search box lists the apps you last opened from Victoria</string>
     <string name="settings_now_playing_keep_space">Keep its space when nothing plays</string>
     <string name="settings_now_playing_keep_space_detail">The rest of the home screen stays put when music starts and stops</string>
+    <string name="settings_corner_more">Hold for more apps</string>
+    <string name="corner_more_count">%1$d listed above the button while you hold it — drag to reorder</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

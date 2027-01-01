@@ -557,4 +557,10 @@
     <string name="edit_look">Apparence</string>
     <string name="settings_now_playing_keep_space">Garder sa place quand rien ne joue</string>
     <string name="settings_now_playing_keep_space_detail">Le reste de l\'écran d\'accueil ne bouge pas quand la musique démarre et s\'arrête</string>
+    <string name="settings_corner_more">Maintenir pour plus d\'applis</string>
+    <string name="corner_more_count">%1$d affichées au-dessus du bouton pendant que vous le maintenez — faites glisser pour réordonner</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d appli</item>
+        <item quantity="other">%d applis</item>
+    </plurals>
 </resources>

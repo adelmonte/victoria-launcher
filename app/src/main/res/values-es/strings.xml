@@ -553,4 +553,10 @@
     <string name="edit_look">Aspecto</string>
     <string name="settings_now_playing_keep_space">Mantener su espacio cuando no suena nada</string>
     <string name="settings_now_playing_keep_space_detail">El resto de la pantalla de inicio no se mueve cuando la música empieza y para</string>
+    <string name="settings_corner_more">Mantén pulsado para más apps</string>
+    <string name="corner_more_count">%1$d se muestran sobre el botón mientras lo mantienes pulsado — arrastra para reordenar</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

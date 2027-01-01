@@ -553,4 +553,10 @@
     <string name="edit_look">Aspetto</string>
     <string name="settings_now_playing_keep_space">Mantieni il suo spazio quando non suona nulla</string>
     <string name="settings_now_playing_keep_space_detail">Il resto della schermata Home resta fermo quando la musica parte e si ferma</string>
+    <string name="settings_corner_more">Tieni premuto per altre app</string>
+    <string name="corner_more_count">%1$d mostrate sopra il pulsante mentre lo tieni premuto — trascina per riordinare</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d app</item>
+    </plurals>
 </resources>

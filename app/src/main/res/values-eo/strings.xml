@@ -553,4 +553,10 @@
     <string name="edit_look">Aspekto</string>
     <string name="settings_now_playing_keep_space">Teni ĝian spacon kiam nenio ludas</string>
     <string name="settings_now_playing_keep_space_detail">La resto de la hejmekrano restas senmova kiam muziko komenciĝas kaj haltas</string>
+    <string name="settings_corner_more">Teni por pliaj aplikaĵoj</string>
+    <string name="corner_more_count">%1$d montrataj super la butono dum vi tenas ĝin — trenu por reordigi</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d aplikaĵo</item>
+        <item quantity="other">%d aplikaĵoj</item>
+    </plurals>
 </resources>

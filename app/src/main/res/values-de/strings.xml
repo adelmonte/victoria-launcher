@@ -549,4 +549,10 @@
     <string name="edit_look">Aussehen</string>
     <string name="settings_now_playing_keep_space">Platz freihalten, wenn nichts läuft</string>
     <string name="settings_now_playing_keep_space_detail">Der Rest des Startbildschirms bleibt, wo er ist, wenn Musik startet und stoppt</string>
+    <string name="settings_corner_more">Halten für weitere Apps</string>
+    <string name="corner_more_count">%1$d werden über der Taste gezeigt, solange du sie hältst — zum Sortieren ziehen</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
 </resources>

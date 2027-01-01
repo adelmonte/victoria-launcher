@@ -278,6 +278,7 @@ class Prefs(private val context: Context) {
         val ONE_FOLDER_OPEN = booleanPreferencesKey("one_folder_open")
         val SHOW_SETTINGS_ROW = booleanPreferencesKey("show_settings_row")
         val CORNER_BUTTON_KEY = stringPreferencesKey("corner_button_key")
+        val CORNER_MORE = stringPreferencesKey(PREF_CORNER_MORE)
         val AUTO_KEYBOARD = booleanPreferencesKey("auto_keyboard")
         val LAST_LETTER_TO_LINE = booleanPreferencesKey("last_letter_to_line")
         val FAVORITES_EVER_SET = booleanPreferencesKey("favorites_ever_set")
@@ -1289,6 +1290,9 @@ class Prefs(private val context: Context) {
             pref[Keys.RECENT_LAUNCHES]?.let { raw ->
                 pref[Keys.RECENT_LAUNCHES] = raw.split("\n").filter { it != componentKey }.joinToString("\n")
             }
+            pref[Keys.CORNER_MORE]?.let { raw ->
+                pref[Keys.CORNER_MORE] = raw.split("\n").filter { it != componentKey }.joinToString("\n")
+            }
 
             // A quick-launch slot that still points at this key would otherwise swipe to
             // nothing once the row is gone for good.
@@ -1319,7 +1323,7 @@ class Prefs(private val context: Context) {
             val counts = jsonToMap(pref[Keys.LAUNCH_COUNTS])
             val slots = listOf(Keys.CORNER_BUTTON_KEY, Keys.QUICK_LAUNCH_LEFT, Keys.QUICK_LAUNCH_RIGHT, Keys.SWIPE_UP_ACTION, Keys.SWIPE_DOWN_ACTION)
             val stored = favorites + folders.flatMap { it.apps } + names.keys + nicknames.keys + rules.keys + icons.keys + homeIcons.keys + hidden +
-                counts.keys + slots.mapNotNull { pref[it] }
+                counts.keys + slots.mapNotNull { pref[it] } + pref[Keys.CORNER_MORE].orEmpty().split("\n").filter(String::isNotBlank)
             val moves = EntryKeys.movedActivities(stored.toSet(), current)
             if (moves.isEmpty()) return@edit
             fun moved(key: String) = moves[key] ?: key
@@ -1338,6 +1342,9 @@ class Prefs(private val context: Context) {
             pref[Keys.LAUNCH_COUNTS] = mapToJson(counts.toMutableMap().apply { follow() })
             pref[Keys.RECENT_LAUNCHES]?.let { raw ->
                 pref[Keys.RECENT_LAUNCHES] = raw.split("\n").map(::moved).distinct().joinToString("\n")
+            }
+            pref[Keys.CORNER_MORE]?.let { raw ->
+                pref[Keys.CORNER_MORE] = raw.split("\n").map(::moved).distinct().joinToString("\n")
             }
             slots.forEach { slot -> pref[slot]?.let { pref[slot] = moved(it) } }
         }
@@ -1887,6 +1894,21 @@ class Prefs(private val context: Context) {
 
     suspend fun setSectionTopPercent(v: Int) {
         context.dataStore.edit { it[Keys.SECTION_TOP_PERCENT] = v.coerceIn(SECTION_TOP_RANGE) }
+    }
+
+    /** The apps holding the corner button lists above it (#284), in the order picked. */
+    val cornerMoreApps: Flow<List<String>> =
+        data.map { it[Keys.CORNER_MORE].orEmpty().split("\n").filter(String::isNotBlank) }.distinctUntilChanged()
+
+    suspend fun setCornerMore(keys: List<String>) {
+        context.dataStore.edit { it[Keys.CORNER_MORE] = keys.distinct().joinToString("\n") }
+    }
+
+    suspend fun setInCornerMore(key: String, included: Boolean) {
+        context.dataStore.edit { pref ->
+            val current = pref[Keys.CORNER_MORE].orEmpty().split("\n").filter(String::isNotBlank)
+            pref[Keys.CORNER_MORE] = (if (included) (current - key) + key else current - key).joinToString("\n")
+        }
     }
 
     suspend fun setCornerButton(componentKey: String?) {

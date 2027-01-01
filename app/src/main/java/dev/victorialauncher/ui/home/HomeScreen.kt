@@ -82,6 +82,7 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -363,6 +364,8 @@ fun HomeScreen(
     /** The app a button in the bottom corner opens, or null when there is no button. */
     cornerButtonApp: AppInfo?,
     onOpenCornerApp: (AppInfo) -> Unit,
+    /** Listed above the corner button while it is held (#284). */
+    cornerMoreApps: List<AppInfo> = emptyList(),
     /** True when the corner opens the app list's search rather than launching anything. */
     cornerButtonIsSearch: Boolean,
     onOpenCornerSearch: () -> Unit,
@@ -1328,6 +1331,7 @@ fun HomeScreen(
         // A button in the corner nearest the thumb, for the one app reached often enough to
         // deserve a target rather than a gesture. Nothing is drawn without an app chosen for
         // it, and it steps aside in edit mode, where that corner belongs to Done.
+        var cornerMoreOpen by remember { mutableStateOf(false) }
         val hasCornerButton = cornerButtonApp != null || cornerButtonIsSearch ||
             cornerButtonIsAssistant || cornerButtonFolder != null
         if (hasCornerButton && !editMode) {
@@ -1342,16 +1346,34 @@ fun HomeScreen(
                     // the list instead (#113).
                     .onGloballyPositioned { onCornerButtonBounds(it.boundsInWindow()) }
                     .clip(CircleShape)
-                    .clickable {
-                        when {
-                            cornerButtonIsSearch -> onOpenCornerSearch()
-                            cornerButtonIsAssistant -> onOpenCornerAssistant()
-                            cornerButtonFolder != null -> onOpenCornerFolder(cornerButtonFolder.id)
-                            else -> cornerButtonApp?.let { onOpenCornerApp(it) }
-                        }
-                    }
+                    .combinedClickable(
+                        onClick = {
+                            when {
+                                cornerButtonIsSearch -> onOpenCornerSearch()
+                                cornerButtonIsAssistant -> onOpenCornerAssistant()
+                                cornerButtonFolder != null -> onOpenCornerFolder(cornerButtonFolder.id)
+                                else -> cornerButtonApp?.let { onOpenCornerApp(it) }
+                            }
+                        },
+                        onLongClick = if (cornerMoreApps.isEmpty()) null else { { cornerMoreOpen = true } },
+                    )
                     .padding(8.dp),
             ) {
+                // Opens upward from the foot of the screen, so the first picked is drawn nearest the button.
+                DropdownMenu(expanded = cornerMoreOpen, onDismissRequest = { cornerMoreOpen = false }) {
+                    cornerMoreApps.asReversed().forEach { entry ->
+                        DropdownMenuItem(
+                            text = { Text(nameOverrides[entry.key] ?: entry.label) },
+                            leadingIcon = {
+                                val iconConfig = remember(baseIconConfig) { baseIconConfig.copy(showIcons = true) }
+                                CompositionLocalProvider(LocalIconConfig provides iconConfig) {
+                                    AppIcon(app = entry, sizeDp = 32)
+                                }
+                            },
+                            onClick = { cornerMoreOpen = false; onOpenCornerApp(entry) },
+                        )
+                    }
+                }
                 if (cornerButtonIsSearch) {
                     Icon(
                         Icons.Filled.Search,

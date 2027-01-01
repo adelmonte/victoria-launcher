@@ -518,4 +518,10 @@
     <string name="edit_look">Itxura</string>
     <string name="settings_now_playing_keep_space">Gorde bere tokia ezer jotzen ez denean</string>
     <string name="settings_now_playing_keep_space_detail">Hasierako pantailaren gainerakoa ez da mugitzen musika hasi eta gelditzean</string>
+    <string name="settings_corner_more">Eutsi aplikazio gehiagorako</string>
+    <string name="corner_more_count">%1$d botoiaren gainean agertzen dira eusten diozun bitartean — arrastatu ordenatzeko</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">Aplikazio %d</item>
+        <item quantity="other">%d aplikazio</item>
+    </plurals>
 </resources>

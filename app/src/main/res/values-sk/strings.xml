@@ -561,4 +561,12 @@
     <string name="edit_look">Vzhľad</string>
     <string name="settings_now_playing_keep_space">Ponechať miesto, keď nič nehrá</string>
     <string name="settings_now_playing_keep_space_detail">Zvyšok domovskej obrazovky sa nehýbe, keď hudba začne a prestane hrať</string>
+    <string name="settings_corner_more">Podržte pre ďalšie aplikácie</string>
+    <string name="corner_more_count">%1$d zobrazené nad tlačidlom, kým ho držíte — presuňte na zmenu poradia</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d aplikácia</item>
+        <item quantity="few">%d aplikácie</item>
+        <item quantity="many">%d aplikácie</item>
+        <item quantity="other">%d aplikácií</item>
+    </plurals>
 </resources>

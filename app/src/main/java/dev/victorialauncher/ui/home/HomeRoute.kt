@@ -242,6 +242,7 @@ fun HomeRoute(
     val scrollTopOnLock by app.prefs.scrollTopOnLock.collectAsState(initial = true)
     val azClearOfWidgets by app.prefs.azClearOfWidgets.collectAsState(initial = true)
     val nowPlayingKeepSpace by app.prefs.nowPlayingKeepSpace.collectAsState(initial = false)
+    val cornerMoreKeys by app.prefs.cornerMoreApps.collectAsState(initial = emptyList())
     val contextRules by app.prefs.contextRules.collectAsState(initial = emptyMap())
     val switchesOn by app.prefs.externalSwitchesOn.collectAsState(initial = emptySet())
     val switchesEnabled by app.prefs.externalSwitchesEnabled.collectAsState(initial = false)
@@ -743,6 +744,7 @@ fun HomeRoute(
                     compactTapArea = settings.compactTapArea,
                     cornerButtonApp = cornerButtonApp,
                     onOpenCornerApp = { launchEntry(it) },
+                    cornerMoreApps = remember(cornerMoreKeys, appsByKey) { cornerMoreKeys.mapNotNull { appsByKey[it] } },
                     cornerButtonIsSearch = cornerButtonIsSearch,
                     cornerButtonIsAssistant = cornerButtonIsAssistant,
                     onOpenCornerAssistant = {

@@ -553,4 +553,10 @@
     <string name="edit_look">Utseende</string>
     <string name="settings_now_playing_keep_space">Behåll platsen när inget spelas</string>
     <string name="settings_now_playing_keep_space_detail">Resten av hemskärmen står still när musik startar och slutar</string>
+    <string name="settings_corner_more">Håll in för fler appar</string>
+    <string name="corner_more_count">%1$d visas ovanför knappen medan du håller in den — dra för att ändra ordning</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d appar</item>
+    </plurals>
 </resources>

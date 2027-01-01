@@ -70,6 +70,7 @@ import dev.victorialauncher.data.IconSide
 import dev.victorialauncher.data.HomePaddings
 import dev.victorialauncher.data.QuickLaunchSlot
 import dev.victorialauncher.data.TextColorMode
+import dev.victorialauncher.data.Folder
 import androidx.compose.ui.res.stringResource
 import dev.victorialauncher.R
 import dev.victorialauncher.data.folderIdFromToken
@@ -340,6 +341,7 @@ fun VictoriaNavHost(
     val webSearchFallback by app.prefs.webSearchFallback.collectAsState(initial = false)
     val swipeUpOpensSearch by app.prefs.swipeUpOpensSearch.collectAsState(initial = false)
     val searchBoxOnly by app.prefs.searchBoxOnly.collectAsState(initial = false)
+    val cornerMoreApps by app.prefs.cornerMoreApps.collectAsState(initial = emptyList())
     val recentInSearch by app.prefs.recentInSearch.collectAsState(initial = false)
     val recentLaunches by app.prefs.recentLaunches.collectAsState(initial = emptyList())
     val holdScrollSpeed by app.prefs.holdScrollSpeed.collectAsState(initial = 4)
@@ -1083,7 +1085,7 @@ fun VictoriaNavHost(
                             ?: appsByKey[key]?.let { nameOverrides[it.key] ?: it.label }
                     }
                 },
-                onOpenCornerPicker = { navController.navigate("cornerpicker") },
+                onOpenCornerPicker = { more -> navController.navigate(if (more) "cornermore" else "cornerpicker") },
                 autoKeyboard = autoKeyboard,
                 lastLetterToLine = lastLetterToLine,
                 onSetLastLetterToLine = { scope.launch { app.prefs.setLastLetterToLine(it) } },
@@ -1261,6 +1263,21 @@ fun VictoriaNavHost(
             )
         }
 
+        composable("cornermore") {
+            FolderAppsScreen(
+                folder = Folder(CORNER_MORE_ID, stringResource(R.string.settings_corner_more), cornerMoreApps),
+                allApps = allApps,
+                privateSpace = privateSpace,
+                nameOverrides = nameOverrides,
+                iconSizeDp = iconSizeDp,
+                onSetInFolder = { appInfo, included -> scope.launch { app.prefs.setInCornerMore(appInfo.key, included) } },
+                onReorder = { keys -> scope.launch { app.prefs.setCornerMore(keys) } },
+                onForget = { key -> scope.launch { app.prefs.setInCornerMore(key, false) } },
+                onBack = { navController.popBackStack() },
+                countRes = R.string.corner_more_count,
+            )
+        }
+
         composable("cornerpicker") {
             AppPickerScreen(
                 title = stringResource(R.string.settings_corner_button),
@@ -1369,3 +1386,6 @@ fun VictoriaNavHost(
  * from one and the rows from the other. Published together, there is no such moment.
  */
 private data class AppsAndSpace(val privateSpace: PrivateSpace, val apps: List<AppInfo>)
+
+/** Not a folder anyone made: the corner button's held list borrows the folder screen to be picked. */
+private const val CORNER_MORE_ID = "corner-more"

@@ -557,5 +557,13 @@
     <string name="edit_look">Вид</string>
     <string name="settings_now_playing_keep_space">Сохранять место, когда ничего не играет</string>
     <string name="settings_now_playing_keep_space_detail">Остальной домашний экран не сдвигается, когда музыка начинается и останавливается</string>
+    <string name="settings_corner_more">Удерживайте для других приложений</string>
+    <string name="corner_more_count">%1$d показаны над кнопкой, пока вы её удерживаете — перетащите, чтобы изменить порядок</string>
+    <plurals name="corner_more_apps">
+        <item quantity="one">%d приложение</item>
+        <item quantity="few">%d приложения</item>
+        <item quantity="many">%d приложений</item>
+        <item quantity="other">%d приложения</item>
+    </plurals>
 </resources>
 

@@ -569,4 +569,14 @@
     <string name="edit_look">Golwg</string>
     <string name="settings_now_playing_keep_space">Cadw ei le pan nad oes dim yn chwarae</string>
     <string name="settings_now_playing_keep_space_detail">Mae gweddill y sgrin gartref yn aros yn ei le pan fydd cerddoriaeth yn dechrau ac yn stopio</string>
+    <string name="settings_corner_more">Dal am fwy o apiau</string>
+    <string name="corner_more_count">%1$d wedi’u rhestru uwchben y botwm tra byddwch yn ei ddal — llusgwch i aildrefnu</string>
+    <plurals name="corner_more_apps">
+        <item quantity="zero">%d ap</item>
+        <item quantity="one">%d ap</item>
+        <item quantity="two">%d ap</item>
+        <item quantity="few">%d ap</item>
+        <item quantity="many">%d ap</item>
+        <item quantity="other">%d ap</item>
+    </plurals>
 </resources>
