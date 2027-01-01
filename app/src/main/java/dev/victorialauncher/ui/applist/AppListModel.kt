@@ -92,12 +92,15 @@ internal fun filingLetter(
     shown: String,
     renamed: Boolean,
     japanese: Boolean = false,
+    chinese: Boolean = false,
     english: () -> String?,
 ): Char {
     val own = indexLetter(shown)
     if (own != '#') return own
     // A Japanese reader looks for 天気 among the kana and kanji, not under W (#122).
     if (japanese) return japaneseHeading(shown) ?: '#'
+    // A Chinese one looks for 地图 under D, by how it is said, not for Maps under M (#285).
+    if (chinese && startsWithHan(shown)) return pinyin(shown)?.let(::indexLetter)?.takeIf { it != '#' } ?: '#'
     if (renamed) return '#'
     return english()?.let { indexLetter(it) } ?: '#'
 }
@@ -177,6 +180,30 @@ private fun romanize(upper: Char): Char? {
         icuRomanize(upper)?.let { return it }
     }
     return FALLBACK_ROMAN[upper]
+}
+
+private fun startsWithHan(name: String): Boolean {
+    val first = name.firstOrNull() ?: return false
+    return runCatching { Character.UnicodeScript.of(first.code) }.getOrNull() == Character.UnicodeScript.HAN
+}
+
+/**
+ * Hanyu Pinyin without tone marks, so 地图 reads "di tu", or null where ICU is not public API.
+ * Only ever asked of a Chinese phone, where reading Han as Mandarin is the right guess.
+ */
+private val pinyinTransliterator: Transliterator? by lazy {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        null
+    } else {
+        runCatching { Transliterator.getInstance("Han-Latin; Latin-ASCII") }.getOrNull()
+    }
+}
+
+private fun pinyin(name: String): String? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    val transliterator = pinyinTransliterator ?: return null
+    // The list is built off the main thread, and more than one model at a time.
+    return synchronized(transliterator) { transliterator.transliterate(name) }
 }
 
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -281,6 +308,8 @@ fun buildAppListModel(
     recentSection: Pair<String, Int>? = null,
     /** Whether names that are not A-Z file under kana rows and kanji, as a Japanese phone sorts. */
     japanese: Boolean = false,
+    /** Whether names in Han characters file and sort by their pinyin, as a Chinese phone sorts (#285). */
+    chinese: Boolean = false,
     /** Folders to file among the apps, or none to keep them on the home screen only. */
     folders: List<Folder> = emptyList(),
     expandedFolders: Set<String> = emptySet(),
@@ -320,14 +349,19 @@ fun buildAppListModel(
 
     val byLetter = visible.filterNot { it.key in inFolders }.groupBy { app ->
         if (byColor) colorBucket(colorOf(app))
-        else filingLetter(displayName(app), renamed(app), japanese) { englishName(app) }
+        else filingLetter(displayName(app), renamed(app), japanese, chinese) { englishName(app) }
+    }
+    // What a name sorts by within its letter: itself, or on a Chinese phone what it sounds like.
+    val sortNames = HashMap<String, String>()
+    fun sortName(name: String): String = sortNames.getOrPut(name) {
+        (if (chinese && name.any { startsWithHan(it.toString()) }) pinyin(name) else null)?.lowercase() ?: name.lowercase()
     }
 
     fun addFolders(list: List<AppListRow.FolderRow>) {
-        list.sortedBy { it.folder.name.lowercase() }.forEach { row ->
+        list.sortedBy { sortName(it.folder.name) }.forEach { row ->
             rows += row
             if (row.expanded) {
-                row.members.sortedBy { displayName(it).lowercase() }
+                row.members.sortedBy { sortName(displayName(it)) }
                     .forEach { rows += AppListRow.Entry(it, section = folderSection(row.folder.id)) }
             }
         }
@@ -344,7 +378,7 @@ fun buildAppListModel(
     val foldersByLetter = if (foldersSection != null || byColor) {
         emptyMap()
     } else {
-        folderRows.groupBy { filingLetter(it.folder.name, renamed = true, japanese) { null } }
+        folderRows.groupBy { filingLetter(it.folder.name, renamed = true, japanese, chinese) { null } }
     }
 
     (byLetter.keys + foldersByLetter.keys).toSortedSet().forEach { letter ->
@@ -358,7 +392,7 @@ fun buildAppListModel(
                 compareBy<AppInfo> { colorOf(it) }.thenBy { displayName(it).lowercase() }
             } else {
                 compareByDescending<AppInfo> { launchCounts[it.key] ?: 0 }
-                    .thenBy { displayName(it).lowercase() }
+                    .thenBy { sortName(displayName(it)) }
             }
         ).forEach { rows += AppListRow.Entry(it) }
     }

@@ -1415,6 +1415,7 @@ private fun rememberListModels(
 
     // Read from the configuration so a change of language, which recreates this, is picked up.
     val japanese = LocalConfiguration.current.locales[0].language == "ja"
+    val chinese = LocalConfiguration.current.locales[0].language == "zh"
 
     // Grouping, sorting and flattening every installed app is too much to do in composition,
     // and it re-runs whenever a name override changes.
@@ -1447,6 +1448,7 @@ private fun rememberListModels(
                 privateSectionLabel = privateSectionLabel,
                 recentSection = recentSectionArg,
                 japanese = japanese,
+                chinese = chinese,
                 folders = listFolders,
                 expandedFolders = listOpenFolders,
                 foldersSection = foldersSection,
@@ -1487,6 +1489,7 @@ private fun rememberListModels(
                     privateSectionLabel = privateSectionLabel,
                     recentSection = recentSectionArg,
                     japanese = japanese,
+                    chinese = chinese,
                     folders = listFolders,
                     expandedFolders = listOpenFolders,
                     iconColors = settings.iconColors,
